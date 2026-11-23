@@ -23,12 +23,6 @@ from typing import Any, Dict, Final, List
 # Column 0 is reserved for immutable record_uuid per Format 105 standard
 AUTOMATION_FSM_MANIFEST_FIELDS: Final[List[Dict[str, str]]] = [
     {
-        "name": "record_uuid",
-        "type": "string",
-        "field_uuid": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
-        "description": "Column 0: Immutable UUIDv4 identifier for the pipeline state node"
-    },
-    {
         "name": "step_sequence_index",
         "type": "integer",
         "field_uuid": "9b2c3d4e-1001-4000-8000-000000000001",
@@ -135,12 +129,6 @@ AUTOMATION_FSM_MANIFEST_FIELDS: Final[List[Dict[str, str]]] = [
 # Canonical BEJSON 105a Schema Fields for Chunked Framework Registries
 AUTOMATION_FRAMEWORK_REGISTRY_FIELDS: Final[List[Dict[str, str]]] = [
     {
-        "name": "record_uuid",
-        "type": "string",
-        "field_uuid": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
-        "description": "Column 0: Immutable UUIDv4 identifier for the framework artifact file"
-    },
-    {
         "name": "relative_file_path",
         "type": "string",
         "field_uuid": "9b2c3d4e-2001-4000-8000-000000000001",
@@ -176,13 +164,16 @@ AUTOMATION_FRAMEWORK_REGISTRY_FIELDS: Final[List[Dict[str, str]]] = [
 def build_field_map_105(fields: List[Dict[str, Any]]) -> Dict[str, int]:
     """
     Constructs an authoritative O(1) field map cache mapping field names to column indices.
-    Validates field map compliance per Policy §6.2.
+    For 105/105a documents, column 0 is the implicit record_uuid, and each field in Fields
+    is placed at column offset index + 1 per Policy §6.2.
     """
-    field_map: Dict[str, int] = {}
-    for idx, field_def in enumerate(fields):
+    field_map: Dict[str, int] = {"record_uuid": 0}
+    actual_idx = 1
+    for field_def in fields:
         name = field_def.get("name")
-        if name:
-            field_map[str(name)] = idx
+        if name and name != "record_uuid":
+            field_map[str(name)] = actual_idx
+            actual_idx += 1
     return field_map
 
 

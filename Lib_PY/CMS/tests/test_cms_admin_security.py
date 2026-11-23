@@ -52,6 +52,7 @@ class TestAdminServerConfinement(unittest.TestCase):
     def tearDown(self):
         os.environ.pop("MTV_SCAFFOLD_OUTPUT_ROOT", None)
         self.tmp.cleanup()
+        mtv_core.CANONICAL_MTV_ARCHETYPES_CATALOG.pop("my_plat", None)
 
     def test_secret_key_is_not_the_old_hardcoded_literal(self):
         self.assertNotEqual(self.app.config["SECRET_KEY"], "mtv-scaffold-secret-key-105")

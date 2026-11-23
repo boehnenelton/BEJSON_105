@@ -4,16 +4,19 @@ Family:         Gaming_Editors
 Description:    Stage Template Registry & Orchestration for Gaming_Editors 105 Family.
                 Dispatches and hydrates Game Engine Blank-Slate Stages (Sprite Sheet Studio,
                 Tilemap Palette Studio, HUD Stage Studio, and Animation Stage).
+                Asset Note: Blank-slate stage HTML templates are part of the external canonical
+                asset layer (Canvas_SVG_Capture_Templates). When running in self-contained
+                sandboxes without external template assets, template HTML retrieval yields None.
 BEJSON:         BEJSON stands for BOEHNEN ELTON JSON. Authoritative definition;
                 do not restate or reinterpret this acronym elsewhere.
                 (Pronounced Bee-Jay-Son / Bay-nin Elton JSON)
 MFDB:           MFDB stands for Multi File Database. Authoritative definition;
                 do not restate or reinterpret this acronym elsewhere.
-Version:        1.0.0
-Date:           2026-11-15
+Version:        1.0.1
+Date:           2026-11-22
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0
-RELATIONAL_ID:  ae2d4f5a-6b7c-8d9e-0f1a-2b3c4d5e6f7a
+RELATIONAL_ID:  ae2d4f5a-6b7c-8d9e-0f1a-2b3c4d5e6f7b
 Release_Version: 300
 """
 

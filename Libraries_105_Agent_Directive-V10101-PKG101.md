@@ -329,24 +329,30 @@ Ranges claimed across the ecosystem (from the library's own registries):
 
 | Range | Owner |
 |---|---|
-| 1–99 | Core (incl. 80 `E_FIELD_INTEGRITY_MISMATCH`, 81 `E_FORMAT_UNSUPPORTED`, 82 `E_RECORD_NOT_FOUND`, 84 `E_DUPLICATE_FIELD_NAME`, 85 `E_DUPLICATE_FIELD_UUID`; MFDB 38–72, FK 39/43–47, lock 53) |
-| 90–114 | **Removed** (old 105 schema constraints). Not in use |
-| 130–159 | Core Nesting |
+| 1–129 | Core (incl. 80 `E_FIELD_INTEGRITY_MISMATCH`, 81 `E_FORMAT_UNSUPPORTED`, 82 `E_RECORD_NOT_FOUND`, 84 `E_DUPLICATE_FIELD_NAME`, 85 `E_DUPLICATE_FIELD_UUID`; 90–109 retired; 110–114 Format 105 schema constraints; MFDB 38–72, FK 39/43–47, lock 53) |
+| 130–159 | Core Nesting (130–139 assigned in Core errors) |
 | 160–189 | Core Extension |
-| 200–235 | AI |
+| 200–249 | AI_Core (`ERR_AI_*`: 200–235 gateway/vault/rotator, 236–244 plugins, 246–248 profiles; AI_Extensions has none) |
 | 250–269 | Standards (250–261 assigned) |
 | 270–289 | Cognition |
-| 300–329 | BEHTML |
+| 300–329 | BEHTML (300–320 `E_BEHTML_*`, 321–327 `W_BEHTML_*`) |
 | 330–359 | BEHTML_IDE |
 | 360–389 | Terminal_Menus |
+| 390–419 | Job (390–416 `E_JOB_*` assigned; 417–419 reserved) |
 | 420–449 | Diagrams |
 | 450–479 | Bookmaker |
-| 480–499 | Lists |
-| 500–519 | Graphics |
-| **Free to claim** | 190–199, 236–249, 390–419, **520+** |
-| **Reserved by the Modern Agent Design** | **520–579** (Agent Core) |
+| 480–489 | EBook (480–489 `E_EBOOK_*` assigned) |
+| 490–499 | Lists |
+| 500–519 | Graphics (500–512 `E_GRAPHICS_*` assigned) |
+| 520–539 | Gaming_Editors (520–530 `E_GAMING_EDITORS_*` assigned in PY + JS) |
+| **540–579** | **Reserved by Modern Agent Design (Agent Core)** |
+| 580–599 | Metrics (580–584 `E_METRICS_*` assigned) |
+| 600–629 | Browser (601–606 `ERR_BROWSER_*` assigned) |
+| 630–649 | Canvas (630–639 `E_CANVAS_*` assigned in PY + JS) |
+| 650–669 | Canvas_Flow (650–660 `E_CANVAS_FLOW_*` assigned in JS) |
+| **Free to claim** | **190–199, 670+** |
 
-Process exit codes (owner policy): `0` ok · `10` path-picker failure · `20` environment sourcing failure · `30` schema/field-map validation failure.
+Process exit codes (owner policy): `0` ok · `10` path-picker failure · `20` environment sourcing failure · `30` schema/field-map validation failure (`Lib_PY/Automation` defines `EXIT_*` process exit codes `0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 130`).
 
 ---
 

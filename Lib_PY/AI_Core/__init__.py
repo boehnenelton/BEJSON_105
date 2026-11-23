@@ -3,12 +3,12 @@ Library:         __init__.py
 Family:          AI_Core
 Module Purpose:  Package entry point for BEJSON 105 Multi-AI Provider Gateway prototypes.
 Architecture:    3-Tier AI Gateway (Dispatcher/Translator -> Pre/Post Gates + Tooling/Parser/Extension Registries -> JIT Key/Rotator/Vault/Clients)
-Version:         2.0.0
-Release_Version: 300
-Date:            2026-11-17
+Version:         2.1.1
+Release_Version: 301
+Date:            2026-11-19
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   51d22726-000a-4194-afe6-6ce29bbc6840
+RELATIONAL_ID:   04414238-9e2d-4268-98ce-c72c0376566c
 """
 from lib_bejson_AI_Core_errors import (  # noqa: F401
     AIException,
@@ -60,6 +60,7 @@ from lib_bejson_AI_Core_jit_key_handler import JITKeyHandler, mask_key  # noqa: 
 from lib_bejson_AI_Core_key_rotator import KeyHealthRecord, KeyRotator  # noqa: F401
 from lib_bejson_AI_Core_models import (  # noqa: F401
     Antigravity_Preview_Latest,
+    DEFAULT_TEXT_MODEL,
     Gemini_3_1_Flash_Lite,
     Gemini_3_5_Flash_Lite,
     Gemini_3_8_Flash,

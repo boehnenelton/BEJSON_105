@@ -10,97 +10,97 @@
     {
       "name": "series_id",
       "type": "string",
-      "field_uuid": "4faa260f-3f05-4084-88e2-e127ff90be58"
+      "field_uuid": "a69fdd1f-93d7-43b8-8c68-f7b90f8b8689"
     },
     {
       "name": "suite_name",
       "type": "string",
-      "field_uuid": "e1ff75d6-5d1e-4b19-b6fd-87f77964bcc2"
+      "field_uuid": "4fc48986-bae3-4a21-ae0e-c60c6f34edbf"
     },
     {
       "name": "metric_name",
       "type": "string",
-      "field_uuid": "1d274de6-e587-4dac-bc84-ef524c8e2ed1"
+      "field_uuid": "3c9ad166-5329-439f-b329-d2ba8341bde2"
     },
     {
       "name": "metric_category",
       "type": "string",
-      "field_uuid": "3d33bf7c-677e-44b1-8ef8-ed621e404e4e"
+      "field_uuid": "b83e0fd5-0cdf-49b7-8990-17072f21d307"
     },
     {
       "name": "primary_value",
       "type": "number",
-      "field_uuid": "98ac79a3-ad8c-4ea5-b181-44013a3d4366"
+      "field_uuid": "ea3d99d7-baa9-4c27-b6ed-f2b21c75d92a"
     },
     {
       "name": "baseline_value",
       "type": "number",
-      "field_uuid": "c85673a0-30bb-47e2-ab53-d0bf060ffeb8"
+      "field_uuid": "1d71c382-7ef3-492f-9710-7f803933cb00"
     },
     {
       "name": "unit",
       "type": "string",
-      "field_uuid": "31377041-0ec2-4573-8fc6-b2abe8ab53da"
+      "field_uuid": "261836e9-3e12-4806-9961-ca9eed658783"
     },
     {
       "name": "reduction_pct",
       "type": "number",
-      "field_uuid": "f1215c09-36b1-4d34-8c24-2845c3d1e7b7"
+      "field_uuid": "95ee622d-896a-477e-b36f-1dca6226dbb2"
     },
     {
       "name": "speedup_factor",
       "type": "number",
-      "field_uuid": "d18989b5-f885-4567-8e30-b4844285c00e"
+      "field_uuid": "a11b9dd2-6fd6-4a64-a587-75cb11e5d8f7"
     },
     {
       "name": "peak_rss_mb",
       "type": "number",
-      "field_uuid": "bb7da4e4-4d66-46f0-8239-3c74ffbf7e9d"
+      "field_uuid": "68c6f672-60a0-434a-a5e6-bbd8232a8828"
     },
     {
       "name": "passed",
       "type": "boolean",
-      "field_uuid": "d3e20d75-2d6e-4b61-aacf-152b5fe0cc0a"
+      "field_uuid": "d5dc5e21-f7c4-4657-b916-3d9c9d237984"
     },
     {
       "name": "recorded_at",
       "type": "string",
-      "field_uuid": "1d946151-6657-484b-9353-524d944e95f2"
+      "field_uuid": "26911a3d-a71b-4322-93c9-627cad5f093a"
     }
   ],
   "Values": [
     [
-      "df589029-34d9-456a-aca0-61f8fb60ac9d",
+      "c55314af-4813-4c7b-9d28-9091806781ff",
       "stress_15k",
       "bulk_tx_15k",
       "bulk_ingestion_rate",
       "throughput",
-      68677.1946,
+      62181.6081,
       0.0,
       "rec/sec",
       0.0,
       1.0,
       28.5,
       true,
-      "2026-11-18T09:23:13.606129+00:00"
+      "2026-11-22T04:11:03.739576+00:00"
     ],
     [
-      "4f0e252b-c449-4c51-b362-0fcb0743cfed",
+      "471d1c7f-d5c9-47b7-8d69-4d689ef4caba",
       "stress_15k",
       "bulk_tx_15k",
       "verify_15k_latency",
       "latency",
-      129.456,
+      150.4203,
       0.0,
       "ms",
       0.0,
       1.0,
       28.5,
       true,
-      "2026-11-18T09:23:13.606129+00:00"
+      "2026-11-22T04:11:03.739576+00:00"
     ],
     [
-      "a1baa02c-eb43-452e-b0c4-34ec4a556c8e",
+      "594e51c1-62a2-4eb0-a349-69774826cbcd",
       "json_compare_10k",
       "bejson_vs_json",
       "token_footprint_10k",
@@ -112,37 +112,37 @@
       1.0,
       28.5,
       true,
-      "2026-11-18T09:23:13.606129+00:00"
+      "2026-11-22T04:11:03.739576+00:00"
     ],
     [
-      "6bd41bd7-7352-4565-aa3d-a876f78e34c6",
+      "79458315-beee-47af-96ec-41dc6c152f17",
       "sql_compare",
       "bejson_vs_sqlite_500k",
       "point_lookup_ops_sec",
       "throughput",
-      1757609.9087,
-      215164.2838,
+      1487036.3045,
+      192533.6935,
       "ops/sec",
       0.0,
-      8.1687,
+      7.7235,
       28.5,
       true,
-      "2026-11-18T09:23:13.606129+00:00"
+      "2026-11-22T04:11:03.739576+00:00"
     ],
     [
-      "854f72ad-5489-4c78-a598-87e8deb69103",
+      "196895d2-90f6-4e8a-b949-39b4dcbc6a85",
       "wide_64col",
       "wide_matrix_96k_cells",
       "wide_cell_access_rate",
       "throughput",
-      24646029.6082,
+      17374724.3283,
       0.0,
       "ops/sec",
       0.0,
       1.0,
       28.5,
       true,
-      "2026-11-18T09:23:13.606129+00:00"
+      "2026-11-22T04:11:03.739576+00:00"
     ]
   ]
 }

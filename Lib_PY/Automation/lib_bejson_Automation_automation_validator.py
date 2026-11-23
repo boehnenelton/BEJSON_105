@@ -19,8 +19,13 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
+
+_SELF_DIR = Path(__file__).resolve().parent
+if str(_SELF_DIR) not in sys.path:
+    sys.path.insert(0, str(_SELF_DIR))
 
 from lib_bejson_Automation_automation_errors import (
     AutomationCycleError,
@@ -31,6 +36,15 @@ from lib_bejson_Automation_automation_schemas import (
     AUTOMATION_FRAMEWORK_REGISTRY_FIELDS,
     build_field_map_105,
 )
+
+_CORE_DIR = Path(__file__).resolve().parent.parent / "Core"
+if str(_CORE_DIR) not in sys.path:
+    sys.path.insert(0, str(_CORE_DIR))
+
+try:
+    from lib_bejson_Core_bejson_validator import validate_bejson
+except ImportError:
+    validate_bejson = None
 
 LOG: logging.Logger = logging.getLogger("AutomationFSMValidator")
 
@@ -44,6 +58,12 @@ def validate_fsm_manifest_barrier(manifest_data: Dict[str, Any]) -> Tuple[bool, 
     Returns: (is_valid, error_list)
     """
     errors: List[str] = []
+
+    # 0. Delegate to Core BEJSON validator
+    if validate_bejson is not None:
+        core_res = validate_bejson(manifest_data)
+        if not core_res.valid:
+            errors.extend([f"Core validation: {e}" for e in core_res.errors])
 
     # 1. Envelope format validation
     if manifest_data.get("Format") != "BEJSON":
@@ -80,12 +100,13 @@ def validate_fsm_manifest_barrier(manifest_data: Dict[str, Any]) -> Tuple[bool, 
     initial_step_uuid = str(manifest_data.get("Initial_Step_UUID", "")).strip()
     nodes_by_uuid: Dict[str, Dict[str, Any]] = {}
 
+    expected_len = len(fields) + (1 if str(manifest_data.get("Format_Version", "")).startswith("105") else 0)
     for row_idx, row in enumerate(values):
         if not isinstance(row, list):
             errors.append(f"Row {row_idx} is not a list")
             continue
-        if len(row) != len(fields):
-            errors.append(f"Row {row_idx} column count mismatch: expected {len(fields)}, got {len(row)}")
+        if len(row) != expected_len:
+            errors.append(f"Row {row_idx} column count mismatch: expected {expected_len}, got {len(row)}")
             continue
 
         node_uuid = str(row[field_map["record_uuid"]]).strip()
@@ -162,6 +183,12 @@ def validate_framework_registry_barrier(registry_data: Dict[str, Any]) -> Tuple[
     Returns: (is_valid, error_list)
     """
     errors: List[str] = []
+
+    # 0. Delegate to Core BEJSON validator
+    if validate_bejson is not None:
+        core_res = validate_bejson(registry_data)
+        if not core_res.valid:
+            errors.extend([f"Core validation: {e}" for e in core_res.errors])
 
     if registry_data.get("Format") != "BEJSON":
         errors.append("Invalid 'Format': expected 'BEJSON'")

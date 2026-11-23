@@ -1148,6 +1148,132 @@
       "Lib_PY/AI_Extensions",
       "2026-11-17",
       "1.0.0: New family for AI extension plugins, manifests, and profiles runtime/compiler/abstraction."
+    ],
+    [
+      "Standardized_Entities",
+      "PY",
+      "Lib_PY/Standardized_Entities",
+      "2026-11-20",
+      "1.0.0: New family for universal 14-field Format 105 entity schema, Core MFDB v1.40 writers, and read-only Validator."
+    ],
+    [
+      "Taxonomies",
+      "PY",
+      "Lib_PY/Taxonomies",
+      "2026-11-20",
+      "Deprecated: Formally deprecated and moved to historical reference; replaced by Standardized_Entities."
+    ],
+    [
+      "Tax_Scaffolds",
+      "PY",
+      "Lib_PY/Tax_Scaffolds",
+      "2026-11-20",
+      "Deprecated: Formally deprecated and moved to historical reference; replaced by Standardized_Entities."
+    ],
+    [
+      "AI_Core",
+      "PY",
+      "Lib_PY/AI_Core (family)",
+      "2026-11-17",
+      "Renamed Lib_PY/AI -> Lib_PY/AI_Core (lib_bejson_AI_Core_<module>.py); BEJSON I/O only through lib_bejson_AI_Core_core_bridge.py."
+    ],
+    [
+      "AI_Core",
+      "PY",
+      "Lib_PY/AI_Core/lib_bejson_AI_Core_validator.py",
+      "2026-11-17",
+      "2.1.0: family validator + freeze manifest; allow pragma (reason mandatory); checks every .py (non-lib_bejson files were skipped before)."
+    ],
+    [
+      "AI_Core",
+      "PY",
+      "Lib_PY/AI_Core/lib_bejson_AI_Core_plugin_*.py",
+      "2026-11-17",
+      "New plugin schema/base/registry: pre/post/render stages, plugins_enabled gate, SHA-pinned manifests, trusted-directory rule; errors 236-244."
+    ],
+    [
+      "AI_Core",
+      "PY",
+      "Lib_PY/AI_Core/lib_bejson_AI_Core_profiles.py",
+      "2026-11-20",
+      "2.0.2: 105 profiles; converter works on a deep copy (2.0.1); Mode forbidden, new defaults, affective-features switch (bumped now)."
+    ],
+    [
+      "AI_Extensions",
+      "PY",
+      "Lib_PY/AI_Extensions/lib_bejson_AI_Extensions_profile_*.py",
+      "2026-11-17",
+      "profile_runtime 1.0.2, profile_compiler 1.0.1 (affective-disabled handling, bumped 2026-11-20), profile_abstraction 1.0.0; 21 tests."
+    ],
+    [
+      "AI_Core",
+      "PY",
+      "Lib_PY/AI_Core docs",
+      "2026-11-20",
+      "README (verified quickstart), ARCHITECTURE, ARCHITECTURE_MAP, NEXT_STEP_PLAN, AGENTS refreshed for bridge, plugin stages, profiles, governance, range 200-249."
+    ],
+    [
+      "Browser",
+      "PY",
+      "Lib_PY/Browser",
+      "2026-11-21",
+      "1.0.0: New family for Chromium and Playwright automation, browser schemas, session management, and DOM interaction (errors 600-606)."
+    ],
+    [
+      "Canvas_Flow",
+      "JS",
+      "Lib_JS/Canvas_Flow",
+      "2026-11-21",
+      "1.0.0: New extension family for Canvas visual flowcharts with Start/End node invariants, midpoint connector anchor dots, and traffic routing."
+    ],
+    [
+      "Canvas",
+      "JS",
+      "Lib_JS/Canvas/canvas_cli.js",
+      "2026-11-21",
+      "1.0.0: Canvas CLI tool, stage restoration fix in lib_bejson_canvas_core, and Canvas AGENTS.md immutability headers."
+    ],
+    [
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-11-22",
+      "5.9.16 / PKG128: Phase 1 Remediation (Nov 21 Audit): H1 core bridge v3.0.0 & AIPreprocessor bubble; H2 Automation 105a contract & barrier validator; root .nomedia."
+    ],
+    [
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-11-22",
+      "5.9.17 / PKG129: Phase 2 Remediation (Nov 21 Audit): H3 error-range governance reconciled; H4 errors.bejson rebuilt (492 rows, ERR_AI_* names), families.bejson expanded (26 rows), metadata synced."
+    ],
+    [
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-11-22",
+      "5.9.18 / PKG130: Phase 3 Remediation (Nov 21 Audit): M1 tracking backfill; M2 Gaming_Editors template skip-guards; M3 benchmark log writer 105 schema fix; M4 workflow_state orphan test skip-guard."
+    ],
+    [
+      "Canvas",
+      "JS",
+      "Lib_JS/Canvas/lib_bejson_Canvas_errors.js",
+      "2026-11-22",
+      "1.2.0: Add unified Canvas error registry (630-639 in range 630-649) in both Lib_JS/Canvas and Lib_PY/Canvas; re-export from index.js and __init__.py."
+    ],
+    [
+      "Canvas_Flow",
+      "JS",
+      "Lib_JS/Canvas_Flow",
+      "2026-11-22",
+      "1.2.0: Synchronize Canvas_Flow family from BEJSON_Flow (core reactive store, undo/redo, stage bridge methods, lib_bejson_Canvas_Flow_schemas.js with O(1) field map cache, lib_bejson_Canvas_Flow_templates.js, and lib_bejson_Canvas_Flow_errors.js range 650-669)."
+    ],
+    [
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-11-22",
+      "5.9.19 / PKG131: Synchronize Lib_JS/Canvas and Lib_JS/Canvas_Flow families, claim open error ranges 630-649 (Canvas PY+JS) and 650-669 (Canvas_Flow JS), and update BEJSON/ MFDB ledger (errors 523, metadata 16, library_changes 178)."
     ]
   ]
 }

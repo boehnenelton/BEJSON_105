@@ -417,19 +417,18 @@ def log_benchmark_run(result: dict) -> None:
             table = None
 
     fields = [
-        {"name": "record_uuid", "type": "string"},
-        {"name": "timestamp_utc", "type": "string"},
-        {"name": "scale_records", "type": "integer"},
-        {"name": "iterations", "type": "integer"},
-        {"name": "json_bytes", "type": "integer"},
-        {"name": "bejson_105_bytes", "type": "integer"},
-        {"name": "byte_savings_pct", "type": "float"},
-        {"name": "json_tokens", "type": "integer"},
-        {"name": "bejson_105_tokens", "type": "integer"},
-        {"name": "token_savings_pct", "type": "float"},
-        {"name": "json_ms_per_op", "type": "float"},
-        {"name": "bejson_ms_per_op", "type": "float"},
-        {"name": "throughput_mb_sec", "type": "float"}
+        {"field_uuid": "f105b001-0000-4000-8000-000000000001", "name": "timestamp_utc", "type": "string"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000002", "name": "scale_records", "type": "integer"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000003", "name": "iterations", "type": "integer"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000004", "name": "json_bytes", "type": "integer"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000005", "name": "bejson_105_bytes", "type": "integer"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000006", "name": "byte_savings_pct", "type": "number"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000007", "name": "json_tokens", "type": "integer"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000008", "name": "bejson_105_tokens", "type": "integer"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000009", "name": "token_savings_pct", "type": "number"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000010", "name": "json_ms_per_op", "type": "number"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000011", "name": "bejson_ms_per_op", "type": "number"},
+        {"field_uuid": "f105b001-0000-4000-8000-000000000012", "name": "throughput_mb_sec", "type": "number"}
     ]
 
     if not table or not isinstance(table, dict) or table.get("Format") != "BEJSON":
@@ -525,7 +524,8 @@ def show_historical_stats() -> None:
         print(DIVIDER_49)
         return
 
-    fmap = {f["name"]: idx for idx, f in enumerate(doc["Fields"])}
+    has_rec_uuid = any(f.get("name") == "record_uuid" for f in doc["Fields"])
+    fmap = {f["name"]: idx if has_rec_uuid else idx + 1 for idx, f in enumerate(doc["Fields"])}
     total_runs = len(values)
     avg_byte_savings = sum(row[fmap["byte_savings_pct"]] for row in values) / total_runs
     avg_token_savings = sum(row[fmap["token_savings_pct"]] for row in values) / total_runs

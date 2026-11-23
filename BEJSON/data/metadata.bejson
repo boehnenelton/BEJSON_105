@@ -38,7 +38,7 @@
       "ECOSYSTEM",
       "ALL",
       "CURRENT_VERSION",
-      "5.9.11",
+      "5.9.19",
       "Overall libraries_105 ecosystem version matching bejson_project.json."
     ],
     [
@@ -104,6 +104,62 @@
       "BEJSON_ACRONYM_DEFINITION",
       "BOEHNEN ELTON JSON",
       "BEJSON stands for BOEHNEN ELTON JSON. This is the sole authoritative definition; no other expansion of the acronym is valid. Confirmed by Elton Boehnen, 2026-07-21. Also stated verbatim in the header of all four Core language files (PY/JS/TS/SH)."
+    ],
+    [
+      "RULE",
+      "Taxonomies",
+      "PY",
+      "TAXONOMIES_DEPRECATED",
+      "true",
+      "Taxonomies family is deprecated; replaced by Standardized_Entities universal 14-field Format 105 schema."
+    ],
+    [
+      "RULE",
+      "Tax_Scaffolds",
+      "PY",
+      "TAX_SCAFFOLDS_DEPRECATED",
+      "true",
+      "Tax_Scaffolds family is deprecated; replaced by Standardized_Entities universal 14-field Format 105 schema."
+    ],
+    [
+      "VERSION",
+      "AI_Core",
+      "PY",
+      "CURRENT_VERSION",
+      "2.1.1",
+      "Live anchor version from Lib_PY/AI_Core/__init__.py (bridge 3.0.0, context_bubble 3.0.0, profiles 2.0.2)."
+    ],
+    [
+      "VERSION",
+      "AI_Extensions",
+      "PY",
+      "CURRENT_VERSION",
+      "1.0.0",
+      "AI_Extensions family version (profile_runtime 1.0.2, profile_compiler 1.0.1, profile_abstraction 1.0.0)."
+    ],
+    [
+      "VERSION",
+      "Canvas",
+      "PY",
+      "CURRENT_VERSION",
+      "1.1.0",
+      "Live anchor version from Lib_PY/Canvas/__init__.py (errors 630-639)."
+    ],
+    [
+      "VERSION",
+      "Canvas",
+      "JS",
+      "CURRENT_VERSION",
+      "1.2.0",
+      "Live anchor version from Lib_JS/Canvas/index.js (core 1.0.0, CLI 1.0.0, errors 630-639)."
+    ],
+    [
+      "VERSION",
+      "Canvas_Flow",
+      "JS",
+      "CURRENT_VERSION",
+      "1.2.0",
+      "Live anchor version from Lib_JS/Canvas_Flow/lib_bejson_Canvas_Flow_core.js (schemas, templates, validator, errors 650-660)."
     ]
   ]
 }

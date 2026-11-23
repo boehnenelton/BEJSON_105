@@ -88,16 +88,16 @@
     [
       "Canvas",
       "PY",
-      "false",
+      "true",
       "Lib_PY/Canvas",
-      "Format 105a SVG canvas studio configuration and frame sequence schemas."
+      "Format 105a SVG canvas studio configuration and frame sequence schemas. Error registry 630-649 in lib_bejson_Canvas_errors.py."
     ],
     [
       "Canvas",
       "JS",
-      "false",
+      "true",
       "Lib_JS/Canvas",
-      "Format 105a SVG canvas studio configuration and frame sequence schemas (JS parity)."
+      "Universal Canvas Core (reactive store, MTV collision engine, 8-lane/Ry=32 spatial math, MFDB-132 packaging, CLI) and Format 105a SVG canvas studio schemas. Error registry 630-649 in lib_bejson_Canvas_errors.js."
     ],
     [
       "Graphics",
@@ -133,6 +133,90 @@
       "false",
       "Lib_PY/AI_Extensions",
       "AI Extension plugins, extension manifests, manifest tool, and profiles runtime, compiler, and abstraction."
+    ],
+    [
+      "Standardized_Entities",
+      "PY",
+      "false",
+      "Lib_PY/Standardized_Entities",
+      "Core + Validator for the universal 14-field Format 105 entity schema; replaces Taxonomies and Tax_Scaffolds."
+    ],
+    [
+      "Automation",
+      "PY",
+      "true",
+      "Lib_PY/Automation",
+      "3-Zone Automation FSM pipeline engine, barrier validator, and chunked framework registry. Exit-code registry in lib_bejson_Automation_automation_errors.py."
+    ],
+    [
+      "BEHTML",
+      "PY",
+      "true",
+      "Lib_PY/BEHTML",
+      "8-lane deterministic spatial layout compiler, validator, and bootstrap. Error block 300-329 in lib_bejson_BEHTML_bejson_errors.py."
+    ],
+    [
+      "Browser",
+      "PY",
+      "true",
+      "Lib_PY/Browser",
+      "Playwright/Termux browser playbook execution engine and schema validator. Error block 600-629 in lib_bejson_Browser_browser_errors.py."
+    ],
+    [
+      "EBook",
+      "PY",
+      "true",
+      "Lib_PY/EBook",
+      "Multi-chapter HTML technical e-book compiler and validator. Error block 480-489 in lib_bejson_EBook_bejson_errors.py."
+    ],
+    [
+      "Gaming_Editors",
+      "PY",
+      "true",
+      "Lib_PY/Gaming_Editors",
+      "Format 105a Sprite Studio, Tilemap Palette, HUD Stage, and Animation Studio validators and core. Error block 520-539 in lib_bejson_Gaming_Editors_errors.py."
+    ],
+    [
+      "Gaming_Editors",
+      "JS",
+      "true",
+      "Lib_JS/Gaming_Editors",
+      "Format 105a Gaming_Editors JavaScript mirror. Error block 520-539 in lib_bejson_Gaming_Editors_errors.js."
+    ],
+    [
+      "Index",
+      "PY",
+      "false",
+      "Lib_PY/Index",
+      "BEJSON file indexing and fast search registry."
+    ],
+    [
+      "Job",
+      "PY",
+      "true",
+      "Lib_PY/Job",
+      "JobMaker Format 104a/105 workflow job validator and lifecycle manager. Error block 390-419 in lib_bejson_Job_bejson_errors.py."
+    ],
+    [
+      "Metrics",
+      "PY",
+      "true",
+      "Lib_PY/Metrics",
+      "Format 105a benchmark telemetry collector, validator, and stacked-bar SVG/Canvas renderer. Error block 580-599 in lib_bejson_Metrics_metrics_errors.py."
+    ],
+    [
+      "Canvas_Flow",
+      "JS",
+      "true",
+      "Lib_JS/Canvas_Flow",
+      "Flowchart extension family built on Lib_JS/Canvas with Start/End invariants, midpoint anchor connectors, variable counters, 104a schemas, and templates. Error registry 650-669 in lib_bejson_Canvas_Flow_errors.js."
+    ],
+    [
+      "Modern_Agent",
+      "PY",
+      "true",
+      "Lib_PY/Modern_Agent",
+      "Modern Agent Design Core (Agent Core) runtime, provider interfaces, and event loop. Error block 540-579 in lib_bejson_modern_agent_errors.py."
     ]
   ]
 }

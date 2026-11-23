@@ -11,12 +11,6 @@
   ],
   "Fields": [
     {
-      "name": "record_uuid",
-      "type": "string",
-      "field_uuid": "f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
-      "description": "Column 0: Immutable UUIDv4 identifier for the framework artifact file"
-    },
-    {
       "name": "relative_file_path",
       "type": "string",
       "field_uuid": "9b2c3d4e-2001-4000-8000-000000000001",

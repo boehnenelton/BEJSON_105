@@ -1,0 +1,159 @@
+**Intent:** Full-spectrum audit of the uploaded container. Phases: locate file → container integrity (JSON/104a header/positional/checksums/path safety) → tree reconstruction → hygiene → header/provenance policy → error-code registry → cross-language parity → embedded MFDB validation → executable verification → docs-vs-code drift. Findings ranked with evidence.
+
+First action: locate the upload in the sandbox and confirm it parses as a Chunked-104a document.
+File located: `/home/workspace/Chunked_libraries_105.104a.bejson.txt` — **5,242,711 bytes**. Note: the audit artifacts embedded in this container reference a prior 3,338,697-byte upload, so this is a larger/newer build. Also, 5,242,711 is 169 bytes shy of exactly 5 MiB — I'll check for upload truncation first.
+
+**Intent:** full-spectrum audit in phases — A) container integrity (parse, 104a header contract, positional integrity, chunk mechanics, checksums, path safety) → B) tree reconstruction → C) hygiene → D) header/provenance policy → E) error-code registry → F) cross-language parity → G) embedded MFDB validation → H) executable verification (run the suites) → I) docs-vs-code drift. Findings ranked with evidence at the end.
+# Full-Spectrum Audit — `Chunked_libraries_105.104a.bejson.txt` (PKG126, 2026-11-21)
+
+**Verdict: CORE IS SHIP-QUALITY. THE PERIMETER IS NOT.** The four-language Core engine is verified green (286 Core tests incl. adversarial + stress, 77/77/77/77 error-surface parity, all five prior adversarial remediations intact). The failures live in the families shipped *around* Core: one dead-on-arrival AI module, one family whose 105a handling contradicts Core's positional contract, an error-range governance table that is now wrong in both directions, and a tracking layer that breaks precisely at the newest commit (Browser, dated today, has zero audit trail anywhere).
+
+**Method:** container parse → 408 SHA-1 verifications → tree reconstruction → static scans (headers, hygiene, secrets, error registries, path guards) → real execution of every runnable Python suite (779 tests) → all 20 shipped `.bejson` docs validated with the PY reference validators → ledger-vs-live-tree reconciliation → prior-audit (`remediate.md`) item-by-item re-verification.
+
+**Environment limits (stated, not hidden):** Python 3.10.9 + flask present; **no node, tsc, jq, or chromium**. JS/TS/SH suites were **not executed** — static parity only. `bash -n` ran on all 29 SH files. Browser/playwright and the Metrics UI suite are environment-blocked.
+
+---
+
+## 1. Container layer (Chunked-104a) — PASS with 3 stale hashes
+
+| Check | Result |
+|---|---|
+| JSON parse / 12 header keys / `Records_Type:["Chunked"]` | OK |
+| Positional integrity | 408/408 rows × 8 fields, zero drift |
+| Type adherence | 0 violations |
+| `File_Hash` (SHA-1) | **405/408 match — 3 FAIL** |
+| Paths | 0 absolute, 0 `..`, 0 backslash, 0 duplicates, 0 name/path or ext mismatches |
+| Schema | Fields match `CHUNKED_104_FIELDS` in `bejson_chunking.py` exactly; `Schema_Version 1.0.1` consistent |
+| Runtime keys | No persisted `_bejson_field_map` (string hits in two ledgers are prose in change-details, verified) |
+
+Hash failures — content edited after hashing, all root working docs:
+
+| Row | Path | Stored | Actual |
+|---|---|---|---|
+| 1 | `ABOUT.txt` | `26bb27da…` | `a323c141…` |
+| 8 | `new family pitch.md` | `71c93118…` | `10342ab5…` |
+| 9 | `remediate.md` | `6cf10d40…` | `b6e4d3d3…` |
+
+`remediate.md`'s stored hash is the *previous container's* hash — rows were hand-edited without rehashing. Parseable, but provenance is broken for those three.
+
+---
+
+## 2. Execution layer — 779 tests run, 773 pass, 6 red
+
+| Suite | Tests | Result |
+|---|---|---|
+| Core (parity 30, adversarial 29, field-map 9, format105 91, mfdb 9, RI 36, spec-levels 30, nesting 7, phase8 8, schema-api 14, stress 23) | **286** | ✅ all |
+| Standards (112 + state 3) | 115 | ✅ |
+| Taxonomies (22 + 17) | 39 | ✅ |
+| Tax_Scaffolds (25 + 28) | 53 | ✅ |
+| Job | 29 | ✅ |
+| BEHTML | 21 | ✅ |
+| AI_Extensions | 21 | ✅ |
+| CMS (mtv 8 + admin-security 11) | 19 | ✅ |
+| Graphics | 13 | ✅ |
+| Standardized_Entities | 7 | ✅ |
+| Doc_Chunker flask-hardening | 6 | ✅ |
+| Metrics family | 4 | ✅ |
+| Canvas | 3 | ✅ |
+| Automation | 3 | ✅ (thin — see M8) |
+| dev: benchmark tool 9, nesting copies 25, standardized 6 | 40 | ✅ |
+| **AI_Core** (8 suites) | 108 | ❌ **1 import error** (H1) |
+| **Gaming_Editors** | 7 | ❌ **1 failure** (M2) |
+| **Browser** | 4 | ❌ 1 fail + 2 errors — all playwright-absence (M7) |
+| **dev/workflow_state** | 1 | ❌ engine module missing (M4) |
+
+`bash -n`: **29/29 parse.** All 202 PY files AST-parse. Not executed: 11 JS suites, 10 TS suites, 9 SH suites, `run_stress.py` runner, metrics UI Playwright.
+
+**Shipped data:** 18/20 `.bejson` docs pass `validate_bejson` (+ strict 105 integrity where applicable). Ledger MFDB: `validate_mfdb_database(strict_fk=True)` valid, standalone FK audit `[]`, `dependencies.bejson` 65/65 edges resolve. The 2 failures are H2 and M3 below.
+
+---
+
+## 3. Findings
+
+### HIGH
+
+**H1 — AI_Core `context_bubble` 3.0.0 is dead on arrival: written against a bridge that isn't shipped.**
+`lib_bejson_AI_Core_context_bubble.py:39` imports 15 names from `lib_bejson_AI_Core_core_bridge.py` (2.0.0); the bridge exports none of `core_atomic_write_json`, `core_chunk_create`, `core_chunk_bump_package_version`, `core_chunk_hash_bytes`, `core_load_json`, `core_write_bytes_file`, `core_write_text`. `ImportError` at module load; `bubble_allotments.py` imports it and dies transitively. Blast radius is contained (the gateway/dispatcher never imports the bubble subsystem — its 23 prototype tests are green), but the freeze was declared at "107 AI_Core tests" — which is *exactly* the pass count with this one broken suite excluded (108 run, 107 pass). The freeze manifest certified a tree with a known-unloadable module. Either ship the bridge 3.x that bubble 3.0.0 was written against, or roll bubble back to the 2.x bridge API.
+
+**H2 — Automation's 105a handling contradicts Core's positional contract; its own barrier certifies a document Core rejects.**
+`automation_framework_registry.105a.bejson` declares `record_uuid` **in `Fields`** (forbidden — hard rule §6.2) and ships 6-cell rows (no reserved offset column). Core: `E_RECORD_LENGTH_MISMATCH` on all 8 rows, `validate_bejson` FAIL. Automation's `validate_framework_registry_barrier()` on the same doc: `(True, [])`. The two field maps disagree on **every column**: Automation `record_uuid→0`, Core `record_uuid→1`. This is the exact desync class of adversarial finding #1 (105db row-offset), reintroduced in a new family — any Automation↔Core interop on this doc shifts every field by one. Embedded-file SHA-256s are all internally correct (8/8), so the registry is self-consistent and wrong against the spec. Related: the architecture report cites `lib_bejson_Automation_fsm_validator` — that module does not exist; the shipped name is `lib_bejson_Automation_automation_validator.py`.
+
+**H3 — Error-range governance is now wrong in both directions.**
+Live claims vs the shipped ownership table (directive §9 / AGENTS §6.9):
+
+| Family | Live claim | Governance says | Status |
+|---|---|---|---|
+| Gaming_Editors (PY+JS) | **520–539** ("Checked against libraries_104 + libraries_105") | **520–579 RESERVED — Agent Core** | Squats the reserved block; the check consulted the library trees but ignored the reservation in this repo's own directive |
+| EBook | **480–509** (comment; 480–489 assigned) | 480–499 = **Lists**, 500–519 = **Graphics** (500–512 assigned) | Declared range overlaps **two** owners, incl. Graphics' live codes 500–509 |
+| Job | 390–419 (27 assigned; header cites directive's "free" list) | still listed **free** | Legitimate claim, registry never updated |
+| Metrics | **580–599** (580–584 assigned) | unlisted | Legitimate, unregistered |
+| Browser | **600–629** (601–606 assigned; dated 2026-11-21) | unlisted | Legitimate, unregistered everywhere |
+
+Zero *numeric* collisions exist across all 14 live registries today (verified) — but the table that prevents collisions no longer describes reality, and two families' declared ranges overlap owned/reserved space. The directive is also internally inconsistent: AI 236–244/246–248 appear as *allocated* in the owner row and *free* in the free row.
+
+**H4 — The ledger registers 7 of ~15 error registries, and the one AI registry it does cover has fabricated names.**
+`errors.bejson` (382 rows): Core×4 (308) + Standards 12 + Graphics 13 + AI_Core 49. Entirely unregistered: **Job 27, BEHTML 21, Gaming_Editors 11+11, EBook 10, Metrics 5, Browser 7**. The AI_Core rows register `E_AI_*` names; the source defines `ERR_AI_*` — 49/49 numbers match, **0/49 names match**. Per your own trust order (source first), the ledger is lying about every AI constant name. `families.bejson` is missing 9 family/language pairs: Automation, BEHTML, Browser, EBook, Gaming_Editors (PY+JS), Index, Job, Metrics. (Core/TS `HAS_ERRORS_FILE='true'` with no errors.ts is defensible — the NOTES explain codes live in `bejson_types.ts`; the old Graphics contradiction **is fixed**.)
+
+### MED
+
+**M1 — The tracking chain breaks at the newest edge, again.** Browser (6 files, dated 2026-11-21) appears in **zero** tracking artifacts: no `dev/change-log.md` entry (0 mentions), no `library_changes.bejson` row (latest 2026-11-20), no families/errors registration. `bejson_project.json` header says **5.9.14/PKG126** but its own `change_log` Values stop at **5.9.13** — the current version has no row in its own tracker. `dev/change-log.md` has the PKG126 heading but is missing 5.9.12. The PKG126 entry itself is good — the process just stopped one commit later. This is the prior M1 pattern recurring on schedule.
+
+**M2 — Gaming_Editors ships a template catalog with zero templates; its own suite is red out of the box.** `test_template_catalog_resolution` fails: `game_sprite_sheet_studio_512` unresolvable. The catalog registers 4 HTML stages; **no Gaming HTML exists anywhere in the container**. Graphics is the same shape: `canvas_templates_registry.105a` registers 20 template IDs, **1** HTML ships (`template_post_feed_card_840x420.html`) — and it isn't one of the 20. Resolution points at an external canonical templates dir; if that's the design, the tests must skip when the asset root is absent, and the packaging doc must say the asset layer is external. As shipped, the family fails its own gate.
+
+**M3 — The benchmark tool writes invalid 105.** `dev/metrics/suites/benchmark_json_vs_bejson/logs/benchmark_runs.105.bejson` fails Core three ways: `record_uuid` declared in `Fields`, fields missing `field_uuid`, and type `"float"` (canonical set is `number`). A shipped log produced by a shipped tool, violating the format the tool benchmarks. The standardized `data/` ledgers are all clean — this one escaped because it lives under `suites/logs/`.
+
+**M4 — Orphaned suite:** `dev/metrics/suites/workflow_state/test_workflow_state_engine.py` imports `workflow_state_engine` from `suites/lib/` — **the engine module is not in the container**. The suite cannot even load. (The `test_results.105a` ledger is honest: 10/10 across the 3 suites it actually ran, counts match live runs exactly.)
+
+**M5 — Container provenance:** 3 stale SHA-1s (§1). Mechanical fix: rehash those rows.
+
+**M6 — Header policy is least observed in the newest code.** Of 294 source files: 29 no name, 18 no description, 19 no version, 55 no date, 50 no author, 32 no RELATIONAL_ID. Concentrations: **Metrics 9/9 files no Author + no RID; Standardized_Entities 4/4 no Author; Index 5 no Author; CMS core modules no Author; Standards/Taxonomies/Tax_Scaffolds cores no Date.** 17 RIDs are not UUID4: EBook's fabricated v1-style ladder (`480a000N-e000-11ef-9000-…00N`), Gaming's hand-built hex sequences, Graphics `diagram_loader` (`…-c2d3-…`, invalid variant — fails your own `UUID4_RE`). 7 duplicate-RID pairs: Gaming PY↔JS share 4 (if cross-language pairing is intended, document it — policy says fresh RID per file), and 3 Core tests were copied into `dev/metrics/suites/nesting_and_mfdb/` without new RIDs. Six showcase files still carry `Module Purpose: Version: 2.0.3` (prior L1, now spread to `__init__`, architect/engine/brand/core/pulse demos).
+
+**M7 — Browser has no dependency skip-guards.** Without playwright, its suite produces 1 failure + 2 errors instead of skips (the library itself behaves correctly — clean `[Error 605]` with a precise message). Add `skipUnless` guards. Also: "Zero third-party runtime dependencies" is true for the library families but false for the app layer (flask: CMS admin + Doc_Chunker; playwright: Browser, metrics UI). State the boundary in AGENTS.
+
+**M8 — Automation dispatch is arbitrary code execution by design, and the sandbox is decorative.** `automation_core.py:340` `exec(payload, restricted_globals, …)` and `:367` `eval(expr, {"__builtins__": {}}, …)`; `shell_command` mode runs arbitrary commands. The restricted-builtins whitelist is escapable via any live object's `__class__.__mro__` chain — it is not a security boundary, and `ctx` is a live object. That's acceptable **only** under a "manifests are trusted code" threat model — which should be written down in `security-notes.md`, not implied. Also `_evaluate_predicate` swallows every exception into `False` (fail-closed but silent), and the generated `processing.py` template hard-codes `sys.path.insert(0, "/storage/emulated/0/Admin/Libraries/libraries_105/…")` — the emitted pipeline is device-bound. 3 tests for an FSM engine with three dispatch modes is thin coverage.
+
+### LOW
+
+- **L1 —** `.pytest_cache/README.md` shipped; the file itself says "Do not commit this to version control."
+- **L2 —** Root working artifacts: `ABOUT.txt` is not an ABOUT doc — it's a session-instruction note ("REQUIREMENTS AND CONSTRAINTS…") misnamed; `new family pitch.md` is the realized Standardized_Entities pitch; `remediate.md` is the prior audit. Move to `dev/` or drop.
+- **L3 —** Hardcoded device paths in library code: `Index_core.py:180` falls back to **`libraries_104`** (previous-generation tree, absolute Termux path); Automation's generated code (M8); `BEHTML_bootstrap.py:25` default definitions path (comment claims policy-2.4 sanction — fine if that policy exists); AI_Core `templates/` device defaults (scaffolds, acceptable); `dev/metrics` artifacts carry `/storage/emulated/0/...` screenshot paths (dev-only, cosmetic). `bejson_env.py`/`path_guard.py` Android mappings are env-overridable design, not violations.
+- **L4 —** Doc drift: crash-course V3's "verified" line claims `mfdb_core 3.1.0` (shipped: **3.0.4**), `mfdb_validator 2.4.0` (shipped: **2.4.1**), "24 spec-level tests" (actual: **30**), and still cites `fk_target_field_uuid` ×2 (README: 0 — prior L3 unchanged). README's known-wrong examples all still present (AGENTS §2 documents them; institutionalized workaround, not a fix), banner `images/banners/banner_420.png` still dead (no `images/`), no version badge. AGENTS §8's "50 of 50 entry points" is a 2026-11-12 claim, stale against this tree. Taxonomies/Tax_Scaffolds are `DEPRECATED=true` in metadata (2026-11-20) but AGENTS §8.2/8.3 and directive §8 still recommend them without a deprecation note.
+- **L5 —** **No LICENSE file** despite every header declaring PolyForm-Noncommercial-1.0.0 — for a public repo, headers alone are weak grant language. **No `.gitignore`** despite the 5.9.8 changelog claiming it was hardened.
+- **L6 —** `metadata.bejson` AI_Core anchor 2.1.0 vs live `__init__` **2.1.1**. All other anchors check out (PY 3.0.3, JS 2.0.7 via `bejson_bejson.js`, TS 2.4.0 via root `index.ts`, SH 2.2.5 via `be_core.sh`).
+
+---
+
+## 4. Prior audit (`remediate.md`) — re-verification
+
+| Item | Status now |
+|---|---|
+| H1 ledger stale/factually wrong | **Partially fixed, still open in new form** — metadata duplicates gone, Graphics flag fixed, changes current to 11-20; but coverage 7/~15 registries, 9 family pairs missing, AI names fabricated (H4) |
+| M1 tracker break | **Fixed for PKG126, recurred at Browser** (M1) |
+| M2 JS duplicate-registration 56 vs 57 | **FIXED** — JS defines and imports 57; numeric parity **77/77/77/77** exact across PY/JS/TS/SH; TS emits 84 via `FIELD_NAME_ALREADY_EXISTS` (documented rename) |
+| M3 TS `_coerceValue` null→NaN | **FIXED** — `null/undefined → null` before numeric coercion |
+| M4 deck off-palette | **FIXED** — deck uses 7 hexes, all inside the 10-color `AUTHORIZED_PALETTE_HEX`; `validate_graphics_barrier` → `(True, [])`. On-brand White/Black/#DE2626 |
+| M5 server silent fallback | **FIXED (warn path)** — logs an explicit WARNING before degrading; no longer silent |
+| L1 headers | **Partial** — showcase purpose-string persists (×6); RID gaps migrated to the new families (M6) |
+| L2 dead doc refs | **Mostly fixed** — README no longer cites the phantom CLIs; banner still dead |
+| L3 stale claims | Crash-course `fk_target_field_uuid` **still stale**; security-notes TS `file_path` claim **removed** (now tracks CORE-1 correctly) |
+| L4 PIDLock provenance | Not re-verified (functional: stress 23 green) |
+| L5 static_backend | **FIXED** — print inside `__main__`, no `ADMIN_ROOT`, no unguarded resolve |
+
+## 5. Verified clean (checked, not assumed)
+
+- Core error surface: **zero** number collisions, zero name→number conflicts across all 14 registries; PY=JS=SH=TS numeric sets identical.
+- Security F1–F5 intact: PY proven by adversarial (29) + stress (23); JS `_bejson_mfdb_escapes_root` (validator layer) + HMAC 12-slot key cache; TS `_escapesRoot` (incl. `Parent_Hierarchy` depth-aware) + HMAC cache; SH realpath-based resolution.
+- No real secrets — all 27 key-pattern hits are mock/dummy/redaction-test fixtures. No `exec`/`eval` outside Automation's documented dispatch. Zero genuine TODO/FIXME debt (3 markers are test-fixture strings). No `__pycache__`/locks/junk beyond L1. No persisted runtime keys.
+- Ledger MFDB structurally perfect: strict-FK valid, standalone audit `[]`, bidirectional paths, 65/65 dependency edges.
+- `test_results.105a` ledger honest: 10 rows match live re-run counts and statuses exactly.
+- `docs/index.html`: no external runtime dependencies (credit links only); jszip vendored.
+
+## 6. Fix order
+
+1. **H1** — ship the matching bridge or roll bubble back; un-freeze/refreeze AI_Core with the *whole* suite green. **H2** — rebuild the Automation registry as real 105a (implicit `record_uuid`, `field_uuid`s), make its barrier delegate to Core validation, fix the field map.
+2. **H3/H4** — one governance pass: rewrite directive §9 + AGENTS §6.9 from the live registries (adjudicate Gaming vs Agent Core 520s and EBook 480–509 explicitly), regenerate `errors.bejson` from source (real `ERR_AI_*` names), register the 9 missing family pairs. Add a ledger-vs-disk audit to the suite so this stops recurring.
+3. **M1** — write the Browser/PKG127 trail (change-log, library_changes, project tracker row) and backfill 5.9.12/5.9.14 rows.
+4. **M2/M3/M4** — ship or skip-guard the template assets; fix the benchmark log writer to emit valid 105; ship or remove the workflow_state engine.
+5. **M5–M8, L1–L6** — rehash 3 rows; header sweep on the new families (Author/RID/Date, real UUID4s); Browser skip-guards; write the Automation trust model down; LICENSE + .gitignore; move root working docs to `dev/`.
+
+**Bottom line:** the engine still earns its Integrity Era name — 773 executed tests say so. But two of the newest families break Core's own contracts, the range table that prevents collisions no longer matches the code, and the audit trail goes dark exactly where the tree is newest. Fix H1/H2 before this package ships anywhere; the governance pass is mechanical and should ride the same commit.

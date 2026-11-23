@@ -23,7 +23,11 @@ import tempfile
 import timeit
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_CORE_DIR = os.path.normpath(os.path.join(_HERE, "../../../../Lib_PY/Core"))
+if _CORE_DIR not in sys.path:
+    sys.path.insert(0, _CORE_DIR)
+sys.path.insert(0, os.path.join(_HERE, ".."))
 logging.disable(logging.CRITICAL)
 
 import lib_bejson_Core_bejson_core as core

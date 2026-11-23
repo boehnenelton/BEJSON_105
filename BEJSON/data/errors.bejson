@@ -2186,179 +2186,1509 @@
       "Core Nesting"
     ],
     [
+      0,
+      "ERR_AI_SUCCESS",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      200,
+      "ERR_AI_BASE",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      201,
+      "ERR_AI_INVALID_PAYLOAD",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      202,
+      "ERR_AI_SCHEMA_MISMATCH",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      203,
+      "ERR_AI_UNKNOWN_PROVIDER",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      204,
+      "ERR_AI_PROVIDER_NOT_REGISTERED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      205,
+      "ERR_AI_DISPATCH_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      206,
+      "ERR_AI_INTENT_UNRESOLVED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      207,
+      "ERR_AI_CORE_DEP_UNAVAILABLE",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      208,
+      "ERR_AI_FAMILY_VALIDATION_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      209,
+      "ERR_AI_DOCUMENT_INVALID",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      210,
+      "ERR_AI_TRANSLATION_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      211,
+      "ERR_AI_PREPROCESS_REJECTED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      212,
+      "ERR_AI_TOKEN_LIMIT_EXCEEDED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      213,
+      "ERR_AI_XML_PARSE_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      214,
+      "ERR_AI_POSTPROCESS_REJECTED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      215,
+      "ERR_AI_OUTPUT_VALIDATION_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      216,
+      "ERR_AI_SANITIZER_BLOCKED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      217,
+      "ERR_AI_TOOLING_DISABLED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      218,
+      "ERR_AI_TOOLING_SYSTEM_NOT_FOUND",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      219,
+      "ERR_AI_TOOL_EXECUTION_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      220,
+      "ERR_AI_VAULT_NOT_FOUND",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      221,
+      "ERR_AI_VAULT_PARSE_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      222,
+      "ERR_AI_KEY_MISSING",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      223,
+      "ERR_AI_KEY_EXHAUSTED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      224,
+      "ERR_AI_KEY_INJECTION_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      225,
+      "ERR_AI_DOCUMENT_WRITE_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      226,
+      "ERR_AI_FREEZE_MANIFEST_MISMATCH",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      227,
+      "ERR_AI_HTTP_TIMEOUT",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      228,
+      "ERR_AI_HTTP_AUTH_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      229,
+      "ERR_AI_HTTP_RATE_LIMITED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      230,
+      "ERR_AI_HTTP_BAD_RESPONSE",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      231,
+      "ERR_AI_HTTP_NETWORK_ERROR",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      232,
+      "ERR_AI_PROVIDER_ERROR",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      233,
+      "ERR_AI_INTERACTION_STATE_INVALID",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      234,
+      "ERR_AI_RENDERER_NOT_FOUND",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      235,
+      "ERR_AI_RENDERER_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      236,
+      "ERR_AI_PLUGIN_BASE",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      237,
+      "ERR_AI_PLUGIN_MANIFEST_INVALID",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      238,
+      "ERR_AI_PLUGIN_DUPLICATE",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      239,
+      "ERR_AI_PLUGIN_NOT_FOUND",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      240,
+      "ERR_AI_PLUGIN_STAGE_INVALID",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      241,
+      "ERR_AI_PLUGIN_LOAD_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      242,
+      "ERR_AI_PLUGIN_UNTRUSTED_DIRECTORY",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      243,
+      "ERR_AI_PLUGIN_CORE_VERSION_INCOMPATIBLE",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      244,
+      "ERR_AI_PLUGIN_EXECUTION_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      246,
+      "ERR_AI_PROFILE_INVALID",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      247,
+      "ERR_AI_PROFILE_NOT_FOUND",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
+      248,
+      "ERR_AI_PROFILE_MIGRATION_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (200-249)"
+    ],
+    [
       250,
       "E_STANDARDS_LOG_INVALID_LEVEL",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       251,
       "E_STANDARDS_LOG_SCHEMA_MISMATCH",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       252,
       "E_STANDARDS_LOG_WRITE_FAILED",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       253,
       "E_STANDARDS_LOG_BUFFER_CORRUPT",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       254,
       "E_STANDARDS_LOG_LOCK_TIMEOUT",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       255,
       "E_STANDARDS_LOG_INVALID_CONFIG",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       256,
       "E_STANDARDS_LOG_SECURE_PATH_MISSING",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       257,
       "E_STANDARDS_LOG_SECURE_VIOLATION",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       258,
       "E_STANDARDS_EXPORT_FORMAT_INVALID",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       259,
       "E_STANDARDS_EXPORT_FAILED",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       260,
       "E_STANDARDS_ARCHIVE_FAILED",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
     ],
     [
       261,
       "E_STANDARDS_EXPORT_SECURE_DESTINATION",
       "Standards",
       "PY",
-      "Standards Logging (250-269)"
+      "Standards (250-269)"
+    ],
+    [
+      300,
+      "E_BEHTML_NOT_BEJSON",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      301,
+      "E_BEHTML_SCHEMA_MISMATCH",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      302,
+      "E_BEHTML_MISSING_ELEMENT_ID",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      303,
+      "E_BEHTML_DUPLICATE_ELEMENT_ID",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      304,
+      "E_BEHTML_INVALID_Y_INDEX",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      305,
+      "E_BEHTML_INVALID_X_ADDRESS",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      306,
+      "E_BEHTML_X_SPAN_OVERFLOW",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      307,
+      "E_BEHTML_INVALID_Y_SPAN",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      308,
+      "E_BEHTML_MATRIX_SHATTERED",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      309,
+      "E_BEHTML_INVALID_ELEMENT_TYPE",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      310,
+      "E_BEHTML_PARENT_NOT_FOUND",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      311,
+      "E_BEHTML_INVALID_BEM_MODIFIER",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      312,
+      "E_BEHTML_PALETTE_VIOLATION",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      313,
+      "E_BEHTML_ELEMENT_NOT_FOUND",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      314,
+      "E_BEHTML_INVALID_CONTENT_KIND",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      315,
+      "E_BEHTML_INVALID_URL",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      316,
+      "E_BEHTML_MISSING_FIELD_BINDING",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      317,
+      "E_BEHTML_OVERLAP_DETECTED",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      318,
+      "E_BEHTML_RENDER_FAILED",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      319,
+      "E_BEHTML_Z_INVALID_DEPTH",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      320,
+      "E_BEHTML_Z_LAYER_COLLISION",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      321,
+      "W_BEHTML_Z_NESTING_NOT_ABOVE",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      322,
+      "W_BEHTML_Z_SEMANTIC_MISMATCH",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      323,
+      "W_BEHTML_Z_SKIPPED_LAYER",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      324,
+      "W_BEHTML_Z_MISSING_SCRIM",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      325,
+      "W_BEHTML_Z_LAYER_CROWDED",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      326,
+      "W_BEHTML_Z_HALF_CONTENT_MISMATCH",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      327,
+      "W_BEHTML_Z_CHROME_SCROLLS",
+      "BEHTML",
+      "PY",
+      "BEHTML (300-329)"
+    ],
+    [
+      390,
+      "E_JOB_LOAD_FAILED",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      391,
+      "E_JOB_SCHEMA_MISMATCH",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      392,
+      "E_JOB_HEADER_INVALID",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      393,
+      "E_JOB_FORBIDDEN_COLUMN",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      394,
+      "E_JOB_SHELL_FORBIDDEN",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      395,
+      "E_JOB_ROW_SHAPE",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      396,
+      "E_JOB_TASK_VALUE_TYPE",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      397,
+      "E_JOB_TASK_ID_INVALID",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      398,
+      "E_JOB_TASK_ID_DUPLICATE",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      399,
+      "E_JOB_ORDER_INVALID",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      400,
+      "E_JOB_TEXT_EMPTY",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      401,
+      "E_JOB_CELL_SHAPE",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      402,
+      "E_JOB_PATH_INVALID",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      403,
+      "E_JOB_COMPLETION_MISMATCH",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      404,
+      "E_JOB_AUDIT_INCONSISTENT",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      405,
+      "E_JOB_BOOK_LINK",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      406,
+      "E_JOB_GATE_UNKNOWN",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      407,
+      "E_JOB_NO_EXECUTOR",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      408,
+      "E_JOB_EXECUTOR_FAILED",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      409,
+      "E_JOB_STAGE_WRITE_FAILED",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      410,
+      "E_JOB_WRITE_FAILED",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      411,
+      "E_JOB_LOCK_TIMEOUT",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      412,
+      "E_JOB_TASK_NOT_FOUND",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      413,
+      "E_JOB_VALIDATION_FAILED",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      414,
+      "E_JOB_TEMPLATE_INVALID",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      415,
+      "E_JOB_CORE_NOT_FOUND",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      416,
+      "E_JOB_PATH_ESCAPE",
+      "Job",
+      "PY",
+      "Job (390-419)"
+    ],
+    [
+      480,
+      "E_EBOOK_VALIDATION_FAILED",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
+    ],
+    [
+      481,
+      "E_EBOOK_MANIFEST_INVALID",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
+    ],
+    [
+      482,
+      "E_EBOOK_SUBPAGE_FAILED",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
+    ],
+    [
+      483,
+      "E_EBOOK_DOCUMENT_NOT_FOUND",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
+    ],
+    [
+      484,
+      "E_EBOOK_WRITE_FAILED",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
+    ],
+    [
+      485,
+      "E_EBOOK_DUPLICATE_SLUG",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
+    ],
+    [
+      486,
+      "E_EBOOK_EMPTY_CONTENT",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
+    ],
+    [
+      487,
+      "E_EBOOK_DIRECTORY_INVALID",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
+    ],
+    [
+      488,
+      "E_EBOOK_RENDER_FAILED",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
+    ],
+    [
+      489,
+      "E_EBOOK_ROUTING_FAILED",
+      "EBook",
+      "PY",
+      "EBook (480-489)"
     ],
     [
       500,
       "E_GRAPHICS_CORE_VALIDATION_FAILED",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       501,
       "E_GRAPHICS_INVALID_RECORDS_TYPE",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       502,
       "E_GRAPHICS_INVALID_DIMENSIONS",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       503,
       "E_GRAPHICS_INVALID_ASPECT_RATIO",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       504,
       "E_GRAPHICS_INVALID_FPS",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       505,
       "E_GRAPHICS_INVALID_DURATION",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       506,
       "E_GRAPHICS_INVALID_FRAME_SEQUENCE",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       507,
       "E_GRAPHICS_INVALID_TIMELINE_ROW",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       508,
       "E_GRAPHICS_INVALID_SVG_MARKUP",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       509,
       "E_GRAPHICS_PALETTE_VIOLATION",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       510,
       "E_GRAPHICS_STAGE_CONFIG_INVALID",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       511,
       "E_GRAPHICS_TEMPLATE_NOT_FOUND",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
     ],
     [
       512,
       "E_GRAPHICS_BARRIER_OF_ENTRY_FAILED",
       "Graphics",
       "PY",
-      "Graphics Domain"
+      "Graphics (500-519)"
+    ],
+    [
+      520,
+      "E_GAMING_EDITORS_CORE_VALIDATION_FAILED",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      521,
+      "E_GAMING_EDITORS_INVALID_RECORDS_TYPE",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      522,
+      "E_GAMING_EDITORS_INVALID_SPRITE_GRID",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      523,
+      "E_GAMING_EDITORS_INVALID_TILEMAP_PALETTE",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      524,
+      "E_GAMING_EDITORS_INVALID_COLLISION_FLAG",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      525,
+      "E_GAMING_EDITORS_INVALID_HUD_LAYOUT",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      526,
+      "E_GAMING_EDITORS_INVALID_ANIM_TIMELINE",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      527,
+      "E_GAMING_EDITORS_INVALID_SVG_MARKUP",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      528,
+      "E_GAMING_EDITORS_PALETTE_VIOLATION",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      529,
+      "E_GAMING_EDITORS_STAGE_NOT_FOUND",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      530,
+      "E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED",
+      "Gaming_Editors",
+      "PY",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      520,
+      "E_GAMING_EDITORS_CORE_VALIDATION_FAILED",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      521,
+      "E_GAMING_EDITORS_INVALID_RECORDS_TYPE",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      522,
+      "E_GAMING_EDITORS_INVALID_SPRITE_GRID",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      523,
+      "E_GAMING_EDITORS_INVALID_TILEMAP_PALETTE",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      524,
+      "E_GAMING_EDITORS_INVALID_COLLISION_FLAG",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      525,
+      "E_GAMING_EDITORS_INVALID_HUD_LAYOUT",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      526,
+      "E_GAMING_EDITORS_INVALID_ANIM_TIMELINE",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      527,
+      "E_GAMING_EDITORS_INVALID_SVG_MARKUP",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      528,
+      "E_GAMING_EDITORS_PALETTE_VIOLATION",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      529,
+      "E_GAMING_EDITORS_STAGE_NOT_FOUND",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      530,
+      "E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED",
+      "Gaming_Editors",
+      "JS",
+      "Gaming_Editors (520-539)"
+    ],
+    [
+      580,
+      "E_METRICS_SCHEMA_INVALID",
+      "Metrics",
+      "PY",
+      "Metrics (580-599)"
+    ],
+    [
+      581,
+      "E_METRICS_NEGATIVE_VALUE",
+      "Metrics",
+      "PY",
+      "Metrics (580-599)"
+    ],
+    [
+      582,
+      "E_METRICS_MISSING_SOURCE",
+      "Metrics",
+      "PY",
+      "Metrics (580-599)"
+    ],
+    [
+      583,
+      "E_METRICS_RENDER_FAILED",
+      "Metrics",
+      "PY",
+      "Metrics (580-599)"
+    ],
+    [
+      584,
+      "E_METRICS_LOCK_TIMEOUT",
+      "Metrics",
+      "PY",
+      "Metrics (580-599)"
+    ],
+    [
+      0,
+      "ERR_BROWSER_SUCCESS",
+      "Browser",
+      "PY",
+      "Browser (600-629)"
+    ],
+    [
+      601,
+      "ERR_BROWSER_SCHEMA_INVALID",
+      "Browser",
+      "PY",
+      "Browser (600-629)"
+    ],
+    [
+      602,
+      "ERR_BROWSER_UNKNOWN_VERB",
+      "Browser",
+      "PY",
+      "Browser (600-629)"
+    ],
+    [
+      603,
+      "ERR_BROWSER_LOCATOR_NOT_FOUND",
+      "Browser",
+      "PY",
+      "Browser (600-629)"
+    ],
+    [
+      604,
+      "ERR_BROWSER_ACTION_TIMEOUT",
+      "Browser",
+      "PY",
+      "Browser (600-629)"
+    ],
+    [
+      605,
+      "ERR_BROWSER_LAUNCH_FAILED",
+      "Browser",
+      "PY",
+      "Browser (600-629)"
+    ],
+    [
+      606,
+      "ERR_BROWSER_IO_FAILURE",
+      "Browser",
+      "PY",
+      "Browser (600-629)"
+    ],
+    [
+      0,
+      "EXIT_OK",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      1,
+      "EXIT_PARTIAL_FAILURE",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      10,
+      "EXIT_PATH_FAILURE",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      20,
+      "EXIT_ENV_FAILURE",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      30,
+      "EXIT_SCHEMA_FAILURE",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      40,
+      "EXIT_DEP_MISSING",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      50,
+      "EXIT_BUSY",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      60,
+      "EXIT_CYCLE_DETECTED",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      70,
+      "EXIT_THRESHOLD_EXCEEDED",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      80,
+      "EXIT_TIMEOUT_EXHAUSTED",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      130,
+      "EXIT_INTERRUPTED",
+      "Automation",
+      "PY",
+      "Automation Exit Codes"
+    ],
+    [
+      630,
+      "E_CANVAS_CORE_VALIDATION_FAILED",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      631,
+      "E_CANVAS_INVALID_RECORDS_TYPE",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      632,
+      "E_CANVAS_INVALID_STAGE_DIMENSIONS",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      633,
+      "E_CANVAS_INVALID_OBJECT_BOUNDS",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      634,
+      "E_CANVAS_COLLISION_OVERLAP",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      635,
+      "E_CANVAS_INVALID_FRAME_SEQUENCE",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      636,
+      "E_CANVAS_TEMPLATE_NOT_FOUND",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      637,
+      "E_CANVAS_MFDB132_PACKAGE_INVALID",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      638,
+      "E_CANVAS_OBJECT_NOT_FOUND",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      639,
+      "E_CANVAS_BARRIER_OF_ENTRY_FAILED",
+      "Canvas",
+      "PY",
+      "Canvas (630-649)"
+    ],
+    [
+      630,
+      "E_CANVAS_CORE_VALIDATION_FAILED",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      631,
+      "E_CANVAS_INVALID_RECORDS_TYPE",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      632,
+      "E_CANVAS_INVALID_STAGE_DIMENSIONS",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      633,
+      "E_CANVAS_INVALID_OBJECT_BOUNDS",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      634,
+      "E_CANVAS_COLLISION_OVERLAP",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      635,
+      "E_CANVAS_INVALID_FRAME_SEQUENCE",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      636,
+      "E_CANVAS_TEMPLATE_NOT_FOUND",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      637,
+      "E_CANVAS_MFDB132_PACKAGE_INVALID",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      638,
+      "E_CANVAS_OBJECT_NOT_FOUND",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      639,
+      "E_CANVAS_BARRIER_OF_ENTRY_FAILED",
+      "Canvas",
+      "JS",
+      "Canvas (630-649)"
+    ],
+    [
+      650,
+      "E_CANVAS_FLOW_VALIDATION_FAILED",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      651,
+      "E_CANVAS_FLOW_MISSING_START",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      652,
+      "E_CANVAS_FLOW_MISSING_END",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      653,
+      "E_CANVAS_FLOW_DISCONNECTED",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      654,
+      "E_CANVAS_FLOW_INVALID_CONNECTOR",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      655,
+      "E_CANVAS_FLOW_INVALID_NODE_TYPE",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      656,
+      "E_CANVAS_FLOW_INVALID_VARIABLE_NODE",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      657,
+      "E_CANVAS_FLOW_DEAD_END_REDIRECT",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      658,
+      "E_CANVAS_FLOW_INVALID_ANCHOR",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      659,
+      "E_CANVAS_FLOW_SIMULATION_CYCLE_LIMIT",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
+    ],
+    [
+      660,
+      "E_CANVAS_FLOW_BARRIER_OF_ENTRY_FAILED",
+      "Canvas_Flow",
+      "JS",
+      "Canvas_Flow (650-669)"
     ]
   ]
 }
