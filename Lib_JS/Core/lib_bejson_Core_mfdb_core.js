@@ -8,7 +8,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  d56d02f9-a46c-432f-8e5b-a5f82402ccbf
- * Release_Version: 300
+ * Release_Version: 301
  *
  * CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-catch
  * logging fix (5 sites: federation temp-cleanup, meta auto-trim, nested
@@ -121,7 +121,8 @@ function _atomicWrite(filePath, doc) {
   const dir = path.dirname(filePath);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   const tmp = path.join(dir, '.' + path.basename(filePath) + '.' + process.pid + '.tmp');
-  fs.writeFileSync(tmp, JSON.stringify(clean, null, 2), 'utf8');
+  const fd = fs.openSync(tmp, 'w');
+  try { fs.writeFileSync(fd, JSON.stringify(clean, null, 2), 'utf8'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   fs.renameSync(tmp, filePath);
 }
 

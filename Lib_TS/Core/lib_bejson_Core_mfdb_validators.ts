@@ -13,7 +13,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  9e3da099-937b-4e96-8ad8-5cf485537cfa
- * Release_Version: 300
+ * Release_Version: 301
  *
  * Changelog:
  *   2.4.0 - 2026-10-30: Network_Role validation; empty entity_name/file_path rejected (41); path-escape check; explicit fk_on_delete:null is invalid (parity with PY/JS).  Absolute paths escape the root; root-escaping Parent_Hierarchy reports [38] only; orphan reports [37] when resolvedPaths is supplied.

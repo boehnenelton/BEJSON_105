@@ -1,6 +1,6 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104",
+  "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
   "Parent_Hierarchy": "../104a.mfdb.bejson",
   "Records_Type": [
@@ -9,27 +9,33 @@
   "Fields": [
     {
       "name": "ERROR_NUMBER",
-      "type": "integer"
+      "type": "integer",
+      "field_uuid": "364c4483-514c-412d-a6e3-093e06ec2176"
     },
     {
       "name": "ERROR_NAME",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "eb92affb-719a-4f3b-aef3-762366d045dc"
     },
     {
       "name": "LIBRARY_FAMILY",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "7f0d09c4-ef00-4b72-a082-6ca508315402"
     },
     {
       "name": "LANGUAGE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "0fe871ae-2bb2-488c-b78e-dd4141e4ee31"
     },
     {
       "name": "RANGE_LABEL",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "d802747e-084c-4c9b-8e55-327ee64ea31d"
     }
   ],
   "Values": [
     [
+      "f6c0d880-6ee9-4f72-9cea-1f92ec3cc5d8",
       1,
       "E_INVALID_JSON",
       "Core",
@@ -37,6 +43,7 @@
       "BEJSON Validation"
     ],
     [
+      "794213e5-f904-4d20-b98c-9bef204bf8d9",
       2,
       "E_MISSING_MANDATORY_KEY",
       "Core",
@@ -44,6 +51,7 @@
       "BEJSON Validation"
     ],
     [
+      "05c748a4-f378-4f66-92ca-d4a0b80025a7",
       3,
       "E_INVALID_FORMAT",
       "Core",
@@ -51,6 +59,7 @@
       "BEJSON Validation"
     ],
     [
+      "d2db5d3c-16f4-476d-a92e-d2ceef2ef919",
       4,
       "E_INVALID_VERSION",
       "Core",
@@ -58,6 +67,7 @@
       "BEJSON Validation"
     ],
     [
+      "0354a154-c199-440e-9e44-ab4d8e2c368e",
       5,
       "E_INVALID_RECORDS_TYPE",
       "Core",
@@ -65,6 +75,7 @@
       "BEJSON Validation"
     ],
     [
+      "182482ff-aeda-463b-83fd-ed8c863411b9",
       6,
       "E_INVALID_FIELDS",
       "Core",
@@ -72,6 +83,7 @@
       "BEJSON Validation"
     ],
     [
+      "8cc53520-3fa0-40a6-b085-ab3bc6b3d3cc",
       7,
       "E_INVALID_VALUES",
       "Core",
@@ -79,6 +91,7 @@
       "BEJSON Validation"
     ],
     [
+      "004f9ddc-89a1-4da2-88e0-04ce536469d0",
       8,
       "E_TYPE_MISMATCH",
       "Core",
@@ -86,6 +99,7 @@
       "BEJSON Validation"
     ],
     [
+      "9d3c366b-fca1-4e56-afaa-a298fee1c33b",
       9,
       "E_RECORD_LENGTH_MISMATCH",
       "Core",
@@ -93,6 +107,7 @@
       "BEJSON Validation"
     ],
     [
+      "b100ca2e-a443-47a1-b1bb-04cea1d9eb6e",
       10,
       "E_RESERVED_KEY_COLLISION",
       "Core",
@@ -100,6 +115,7 @@
       "BEJSON Validation"
     ],
     [
+      "10db6426-e9f7-491a-a863-9a7aa139d967",
       11,
       "E_INVALID_RECORD_TYPE_PARENT",
       "Core",
@@ -107,6 +123,7 @@
       "BEJSON Validation"
     ],
     [
+      "ca1d58cf-952c-49e9-b556-8e364728d64f",
       12,
       "E_NULL_VIOLATION",
       "Core",
@@ -114,6 +131,7 @@
       "BEJSON Validation"
     ],
     [
+      "e05f7fa0-9846-4cf3-a8bc-413205f53fc2",
       13,
       "E_FILE_NOT_FOUND",
       "Core",
@@ -121,6 +139,7 @@
       "BEJSON Validation"
     ],
     [
+      "367a846a-f316-4bd3-85f2-34b6e3afa819",
       14,
       "E_PERMISSION_DENIED",
       "Core",
@@ -128,6 +147,7 @@
       "BEJSON Validation"
     ],
     [
+      "724c6c6e-cd98-48e6-bfd4-bb59004f9917",
       15,
       "E_ATOMIC_WRITE_FAILED",
       "Core",
@@ -135,6 +155,7 @@
       "BEJSON Validation"
     ],
     [
+      "5aec8ba0-aa2b-482f-a10a-0ae2a53c5d6c",
       16,
       "E_INVALID_FORMAT_CREATOR",
       "Core",
@@ -142,6 +163,7 @@
       "BEJSON Validation"
     ],
     [
+      "eef243db-1e9b-44fe-827d-99d330122fba",
       17,
       "E_CORE_PARSE_ERROR",
       "Core",
@@ -149,6 +171,7 @@
       "Core Ops"
     ],
     [
+      "59ba6897-d9bf-4500-b0de-ab2f2da44dff",
       18,
       "E_CORE_SERIALIZATION_ERROR",
       "Core",
@@ -156,6 +179,7 @@
       "Core Ops"
     ],
     [
+      "08a052db-5af6-4598-a819-1cf2a3ad3cc6",
       19,
       "E_CORE_NULL_DOCUMENT",
       "Core",
@@ -163,6 +187,7 @@
       "Core Ops"
     ],
     [
+      "e2da7213-70b1-4604-97c3-a03bc9f5d520",
       20,
       "E_CORE_INVALID_VERSION",
       "Core",
@@ -170,6 +195,7 @@
       "Core Ops"
     ],
     [
+      "0d31eac8-210e-4881-8270-3dd591f996f3",
       21,
       "E_CORE_INVALID_OPERATION",
       "Core",
@@ -177,6 +203,7 @@
       "Core Ops"
     ],
     [
+      "04382979-53c1-4a90-80d0-ad847d53985a",
       22,
       "E_CORE_INDEX_OUT_OF_BOUNDS",
       "Core",
@@ -184,6 +211,7 @@
       "Core Ops"
     ],
     [
+      "e44ff19f-adea-4d34-9fc9-e29f7d87bfb3",
       23,
       "E_CORE_FIELD_NOT_FOUND",
       "Core",
@@ -191,6 +219,7 @@
       "Core Ops"
     ],
     [
+      "5439aa6f-85a1-422b-8316-0cfc53e2a828",
       24,
       "E_CORE_TYPE_CONVERSION_FAILED",
       "Core",
@@ -198,6 +227,7 @@
       "Core Ops"
     ],
     [
+      "48eb9764-6b96-420d-9a2b-d7b78da353a3",
       25,
       "E_CORE_BACKUP_FAILED",
       "Core",
@@ -205,6 +235,7 @@
       "Core Ops"
     ],
     [
+      "2508e48e-d257-43bc-b67f-8b19531a6a03",
       26,
       "E_CORE_WRITE_FAILED",
       "Core",
@@ -212,6 +243,7 @@
       "Core Ops"
     ],
     [
+      "9326e18b-50d2-4755-848a-79367c245169",
       27,
       "E_CORE_QUERY_FAILED",
       "Core",
@@ -219,6 +251,7 @@
       "Core Ops"
     ],
     [
+      "0fae6225-3dfb-4c5e-b812-8b7625fe3eee",
       28,
       "E_CORE_ENCRYPTION_FAILED",
       "Core",
@@ -226,6 +259,7 @@
       "Core Ops"
     ],
     [
+      "c54231c8-2bff-45ff-85bc-bbe418ece6ec",
       29,
       "E_CORE_DECRYPTION_FAILED",
       "Core",
@@ -233,6 +267,7 @@
       "Core Ops"
     ],
     [
+      "8f48c3c1-bc90-45ea-8214-73d301cb43f5",
       30,
       "E_MFDB_NOT_MANIFEST",
       "Core",
@@ -240,6 +275,7 @@
       "MFDB Validation"
     ],
     [
+      "73ff88d7-bf5a-4b78-a6d9-e909c0ac72c1",
       31,
       "E_MFDB_NOT_ENTITY_FILE",
       "Core",
@@ -247,6 +283,7 @@
       "MFDB Validation"
     ],
     [
+      "0c0487be-1679-4d64-aeaf-3f5552f90c18",
       32,
       "E_MFDB_MANIFEST_RECORDS_TYPE",
       "Core",
@@ -254,6 +291,7 @@
       "MFDB Validation"
     ],
     [
+      "e243567e-5419-46f9-882c-97ec84c36495",
       33,
       "E_MFDB_ENTITY_NOT_FOUND",
       "Core",
@@ -261,6 +299,7 @@
       "MFDB Validation"
     ],
     [
+      "d5ac9030-3a20-404d-bd55-3432602a75e6",
       34,
       "E_MFDB_ENTITY_NAME_MISMATCH",
       "Core",
@@ -268,6 +307,7 @@
       "MFDB Validation"
     ],
     [
+      "a1fdb22e-ae9f-4485-9527-bc7151e7b0fc",
       35,
       "E_MFDB_DUPLICATE_ENTRY",
       "Core",
@@ -275,6 +315,7 @@
       "MFDB Validation"
     ],
     [
+      "8bf8b15d-43a0-42df-809d-3f378a2c060f",
       36,
       "E_MFDB_NO_PARENT_HIERARCHY",
       "Core",
@@ -282,6 +323,7 @@
       "MFDB Validation"
     ],
     [
+      "4726d93e-51ca-4d87-80bc-0d6a22999408",
       37,
       "E_MFDB_MANIFEST_NOT_FOUND",
       "Core",
@@ -289,6 +331,7 @@
       "MFDB Validation"
     ],
     [
+      "1e2bfce2-07eb-4b01-9202-9786f475853c",
       38,
       "E_MFDB_BIDIRECTIONAL_FAIL",
       "Core",
@@ -296,6 +339,7 @@
       "MFDB Validation"
     ],
     [
+      "dbdb6e78-a149-4abf-ad94-158e091ba010",
       39,
       "E_MFDB_FK_UNRESOLVED",
       "Core",
@@ -303,6 +347,7 @@
       "MFDB Validation"
     ],
     [
+      "ee6be629-05f7-4e6f-bdf1-a3ed5871d5a3",
       40,
       "E_MFDB_MISSING_REQUIRED_FIELD",
       "Core",
@@ -310,6 +355,7 @@
       "MFDB Validation"
     ],
     [
+      "bb93b207-1427-42b4-97ea-c06d7315b52c",
       41,
       "E_MFDB_NULL_REQUIRED",
       "Core",
@@ -317,6 +363,7 @@
       "MFDB Validation"
     ],
     [
+      "36647728-304a-42d1-99f6-6be564de2758",
       42,
       "E_MFDB_INVALID_ARCHIVE",
       "Core",
@@ -324,6 +371,7 @@
       "MFDB Validation"
     ],
     [
+      "7e749d4b-a2c3-49de-bbb7-72b5cf6d3289",
       43,
       "E_MFDB_FK_TARGET_ENTITY_UNKNOWN",
       "Core",
@@ -331,6 +379,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "6bbca44c-3d72-44db-8acc-c39cbb440af2",
       44,
       "E_MFDB_FK_RESTRICT_VIOLATION",
       "Core",
@@ -338,6 +387,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "a354c1d1-e3ca-47e5-9534-8465a77688ba",
       45,
       "E_MFDB_FK_CASCADE_CYCLE",
       "Core",
@@ -345,6 +395,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "b9633365-1892-4d92-8a0a-1f8b49d35565",
       46,
       "E_MFDB_FK_ENTITY_STILL_REFERENCED",
       "Core",
@@ -352,6 +403,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "233122f1-9407-4fa2-b5ab-a95d8199c2a9",
       47,
       "E_MFDB_FK_INVALID_ON_DELETE",
       "Core",
@@ -359,6 +411,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "a59ecbcd-e266-4a29-89df-ae72a124f47a",
       50,
       "E_MFDB_CORE_MANIFEST_NOT_FOUND",
       "Core",
@@ -366,6 +419,7 @@
       "MFDB Core Ops"
     ],
     [
+      "cb3ce771-8782-4fa0-be3a-c9db28482fa5",
       51,
       "E_MFDB_CORE_ENTITY_NOT_FOUND",
       "Core",
@@ -373,6 +427,7 @@
       "MFDB Core Ops"
     ],
     [
+      "176d1cfb-bac2-4f1b-a6cf-4eee78db520c",
       52,
       "E_MFDB_CORE_WRITE_FAILED",
       "Core",
@@ -380,6 +435,7 @@
       "MFDB Core Ops"
     ],
     [
+      "2816967c-07ae-44ad-9265-8f215b0459bc",
       53,
       "E_MFDB_CORE_LOCK_FAILED",
       "Core",
@@ -387,6 +443,7 @@
       "MFDB Core Ops"
     ],
     [
+      "a567ebd8-61af-4355-9fcb-dbc698471f8b",
       54,
       "E_MFDB_CORE_INVALID_OPERATION",
       "Core",
@@ -394,6 +451,7 @@
       "MFDB Core Ops"
     ],
     [
+      "8ef17b23-dede-48c3-89d3-d1d990fbb840",
       55,
       "E_MFDB_CORE_INDEX_OUT_OF_BOUNDS",
       "Core",
@@ -401,6 +459,7 @@
       "MFDB Core Ops"
     ],
     [
+      "aeef0162-64c3-46a8-9a97-e6a155bdf2bf",
       56,
       "E_MFDB_CORE_JOIN_FAILED",
       "Core",
@@ -408,6 +467,7 @@
       "MFDB Core Ops"
     ],
     [
+      "19013931-ef67-4f5f-907f-82206e7958ca",
       57,
       "E_MFDB_CORE_DUPLICATE_ENTITY_NAME",
       "Core",
@@ -415,6 +475,7 @@
       "MFDB Core Ops"
     ],
     [
+      "504ef2f6-9c80-4f74-afa0-313d3a5842a9",
       58,
       "E_MFDB_CORE_RECORD_COUNT_SYNC_FAILED",
       "Core",
@@ -422,6 +483,7 @@
       "MFDB Core Ops"
     ],
     [
+      "e9d7083a-6938-49dd-ac88-9de29696bc50",
       59,
       "E_MFDB_CORE_NULL_MANIFEST",
       "Core",
@@ -429,6 +491,7 @@
       "MFDB Core Ops"
     ],
     [
+      "96523243-cb5e-4cc9-babc-9f2177fd1c88",
       60,
       "E_MFDB_CORE_ENTITY_NOT_IN_MANIFEST",
       "Core",
@@ -436,6 +499,7 @@
       "MFDB Core Ops"
     ],
     [
+      "fb3cb5ca-1362-4c20-86b9-fc77182b6c15",
       70,
       "E_MFDB_CORE_ARCHIVE_ERROR",
       "Core",
@@ -443,6 +507,7 @@
       "MFDB Core Ops"
     ],
     [
+      "3935511e-3c33-4eba-9efc-a7f36d3f63f1",
       71,
       "E_MFDB_CORE_MOUNT_CONFLICT",
       "Core",
@@ -450,6 +515,7 @@
       "MFDB Core Ops"
     ],
     [
+      "70bc281a-5af7-4a0c-844d-24de4600eaeb",
       72,
       "E_MFDB_CORE_CREATE_FAILED",
       "Core",
@@ -457,6 +523,7 @@
       "MFDB Core Ops"
     ],
     [
+      "ed2a9f7e-96ce-4868-b9d4-77f56a9cbc39",
       80,
       "E_FIELD_INTEGRITY_MISMATCH",
       "Core",
@@ -464,6 +531,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "40a371a6-87da-4b08-ad7e-b9459903b0d5",
       81,
       "E_FORMAT_UNSUPPORTED",
       "Core",
@@ -471,6 +539,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "8371a33f-bd5d-49a1-8cf8-245ab58a2ef7",
       82,
       "E_RECORD_NOT_FOUND",
       "Core",
@@ -478,6 +547,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "1bb0601b-888f-4b35-a4bf-ce9428c751e6",
       83,
       "E_UPGRADE_VALIDATION_FAILED",
       "Core",
@@ -485,6 +555,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "c2ca8163-81c4-4b0c-8459-0d30e3bf8bc7",
       84,
       "E_DUPLICATE_FIELD_NAME",
       "Core",
@@ -492,6 +563,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "2ccdbdb3-5ba1-488b-b863-049c1149c3c1",
       85,
       "E_DUPLICATE_FIELD_UUID",
       "Core",
@@ -499,6 +571,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "12bd3783-b7c7-49a0-bd68-7f060c292bf8",
       130,
       "E_NESTING_INVALID_CELL",
       "Core",
@@ -506,6 +579,7 @@
       "Core Nesting"
     ],
     [
+      "69f583c5-b160-481a-9b02-a576852139d5",
       131,
       "E_NESTING_NOT_BEJSON",
       "Core",
@@ -513,6 +587,7 @@
       "Core Nesting"
     ],
     [
+      "6a66863b-27f3-48c4-8a36-813944ade09e",
       132,
       "E_NESTING_DEPTH_EXCEEDED",
       "Core",
@@ -520,6 +595,7 @@
       "Core Nesting"
     ],
     [
+      "2cc6ce87-c38f-4947-9a9d-8b691bb7b28c",
       133,
       "E_NESTING_CACHE_MISS",
       "Core",
@@ -527,6 +603,7 @@
       "Core Nesting"
     ],
     [
+      "6194bbf7-32b4-4ab1-b51f-7f63ed1e0dc3",
       134,
       "E_NESTING_SCHEMA_MISMATCH",
       "Core",
@@ -534,6 +611,7 @@
       "Core Nesting"
     ],
     [
+      "bac9aacb-18b3-47e0-9c19-69d8cf524a20",
       135,
       "E_NESTING_CIRCULAR_REF",
       "Core",
@@ -541,6 +619,7 @@
       "Core Nesting"
     ],
     [
+      "df353309-28d8-4add-9ee8-fc5df17da4b9",
       136,
       "E_NESTING_VALIDATION_FAILED",
       "Core",
@@ -548,6 +627,7 @@
       "Core Nesting"
     ],
     [
+      "8f217b3c-61d9-4396-8dad-da61d62ca9fd",
       137,
       "E_NESTING_FIELD_MAP_FAILED",
       "Core",
@@ -555,6 +635,7 @@
       "Core Nesting"
     ],
     [
+      "e88aacb9-1fa3-4c3b-8b64-f82f935c31cf",
       138,
       "E_NESTING_QUERY_INVALID_PATH",
       "Core",
@@ -562,6 +643,7 @@
       "Core Nesting"
     ],
     [
+      "2941cc53-fe12-461a-9f19-f2655aeaee03",
       139,
       "E_NESTING_QUERY_EMPTY_PATH",
       "Core",
@@ -569,6 +651,7 @@
       "Core Nesting"
     ],
     [
+      "a0839c3c-8c6a-4ce9-b3f5-d5fe46a88b59",
       1,
       "E_INVALID_JSON",
       "Core",
@@ -576,6 +659,7 @@
       "BEJSON Validation"
     ],
     [
+      "20eed704-4542-4e8e-bdd3-00a41ddc927f",
       2,
       "E_MISSING_MANDATORY_KEY",
       "Core",
@@ -583,6 +667,7 @@
       "BEJSON Validation"
     ],
     [
+      "10e384c2-2f8e-4b70-ba56-13d951a0e3c0",
       3,
       "E_INVALID_FORMAT",
       "Core",
@@ -590,6 +675,7 @@
       "BEJSON Validation"
     ],
     [
+      "76e647c1-9362-444f-8f1a-137300425517",
       4,
       "E_INVALID_VERSION",
       "Core",
@@ -597,6 +683,7 @@
       "BEJSON Validation"
     ],
     [
+      "d9dcbf8c-ee57-4c37-8641-454c2e46aba5",
       5,
       "E_INVALID_RECORDS_TYPE",
       "Core",
@@ -604,6 +691,7 @@
       "BEJSON Validation"
     ],
     [
+      "5e3a9943-8a14-4ade-a9bc-2bb8f8ffcbe7",
       6,
       "E_INVALID_FIELDS",
       "Core",
@@ -611,6 +699,7 @@
       "BEJSON Validation"
     ],
     [
+      "5ace095a-7df5-43a6-bdae-de582c3809dd",
       7,
       "E_INVALID_VALUES",
       "Core",
@@ -618,6 +707,7 @@
       "BEJSON Validation"
     ],
     [
+      "88bb0ae3-69d1-4d6a-8196-99e55962e99c",
       8,
       "E_TYPE_MISMATCH",
       "Core",
@@ -625,6 +715,7 @@
       "BEJSON Validation"
     ],
     [
+      "b71f3264-e552-4b31-8254-e09ee436d388",
       9,
       "E_RECORD_LENGTH_MISMATCH",
       "Core",
@@ -632,6 +723,7 @@
       "BEJSON Validation"
     ],
     [
+      "59b7c86e-f1f8-4724-b1ee-ffe553e1a857",
       10,
       "E_RESERVED_KEY_COLLISION",
       "Core",
@@ -639,6 +731,7 @@
       "BEJSON Validation"
     ],
     [
+      "e318ada8-0db4-4737-a081-19759e2b2d67",
       11,
       "E_INVALID_RECORD_TYPE_PARENT",
       "Core",
@@ -646,6 +739,7 @@
       "BEJSON Validation"
     ],
     [
+      "93be7d8b-b4db-454a-ac2b-23287a0ffac6",
       12,
       "E_NULL_VIOLATION",
       "Core",
@@ -653,6 +747,7 @@
       "BEJSON Validation"
     ],
     [
+      "0f792a38-b06e-4f2a-8a8b-2c67c8b96296",
       13,
       "E_FILE_NOT_FOUND",
       "Core",
@@ -660,6 +755,7 @@
       "BEJSON Validation"
     ],
     [
+      "08dc6730-b752-4baa-b522-c972096a12b1",
       14,
       "E_PERMISSION_DENIED",
       "Core",
@@ -667,6 +763,7 @@
       "BEJSON Validation"
     ],
     [
+      "1fb17a89-431c-43ac-87bb-2e6e82b4f569",
       15,
       "E_ATOMIC_WRITE_FAILED",
       "Core",
@@ -674,6 +771,7 @@
       "BEJSON Validation"
     ],
     [
+      "ab1a003d-a1c7-4448-baab-f46332cd1dc4",
       16,
       "E_INVALID_FORMAT_CREATOR",
       "Core",
@@ -681,6 +779,7 @@
       "BEJSON Validation"
     ],
     [
+      "669f8e8c-30c4-4d7d-a705-e9db53c4a419",
       17,
       "E_CORE_PARSE_ERROR",
       "Core",
@@ -688,6 +787,7 @@
       "Core Ops"
     ],
     [
+      "0139ccce-98f7-4fce-aab6-e44735eba2bb",
       18,
       "E_CORE_SERIALIZATION_ERROR",
       "Core",
@@ -695,6 +795,7 @@
       "Core Ops"
     ],
     [
+      "b269c874-98c1-4a26-827b-6a0bb8b56556",
       19,
       "E_CORE_NULL_DOCUMENT",
       "Core",
@@ -702,6 +803,7 @@
       "Core Ops"
     ],
     [
+      "b01a0093-3746-454f-9691-8b7586035df0",
       20,
       "E_CORE_INVALID_VERSION",
       "Core",
@@ -709,6 +811,7 @@
       "Core Ops"
     ],
     [
+      "e6b04e48-0e3f-453c-8328-b3b14aa212c9",
       21,
       "E_CORE_INVALID_OPERATION",
       "Core",
@@ -716,6 +819,7 @@
       "Core Ops"
     ],
     [
+      "149c3d01-cd7c-46a7-a7b8-a62eb0d99894",
       22,
       "E_CORE_INDEX_OUT_OF_BOUNDS",
       "Core",
@@ -723,6 +827,7 @@
       "Core Ops"
     ],
     [
+      "76bc8bd0-4051-4d08-b530-002f2af94c56",
       23,
       "E_CORE_FIELD_NOT_FOUND",
       "Core",
@@ -730,6 +835,7 @@
       "Core Ops"
     ],
     [
+      "4a3702ba-16b6-48b4-bae0-694fa49404a4",
       24,
       "E_CORE_TYPE_CONVERSION_FAILED",
       "Core",
@@ -737,6 +843,7 @@
       "Core Ops"
     ],
     [
+      "b848d5d7-31fd-4937-94f2-fac0c119dd1a",
       25,
       "E_CORE_BACKUP_FAILED",
       "Core",
@@ -744,6 +851,7 @@
       "Core Ops"
     ],
     [
+      "e38b4a2f-8555-4498-abfe-aa44c8348bd5",
       26,
       "E_CORE_WRITE_FAILED",
       "Core",
@@ -751,6 +859,7 @@
       "Core Ops"
     ],
     [
+      "783ea678-143a-4f77-a58a-3f850ac9f9a9",
       27,
       "E_CORE_QUERY_FAILED",
       "Core",
@@ -758,6 +867,7 @@
       "Core Ops"
     ],
     [
+      "208c1ba1-81c5-44d6-91d9-de4bab755267",
       28,
       "E_CORE_ENCRYPTION_FAILED",
       "Core",
@@ -765,6 +875,7 @@
       "Core Ops"
     ],
     [
+      "2aea31eb-19b1-4ddd-a5dc-d45a048a07f0",
       29,
       "E_CORE_DECRYPTION_FAILED",
       "Core",
@@ -772,6 +883,7 @@
       "Core Ops"
     ],
     [
+      "58910689-660f-4543-8a09-f2099c44b33f",
       30,
       "E_MFDB_NOT_MANIFEST",
       "Core",
@@ -779,6 +891,7 @@
       "MFDB Validation"
     ],
     [
+      "0e97c0ba-c408-4c39-adab-89197e5d800f",
       31,
       "E_MFDB_NOT_ENTITY_FILE",
       "Core",
@@ -786,6 +899,7 @@
       "MFDB Validation"
     ],
     [
+      "d20c36b4-a806-479e-9b88-61b4ad841737",
       32,
       "E_MFDB_MANIFEST_RECORDS_TYPE",
       "Core",
@@ -793,6 +907,7 @@
       "MFDB Validation"
     ],
     [
+      "c4928198-8055-43da-b956-fa6c71d7f013",
       33,
       "E_MFDB_ENTITY_NOT_FOUND",
       "Core",
@@ -800,6 +915,7 @@
       "MFDB Validation"
     ],
     [
+      "a593e261-da97-46a9-89bb-89a487a124df",
       34,
       "E_MFDB_ENTITY_NAME_MISMATCH",
       "Core",
@@ -807,6 +923,7 @@
       "MFDB Validation"
     ],
     [
+      "5f9b2269-bc1d-4087-bccd-a5c8fddf12e7",
       35,
       "E_MFDB_DUPLICATE_ENTRY",
       "Core",
@@ -814,6 +931,7 @@
       "MFDB Validation"
     ],
     [
+      "2dcb4a20-eb90-4b38-830b-43dc85172620",
       36,
       "E_MFDB_NO_PARENT_HIERARCHY",
       "Core",
@@ -821,6 +939,7 @@
       "MFDB Validation"
     ],
     [
+      "d4c0425e-cc72-4115-8cf0-c953fe31f20b",
       37,
       "E_MFDB_MANIFEST_NOT_FOUND",
       "Core",
@@ -828,6 +947,7 @@
       "MFDB Validation"
     ],
     [
+      "75482816-170d-40f2-9d62-499208e89adc",
       38,
       "E_MFDB_BIDIRECTIONAL_FAIL",
       "Core",
@@ -835,6 +955,7 @@
       "MFDB Validation"
     ],
     [
+      "718a46ad-1eab-4c49-b684-5bcc57343c58",
       39,
       "E_MFDB_FK_UNRESOLVED",
       "Core",
@@ -842,6 +963,7 @@
       "MFDB Validation"
     ],
     [
+      "84f3cec7-dd97-4007-9479-d3dc1ed42a61",
       40,
       "E_MFDB_MISSING_REQUIRED_FIELD",
       "Core",
@@ -849,6 +971,7 @@
       "MFDB Validation"
     ],
     [
+      "74b1f695-32ef-44bf-a11d-d25232854fb5",
       41,
       "E_MFDB_NULL_REQUIRED",
       "Core",
@@ -856,6 +979,7 @@
       "MFDB Validation"
     ],
     [
+      "8bfbf549-e5d4-4fe8-8e3c-87ac17f6776b",
       42,
       "E_MFDB_INVALID_ARCHIVE",
       "Core",
@@ -863,6 +987,7 @@
       "MFDB Validation"
     ],
     [
+      "714cf7f9-a94e-46c7-9415-a044aeb508b2",
       43,
       "E_MFDB_FK_TARGET_ENTITY_UNKNOWN",
       "Core",
@@ -870,6 +995,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "728260b1-9298-46d2-9d30-887b83e42b38",
       44,
       "E_MFDB_FK_RESTRICT_VIOLATION",
       "Core",
@@ -877,6 +1003,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "b8de673b-8bdc-4b35-8c00-e3463afa0662",
       45,
       "E_MFDB_FK_CASCADE_CYCLE",
       "Core",
@@ -884,6 +1011,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "a0dd8636-6cb0-4100-903d-2f786c6fc1a7",
       46,
       "E_MFDB_FK_ENTITY_STILL_REFERENCED",
       "Core",
@@ -891,6 +1019,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "db9d65aa-ce59-4c47-a4a8-e188d2d075c6",
       47,
       "E_MFDB_FK_INVALID_ON_DELETE",
       "Core",
@@ -898,6 +1027,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "0059b819-25c7-4e16-9d16-911ad02f2695",
       50,
       "E_MFDB_CORE_MANIFEST_NOT_FOUND",
       "Core",
@@ -905,6 +1035,7 @@
       "MFDB Core Ops"
     ],
     [
+      "7f71ef55-fcde-404b-a3e3-e35bdae8647f",
       51,
       "E_MFDB_CORE_ENTITY_NOT_FOUND",
       "Core",
@@ -912,6 +1043,7 @@
       "MFDB Core Ops"
     ],
     [
+      "8476deb0-e297-4651-aa01-6f5134624c90",
       52,
       "E_MFDB_CORE_WRITE_FAILED",
       "Core",
@@ -919,6 +1051,7 @@
       "MFDB Core Ops"
     ],
     [
+      "8fe79067-178b-4ed2-9284-b68e162373bd",
       53,
       "E_MFDB_CORE_LOCK_FAILED",
       "Core",
@@ -926,6 +1059,7 @@
       "MFDB Core Ops"
     ],
     [
+      "c5a5859e-c852-40f9-af6b-94c6b52639c2",
       54,
       "E_MFDB_CORE_INVALID_OPERATION",
       "Core",
@@ -933,6 +1067,7 @@
       "MFDB Core Ops"
     ],
     [
+      "8ae2bf7e-3f15-44ee-b0cb-83991aac2cb7",
       55,
       "E_MFDB_CORE_INDEX_OUT_OF_BOUNDS",
       "Core",
@@ -940,6 +1075,7 @@
       "MFDB Core Ops"
     ],
     [
+      "c0c328f7-c808-4936-8620-1eb23e3216c6",
       56,
       "E_MFDB_CORE_JOIN_FAILED",
       "Core",
@@ -947,6 +1083,7 @@
       "MFDB Core Ops"
     ],
     [
+      "ba96880a-b59d-4c4c-a543-0a1df2f4d76e",
       57,
       "E_MFDB_CORE_DUPLICATE_ENTITY_NAME",
       "Core",
@@ -954,6 +1091,7 @@
       "MFDB Core Ops"
     ],
     [
+      "ef357189-1f3c-486b-9d90-55d9895a6959",
       58,
       "E_MFDB_CORE_RECORD_COUNT_SYNC_FAILED",
       "Core",
@@ -961,6 +1099,7 @@
       "MFDB Core Ops"
     ],
     [
+      "89cd8ca5-aac5-4e33-a934-ce3c99eaee07",
       59,
       "E_MFDB_CORE_NULL_MANIFEST",
       "Core",
@@ -968,6 +1107,7 @@
       "MFDB Core Ops"
     ],
     [
+      "748e41b1-3731-477d-bc5b-0bd6352d1b5c",
       60,
       "E_MFDB_CORE_ENTITY_NOT_IN_MANIFEST",
       "Core",
@@ -975,6 +1115,7 @@
       "MFDB Core Ops"
     ],
     [
+      "8b7b726f-a367-49c4-96c3-df3634df2581",
       70,
       "E_MFDB_CORE_ARCHIVE_ERROR",
       "Core",
@@ -982,6 +1123,7 @@
       "MFDB Core Ops"
     ],
     [
+      "d50b265c-0ca4-4f13-9642-27cf54f9e7fd",
       71,
       "E_MFDB_CORE_MOUNT_CONFLICT",
       "Core",
@@ -989,6 +1131,7 @@
       "MFDB Core Ops"
     ],
     [
+      "684ae0d3-be36-4df3-bc20-34f809dd0fc9",
       72,
       "E_MFDB_CORE_CREATE_FAILED",
       "Core",
@@ -996,6 +1139,7 @@
       "MFDB Core Ops"
     ],
     [
+      "62dc8b19-e3b1-4dd6-a3d7-daec2335c319",
       80,
       "E_FIELD_INTEGRITY_MISMATCH",
       "Core",
@@ -1003,6 +1147,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "2a86edb6-7b2b-4768-86ba-0933866b5b17",
       81,
       "E_FORMAT_UNSUPPORTED",
       "Core",
@@ -1010,6 +1155,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "a21d1f85-6fc4-4789-aa7b-fc9f0d1971fc",
       82,
       "E_RECORD_NOT_FOUND",
       "Core",
@@ -1017,6 +1163,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "60fc9358-8c4b-440b-9f8f-baf8e05e3506",
       83,
       "E_UPGRADE_VALIDATION_FAILED",
       "Core",
@@ -1024,6 +1171,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "afbb3408-dd7a-44cf-aa5e-e14adab5927c",
       84,
       "E_DUPLICATE_FIELD_NAME",
       "Core",
@@ -1031,6 +1179,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "e13bf604-a6bd-4414-a1d2-844a715554df",
       85,
       "E_DUPLICATE_FIELD_UUID",
       "Core",
@@ -1038,6 +1187,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "614e3223-4a46-4791-88e4-379d9f6720e4",
       130,
       "E_NESTING_INVALID_CELL",
       "Core",
@@ -1045,6 +1195,7 @@
       "Core Nesting"
     ],
     [
+      "cc2e77c0-d0bf-40aa-b381-8e53d074bf02",
       131,
       "E_NESTING_NOT_BEJSON",
       "Core",
@@ -1052,6 +1203,7 @@
       "Core Nesting"
     ],
     [
+      "917f88ac-c692-4019-b0c4-2275d6e85194",
       132,
       "E_NESTING_DEPTH_EXCEEDED",
       "Core",
@@ -1059,6 +1211,7 @@
       "Core Nesting"
     ],
     [
+      "0b3a49b1-cff7-4dd8-90ba-bf74aa328c6b",
       133,
       "E_NESTING_CACHE_MISS",
       "Core",
@@ -1066,6 +1219,7 @@
       "Core Nesting"
     ],
     [
+      "417c9e74-b51c-48ac-ace0-7a7c7507e011",
       134,
       "E_NESTING_SCHEMA_MISMATCH",
       "Core",
@@ -1073,6 +1227,7 @@
       "Core Nesting"
     ],
     [
+      "d43d331b-c405-48e9-96f7-8b1895aa70a7",
       135,
       "E_NESTING_CIRCULAR_REF",
       "Core",
@@ -1080,6 +1235,7 @@
       "Core Nesting"
     ],
     [
+      "ade210eb-15b0-4ac3-abe5-5833d6473966",
       136,
       "E_NESTING_VALIDATION_FAILED",
       "Core",
@@ -1087,6 +1243,7 @@
       "Core Nesting"
     ],
     [
+      "71f9b2c3-d5f3-40ae-8e0c-684c9ca95c8d",
       137,
       "E_NESTING_FIELD_MAP_FAILED",
       "Core",
@@ -1094,6 +1251,7 @@
       "Core Nesting"
     ],
     [
+      "2c617782-2f75-48c9-b27c-d2805b6a7b1e",
       138,
       "E_NESTING_QUERY_INVALID_PATH",
       "Core",
@@ -1101,6 +1259,7 @@
       "Core Nesting"
     ],
     [
+      "bbe3397f-7456-4d40-8023-81e24c465178",
       139,
       "E_NESTING_QUERY_EMPTY_PATH",
       "Core",
@@ -1108,6 +1267,7 @@
       "Core Nesting"
     ],
     [
+      "03ce2106-a4a3-47f4-9881-ed33859036c6",
       1,
       "E_INVALID_JSON",
       "Core",
@@ -1115,6 +1275,7 @@
       "BEJSON Validation"
     ],
     [
+      "d20bdb87-3027-4ae4-b822-a8208350053c",
       2,
       "E_MISSING_MANDATORY_KEY",
       "Core",
@@ -1122,6 +1283,7 @@
       "BEJSON Validation"
     ],
     [
+      "2133a2a3-5f7e-4149-8dae-f9994c0af474",
       3,
       "E_INVALID_FORMAT",
       "Core",
@@ -1129,6 +1291,7 @@
       "BEJSON Validation"
     ],
     [
+      "1725d03b-646f-448d-a4cc-e352861d33fa",
       4,
       "E_INVALID_VERSION",
       "Core",
@@ -1136,6 +1299,7 @@
       "BEJSON Validation"
     ],
     [
+      "8b4ab396-5dba-4eeb-bb10-0da80b14b779",
       5,
       "E_INVALID_RECORDS_TYPE",
       "Core",
@@ -1143,6 +1307,7 @@
       "BEJSON Validation"
     ],
     [
+      "7e29176f-5ddc-4219-b97f-e9559f8ef1c8",
       6,
       "E_INVALID_FIELDS",
       "Core",
@@ -1150,6 +1315,7 @@
       "BEJSON Validation"
     ],
     [
+      "89d5ad1b-361a-41da-aa75-3fa104a0a67b",
       7,
       "E_INVALID_VALUES",
       "Core",
@@ -1157,6 +1323,7 @@
       "BEJSON Validation"
     ],
     [
+      "c4bb415f-039a-4008-9145-2e4eb2889a36",
       8,
       "E_TYPE_MISMATCH",
       "Core",
@@ -1164,6 +1331,7 @@
       "BEJSON Validation"
     ],
     [
+      "5f3c3155-af96-4d19-b135-4a995ef16f12",
       9,
       "E_RECORD_LENGTH_MISMATCH",
       "Core",
@@ -1171,6 +1339,7 @@
       "BEJSON Validation"
     ],
     [
+      "af2c0274-891c-4913-869c-bf8018608110",
       10,
       "E_RESERVED_KEY_COLLISION",
       "Core",
@@ -1178,6 +1347,7 @@
       "BEJSON Validation"
     ],
     [
+      "e261419a-0437-4b27-a6db-92e594e5d852",
       11,
       "E_INVALID_RECORD_TYPE_PARENT",
       "Core",
@@ -1185,6 +1355,7 @@
       "BEJSON Validation"
     ],
     [
+      "6ac2828f-fe1c-42d0-99c4-f99d89f1f9b0",
       12,
       "E_NULL_VIOLATION",
       "Core",
@@ -1192,6 +1363,7 @@
       "BEJSON Validation"
     ],
     [
+      "39fb3ada-5177-41cd-9ac4-282d216d42cd",
       13,
       "E_FILE_NOT_FOUND",
       "Core",
@@ -1199,6 +1371,7 @@
       "BEJSON Validation"
     ],
     [
+      "1f012e5d-a2dd-4f12-8aa3-f33687a4d255",
       14,
       "E_PERMISSION_DENIED",
       "Core",
@@ -1206,6 +1379,7 @@
       "BEJSON Validation"
     ],
     [
+      "4dedd8d3-e5e3-447a-8867-63e5ebfc49e2",
       15,
       "E_ATOMIC_WRITE_FAILED",
       "Core",
@@ -1213,6 +1387,7 @@
       "BEJSON Validation"
     ],
     [
+      "147d0a15-0286-4385-87d6-d6eeccf8b6d4",
       16,
       "E_INVALID_FORMAT_CREATOR",
       "Core",
@@ -1220,6 +1395,7 @@
       "BEJSON Validation"
     ],
     [
+      "091dbc48-fa79-4548-a062-8edd4f088153",
       17,
       "E_CORE_PARSE_ERROR",
       "Core",
@@ -1227,6 +1403,7 @@
       "Core Ops"
     ],
     [
+      "32d683e9-35ee-4f63-8f21-70b08762c91b",
       18,
       "E_CORE_SERIALIZATION_ERROR",
       "Core",
@@ -1234,6 +1411,7 @@
       "Core Ops"
     ],
     [
+      "47f6671a-3746-4b0b-9c26-a72e4b66023a",
       19,
       "E_CORE_NULL_DOCUMENT",
       "Core",
@@ -1241,6 +1419,7 @@
       "Core Ops"
     ],
     [
+      "76e9cbf6-b25c-4e39-84e9-dae02a7c6e1b",
       20,
       "E_CORE_INVALID_VERSION",
       "Core",
@@ -1248,6 +1427,7 @@
       "Core Ops"
     ],
     [
+      "ba73b965-5f11-4798-b46b-9331d384622a",
       21,
       "E_CORE_INVALID_OPERATION",
       "Core",
@@ -1255,6 +1435,7 @@
       "Core Ops"
     ],
     [
+      "88324517-0e49-4c9e-b416-864bf0c645eb",
       22,
       "E_CORE_INDEX_OUT_OF_BOUNDS",
       "Core",
@@ -1262,6 +1443,7 @@
       "Core Ops"
     ],
     [
+      "c7245e5b-2e66-4c4c-ac52-eb762a1c1360",
       23,
       "E_CORE_FIELD_NOT_FOUND",
       "Core",
@@ -1269,6 +1451,7 @@
       "Core Ops"
     ],
     [
+      "88de1c6f-eeee-4156-ad6a-66ddcc4b1fb7",
       24,
       "E_CORE_TYPE_CONVERSION_FAILED",
       "Core",
@@ -1276,6 +1459,7 @@
       "Core Ops"
     ],
     [
+      "44b4e1a4-0cd0-42b1-bb56-257dff54c989",
       25,
       "E_CORE_BACKUP_FAILED",
       "Core",
@@ -1283,6 +1467,7 @@
       "Core Ops"
     ],
     [
+      "789096b3-bbe1-4cd8-ab47-024cc924baf5",
       26,
       "E_CORE_WRITE_FAILED",
       "Core",
@@ -1290,6 +1475,7 @@
       "Core Ops"
     ],
     [
+      "66cf7858-5087-4361-9166-a00b6bf86569",
       27,
       "E_CORE_QUERY_FAILED",
       "Core",
@@ -1297,6 +1483,7 @@
       "Core Ops"
     ],
     [
+      "1240f6d0-ea4a-4bbc-91a4-2207b0fd82f4",
       28,
       "E_CORE_ENCRYPTION_FAILED",
       "Core",
@@ -1304,6 +1491,7 @@
       "Core Ops"
     ],
     [
+      "df4129df-24b8-41f6-8438-c1d6eab71757",
       29,
       "E_CORE_DECRYPTION_FAILED",
       "Core",
@@ -1311,6 +1499,7 @@
       "Core Ops"
     ],
     [
+      "6ae8338e-5f72-4144-8dfe-409272e5c966",
       30,
       "E_MFDB_NOT_MANIFEST",
       "Core",
@@ -1318,6 +1507,7 @@
       "MFDB Validation"
     ],
     [
+      "946e65c5-cc64-4b9a-9650-fbede3e5f684",
       31,
       "E_MFDB_NOT_ENTITY_FILE",
       "Core",
@@ -1325,6 +1515,7 @@
       "MFDB Validation"
     ],
     [
+      "b8b252f2-e7cc-4858-a089-f4a688ebf174",
       32,
       "E_MFDB_MANIFEST_RECORDS_TYPE",
       "Core",
@@ -1332,6 +1523,7 @@
       "MFDB Validation"
     ],
     [
+      "47f751b9-7c65-4152-a25c-f062e31b2a0f",
       33,
       "E_MFDB_ENTITY_NOT_FOUND",
       "Core",
@@ -1339,6 +1531,7 @@
       "MFDB Validation"
     ],
     [
+      "ee686198-2b2f-48bd-9b5e-ed3ef00b247f",
       34,
       "E_MFDB_ENTITY_NAME_MISMATCH",
       "Core",
@@ -1346,6 +1539,7 @@
       "MFDB Validation"
     ],
     [
+      "51db1f48-1474-4b7e-9376-61c9a16469f9",
       35,
       "E_MFDB_DUPLICATE_ENTRY",
       "Core",
@@ -1353,6 +1547,7 @@
       "MFDB Validation"
     ],
     [
+      "eafd604b-d3be-4c57-960e-e3099fdad81a",
       36,
       "E_MFDB_NO_PARENT_HIERARCHY",
       "Core",
@@ -1360,6 +1555,7 @@
       "MFDB Validation"
     ],
     [
+      "a71d452b-bf83-4f9e-83b4-18bba19e30a0",
       37,
       "E_MFDB_MANIFEST_NOT_FOUND",
       "Core",
@@ -1367,6 +1563,7 @@
       "MFDB Validation"
     ],
     [
+      "7fb3002f-a6ea-4cb6-a2b7-6fc1075da114",
       38,
       "E_MFDB_BIDIRECTIONAL_FAIL",
       "Core",
@@ -1374,6 +1571,7 @@
       "MFDB Validation"
     ],
     [
+      "b24b939f-67df-4c40-8962-53e8c83e66de",
       39,
       "E_MFDB_FK_UNRESOLVED",
       "Core",
@@ -1381,6 +1579,7 @@
       "MFDB Validation"
     ],
     [
+      "d5ca1e12-1f0e-4e21-8ce7-a02e33c9cf90",
       40,
       "E_MFDB_MISSING_REQUIRED_FIELD",
       "Core",
@@ -1388,6 +1587,7 @@
       "MFDB Validation"
     ],
     [
+      "bbefab08-11d4-45fb-9cf4-05dafe12ac8e",
       41,
       "E_MFDB_NULL_REQUIRED",
       "Core",
@@ -1395,6 +1595,7 @@
       "MFDB Validation"
     ],
     [
+      "2c082a3e-2377-46c3-9578-9655b95460d1",
       42,
       "E_MFDB_INVALID_ARCHIVE",
       "Core",
@@ -1402,6 +1603,7 @@
       "MFDB Validation"
     ],
     [
+      "698b55a3-8faf-4ab9-83f2-b8467a2ddafa",
       43,
       "E_MFDB_FK_TARGET_ENTITY_UNKNOWN",
       "Core",
@@ -1409,6 +1611,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "74892717-3cdc-49e3-8afe-a2564fa4bba3",
       44,
       "E_MFDB_FK_RESTRICT_VIOLATION",
       "Core",
@@ -1416,6 +1619,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "2887473e-d55a-4a15-89e3-58078c52a1b3",
       45,
       "E_MFDB_FK_CASCADE_CYCLE",
       "Core",
@@ -1423,6 +1627,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "f975194c-71d5-41f2-8654-bec90e90e417",
       46,
       "E_MFDB_FK_ENTITY_STILL_REFERENCED",
       "Core",
@@ -1430,6 +1635,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "71cd7997-c0ff-4ca6-9372-159b2969588b",
       47,
       "E_MFDB_FK_INVALID_ON_DELETE",
       "Core",
@@ -1437,6 +1643,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "f4380352-f2dc-4862-aae0-ce5e0a7368e5",
       50,
       "E_MFDB_CORE_MANIFEST_NOT_FOUND",
       "Core",
@@ -1444,6 +1651,7 @@
       "MFDB Core Ops"
     ],
     [
+      "0a9d1d0f-03c0-414e-942c-8216b8a572ae",
       51,
       "E_MFDB_CORE_ENTITY_NOT_FOUND",
       "Core",
@@ -1451,6 +1659,7 @@
       "MFDB Core Ops"
     ],
     [
+      "2ab1a2bb-59e8-4281-aa29-24d457643d68",
       52,
       "E_MFDB_CORE_WRITE_FAILED",
       "Core",
@@ -1458,6 +1667,7 @@
       "MFDB Core Ops"
     ],
     [
+      "98dc85ae-ffb9-44ae-9d56-a720c896ead8",
       53,
       "E_MFDB_CORE_LOCK_FAILED",
       "Core",
@@ -1465,6 +1675,7 @@
       "MFDB Core Ops"
     ],
     [
+      "a151dc53-4fc8-4cfe-bfdb-1f3446943c20",
       54,
       "E_MFDB_CORE_INVALID_OPERATION",
       "Core",
@@ -1472,6 +1683,7 @@
       "MFDB Core Ops"
     ],
     [
+      "f7990429-351f-41d2-b21f-70f32f383fb6",
       55,
       "E_MFDB_CORE_INDEX_OUT_OF_BOUNDS",
       "Core",
@@ -1479,6 +1691,7 @@
       "MFDB Core Ops"
     ],
     [
+      "1b5587b2-db89-4f29-b1c1-a81604cc75c7",
       56,
       "E_MFDB_CORE_JOIN_FAILED",
       "Core",
@@ -1486,6 +1699,7 @@
       "MFDB Core Ops"
     ],
     [
+      "281bc52d-51ff-452a-b052-0b55bd14ea3c",
       57,
       "E_MFDB_CORE_DUPLICATE_ENTITY_NAME",
       "Core",
@@ -1493,6 +1707,7 @@
       "MFDB Core Ops"
     ],
     [
+      "c5caf6c9-68f5-4771-baee-84df915da526",
       58,
       "E_MFDB_CORE_RECORD_COUNT_SYNC_FAILED",
       "Core",
@@ -1500,6 +1715,7 @@
       "MFDB Core Ops"
     ],
     [
+      "1e33e1e0-49cc-46ab-b52f-254f01f49ee6",
       59,
       "E_MFDB_CORE_NULL_MANIFEST",
       "Core",
@@ -1507,6 +1723,7 @@
       "MFDB Core Ops"
     ],
     [
+      "a2a52bfd-f74b-447c-8152-2f4fc5bfc6b4",
       60,
       "E_MFDB_CORE_ENTITY_NOT_IN_MANIFEST",
       "Core",
@@ -1514,6 +1731,7 @@
       "MFDB Core Ops"
     ],
     [
+      "04bcf27d-58ce-41f5-ae97-4d56713d1541",
       70,
       "E_MFDB_CORE_ARCHIVE_ERROR",
       "Core",
@@ -1521,6 +1739,7 @@
       "MFDB Core Ops"
     ],
     [
+      "2828d76b-2ae2-411b-8a05-ccd97b1412cc",
       71,
       "E_MFDB_CORE_MOUNT_CONFLICT",
       "Core",
@@ -1528,6 +1747,7 @@
       "MFDB Core Ops"
     ],
     [
+      "9104c362-12e1-42a3-8265-574cf0d69f97",
       72,
       "E_MFDB_CORE_CREATE_FAILED",
       "Core",
@@ -1535,6 +1755,7 @@
       "MFDB Core Ops"
     ],
     [
+      "32662532-1970-4350-85ee-512224fe116a",
       80,
       "E_FIELD_INTEGRITY_MISMATCH",
       "Core",
@@ -1542,6 +1763,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "290aa2db-f2bf-43fc-a203-e8299cbf4e76",
       81,
       "E_FORMAT_UNSUPPORTED",
       "Core",
@@ -1549,6 +1771,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "95825967-a0e9-4da9-87ea-8db2c78a0841",
       82,
       "E_RECORD_NOT_FOUND",
       "Core",
@@ -1556,6 +1779,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "f5e5dbda-fdd7-4620-b6a2-d76910c0f799",
       83,
       "E_UPGRADE_VALIDATION_FAILED",
       "Core",
@@ -1563,6 +1787,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "10e700bd-8edd-4c58-a6dc-70340f3d5b18",
       84,
       "E_DUPLICATE_FIELD_NAME",
       "Core",
@@ -1570,6 +1795,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "9037b15f-98d6-4b2d-b013-032b3274536c",
       85,
       "E_DUPLICATE_FIELD_UUID",
       "Core",
@@ -1577,6 +1803,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "e12d684a-109d-4c45-89e3-c31417234a85",
       130,
       "E_NESTING_INVALID_CELL",
       "Core",
@@ -1584,6 +1811,7 @@
       "Core Nesting"
     ],
     [
+      "ca841375-e973-40ca-a2d4-3e9ef363ff86",
       131,
       "E_NESTING_NOT_BEJSON",
       "Core",
@@ -1591,6 +1819,7 @@
       "Core Nesting"
     ],
     [
+      "47fc20ac-26c8-4aae-853e-1fb1e9468294",
       132,
       "E_NESTING_DEPTH_EXCEEDED",
       "Core",
@@ -1598,6 +1827,7 @@
       "Core Nesting"
     ],
     [
+      "d182b431-2e7f-494a-83c5-3c8191ab889d",
       133,
       "E_NESTING_CACHE_MISS",
       "Core",
@@ -1605,6 +1835,7 @@
       "Core Nesting"
     ],
     [
+      "75fbec2a-d216-42a5-9a33-5b44d7a46358",
       134,
       "E_NESTING_SCHEMA_MISMATCH",
       "Core",
@@ -1612,6 +1843,7 @@
       "Core Nesting"
     ],
     [
+      "6e3ad633-1d87-4576-af00-80dd9fa1644f",
       135,
       "E_NESTING_CIRCULAR_REF",
       "Core",
@@ -1619,6 +1851,7 @@
       "Core Nesting"
     ],
     [
+      "4dd362fa-3c0a-472b-897c-a6b4731694ef",
       136,
       "E_NESTING_VALIDATION_FAILED",
       "Core",
@@ -1626,6 +1859,7 @@
       "Core Nesting"
     ],
     [
+      "690b8fe9-1858-41e6-b9c6-5b40b0463083",
       137,
       "E_NESTING_FIELD_MAP_FAILED",
       "Core",
@@ -1633,6 +1867,7 @@
       "Core Nesting"
     ],
     [
+      "36e59b7d-29fa-4f77-a7d7-689ea6a9769a",
       138,
       "E_NESTING_QUERY_INVALID_PATH",
       "Core",
@@ -1640,6 +1875,7 @@
       "Core Nesting"
     ],
     [
+      "fce7eecc-a0cb-464f-bde3-d3c8e6087988",
       139,
       "E_NESTING_QUERY_EMPTY_PATH",
       "Core",
@@ -1647,6 +1883,7 @@
       "Core Nesting"
     ],
     [
+      "320ebf07-17b6-4014-b861-dccd6c417f48",
       1,
       "E_INVALID_JSON",
       "Core",
@@ -1654,6 +1891,7 @@
       "BEJSON Validation"
     ],
     [
+      "cca64491-f8c8-44be-a25c-a2feaac246cc",
       2,
       "E_MISSING_MANDATORY_KEY",
       "Core",
@@ -1661,6 +1899,7 @@
       "BEJSON Validation"
     ],
     [
+      "dcb3b8a3-dc04-4c45-9d0d-373f632bd34f",
       3,
       "E_INVALID_FORMAT",
       "Core",
@@ -1668,6 +1907,7 @@
       "BEJSON Validation"
     ],
     [
+      "e03db4b1-5902-4222-b89b-1e6efd4b6fdc",
       4,
       "E_INVALID_VERSION",
       "Core",
@@ -1675,6 +1915,7 @@
       "BEJSON Validation"
     ],
     [
+      "d4b30366-8fc6-4037-ada5-b3157b3971f9",
       5,
       "E_INVALID_RECORDS_TYPE",
       "Core",
@@ -1682,6 +1923,7 @@
       "BEJSON Validation"
     ],
     [
+      "7174daa4-30f8-436f-8541-27ed733b8818",
       6,
       "E_INVALID_FIELDS",
       "Core",
@@ -1689,6 +1931,7 @@
       "BEJSON Validation"
     ],
     [
+      "ed3ad844-dfe0-40f6-8fa5-28383146b323",
       7,
       "E_INVALID_VALUES",
       "Core",
@@ -1696,6 +1939,7 @@
       "BEJSON Validation"
     ],
     [
+      "535477b3-0df2-498a-98ed-0ab6f7c759e5",
       8,
       "E_TYPE_MISMATCH",
       "Core",
@@ -1703,6 +1947,7 @@
       "BEJSON Validation"
     ],
     [
+      "bf469ece-1119-4f2f-bd30-3283b300e606",
       9,
       "E_RECORD_LENGTH_MISMATCH",
       "Core",
@@ -1710,6 +1955,7 @@
       "BEJSON Validation"
     ],
     [
+      "4afe202d-c2ee-484a-a377-8617b65f66f8",
       10,
       "E_RESERVED_KEY_COLLISION",
       "Core",
@@ -1717,6 +1963,7 @@
       "BEJSON Validation"
     ],
     [
+      "0c3e0e0d-aa40-470f-a2c2-8f69254c07e7",
       11,
       "E_INVALID_RECORD_TYPE_PARENT",
       "Core",
@@ -1724,6 +1971,7 @@
       "BEJSON Validation"
     ],
     [
+      "564d3817-833f-45da-a1c7-4a928ae6d450",
       12,
       "E_NULL_VIOLATION",
       "Core",
@@ -1731,6 +1979,7 @@
       "BEJSON Validation"
     ],
     [
+      "cd9bd1cb-21ce-4033-8e6b-0342ab5b640e",
       13,
       "E_FILE_NOT_FOUND",
       "Core",
@@ -1738,6 +1987,7 @@
       "BEJSON Validation"
     ],
     [
+      "27fa272c-4436-4f10-81ed-2a32721632c4",
       14,
       "E_PERMISSION_DENIED",
       "Core",
@@ -1745,6 +1995,7 @@
       "BEJSON Validation"
     ],
     [
+      "9f2b1c0a-cb93-43e1-b7b6-576c5f00fb4f",
       15,
       "E_ATOMIC_WRITE_FAILED",
       "Core",
@@ -1752,6 +2003,7 @@
       "BEJSON Validation"
     ],
     [
+      "ef3ea245-9394-496b-9e70-3dde6d60b149",
       16,
       "E_INVALID_FORMAT_CREATOR",
       "Core",
@@ -1759,6 +2011,7 @@
       "BEJSON Validation"
     ],
     [
+      "94289072-1f69-438b-b03e-f517963b56c8",
       17,
       "E_CORE_PARSE_ERROR",
       "Core",
@@ -1766,6 +2019,7 @@
       "Core Ops"
     ],
     [
+      "2dc3b905-6994-4db7-82e4-16cfed95442c",
       18,
       "E_CORE_SERIALIZATION_ERROR",
       "Core",
@@ -1773,6 +2027,7 @@
       "Core Ops"
     ],
     [
+      "daf6531f-f949-4095-bcb1-08a66a8dff15",
       19,
       "E_CORE_NULL_DOCUMENT",
       "Core",
@@ -1780,6 +2035,7 @@
       "Core Ops"
     ],
     [
+      "bb976725-df1a-40e5-a6a9-a0e02ffea436",
       20,
       "E_CORE_INVALID_VERSION",
       "Core",
@@ -1787,6 +2043,7 @@
       "Core Ops"
     ],
     [
+      "3caf01ac-9743-495a-b90b-5059e870de03",
       21,
       "E_CORE_INVALID_OPERATION",
       "Core",
@@ -1794,6 +2051,7 @@
       "Core Ops"
     ],
     [
+      "3cbacb36-26ea-4870-8958-90355da42aeb",
       22,
       "E_CORE_INDEX_OUT_OF_BOUNDS",
       "Core",
@@ -1801,6 +2059,7 @@
       "Core Ops"
     ],
     [
+      "bcc71408-70a6-491c-825d-8fb16985a9b2",
       23,
       "E_CORE_FIELD_NOT_FOUND",
       "Core",
@@ -1808,6 +2067,7 @@
       "Core Ops"
     ],
     [
+      "5f6a4b9b-c566-42eb-8770-3e26193a6328",
       24,
       "E_CORE_TYPE_CONVERSION_FAILED",
       "Core",
@@ -1815,6 +2075,7 @@
       "Core Ops"
     ],
     [
+      "5cff895a-fbe2-4c86-a821-7c4dfab84e03",
       25,
       "E_CORE_BACKUP_FAILED",
       "Core",
@@ -1822,6 +2083,7 @@
       "Core Ops"
     ],
     [
+      "87bac70d-3687-46ad-a3e1-e4c26661ae5c",
       26,
       "E_CORE_WRITE_FAILED",
       "Core",
@@ -1829,6 +2091,7 @@
       "Core Ops"
     ],
     [
+      "759aed6b-821c-4a2c-9d63-809c8fec77bc",
       27,
       "E_CORE_QUERY_FAILED",
       "Core",
@@ -1836,6 +2099,7 @@
       "Core Ops"
     ],
     [
+      "fd3e3548-305a-46bd-b662-d548b414f229",
       28,
       "E_CORE_ENCRYPTION_FAILED",
       "Core",
@@ -1843,6 +2107,7 @@
       "Core Ops"
     ],
     [
+      "3c988d94-79ee-4411-8658-215361153bde",
       29,
       "E_CORE_DECRYPTION_FAILED",
       "Core",
@@ -1850,6 +2115,7 @@
       "Core Ops"
     ],
     [
+      "7f70ca27-c2e3-43a8-9f92-f355c9b5928d",
       30,
       "E_MFDB_NOT_MANIFEST",
       "Core",
@@ -1857,6 +2123,7 @@
       "MFDB Validation"
     ],
     [
+      "5ac4bcc7-51e4-4861-a15a-b189e3bf7396",
       31,
       "E_MFDB_NOT_ENTITY_FILE",
       "Core",
@@ -1864,6 +2131,7 @@
       "MFDB Validation"
     ],
     [
+      "85cb3188-aa85-43a6-9877-cc8ac8bf4fd0",
       32,
       "E_MFDB_MANIFEST_RECORDS_TYPE",
       "Core",
@@ -1871,6 +2139,7 @@
       "MFDB Validation"
     ],
     [
+      "8b217c7d-81a0-4d73-840c-b29188b5cd98",
       33,
       "E_MFDB_ENTITY_NOT_FOUND",
       "Core",
@@ -1878,6 +2147,7 @@
       "MFDB Validation"
     ],
     [
+      "65ead3fb-d16f-46dd-ac53-7a00a4d3d93c",
       34,
       "E_MFDB_ENTITY_NAME_MISMATCH",
       "Core",
@@ -1885,6 +2155,7 @@
       "MFDB Validation"
     ],
     [
+      "dac7e355-cd6c-4167-9f96-e2b8ab081fe9",
       35,
       "E_MFDB_DUPLICATE_ENTRY",
       "Core",
@@ -1892,6 +2163,7 @@
       "MFDB Validation"
     ],
     [
+      "680e3c41-e9dd-4a17-ba9a-908bec30e487",
       36,
       "E_MFDB_NO_PARENT_HIERARCHY",
       "Core",
@@ -1899,6 +2171,7 @@
       "MFDB Validation"
     ],
     [
+      "36498684-5bcc-43a2-b58f-6907eeed3440",
       37,
       "E_MFDB_MANIFEST_NOT_FOUND",
       "Core",
@@ -1906,6 +2179,7 @@
       "MFDB Validation"
     ],
     [
+      "3c12b648-f214-4504-86f8-27febed67d68",
       38,
       "E_MFDB_BIDIRECTIONAL_FAIL",
       "Core",
@@ -1913,6 +2187,7 @@
       "MFDB Validation"
     ],
     [
+      "1ec2c621-ffe7-47d9-a325-833c3b205354",
       39,
       "E_MFDB_FK_UNRESOLVED",
       "Core",
@@ -1920,6 +2195,7 @@
       "MFDB Validation"
     ],
     [
+      "9e56c093-b4a3-4f11-8cc3-e4d15e15e793",
       40,
       "E_MFDB_MISSING_REQUIRED_FIELD",
       "Core",
@@ -1927,6 +2203,7 @@
       "MFDB Validation"
     ],
     [
+      "796c3e9d-849b-4272-a10e-411302639e92",
       41,
       "E_MFDB_NULL_REQUIRED",
       "Core",
@@ -1934,6 +2211,7 @@
       "MFDB Validation"
     ],
     [
+      "7e7069ed-bfec-46db-b7b6-068cc96ea1c7",
       42,
       "E_MFDB_INVALID_ARCHIVE",
       "Core",
@@ -1941,6 +2219,7 @@
       "MFDB Validation"
     ],
     [
+      "2efde1f4-fc6a-40b1-b9c2-2b3a0a25bc20",
       43,
       "E_MFDB_FK_TARGET_ENTITY_UNKNOWN",
       "Core",
@@ -1948,6 +2227,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "bc58b0c0-3b55-446c-b9a9-01828a84c1da",
       44,
       "E_MFDB_FK_RESTRICT_VIOLATION",
       "Core",
@@ -1955,6 +2235,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "6a3a4787-9ff9-41f1-b39d-e6e1087f9175",
       45,
       "E_MFDB_FK_CASCADE_CYCLE",
       "Core",
@@ -1962,6 +2243,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "4622bbd4-87e7-4396-b2f2-96caec8c0c3f",
       46,
       "E_MFDB_FK_ENTITY_STILL_REFERENCED",
       "Core",
@@ -1969,6 +2251,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "f5b2fcc6-e32f-4c61-a4a3-9ddb99780075",
       47,
       "E_MFDB_FK_INVALID_ON_DELETE",
       "Core",
@@ -1976,6 +2259,7 @@
       "MFDB Referential Integrity"
     ],
     [
+      "c63c2ce1-a7f7-4c00-9398-b6e53d513afc",
       50,
       "E_MFDB_CORE_MANIFEST_NOT_FOUND",
       "Core",
@@ -1983,6 +2267,7 @@
       "MFDB Core Ops"
     ],
     [
+      "2a946ae1-554a-427c-8594-91a512c5b195",
       51,
       "E_MFDB_CORE_ENTITY_NOT_FOUND",
       "Core",
@@ -1990,6 +2275,7 @@
       "MFDB Core Ops"
     ],
     [
+      "0a0a532b-b1ae-4801-8398-ba0875da138c",
       52,
       "E_MFDB_CORE_WRITE_FAILED",
       "Core",
@@ -1997,6 +2283,7 @@
       "MFDB Core Ops"
     ],
     [
+      "4983d601-1e5c-43c1-81ee-dfd067551721",
       53,
       "E_MFDB_CORE_LOCK_FAILED",
       "Core",
@@ -2004,6 +2291,7 @@
       "MFDB Core Ops"
     ],
     [
+      "8d94c119-d28a-46ac-89c6-8ef6afa18c98",
       54,
       "E_MFDB_CORE_INVALID_OPERATION",
       "Core",
@@ -2011,6 +2299,7 @@
       "MFDB Core Ops"
     ],
     [
+      "c4feea8a-24a8-4168-be24-8a282d106533",
       55,
       "E_MFDB_CORE_INDEX_OUT_OF_BOUNDS",
       "Core",
@@ -2018,6 +2307,7 @@
       "MFDB Core Ops"
     ],
     [
+      "44b434d7-8540-440c-8a60-141ba4eb1726",
       56,
       "E_MFDB_CORE_JOIN_FAILED",
       "Core",
@@ -2025,6 +2315,7 @@
       "MFDB Core Ops"
     ],
     [
+      "0cb1edae-3918-46b3-885a-94475b5ce4b0",
       57,
       "E_MFDB_CORE_DUPLICATE_ENTITY_NAME",
       "Core",
@@ -2032,6 +2323,7 @@
       "MFDB Core Ops"
     ],
     [
+      "ae51d9f0-d485-4ba5-b71b-90c9cd315e1a",
       58,
       "E_MFDB_CORE_RECORD_COUNT_SYNC_FAILED",
       "Core",
@@ -2039,6 +2331,7 @@
       "MFDB Core Ops"
     ],
     [
+      "770abd44-2dad-4640-b6b6-6f323cde326f",
       59,
       "E_MFDB_CORE_NULL_MANIFEST",
       "Core",
@@ -2046,6 +2339,7 @@
       "MFDB Core Ops"
     ],
     [
+      "899ae006-69e2-4ee4-8b8d-d4f81cd7e4b2",
       60,
       "E_MFDB_CORE_ENTITY_NOT_IN_MANIFEST",
       "Core",
@@ -2053,6 +2347,7 @@
       "MFDB Core Ops"
     ],
     [
+      "1c5bc326-078d-4b2f-9813-76cc6f1830ff",
       70,
       "E_MFDB_CORE_ARCHIVE_ERROR",
       "Core",
@@ -2060,6 +2355,7 @@
       "MFDB Core Ops"
     ],
     [
+      "9426938a-32a3-42c0-acaa-a101795456d8",
       71,
       "E_MFDB_CORE_MOUNT_CONFLICT",
       "Core",
@@ -2067,6 +2363,7 @@
       "MFDB Core Ops"
     ],
     [
+      "432ab81b-9556-4101-8420-be3b44ed52a3",
       72,
       "E_MFDB_CORE_CREATE_FAILED",
       "Core",
@@ -2074,6 +2371,7 @@
       "MFDB Core Ops"
     ],
     [
+      "d6e711d2-0f0c-460a-b403-c760bc605779",
       80,
       "E_FIELD_INTEGRITY_MISMATCH",
       "Core",
@@ -2081,6 +2379,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "4b79e07e-1c4b-4ca6-853c-c3b2c646dac1",
       81,
       "E_FORMAT_UNSUPPORTED",
       "Core",
@@ -2088,6 +2387,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "6e6851d7-0e97-4ab0-ba41-731650b4309e",
       82,
       "E_RECORD_NOT_FOUND",
       "Core",
@@ -2095,6 +2395,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "5e49736f-2349-4c67-a457-6ddbf1875b54",
       83,
       "E_UPGRADE_VALIDATION_FAILED",
       "Core",
@@ -2102,6 +2403,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "fd58ff5a-281f-4cee-b69f-f7b366732af6",
       84,
       "E_DUPLICATE_FIELD_NAME",
       "Core",
@@ -2109,6 +2411,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "525ed99d-5111-4c15-b0bc-d07a91ea39dc",
       85,
       "E_DUPLICATE_FIELD_UUID",
       "Core",
@@ -2116,6 +2419,7 @@
       "Format 105 Integrity Era"
     ],
     [
+      "e58e3a4c-e93c-40a1-88c0-7670f6ad9c59",
       130,
       "E_NESTING_INVALID_CELL",
       "Core",
@@ -2123,6 +2427,7 @@
       "Core Nesting"
     ],
     [
+      "4f6ced6d-5578-4c20-8e12-4f8b67dd30ec",
       131,
       "E_NESTING_NOT_BEJSON",
       "Core",
@@ -2130,6 +2435,7 @@
       "Core Nesting"
     ],
     [
+      "1a1ff7ab-c03e-4b48-8f4b-b25770f0326f",
       132,
       "E_NESTING_DEPTH_EXCEEDED",
       "Core",
@@ -2137,6 +2443,7 @@
       "Core Nesting"
     ],
     [
+      "838b62e2-b6e0-4836-add6-157a90964131",
       133,
       "E_NESTING_CACHE_MISS",
       "Core",
@@ -2144,6 +2451,7 @@
       "Core Nesting"
     ],
     [
+      "0fedf5d4-ca26-42be-966c-acd0e05c63db",
       134,
       "E_NESTING_SCHEMA_MISMATCH",
       "Core",
@@ -2151,6 +2459,7 @@
       "Core Nesting"
     ],
     [
+      "9ab578a5-39dd-41f4-ac4c-7e612db8e7f8",
       135,
       "E_NESTING_CIRCULAR_REF",
       "Core",
@@ -2158,6 +2467,7 @@
       "Core Nesting"
     ],
     [
+      "b7256537-a305-4c18-84f4-a40aae2a309e",
       136,
       "E_NESTING_VALIDATION_FAILED",
       "Core",
@@ -2165,6 +2475,7 @@
       "Core Nesting"
     ],
     [
+      "f14d6852-3dd4-4475-8eb6-17391e797e31",
       137,
       "E_NESTING_FIELD_MAP_FAILED",
       "Core",
@@ -2172,6 +2483,7 @@
       "Core Nesting"
     ],
     [
+      "502ec17d-4e7a-4f17-a5fd-4065cf364487",
       138,
       "E_NESTING_QUERY_INVALID_PATH",
       "Core",
@@ -2179,6 +2491,7 @@
       "Core Nesting"
     ],
     [
+      "f99d20d3-d7e8-41d6-97b6-3337fab735e6",
       139,
       "E_NESTING_QUERY_EMPTY_PATH",
       "Core",
@@ -2186,1509 +2499,2364 @@
       "Core Nesting"
     ],
     [
+      "a90189ba-2929-46d0-930b-bcbcb8eb6264",
       0,
       "ERR_AI_SUCCESS",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "51c92a38-1763-4de7-8956-9315fbb08f66",
       200,
       "ERR_AI_BASE",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "3743b35a-12da-4f2a-a01d-e05d1583f9b9",
       201,
       "ERR_AI_INVALID_PAYLOAD",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "985335bb-fec3-4d27-8fbf-87ef09d82860",
       202,
       "ERR_AI_SCHEMA_MISMATCH",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "3e76cfc1-97a0-49e2-83b9-d2b94843540b",
       203,
       "ERR_AI_UNKNOWN_PROVIDER",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "14cdfa14-5a26-420d-a05e-261432231c7c",
       204,
       "ERR_AI_PROVIDER_NOT_REGISTERED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "5bb213c6-fbb6-461a-ad78-f24599edf78d",
       205,
       "ERR_AI_DISPATCH_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "7d4268c6-6794-4aa1-bb4e-cfbbc6186c9d",
       206,
       "ERR_AI_INTENT_UNRESOLVED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "62c7d29a-2af0-4d9a-a540-a75e40cff8f4",
       207,
       "ERR_AI_CORE_DEP_UNAVAILABLE",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "e0f2e89e-fae8-4c71-9e73-34acdf2cfb85",
       208,
       "ERR_AI_FAMILY_VALIDATION_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "6eeb7905-0275-41d9-b4ff-cbf5bfd173ff",
       209,
       "ERR_AI_DOCUMENT_INVALID",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "356c8631-c282-490a-921e-2ac6b67e1aa9",
       210,
       "ERR_AI_TRANSLATION_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "45396705-05eb-452f-82f5-31f46a0c7672",
       211,
       "ERR_AI_PREPROCESS_REJECTED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "919d2662-6473-45f2-8d1d-c6247d1e7997",
       212,
       "ERR_AI_TOKEN_LIMIT_EXCEEDED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "afd11ee5-3a52-4938-8f8c-a88e29093b15",
       213,
       "ERR_AI_XML_PARSE_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "d2276d59-87da-40ab-ab28-3bbfc68837a0",
       214,
       "ERR_AI_POSTPROCESS_REJECTED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "ee3a30cd-2180-41b7-a9ed-1f29eac17c7e",
       215,
       "ERR_AI_OUTPUT_VALIDATION_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "c5a6cf2b-18ff-4f9a-bb07-89c74d58936e",
       216,
       "ERR_AI_SANITIZER_BLOCKED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "5bdcb7cc-9100-4f6d-ae13-a78a2d00ac04",
       217,
       "ERR_AI_TOOLING_DISABLED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "3f3fa7c2-d365-4ea5-9644-491c732f79e0",
       218,
       "ERR_AI_TOOLING_SYSTEM_NOT_FOUND",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "f4b9b4a8-63e8-499c-a23b-46783294e2ef",
       219,
       "ERR_AI_TOOL_EXECUTION_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "e3769cc4-886e-48b5-b574-d2c03a5e2d26",
       220,
       "ERR_AI_VAULT_NOT_FOUND",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "bd01f9d8-653c-442a-8aa7-b31128508c1a",
       221,
       "ERR_AI_VAULT_PARSE_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "4b2af421-b66d-4cd2-aa7b-9d74c380a0be",
       222,
       "ERR_AI_KEY_MISSING",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "236d43dc-b320-4c3f-b278-ea07221cb6ec",
       223,
       "ERR_AI_KEY_EXHAUSTED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "7665628d-0647-49ac-907a-e536c9cb5c7d",
       224,
       "ERR_AI_KEY_INJECTION_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "6bc630e3-92bb-4ed8-8927-fdcf63724116",
       225,
       "ERR_AI_DOCUMENT_WRITE_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "94fe99c1-63ab-47cc-ab25-174b87d367c2",
       226,
       "ERR_AI_FREEZE_MANIFEST_MISMATCH",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "4c4923fa-6fee-4a75-9080-2cd985de7a74",
       227,
       "ERR_AI_HTTP_TIMEOUT",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "b4252bc8-fd35-42c7-ad72-df8d2d6312c2",
       228,
       "ERR_AI_HTTP_AUTH_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "ef57ef59-68f7-4c54-8175-f00b0e6f94ad",
       229,
       "ERR_AI_HTTP_RATE_LIMITED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "0a9ad386-50ae-41da-a944-73514a8c4580",
       230,
       "ERR_AI_HTTP_BAD_RESPONSE",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "d8be513a-c5e3-4729-9d49-9acb278f419f",
       231,
       "ERR_AI_HTTP_NETWORK_ERROR",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "deb86747-7239-4ed4-8d1d-108cdb9c8964",
       232,
       "ERR_AI_PROVIDER_ERROR",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "dc5b78a1-5d3c-4439-a9d4-fa12adbf031a",
       233,
       "ERR_AI_INTERACTION_STATE_INVALID",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "9d4003ac-bffd-467f-bdf5-0321e221a6b4",
       234,
       "ERR_AI_RENDERER_NOT_FOUND",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "604b6d17-07bf-4eff-a980-abec748d184f",
       235,
       "ERR_AI_RENDERER_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "d035792f-360e-4871-9784-7a28bfb1a8ab",
       236,
       "ERR_AI_PLUGIN_BASE",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "938b0ded-6f1e-47b0-932f-bf36410c0b03",
       237,
       "ERR_AI_PLUGIN_MANIFEST_INVALID",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "1ca0cffd-2cc0-44f8-a35e-cb18eefe05fb",
       238,
       "ERR_AI_PLUGIN_DUPLICATE",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "c3203a62-c523-4b5d-abaf-eed586b24acb",
       239,
       "ERR_AI_PLUGIN_NOT_FOUND",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "466e5466-6b8f-48d3-bce1-6bb94378930c",
       240,
       "ERR_AI_PLUGIN_STAGE_INVALID",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "32eea0ef-7bd4-4e6d-bbce-177cb7b83f59",
       241,
       "ERR_AI_PLUGIN_LOAD_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "0cbca0ce-ef40-4958-a119-d91caf21f111",
       242,
       "ERR_AI_PLUGIN_UNTRUSTED_DIRECTORY",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "d9bc994f-b829-4fe6-8644-5e71107f5896",
       243,
       "ERR_AI_PLUGIN_CORE_VERSION_INCOMPATIBLE",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "5dd3a50f-d2f2-405f-8558-02c26d427e5c",
       244,
       "ERR_AI_PLUGIN_EXECUTION_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "991cca3b-88d9-4db0-a602-aedf6f7830da",
       246,
       "ERR_AI_PROFILE_INVALID",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "e6901442-e9e0-4bd7-af08-cf7e387fa648",
       247,
       "ERR_AI_PROFILE_NOT_FOUND",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "2bc31a6c-0517-4e80-b1c9-6dea9726c2a9",
       248,
       "ERR_AI_PROFILE_MIGRATION_FAILED",
       "AI_Core",
       "PY",
-      "AI_Core (200-249)"
+      "AI_Core (PY)"
     ],
     [
+      "de514ea5-2c29-46d4-afbd-de78d1459d5f",
       250,
       "E_STANDARDS_LOG_INVALID_LEVEL",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "2832393b-8c33-43c2-bcd1-02a55f6ac2c0",
       251,
       "E_STANDARDS_LOG_SCHEMA_MISMATCH",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "7dc21548-3a06-4259-8280-bf274f212935",
       252,
       "E_STANDARDS_LOG_WRITE_FAILED",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "93ebdd58-38b8-481c-ae74-ee278f957293",
       253,
       "E_STANDARDS_LOG_BUFFER_CORRUPT",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "a499b9a7-1c03-41c2-811a-695895e556f4",
       254,
       "E_STANDARDS_LOG_LOCK_TIMEOUT",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "5eba2ee0-62b3-4122-b3ac-f94dd1528b48",
       255,
       "E_STANDARDS_LOG_INVALID_CONFIG",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "d7e9eb5c-89b9-4cd4-9f64-a5abe0b3a49e",
       256,
       "E_STANDARDS_LOG_SECURE_PATH_MISSING",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "cf123fdb-19eb-44cf-bde1-065e6a3723cb",
       257,
       "E_STANDARDS_LOG_SECURE_VIOLATION",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "0501f667-ea56-490d-a567-64d0ef29c180",
       258,
       "E_STANDARDS_EXPORT_FORMAT_INVALID",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "eb45e0c1-3990-4cfe-93fc-82aea080a577",
       259,
       "E_STANDARDS_EXPORT_FAILED",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "b0037683-cd1e-4ff7-a22d-97f8453c0358",
       260,
       "E_STANDARDS_ARCHIVE_FAILED",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "bba8324a-c40c-46a8-a317-75f219ea101b",
       261,
       "E_STANDARDS_EXPORT_SECURE_DESTINATION",
       "Standards",
       "PY",
-      "Standards (250-269)"
+      "Standards (PY)"
     ],
     [
+      "93ad582f-f71f-4970-ace9-1cf672565bd7",
       300,
       "E_BEHTML_NOT_BEJSON",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "07e7cb95-f8d9-4a7a-82da-eea22bad54bf",
       301,
       "E_BEHTML_SCHEMA_MISMATCH",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "12540989-030c-41d8-a6a1-4ee239dfdb23",
       302,
       "E_BEHTML_MISSING_ELEMENT_ID",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "5e0705dc-9012-423c-83e2-a3491ee2a326",
       303,
       "E_BEHTML_DUPLICATE_ELEMENT_ID",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "21375145-2bd6-4b12-b3da-fa42779dfc8f",
       304,
       "E_BEHTML_INVALID_Y_INDEX",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "837f4c4b-ecab-4fe9-9be9-a02cbaddb340",
       305,
       "E_BEHTML_INVALID_X_ADDRESS",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "bcd7cd7f-a67f-4e3b-9db2-1796de4ff1a8",
       306,
       "E_BEHTML_X_SPAN_OVERFLOW",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "b1d73eaf-8867-4320-8af9-e170965410cb",
       307,
       "E_BEHTML_INVALID_Y_SPAN",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "3052ad18-8eec-4a9e-8dd3-9b6bbbe4f452",
       308,
       "E_BEHTML_MATRIX_SHATTERED",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "1d70e01e-cb95-4932-a8b7-f80029c82fb8",
       309,
       "E_BEHTML_INVALID_ELEMENT_TYPE",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "e4f99c08-7e37-43b0-a0c5-6049e5ffffae",
       310,
       "E_BEHTML_PARENT_NOT_FOUND",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "a10af195-d74c-48a7-b89b-97f947e277a0",
       311,
       "E_BEHTML_INVALID_BEM_MODIFIER",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "c7d4e68f-c814-401c-9079-edcf30ae307d",
       312,
       "E_BEHTML_PALETTE_VIOLATION",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "b61a7b8e-18b9-4e5f-b20e-3fe4346d88bd",
       313,
       "E_BEHTML_ELEMENT_NOT_FOUND",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "5103419c-8c59-4ab7-9632-c1a962ff0389",
       314,
       "E_BEHTML_INVALID_CONTENT_KIND",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "f090186f-e859-4696-b1b6-6de0e6e9be7b",
       315,
       "E_BEHTML_INVALID_URL",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "089945de-ef28-4157-aa00-d511788f86c8",
       316,
       "E_BEHTML_MISSING_FIELD_BINDING",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "89777afb-ffbe-43bf-987c-210edd8ecce5",
       317,
       "E_BEHTML_OVERLAP_DETECTED",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "ba7905f9-32a3-44d8-9430-04a632d58c56",
       318,
       "E_BEHTML_RENDER_FAILED",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "c734a036-ad6d-44e6-9557-d23b894ba293",
       319,
       "E_BEHTML_Z_INVALID_DEPTH",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "b95f5d69-7ae2-45ec-b57f-fed27fef927c",
       320,
       "E_BEHTML_Z_LAYER_COLLISION",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "318250fb-a893-4a27-b5de-62ff60e628fa",
       321,
       "W_BEHTML_Z_NESTING_NOT_ABOVE",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "b0b0962c-7305-43e2-a9de-d4db57d05077",
       322,
       "W_BEHTML_Z_SEMANTIC_MISMATCH",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "c017d978-54ef-41a2-ba88-2dd6bd74392c",
       323,
       "W_BEHTML_Z_SKIPPED_LAYER",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "37dd7936-2d23-4064-a672-cde7629e83ba",
       324,
       "W_BEHTML_Z_MISSING_SCRIM",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "d4117798-0ed7-40fe-a1c1-f18205519e4c",
       325,
       "W_BEHTML_Z_LAYER_CROWDED",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "29c51f55-486b-4d55-8c1d-be2bfac2d25b",
       326,
       "W_BEHTML_Z_HALF_CONTENT_MISMATCH",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "8778ef65-0943-453a-9574-9a1e624bcd4d",
       327,
       "W_BEHTML_Z_CHROME_SCROLLS",
       "BEHTML",
       "PY",
-      "BEHTML (300-329)"
+      "BEHTML (PY)"
     ],
     [
+      "4c554041-1250-4290-af3a-a257cc8f7033",
       390,
       "E_JOB_LOAD_FAILED",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "dd811955-8b43-47f2-8118-b7bfad7c5fe4",
       391,
       "E_JOB_SCHEMA_MISMATCH",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "f702fcec-bd0d-408b-9223-9bcbb1c673f5",
       392,
       "E_JOB_HEADER_INVALID",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "95f61f14-8a58-4c6e-9ada-6b25f192c41a",
       393,
       "E_JOB_FORBIDDEN_COLUMN",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "d6b4c1ee-1752-4ea0-a9eb-5431ed01fc78",
       394,
       "E_JOB_SHELL_FORBIDDEN",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "477d2b36-cb8d-4457-ad70-f7ff34abf25d",
       395,
       "E_JOB_ROW_SHAPE",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "3c44e553-07b4-49c3-a5e6-26fcac51be5b",
       396,
       "E_JOB_TASK_VALUE_TYPE",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "274a5bd4-0cc7-4170-acee-d64c7490f447",
       397,
       "E_JOB_TASK_ID_INVALID",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "c4080b38-ef08-4a0a-8721-067957d986a9",
       398,
       "E_JOB_TASK_ID_DUPLICATE",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "b1ac0ad2-3fbc-4133-b0a5-95f588085edb",
       399,
       "E_JOB_ORDER_INVALID",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "9bd8b301-28e0-4003-a36f-7b9f0c605e16",
       400,
       "E_JOB_TEXT_EMPTY",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "7f26251a-94ef-4115-9e2b-dbcb30639207",
       401,
       "E_JOB_CELL_SHAPE",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "8064df6d-97f3-4411-9719-69332193bbc4",
       402,
       "E_JOB_PATH_INVALID",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "1bea7779-fe76-4c56-9b32-ebe40000b7b1",
       403,
       "E_JOB_COMPLETION_MISMATCH",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "0052d052-5c10-4537-85bc-1f76010a1bf1",
       404,
       "E_JOB_AUDIT_INCONSISTENT",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "2d370990-8661-4f9e-9b65-776ca8c0e0c5",
       405,
       "E_JOB_BOOK_LINK",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "207f3418-9a3d-4d34-8c07-855e417c8140",
       406,
       "E_JOB_GATE_UNKNOWN",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "65c1ba5c-c589-4435-bf67-f2632c9a8d8e",
       407,
       "E_JOB_NO_EXECUTOR",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "6d63f545-838c-4dfd-9592-4187664b3067",
       408,
       "E_JOB_EXECUTOR_FAILED",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "4e79dc14-5fa2-4114-82b4-27f615c5c015",
       409,
       "E_JOB_STAGE_WRITE_FAILED",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "a6397267-23ae-4457-9bdd-65a2d17a258b",
       410,
       "E_JOB_WRITE_FAILED",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "546ae8e6-8c9b-4b0c-90d4-8de37f804724",
       411,
       "E_JOB_LOCK_TIMEOUT",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "2224edd0-6110-49b9-b449-e13ffde4a505",
       412,
       "E_JOB_TASK_NOT_FOUND",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "d0dc50c8-e40a-4f61-800c-10a25add715b",
       413,
       "E_JOB_VALIDATION_FAILED",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "2b3e992c-be99-4b37-a1dd-df41665e7720",
       414,
       "E_JOB_TEMPLATE_INVALID",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "f44db9a0-a0b8-498a-809b-5010fe454d81",
       415,
       "E_JOB_CORE_NOT_FOUND",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "f92cc326-1f90-421d-bdc6-5fd6fbd9d6f7",
       416,
       "E_JOB_PATH_ESCAPE",
       "Job",
       "PY",
-      "Job (390-419)"
+      "Job (PY)"
     ],
     [
+      "7644506f-6529-451d-a12a-16de9db63f50",
       480,
       "E_EBOOK_VALIDATION_FAILED",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "531eb0bf-a75d-4c66-b6b1-05a11c218c57",
       481,
       "E_EBOOK_MANIFEST_INVALID",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "198d66c0-493d-4509-845a-60d05f80764a",
       482,
       "E_EBOOK_SUBPAGE_FAILED",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "078438ec-b360-4813-9cde-d038e51d860f",
       483,
       "E_EBOOK_DOCUMENT_NOT_FOUND",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "1b702978-cc1e-41e3-ac3b-1d3069ee571e",
       484,
       "E_EBOOK_WRITE_FAILED",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "6fea4074-0322-410f-abfb-570adcb09d5a",
       485,
       "E_EBOOK_DUPLICATE_SLUG",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "019277f5-59c7-48cc-957a-653ce044947b",
       486,
       "E_EBOOK_EMPTY_CONTENT",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "57bd2c6d-6dab-4835-81b2-9c98680071f4",
       487,
       "E_EBOOK_DIRECTORY_INVALID",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "7b20b8ce-ba2b-4592-b3b5-e48a965ecaa2",
       488,
       "E_EBOOK_RENDER_FAILED",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "3646c475-7695-42fc-a3b1-c1d68d198a0d",
       489,
       "E_EBOOK_ROUTING_FAILED",
       "EBook",
       "PY",
-      "EBook (480-489)"
+      "EBook (PY)"
     ],
     [
+      "4c98c0d7-1756-4750-87a0-3553fa5de115",
       500,
       "E_GRAPHICS_CORE_VALIDATION_FAILED",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "0f741d0b-47b2-4ca7-80b9-e14a3a41a358",
       501,
       "E_GRAPHICS_INVALID_RECORDS_TYPE",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "f47e336a-8dbd-4e62-8330-2f04ed4ee7a4",
       502,
       "E_GRAPHICS_INVALID_DIMENSIONS",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "2a6f1f17-6a36-4b73-9736-6b01c09528f9",
       503,
       "E_GRAPHICS_INVALID_ASPECT_RATIO",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "e84df317-1352-41a9-86a4-d3e5e4f12385",
       504,
       "E_GRAPHICS_INVALID_FPS",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "a019ac1b-249c-4d4f-bd52-59e7b99d01f1",
       505,
       "E_GRAPHICS_INVALID_DURATION",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "cc07f9a8-76cf-4b25-9e4c-b2906c91676f",
       506,
       "E_GRAPHICS_INVALID_FRAME_SEQUENCE",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "43ada3b6-6585-4d1c-aa74-8814e3c70e0e",
       507,
       "E_GRAPHICS_INVALID_TIMELINE_ROW",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "83db7ee8-19a0-40ff-93c4-6f7f11d739cc",
       508,
       "E_GRAPHICS_INVALID_SVG_MARKUP",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "cb0f224f-2833-42fa-98af-52bf6c5dca4c",
       509,
       "E_GRAPHICS_PALETTE_VIOLATION",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "53e7c49a-6356-4a61-b1da-451562b757af",
       510,
       "E_GRAPHICS_STAGE_CONFIG_INVALID",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "a49521ab-d7a4-46cc-a532-56b9896faf59",
       511,
       "E_GRAPHICS_TEMPLATE_NOT_FOUND",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "194c2839-6f24-47b5-8796-c4d66bad1e0f",
       512,
       "E_GRAPHICS_BARRIER_OF_ENTRY_FAILED",
       "Graphics",
       "PY",
-      "Graphics (500-519)"
+      "Graphics (PY)"
     ],
     [
+      "b9e00638-179b-42fe-a876-9ec8142a7393",
+      500,
+      "E_GRAPHICS_CORE_VALIDATION_FAILED",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "36caba24-0471-4ba3-bd30-b2e1b4b85887",
+      501,
+      "E_GRAPHICS_INVALID_RECORDS_TYPE",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "be574b13-9c10-4ab4-8277-86a8ef4db60c",
+      502,
+      "E_GRAPHICS_PALETTE_VIOLATION",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "72ce9f4a-46c0-48bb-be62-f5520e5d2e3c",
+      503,
+      "E_GRAPHICS_GRADIENT_FORBIDDEN",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "27c586e3-4592-4f5f-bae2-fe1318b429ac",
+      504,
+      "E_GRAPHICS_BLUR_SHADOW_FORBIDDEN",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "5a12b5bb-8776-42ff-a60d-bf6abd9b21da",
+      505,
+      "E_GRAPHICS_FONT_FORBIDDEN",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "a8810526-9a41-4480-a0a1-70fd76b03c97",
+      506,
+      "E_GRAPHICS_EXTERNAL_URL_FORBIDDEN",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "6dcf45c8-bc48-4520-8d8a-1938ca13cf3a",
+      507,
+      "E_GRAPHICS_MISSING_ATTRIBUTION",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "25988cfb-4ff5-475a-95dc-49f0341b40b3",
+      508,
+      "E_GRAPHICS_CANVAS_BOUNDS_INVALID",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "cc24677e-93c4-4ebd-91c8-10513ee9ee0c",
+      509,
+      "E_GRAPHICS_TEMPLATE_NOT_FOUND",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "f79f7b6b-0e0d-450a-995d-4951a207eb06",
+      510,
+      "E_GRAPHICS_BARRIER_OF_ENTRY_FAILED",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "24cefb03-56ba-4fdb-913a-7215afa5e3f5",
+      511,
+      "E_GRAPHICS_INVALID_SVG_PAYLOAD",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "a8318655-95b1-4159-a123-999d5d8b4a0f",
+      512,
+      "E_GRAPHICS_UNSAFE_SCRIPT_TAG",
+      "Graphics",
+      "JS",
+      "Graphics (JS)"
+    ],
+    [
+      "bb3ec733-4123-420c-8a58-3e207a4afe44",
       520,
       "E_GAMING_EDITORS_CORE_VALIDATION_FAILED",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "64c64313-89bf-42ab-b605-ce8cdc795a53",
       521,
       "E_GAMING_EDITORS_INVALID_RECORDS_TYPE",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "a3cc7caa-15f9-41ff-bc08-64b2ed879ad4",
       522,
       "E_GAMING_EDITORS_INVALID_SPRITE_GRID",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "4af901d5-2248-4a3f-985d-4d11cec5e03c",
       523,
       "E_GAMING_EDITORS_INVALID_TILEMAP_PALETTE",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "62b7adba-0ac6-4ab5-a63e-1a127cdcae13",
       524,
       "E_GAMING_EDITORS_INVALID_COLLISION_FLAG",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "348ba857-f244-4752-8dd5-c60f83d778cb",
       525,
       "E_GAMING_EDITORS_INVALID_HUD_LAYOUT",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "ffc09d42-9aaf-4b49-897e-65e525b12a47",
       526,
       "E_GAMING_EDITORS_INVALID_ANIM_TIMELINE",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "c77fd360-f58c-4285-8923-1127f8c8f8e7",
       527,
       "E_GAMING_EDITORS_INVALID_SVG_MARKUP",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "d39fb045-0597-408e-85a7-c8b846d008c2",
       528,
       "E_GAMING_EDITORS_PALETTE_VIOLATION",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "63f911ba-ad53-48ef-8110-4e0be06e2250",
       529,
       "E_GAMING_EDITORS_STAGE_NOT_FOUND",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "b94a21ae-b24e-4414-bb87-c3cff04da04f",
       530,
       "E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED",
       "Gaming_Editors",
       "PY",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (PY)"
     ],
     [
+      "4ddd2ddb-8eae-46ca-987d-3a785884e5d2",
       520,
       "E_GAMING_EDITORS_CORE_VALIDATION_FAILED",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "ee96bc32-c8fd-48f4-bf22-a4bfd8117d38",
       521,
       "E_GAMING_EDITORS_INVALID_RECORDS_TYPE",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "85dbc376-8724-4b78-92e3-07253f810f46",
       522,
       "E_GAMING_EDITORS_INVALID_SPRITE_GRID",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "410c35b3-d9cb-45a0-a746-490b0f1df521",
       523,
       "E_GAMING_EDITORS_INVALID_TILEMAP_PALETTE",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "641a0c41-b355-4493-a69c-0ad6601ecedf",
       524,
       "E_GAMING_EDITORS_INVALID_COLLISION_FLAG",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "3f749188-b62c-44d4-a2bf-259d8133357d",
       525,
       "E_GAMING_EDITORS_INVALID_HUD_LAYOUT",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "0a08d15b-4b2f-457c-9ead-1f9a405fe976",
       526,
       "E_GAMING_EDITORS_INVALID_ANIM_TIMELINE",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "b5483ee4-5872-4d83-a876-a74ad9bd66eb",
       527,
       "E_GAMING_EDITORS_INVALID_SVG_MARKUP",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "89966090-6ea0-4bbc-9f19-25ec34c06820",
       528,
       "E_GAMING_EDITORS_PALETTE_VIOLATION",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "3e2ae5a7-cf6f-438b-b4ca-ed081216fdb4",
       529,
       "E_GAMING_EDITORS_STAGE_NOT_FOUND",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "914dcd35-4431-4f62-9ca7-c6dc7960beb7",
       530,
       "E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED",
       "Gaming_Editors",
       "JS",
-      "Gaming_Editors (520-539)"
+      "Gaming_Editors (JS)"
     ],
     [
+      "6c94264a-d0de-477a-a2bd-d86f94826bb6",
       580,
       "E_METRICS_SCHEMA_INVALID",
       "Metrics",
       "PY",
-      "Metrics (580-599)"
+      "Metrics (PY)"
     ],
     [
+      "2a577358-63c9-439b-8a23-70b6cc32127a",
       581,
       "E_METRICS_NEGATIVE_VALUE",
       "Metrics",
       "PY",
-      "Metrics (580-599)"
+      "Metrics (PY)"
     ],
     [
+      "0177f810-334a-4776-90a6-c6cc1bccea50",
       582,
       "E_METRICS_MISSING_SOURCE",
       "Metrics",
       "PY",
-      "Metrics (580-599)"
+      "Metrics (PY)"
     ],
     [
+      "d0e105a8-bee5-46a3-a3d2-4f506441267a",
       583,
       "E_METRICS_RENDER_FAILED",
       "Metrics",
       "PY",
-      "Metrics (580-599)"
+      "Metrics (PY)"
     ],
     [
+      "acd5788b-bc3f-41f5-be84-f70a73c2b83a",
       584,
       "E_METRICS_LOCK_TIMEOUT",
       "Metrics",
       "PY",
-      "Metrics (580-599)"
+      "Metrics (PY)"
     ],
     [
+      "6fb56c55-fcd2-4d56-bc7f-9a9586fbebcb",
       0,
       "ERR_BROWSER_SUCCESS",
       "Browser",
       "PY",
-      "Browser (600-629)"
+      "Browser (PY)"
     ],
     [
+      "e5eba635-d992-4c18-861b-d7d54d270624",
       601,
       "ERR_BROWSER_SCHEMA_INVALID",
       "Browser",
       "PY",
-      "Browser (600-629)"
+      "Browser (PY)"
     ],
     [
+      "bc3e0e72-c6c3-4acc-b6f8-fd48ee1fd4d3",
       602,
       "ERR_BROWSER_UNKNOWN_VERB",
       "Browser",
       "PY",
-      "Browser (600-629)"
+      "Browser (PY)"
     ],
     [
+      "36014e6e-7785-42b6-85d8-1b97d451a70c",
       603,
       "ERR_BROWSER_LOCATOR_NOT_FOUND",
       "Browser",
       "PY",
-      "Browser (600-629)"
+      "Browser (PY)"
     ],
     [
+      "eac20a69-4150-443f-9819-6ad2981d29ba",
       604,
       "ERR_BROWSER_ACTION_TIMEOUT",
       "Browser",
       "PY",
-      "Browser (600-629)"
+      "Browser (PY)"
     ],
     [
+      "6841c297-82b7-4d8d-a1c4-8f1c4beca2fa",
       605,
       "ERR_BROWSER_LAUNCH_FAILED",
       "Browser",
       "PY",
-      "Browser (600-629)"
+      "Browser (PY)"
     ],
     [
+      "566dac72-fe0f-48ff-84a1-a005c873e091",
       606,
       "ERR_BROWSER_IO_FAILURE",
       "Browser",
       "PY",
-      "Browser (600-629)"
+      "Browser (PY)"
     ],
     [
-      0,
-      "EXIT_OK",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      1,
-      "EXIT_PARTIAL_FAILURE",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      10,
-      "EXIT_PATH_FAILURE",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      20,
-      "EXIT_ENV_FAILURE",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      30,
-      "EXIT_SCHEMA_FAILURE",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      40,
-      "EXIT_DEP_MISSING",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      50,
-      "EXIT_BUSY",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      60,
-      "EXIT_CYCLE_DETECTED",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      70,
-      "EXIT_THRESHOLD_EXCEEDED",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      80,
-      "EXIT_TIMEOUT_EXHAUSTED",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
-      130,
-      "EXIT_INTERRUPTED",
-      "Automation",
-      "PY",
-      "Automation Exit Codes"
-    ],
-    [
+      "2bd5d099-4444-4902-9599-350427d4eb67",
       630,
       "E_CANVAS_CORE_VALIDATION_FAILED",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "46e5c140-ee73-4f40-8c0d-d03cdf19df11",
       631,
       "E_CANVAS_INVALID_RECORDS_TYPE",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "b9707497-e721-4e31-ae45-4aa06298a0cf",
       632,
       "E_CANVAS_INVALID_STAGE_DIMENSIONS",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "f64be6a1-e1c8-4a05-89e4-a839c8155247",
       633,
       "E_CANVAS_INVALID_OBJECT_BOUNDS",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "1ba7f940-8228-45ac-b15e-49afb355cc82",
       634,
       "E_CANVAS_COLLISION_OVERLAP",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "54629663-7ae2-44a7-bfd1-00c78bc8d559",
       635,
       "E_CANVAS_INVALID_FRAME_SEQUENCE",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "dacacc84-0196-4c53-b8b5-81e945061ca0",
       636,
       "E_CANVAS_TEMPLATE_NOT_FOUND",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "de053450-d225-4e71-92c1-1116c7dba800",
       637,
       "E_CANVAS_MFDB132_PACKAGE_INVALID",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "da26fffb-07c4-444a-a121-4d1085a68941",
       638,
       "E_CANVAS_OBJECT_NOT_FOUND",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "b2572008-111d-464b-a27a-d5720108b787",
       639,
       "E_CANVAS_BARRIER_OF_ENTRY_FAILED",
       "Canvas",
       "PY",
-      "Canvas (630-649)"
+      "Canvas (PY)"
     ],
     [
+      "7bf25946-a21c-4bb1-8e86-76d992548c0f",
       630,
       "E_CANVAS_CORE_VALIDATION_FAILED",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "ba691645-a33c-4a6d-99fe-2763eb0c6a4a",
       631,
       "E_CANVAS_INVALID_RECORDS_TYPE",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "4df4f4ac-2ebf-46da-af4f-f9b30bfb5efc",
       632,
       "E_CANVAS_INVALID_STAGE_DIMENSIONS",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "7255fc7f-cba6-4f25-8389-227d4b8abcbb",
       633,
       "E_CANVAS_INVALID_OBJECT_BOUNDS",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "a64dcaf2-a88f-4f92-871c-a568bd54bdc1",
       634,
       "E_CANVAS_COLLISION_OVERLAP",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "4dea0857-3475-4e45-92c0-f89c64923689",
       635,
       "E_CANVAS_INVALID_FRAME_SEQUENCE",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "9499242a-cf0e-42f2-8f43-75e97d400a73",
       636,
       "E_CANVAS_TEMPLATE_NOT_FOUND",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "f0ea50b0-d9f5-49a0-bf79-ba6f03e6d074",
       637,
       "E_CANVAS_MFDB132_PACKAGE_INVALID",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "7fb27f78-05fd-44ec-ab7f-e3fbd35e0580",
       638,
       "E_CANVAS_OBJECT_NOT_FOUND",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "8d20428c-f61b-486b-af72-753b491adbef",
       639,
       "E_CANVAS_BARRIER_OF_ENTRY_FAILED",
       "Canvas",
       "JS",
-      "Canvas (630-649)"
+      "Canvas (JS)"
     ],
     [
+      "321f2038-6b87-421d-b4c1-595adb2df561",
       650,
       "E_CANVAS_FLOW_VALIDATION_FAILED",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "7de5b2d3-2e81-43f9-b2e5-dbcd060e3611",
       651,
       "E_CANVAS_FLOW_MISSING_START",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "91e89dba-20fc-4473-b381-dd131564cde9",
       652,
       "E_CANVAS_FLOW_MISSING_END",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "c032ccf1-d899-4e43-a3de-07fec5334de6",
       653,
       "E_CANVAS_FLOW_DISCONNECTED",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "15b58e09-1854-43fa-9a7d-79c39b0eb3f9",
       654,
       "E_CANVAS_FLOW_INVALID_CONNECTOR",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "c8260f6a-4376-4249-93b1-20b96315eb1b",
       655,
       "E_CANVAS_FLOW_INVALID_NODE_TYPE",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "624243bc-957f-4b60-a5f9-4dad341ab990",
       656,
       "E_CANVAS_FLOW_INVALID_VARIABLE_NODE",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "fadda1ee-a726-4415-8d97-f3fe24234da6",
       657,
       "E_CANVAS_FLOW_DEAD_END_REDIRECT",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "efa6a36c-4b9a-41b2-8fa9-225173e414f2",
       658,
       "E_CANVAS_FLOW_INVALID_ANCHOR",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "3e3b61e6-345a-4b57-8e7b-9cd872039c1d",
       659,
       "E_CANVAS_FLOW_SIMULATION_CYCLE_LIMIT",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
     ],
     [
+      "6b74798b-dbeb-4eef-b7e7-21bcfbfb8bab",
       660,
       "E_CANVAS_FLOW_BARRIER_OF_ENTRY_FAILED",
       "Canvas_Flow",
       "JS",
-      "Canvas_Flow (650-669)"
+      "Canvas_Flow (JS)"
+    ],
+    [
+      "1f865295-50aa-4eff-a73d-ba874f42218d",
+      670,
+      "E_AUTOMATION_FSM_FAILURE",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "31c969d1-0bdf-4854-975f-98c9d88f4485",
+      671,
+      "E_AUTOMATION_SCHEMA_INVALID",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "81317923-57e0-465c-82a8-9d27ed6f5b99",
+      672,
+      "E_AUTOMATION_PATH_NOT_FOUND",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "bc90764d-6461-44b2-a70f-1f1ee977d3a2",
+      673,
+      "E_AUTOMATION_ENV_INVALID",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "bf692909-ea4e-4585-80f4-f6575d214a5f",
+      674,
+      "E_AUTOMATION_DEP_MISSING",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "32277ecf-9c46-4120-9248-3e3bc70b491c",
+      675,
+      "E_AUTOMATION_LOCK_BUSY",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "ac08adbb-6914-4d23-986f-0a788f38563b",
+      676,
+      "E_AUTOMATION_CYCLE_DETECTED",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "62ad4ec0-2099-4887-a12c-d2ba2be4d5b2",
+      677,
+      "E_AUTOMATION_THRESHOLD_EXCEEDED",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "84607c9b-3ea6-4860-a847-41a1e7f690d5",
+      678,
+      "E_AUTOMATION_TIMEOUT_EXHAUSTED",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "a4549cf1-f6d6-47f0-a063-b6ab069e4713",
+      679,
+      "E_AUTOMATION_DISPATCH_REJECTED",
+      "Automation",
+      "PY",
+      "Automation (PY)"
+    ],
+    [
+      "f0db2c22-599b-4f4b-ac42-8ff33919c660",
+      680,
+      "E_CMS_VALIDATION_FAILED",
+      "CMS",
+      "PY",
+      "CMS (PY)"
+    ],
+    [
+      "d078564f-869f-4c66-b268-301404809a34",
+      681,
+      "E_CMS_ROUTE_NOT_FOUND",
+      "CMS",
+      "PY",
+      "CMS (PY)"
+    ],
+    [
+      "3713dba0-9296-4b89-bcdc-ab8056474a05",
+      682,
+      "E_CMS_AUTH_DENIED",
+      "CMS",
+      "PY",
+      "CMS (PY)"
+    ],
+    [
+      "7ac48b2a-4831-409c-92a2-d23e644accea",
+      683,
+      "E_CMS_TEMPLATE_ERROR",
+      "CMS",
+      "PY",
+      "CMS (PY)"
+    ],
+    [
+      "298f12fe-62f0-4249-bc6a-b7ec88f5015e",
+      684,
+      "E_CMS_PUBLISH_FAILED",
+      "CMS",
+      "PY",
+      "CMS (PY)"
+    ],
+    [
+      "ab2c6a69-a0da-4ca6-8bd7-add68b9b0787",
+      690,
+      "E_INDEX_BUILD_FAILED",
+      "Index",
+      "PY",
+      "Index (PY)"
+    ],
+    [
+      "56c1147b-7efd-416d-8244-d6da16857c22",
+      691,
+      "E_INDEX_QUERY_INVALID",
+      "Index",
+      "PY",
+      "Index (PY)"
+    ],
+    [
+      "249dc413-8322-4ef6-a4a5-8ea0f3c25fed",
+      692,
+      "E_INDEX_SCHEMA_MISMATCH",
+      "Index",
+      "PY",
+      "Index (PY)"
+    ],
+    [
+      "feb9c381-a9e6-4738-b3fc-b0c3bb44b9fd",
+      693,
+      "E_INDEX_WRITE_FAILED",
+      "Index",
+      "PY",
+      "Index (PY)"
+    ],
+    [
+      "f7ddf3d0-99ad-4e3d-be94-57c7cc9b28dd",
+      701,
+      "E_AGENT_ROW_DIGEST_MISMATCH",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "bda4abdb-4cd1-43d5-8241-d4e9124d9c6d",
+      702,
+      "E_AGENT_SHARD_CHAIN_BROKEN",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "521cfb08-41b9-4ccd-9ea2-a1a084f32e0d",
+      703,
+      "E_AGENT_SHARD_SEAL_VIOLATION",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "425d6b75-ed7c-4285-89d7-caed8a14372d",
+      704,
+      "E_AGENT_MIGRATION_FAILED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "d60693dd-2b6a-47e8-8f80-dc5d56cdefc2",
+      705,
+      "E_AGENT_RECONCILE_FAILED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "99d041b1-3574-4055-9ca8-873727bfa323",
+      711,
+      "E_AGENT_PROCESS_SPAWN_FAIL",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "a13bad16-3e64-4d1e-9789-75fb9f9bc25d",
+      712,
+      "E_AGENT_PROCESS_ORPHAN_DETECTED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "452fe852-7191-4a64-85a0-397fd11fc486",
+      713,
+      "E_AGENT_PROCESS_TIMEOUT",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "626e616e-68a8-4e91-ab85-46da1f251aca",
+      714,
+      "E_AGENT_FD_LEAK",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "e6486da9-bc85-4da4-bb26-194a923ed383",
+      715,
+      "E_AGENT_ESCAPEE_UNVERIFIED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "3776a7ad-11e8-4bf8-a75f-9fbcbb754bd9",
+      716,
+      "E_AGENT_PROBE_STATE_LOST",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "25241c8b-8782-42a8-a42f-f4cc230800a0",
+      721,
+      "E_AGENT_STREAM_OVERFLOW",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "6044d84a-373d-4ae6-a79b-9470db69111c",
+      722,
+      "E_AGENT_AUTH_MISSING",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "bb755094-e0c2-4254-be9a-55131a9eb8c3",
+      723,
+      "E_AGENT_QUERY_AUTH_LEAK_PREVENTED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "2921b5fa-dc05-4c31-9c7a-e8f2fb436a5c",
+      724,
+      "E_AGENT_PROVIDER_RETRY_EXHAUSTED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "b113341a-8ff1-42f6-8628-a71fee019355",
+      725,
+      "E_AGENT_STREAM_DEADLINE",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "c643a77f-8728-48ec-9db3-c804e348bdcf",
+      726,
+      "E_AGENT_PROVIDER_CIRCUIT_OPEN",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "5f84bab4-fb82-43b2-ac6c-303665abf2e9",
+      727,
+      "E_AGENT_PROVIDER_RESPONSE_INVALID",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "f791572e-83b8-4835-b6d6-ea55cc90afa0",
+      728,
+      "E_AGENT_PROVIDER_REQUEST_REJECTED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "f94f66d2-6971-4bd0-bb7b-730b04e4c607",
+      731,
+      "E_AGENT_GRAPH_POINTER_DESYNC",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "493d8183-a5f3-4954-901a-fda0dcd74ade",
+      732,
+      "E_AGENT_REVERT_LOCK_VIOLATION",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "f5d3dab9-dde2-4218-9cd5-68218a77486b",
+      733,
+      "E_AGENT_SESSION_ISOLATION_BREACH",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "3d79b46f-c37d-478d-84e3-c2a054ac518a",
+      734,
+      "E_AGENT_INVALID_STATE_TRANSITION",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "2dbb5be2-2f8e-4d23-896f-3e32d584e8bf",
+      735,
+      "E_AGENT_TOOL_LOOP_DEPTH_EXCEEDED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "3f4851da-15c4-4c19-bc92-4f88356de9b0",
+      736,
+      "E_AGENT_TURN_CANCELLED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "6b7afbd8-fabc-40fc-8aa9-3d1b91eef377",
+      737,
+      "E_AGENT_SIDE_EFFECT_OUTCOME_UNKNOWN",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "641255de-283b-4217-a841-1e14ae36980e",
+      738,
+      "E_AGENT_TURN_IN_PROGRESS",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "55d901cf-6282-4b6b-b3ff-04a2c9f6a6a3",
+      739,
+      "E_AGENT_SHUTDOWN_IN_PROGRESS",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "04994911-2d73-44be-865e-9bdb3d5edad2",
+      741,
+      "E_AGENT_GATEKEEPER_DENIED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "9c72f122-7fa1-4bbd-bb1b-fefc11b808c3",
+      742,
+      "E_AGENT_DELEGATION_ESCALATION",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "a607f600-5692-49a1-8f6c-bab8e22419fd",
+      743,
+      "E_AGENT_GATE_BYPASS",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "a3db618f-e2a2-4c14-929b-4bfde66f5f36",
+      744,
+      "E_AGENT_CAPABILITY_TOKEN_INVALID",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "a2d42d3c-791b-4971-bea3-4d402ee5323a",
+      745,
+      "E_AGENT_CONFIRMATION_DECLINED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "b7614a43-1e9d-4bfc-b8bf-1169f49109c2",
+      746,
+      "E_AGENT_CONTAINMENT_UNAVAILABLE",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "adc5c7bd-75c3-41f2-8382-972b18bb53fb",
+      747,
+      "E_AGENT_PATH_CONFINEMENT_VIOLATION",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "c7711bf0-35eb-44e8-869b-24757e96fe46",
+      748,
+      "E_AGENT_UNKNOWN_TOOL",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "c395711c-bd27-4c23-88fb-97d24cca5522",
+      751,
+      "E_AGENT_ENGINE_DISABLED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "560a2774-9795-4f69-b829-e70aff936cb2",
+      752,
+      "E_AGENT_GATE_DISABLED_CASCADE",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "45d66b01-0a9d-4439-a073-0fa4f01c4ca2",
+      753,
+      "E_AGENT_ENGINE_SWITCH_FAILED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "437120d9-7684-4c33-b50b-3378410899ae",
+      754,
+      "E_AGENT_NO_HEALTHY_ENGINE",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "0034d170-4a96-45c8-bb44-3a3374d1351a",
+      755,
+      "E_AGENT_ENGINE_PATH_REJECTED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "76b15063-8803-4fb9-abe6-2da0cc28c423",
+      756,
+      "E_AGENT_PROVIDER_CAPABILITY_MISSING",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "00337749-c7b7-482e-80b7-1c240d212186",
+      757,
+      "E_AGENT_ACTION_PARSE_FAILED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "2f243930-e6e1-46a9-a1c8-3f62118d190c",
+      758,
+      "E_AGENT_FREE_MODELS_FETCH_FAILED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "b4fb2c84-04b0-446b-87db-050e0aceca0b",
+      759,
+      "E_AGENT_FREE_MODELS_BAD_RESPONSE",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "f02ef35f-3e69-4d89-bf8a-60e31aed415a",
+      760,
+      "E_AI_EXT_PROFILE_INVALID",
+      "AI_Extensions",
+      "PY",
+      "AI_Extensions (PY)"
+    ],
+    [
+      "8d76aa5c-e315-4db5-91c6-7e1a7d61fc27",
+      761,
+      "E_AI_EXT_PARSER_REJECTED",
+      "AI_Extensions",
+      "PY",
+      "AI_Extensions (PY)"
+    ],
+    [
+      "85673f6d-a409-4638-97b2-16aff0bfb29a",
+      762,
+      "E_AI_EXT_FINGERPRINT_UNAPPROVED",
+      "AI_Extensions",
+      "PY",
+      "AI_Extensions (PY)"
+    ],
+    [
+      "e23e5d87-5b0a-4699-9fba-21efac271868",
+      763,
+      "E_AI_EXT_RUNTIME_TIMEOUT",
+      "AI_Extensions",
+      "PY",
+      "AI_Extensions (PY)"
+    ],
+    [
+      "dd368554-ad06-447a-8044-c91e6729fd93",
+      764,
+      "E_AI_EXT_SANDBOX_BUILD_FAILED",
+      "AI_Extensions",
+      "PY",
+      "AI_Extensions (PY)"
+    ],
+    [
+      "b86a0039-8076-4159-b7ed-69165b08c9eb",
+      770,
+      "E_SE_SCHEMA_INVALID",
+      "Standardized_Entities",
+      "PY",
+      "Standardized_Entities (PY)"
+    ],
+    [
+      "e933e613-d9c0-4453-be34-918443f65eec",
+      771,
+      "E_SE_DOMAIN_GRAMMAR_INVALID",
+      "Standardized_Entities",
+      "PY",
+      "Standardized_Entities (PY)"
+    ],
+    [
+      "3857a287-df1d-4741-8c50-5c59f7e4c384",
+      772,
+      "E_SE_ENUM_INVALID",
+      "Standardized_Entities",
+      "PY",
+      "Standardized_Entities (PY)"
+    ],
+    [
+      "ee985d79-6f2d-4e57-a5a4-7bd085ebaca1",
+      773,
+      "E_SE_RECORD_NOT_FOUND",
+      "Standardized_Entities",
+      "PY",
+      "Standardized_Entities (PY)"
+    ],
+    [
+      "61a470cf-4ddb-49c5-af87-63899b5e7d8b",
+      774,
+      "E_SE_WRITE_FAILED",
+      "Standardized_Entities",
+      "PY",
+      "Standardized_Entities (PY)"
+    ],
+    [
+      "4be2dafa-314e-465d-b44a-9d3f0d1a2f0a",
+      780,
+      "E_TAXONOMIES_DEPRECATED",
+      "Taxonomies",
+      "PY",
+      "Taxonomies (PY)"
+    ],
+    [
+      "5fac2274-bc9e-4e32-baa7-780b4d11d99f",
+      781,
+      "E_TAXONOMIES_VALIDATION_FAILED",
+      "Taxonomies",
+      "PY",
+      "Taxonomies (PY)"
+    ],
+    [
+      "efdc2516-208e-40d9-95a8-c6db34774df9",
+      785,
+      "E_TAX_SCAFFOLDS_DEPRECATED",
+      "Tax_Scaffolds",
+      "PY",
+      "Tax_Scaffolds (PY)"
+    ],
+    [
+      "4522eb60-fbdb-4411-be15-35b5862ca6a0",
+      786,
+      "E_TAX_SCAFFOLDS_VALIDATION_FAILED",
+      "Tax_Scaffolds",
+      "PY",
+      "Tax_Scaffolds (PY)"
     ]
   ]
 }

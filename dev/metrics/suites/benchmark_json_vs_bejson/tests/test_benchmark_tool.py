@@ -2,6 +2,10 @@
 test_benchmark_tool.py | Unit Test Suite for benchmark_tool1-json_vs_bejson
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   9f7093eb-f8c9-4cda-beda-992e8d2b3414
+Release_Version: 301
+Date:            2026-11-24
 """
 
 import json

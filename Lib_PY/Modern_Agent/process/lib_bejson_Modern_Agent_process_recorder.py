@@ -1,0 +1,61 @@
+"""
+Library:         lib_bejson_modern_agent_process_recorder.py
+Family:          Modern_Agent
+Description:     Modern_Agent family module (lib_bejson_modern_agent_process_recorder.py).
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   86c78e09-bf3b-4ee1-8a5a-8a30fec3752e
+License:         PolyForm-Noncommercial-1.0.0
+"""
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
+from datetime import datetime, timezone
+from typing import Optional
+
+from spi.lib_bejson_Modern_Agent_interfaces import (
+    ProcessIdentity, ProcessRecorderInterface, ProcessRequest, SchemaRegistryInterface, ShardStoreInterface,
+)
+
+VERSION = 10102
+PROCESS_SHARD_ENTITY = "process_shard"
+PROCESS_SHARD_KIND = "PROCESS"
+COMMAND_LINE_RECORD_LIMIT = 256
+
+
+class NullProcessRecorder(ProcessRecorderInterface):
+    async def record(self, request: ProcessRequest, lifecycle_state: str,
+                     process_group_id: int, identity: Optional[ProcessIdentity]) -> None:
+        return None
+
+
+class ShardProcessRecorder(ProcessRecorderInterface):
+    def __init__(self, shard_store: Optional[ShardStoreInterface] = None,
+                 registry: Optional[SchemaRegistryInterface] = None):
+        self.shard_store = shard_store
+        self.registry = registry
+        if registry is not None:
+            self._column_names = [field_entry["name"] for field_entry in registry.fields(PROCESS_SHARD_ENTITY)][:-1]
+            self._prefix = registry.entity_prefix(PROCESS_SHARD_ENTITY) + "_"
+        else:
+            self._column_names = []
+            self._prefix = ""
+
+    async def record(self, request: ProcessRequest, lifecycle_state: str,
+                     process_group_id: int, identity: Optional[ProcessIdentity]) -> None:
+        if not request.session_uuid or self.shard_store is None or not self.registry:
+            return
+        value_by_suffix = {
+            "intent_uuid": request.intent_uuid, "pgid": process_group_id,
+            "root_pid": identity.process_id if identity else 0,
+            "root_start_ticks": identity.start_ticks if identity else 0,
+            "command_line_truncated": request.command_text[:COMMAND_LINE_RECORD_LIMIT],
+            "lifecycle_state_enum": lifecycle_state,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        row_values = [value_by_suffix[column_name[len(self._prefix):]] for column_name in self._column_names]
+        await self.shard_store.append(request.session_uuid, PROCESS_SHARD_KIND, row_values)

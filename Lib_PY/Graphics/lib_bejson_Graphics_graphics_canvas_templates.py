@@ -16,7 +16,7 @@ Changelog:
   1.0.1 - 2026-10-30: Imports standardized to the cased module names; Records_Type fix.
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  c2b8a79c-cc62-41b1-b11b-3368d308b25e
-Release_Version: 300
+Release_Version: 301
 """
 
 from __future__ import annotations
@@ -603,7 +603,7 @@ def _resolve_templates_resource_dir() -> Optional[Path]:
         cand = Path(env_res) / "Templates" / "Canvas_SVG_Capture_Templates"
         if cand.is_dir():
             return cand
-    # Derive relative to _HERE (/storage/emulated/0/Admin/Libraries/libraries_105/Lib_PY/Graphics -> Admin/Resources/...)
+    # Derive relative to _HERE (${ADMIN_LIBRARIES_105}/Lib_PY/Graphics -> Admin/Resources/...)
     admin_root = _HERE.parent.parent.parent.parent
     cand2 = admin_root / "Resources" / "Templates" / "Canvas_SVG_Capture_Templates"
     if cand2.is_dir():

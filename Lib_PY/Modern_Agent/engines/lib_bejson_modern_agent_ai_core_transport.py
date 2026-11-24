@@ -1,8 +1,19 @@
 """
-lib_bejson_modern_agent_ai_core_transport.py | ProviderTransportInterface adapter that calls AI_Core (geminirest, Release 301) as the provider call site; native tools first, strict XML action tags as an opt-in fallback; fail-closed | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 0c8f6c1e-2b7a-4d41-9a53-5e1d7f0b6a92
-Tool execution never happens in AI_Core: every dispatch passes tool_loop_enabled=False and a startup self-check
-proves the chosen path can carry tools. Execution stays in Gatekeeper -> ToolExecutor -> ProcessSupervisor.
+Library:         lib_bejson_modern_agent_ai_core_transport.py
+Family:          Modern_Agent
+Description:     Modern_Agent family module (lib_bejson_modern_agent_ai_core_transport.py).
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   62a222a1-068c-40d6-93d8-e35d3c277f88
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 import asyncio
 import inspect
 import json
@@ -15,17 +26,17 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from agent_core.lib_bejson_modern_agent_errors import (
+from lib_bejson_Modern_Agent_errors import (
     E_AGENT_AUTH_MISSING, E_AGENT_PROVIDER_CAPABILITY_MISSING, E_AGENT_PROVIDER_CIRCUIT_OPEN,
     E_AGENT_PROVIDER_REQUEST_REJECTED, E_AGENT_PROVIDER_RESPONSE_INVALID, E_AGENT_PROVIDER_RETRY_EXHAUSTED,
     E_AGENT_STREAM_OVERFLOW, E_AGENT_UNKNOWN_TOOL, AgentError,
 )
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import PROJECT_ROOT_PATH
-from agent_core.provider.lib_bejson_modern_agent_action_tags import (
+from primitives.lib_bejson_Modern_Agent_core_bootstrap import PROJECT_ROOT_PATH
+from provider.lib_bejson_Modern_Agent_action_tags import (
     ACTION_TAG_SYSTEM_INSTRUCTIONS, DEFAULT_MAX_PAYLOAD_BYTES, DEFAULT_MAX_TAGS_PER_RESPONSE,
     parse_action_tags, render_action_tag, wrap_tool_output,
 )
-from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+from spi.lib_bejson_Modern_Agent_interfaces import (
     ACTOR_ROLE_MODEL, ACTOR_ROLE_SYSTEM, ACTOR_ROLE_TOOL, ACTOR_ROLE_USER,
     CredentialResolverInterface, ProviderMessage, ProviderRequest, ProviderResponse,
     ProviderTransportInterface, ToolCallRequest,

@@ -1,3 +1,13 @@
+"""
+Library:         gen.py
+Description:     BEJSON 105 module (gen.py).
+Version:         1.0.0
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   9111e0fd-fad4-4421-ba53-afe41020a5c3
+License:         PolyForm-Noncommercial-1.0.0
+"""
 import sys, os, json, re, shutil, uuid, copy
 CORE=os.path.abspath(os.environ.get("CORE","../w/libraries_105/Lib_PY/Core")); sys.path.insert(0,CORE)
 import lib_bejson_Core_bejson_validator as V

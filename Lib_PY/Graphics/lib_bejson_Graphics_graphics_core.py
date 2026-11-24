@@ -14,7 +14,7 @@ Changelog:
   1.0.1 - 2026-10-30: Imports standardized to the cased module names (lowercase stubs removed).
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  9ade1e3b-88ad-4a74-84d7-18b90b40b634
-Release_Version: 300
+Release_Version: 301
 """
 
 from __future__ import annotations

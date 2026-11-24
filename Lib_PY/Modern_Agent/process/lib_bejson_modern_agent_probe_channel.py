@@ -1,13 +1,25 @@
 """
-lib_bejson_modern_agent_probe_channel.py | Null-delimited shell state probe on a dedicated pipe fd (not stdout) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
-Single concern: build the wrapper, own the pipe, parse the record. Never spawns the process.
+Library:         lib_bejson_modern_agent_probe_channel.py
+Family:          Modern_Agent
+Description:     Modern_Agent family module (lib_bejson_modern_agent_probe_channel.py).
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   6f6e3d98-3c3b-4572-b494-bb6a111193c9
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 import asyncio
 import os
 import secrets
 from typing import Dict, Optional
 
-from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+from spi.lib_bejson_Modern_Agent_interfaces import (
     ProbeChannelInterface, ProbeHandleInterface, ProbeState,
 )
 

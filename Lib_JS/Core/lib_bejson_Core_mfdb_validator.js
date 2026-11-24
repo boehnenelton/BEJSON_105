@@ -8,7 +8,7 @@
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
  *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
  * Version:         2.2.0
- * Release_Version: 300
+ * Release_Version: 301
  * Date:            2026-10-30
  * Changelog:
  *   2.2.0 - 2026-10-30: Added mfdb_validator_check_referential_integrity (standalone FK audit, PY/TS/SH parity, verified on a shared corpus); Network_Role validation; strict-FK errors carry the numeric FK code.  Absolute file_path / Parent_Hierarchy treated as escaping the root.

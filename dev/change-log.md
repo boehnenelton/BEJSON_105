@@ -1,5 +1,17 @@
 # libraries_105 Change Log (Unified 104 + 105 Parity Build)
 
+## 2026-11-23 - V5.9.21 PKG133: Canvas_Flow sync
+- Lib_JS/Canvas_Flow replaced with BEJSON_Flow 1.1.0 copy (adds runtime, presets, flow_cli, `canvasMode` option, `getWorldInfo()`); default remains mode 0. Flow tests + mode tests pass.
+
+## 2026-11-23 - V5.9.20 PKG132: Canvas Core 1.1.0 `canvas_mode` Gate (Owner-Exempted Patch)
+- **`Lib_JS/Canvas/lib_bejson_canvas_core.js` 1.0.1 -> 1.1.0:** added `canvasMode` gate (0 legacy default | 1 scaled world | 2 paged 2x2), world/viewport split,
+  rectangle-aware collision, per-page 8-lane/Ry=32 quantization, `pageOf/pageLocal/pageBounds`, append-only `canvas_meta` fields
+  (`canvas_mode, world_width, world_height, page_cols, page_rows`; modes >= 1 only), `strictImport` SHA-256 verification, import re-clamp,
+  manifest 1.32 alignment, null-prototype chunk map. Mode 0 export is structurally identical to 1.0.1 (golden test).
+- **Tests:** fixed stale `test_canvas_core.js` (version, child 104a); added `test_canvas_mode0_golden.js` (+ `golden_mode0.json`) and `test_canvas_modes.js`.
+- **Governance:** recorded owner-scoped exemption in `Lib_JS/Canvas/AGENTS.md` §7 (Core family still frozen).
+- **Not changed:** `Lib_JS/Canvas_Flow` remains the earlier subset and is not synced with the BEJSON_Flow 1.1.0 PKG112 family (no `canvasMode` pass-through yet); `Lib_PY/Canvas` has no core port. BEJSON/ MFDB ledger rows not regenerated.
+
 ## 2026-11-22 - V5.9.19 PKG131: Canvas & Canvas_Flow Family Synchronization + Open Error Code Registration (630–669)
 - **Canvas & Canvas_Flow Synchronization (`Lib_JS/Canvas`, `Lib_PY/Canvas`, `Lib_JS/Canvas_Flow`):**
   - Synchronized `Lib_JS/Canvas` (`v1.2.0`) and `Lib_JS/Canvas_Flow` (`v1.2.0`) from `BEJSON_Flow/lib/`: added `lib_bejson_Canvas_Flow_schemas.js` (BEJSON 104a schemas with $O(1)$ `FIELD_MAP_CACHE`), `lib_bejson_Canvas_Flow_templates.js` (`createLinearPipeline`, `createFeatureGate`, `createAccumulatorLoop`), extended `lib_bejson_Canvas_Flow_core.js` with reactive store (`subscribe`/`notify`, `snapshot`/`undo`/`redo`, `createNewFile`, `selectNode`, `deleteNode`, `deleteSelected`, `buildLiveSchema`, `setStageMetrics`, `setShowGrid`, `selectObject`, `moveObject`), and expanded `Lib_JS/Canvas_Flow/tests/test_canvas_flow.js` (`12/12` assertions passing).

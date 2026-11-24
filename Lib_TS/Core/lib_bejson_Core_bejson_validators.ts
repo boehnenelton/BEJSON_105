@@ -8,7 +8,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  244fbc9c-10b6-4c1e-a77a-0a1e6bf999cd
- * Release_Version: 300
+ * Release_Version: 301
  *
  * Changelog:
  *   2.3.0 - 105<->104 parity (port of Python validator 3.4.0): 105-series now

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Library:         lib_bejson_Core_bejson_path_guard.sh
+# Family:          Core
+# Description:     Path confinement guard preventing root escape and directory traversal in Bash.
+# Version:         1.0.0
+# Release_Version: 301
+# Date:            2026-11-24
+# Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+# RELATIONAL_ID:   6144b495-398a-4949-bb8a-b00b7ba275b4
+# License:         PolyForm-Noncommercial-1.0.0
+
+bejson_path_guard_is_within_root() {
+    local candidate="$1"
+    local root_dir="$2"
+    [[ -z "$candidate" || -z "$root_dir" ]] && return 1
+    local real_root real_cand
+    real_root="$(realpath -m "$root_dir" 2>/dev/null)" || return 1
+    if [[ "$candidate" = /* ]]; then
+        real_cand="$(realpath -m "$candidate" 2>/dev/null)" || return 1
+    else
+        real_cand="$(realpath -m "$real_root/$candidate" 2>/dev/null)" || return 1
+    fi
+    [[ "$real_cand" == "$real_root" || "$real_cand" == "$real_root/"* ]]
+}
+export -f bejson_path_guard_is_within_root

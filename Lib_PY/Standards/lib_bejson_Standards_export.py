@@ -9,6 +9,7 @@ RELATIONAL_ID : 7de0ef3b-4bff-4754-a448-dc53ad59780a
 json (a JSON array) and ndjson stream row by row; markdown and html hold the (filtered) rows in memory
 because they print a count and may sort. Every value is escaped for the target format; the html file is
 self-contained, has no script, and carries a Content-Security-Policy meta that forbids everything but inline CSS.
+Release_Version: 301
 """
 from __future__ import annotations
 

@@ -1,15 +1,27 @@
 """
-lib_bejson_modern_agent_audit_trail.py | Write-ahead intent, outcome logging, and derived revert-lock engine | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
-Single concern: durable audit persistence and derived revert-lock computation.
+Library:         lib_bejson_modern_agent_audit_trail.py
+Family:          Modern_Agent
+Description:     Modern_Agent family module (lib_bejson_modern_agent_audit_trail.py).
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   82d313fe-ed0e-4d68-ae5a-a0c73d67adb0
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 from datetime import datetime, timezone
 from typing import List, Set
 
-from agent_core.lib_bejson_modern_agent_errors import (
+from lib_bejson_Modern_Agent_errors import (
     E_AGENT_REVERT_LOCK_VIOLATION, AgentError,
 )
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_get_field_map
-from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+from primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map
+from spi.lib_bejson_Modern_Agent_interfaces import (
     AUDIT_PHASE_COMPLETED, AUDIT_PHASE_INTENT, AUDIT_PHASE_UNKNOWN,
     AuditCompletionRequest, AuditIntentRequest, SchemaRegistryInterface,
     ShardStoreInterface, SIDE_EFFECT_MUTATING, SIDE_EFFECT_UNKNOWN,

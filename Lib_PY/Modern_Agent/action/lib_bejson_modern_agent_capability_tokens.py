@@ -1,6 +1,19 @@
 """
-lib_bejson_modern_agent_capability_tokens.py | HMAC-SHA256 capability tokens with attenuation and non-delegable surface checks | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_capability_tokens.py
+Family:          Modern_Agent
+Description:     HMAC-SHA256 capability tokens with attenuation and non-delegable surface checks
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   a407e094-38f8-46b8-ab37-361f471b0969
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 import base64
 import hashlib
 import hmac
@@ -9,10 +22,10 @@ import secrets
 import time
 from typing import Any, Mapping, Optional, Sequence
 
-from agent_core.lib_bejson_modern_agent_errors import (
+from lib_bejson_Modern_Agent_errors import (
     E_AGENT_CAPABILITY_TOKEN_INVALID, E_AGENT_DELEGATION_ESCALATION, AgentError,
 )
-from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+from spi.lib_bejson_Modern_Agent_interfaces import (
     CapabilityTokenInterface, RISK_LEVEL_ORDER, SURFACE_DELEGATED_WORKER,
 )
 

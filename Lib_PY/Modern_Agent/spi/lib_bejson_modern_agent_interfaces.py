@@ -1,6 +1,19 @@
 """
-lib_bejson_modern_agent_interfaces.py | Abstract interfaces for every Phase 1 storage component; callers depend on these, never on concrete classes | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_interfaces.py
+Family:          Modern_Agent
+Description:     Abstract interfaces for every Phase 1 storage component; callers depend on these, never on concrete classes
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   a2b03334-f0e5-4e83-ad30-ac8d542c6091
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any, AsyncContextManager, List, Sequence

@@ -1,12 +1,24 @@
 """
-lib_bejson_modern_agent_config.py | Modular config loader: flat setting rows, subsystem/component enable booleans, implementation paths | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
-Setting names: subsystem.<subsystem>.enabled | component.<subsystem>.<component>.enabled | component.<subsystem>.<component>.implementation
+Library:         lib_bejson_modern_agent_config.py
+Family:          Modern_Agent
+Description:     Modern_Agent family module (lib_bejson_modern_agent_config.py).
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   6a5aea68-68bc-4960-8909-f0206eac3d3a
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
-from agent_core.lib_bejson_modern_agent_errors import EXIT_SCHEMA_VALIDATION_FAILURE, AgentError
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import PROJECT_ROOT_PATH, core_get_field_map, core_load_file
+from lib_bejson_Modern_Agent_errors import EXIT_SCHEMA_VALIDATION_FAILURE, AgentError
+from primitives.lib_bejson_Modern_Agent_core_bootstrap import PROJECT_ROOT_PATH, core_get_field_map, core_load_file
 
 VERSION = 10102
 DEFAULT_CONFIG_PATH = PROJECT_ROOT_PATH / "config" / "config.json"

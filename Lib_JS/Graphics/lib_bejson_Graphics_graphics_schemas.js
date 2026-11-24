@@ -9,7 +9,7 @@
  * Date:           2026-10-30
  * Changelog:
  *   1.0.1 - 2026-10-30: Records_Type key fix (was Record_Type).
- * Release_Version: 300
+ * Release_Version: 301
  */
 
 'use strict';

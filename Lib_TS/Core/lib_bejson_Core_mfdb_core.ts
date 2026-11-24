@@ -10,7 +10,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  a7516546-97f3-4c4c-abd4-397db28159c0
- * Release_Version: 300
+ * Release_Version: 301
  *
  * FIX (2026-10-03): registerEntity() now defaults record_count to 0 instead
  * of null, closing the previously documented parseInt(null) -> NaN ->
@@ -488,7 +488,8 @@ function _debugGetEntityPath(manifestPath: string, entityName: string): string {
 
 function _debugAtomicWrite(filePath: string, doc: unknown): void {
   const temp = `${filePath}.tmp.${Date.now()}`;
-  fs.writeFileSync(temp, JSON.stringify(doc, null, 2), "utf8");
+  const fd = fs.openSync(temp, "w");
+  try { fs.writeFileSync(fd, JSON.stringify(doc, null, 2), "utf8"); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   fs.renameSync(temp, filePath);
 }
 

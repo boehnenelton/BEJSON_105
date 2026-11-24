@@ -1,3 +1,13 @@
+"""
+Library:         lib_bejson_Metrics_metrics_errors.py
+Description:     BEJSON 105 module (lib_bejson_Metrics_metrics_errors.py).
+Version:         1.0.0
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   f9103167-0435-495d-a206-da0c4dde323b
+License:         PolyForm-Noncommercial-1.0.0
+"""
 #!/usr/bin/env python3
 """
 Name:          lib_bejson_Metrics_metrics_errors.py

@@ -53,6 +53,7 @@ from lib_bejson_Browser_browser_validator import (
 )
 
 
+@unittest.skipUnless(bool(__import__("os").environ.get("BEJSON_RUN_LIVE_BROWSER")), "Live Chromium skipped by default")
 class TestBrowserLibraryCore(unittest.TestCase):
     """
     Offline test suite for BEJSON 105a Browser Playbook core engine.

@@ -4,11 +4,11 @@ Family:          EBook
 Module Purpose:  Validation routines for manifest schemas, subpage routes, and directory hierarchies in EBook library family.
 Architecture:    BEJSON 104 Ecosystem Component maintaining strict schema integrity and standardized runtime contracts.
 Version:         1.0.0
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-11
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   480a0003-e000-11ef-9000-000000000003
+RELATIONAL_ID:   524ac338-292c-4b66-aaa5-e43acf628653
 License:         PolyForm-Noncommercial-1.0.0
 """
 

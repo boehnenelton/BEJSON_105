@@ -10,6 +10,7 @@ Range claim: 250-269. Checked against libraries_104 + libraries_105: Core 1-99 (
 130-159, Core_Extension 160-189, AI 200-235, Cognition 270-289, BEHTML 300-329, BEHTML_IDE 330-359,
 Terminal_Menus 360-389, Diagrams 420-435, Bookmaker 450-479, Lists 480-499: no overlap. (An earlier
 draft used 180-199, which overlaps Core_Extension's 160-189; re-check this table when claiming new blocks.)
+Release_Version: 301
 """
 from __future__ import annotations
 

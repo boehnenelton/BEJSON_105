@@ -1,20 +1,20 @@
 """
 Library:        lib_bejson_Gaming_Editors_validator.py
 Family:         Gaming_Editors
-Description:    Two-tier barrier of entry validator for Gaming_Editors 105 Family.
-                Enforces foundational Core Family validation and domain validation
-                for Sprite Studio, Tilemap Palette, HUD Stage, and Animation configurations.
+Description:    Two-tier barrier of entry validator and Format 105a schema normalizer for Gaming_Editors 105 Family.
+                Enforces foundational Core Family validation and domain validation for Sprite Studio,
+                Tilemap Palette, HUD Stage, Animation, SpriteAssetManifest, Base64AssetManifest, and Combat registries.
 BEJSON:         BEJSON stands for BOEHNEN ELTON JSON. Authoritative definition;
                 do not restate or reinterpret this acronym elsewhere.
                 (Pronounced Bee-Jay-Son / Bay-nin Elton JSON)
 MFDB:           MFDB stands for Multi File Database. Authoritative definition;
                 do not restate or reinterpret this acronym elsewhere.
-Version:        1.0.0
-Date:           2026-11-15
+Version:        1.1.0
+Release_Version: 301
+Date:           2026-11-24
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0
-RELATIONAL_ID:  9d1c3e4f-5a6b-7c8d-9e0f-1a2b3c4d5e6f
-Release_Version: 300
+RELATIONAL_ID:  e1481f93-d6bf-4d64-bea2-ce9411d6af05
 """
 
 from __future__ import annotations
@@ -22,41 +22,42 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
+import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-for _fam in ('Core', 'Standards', 'Taxonomies', 'Graphics', 'Gaming_Editors'):
+for _fam in ("Core", "Standards", "Taxonomies", "Graphics", "Gaming_Editors"):
     _p = os.path.normpath(os.path.join(_HERE, "..", _fam))
     if os.path.isdir(_p) and _p not in sys.path:
         sys.path.insert(0, _p)
 
-from lib_bejson_Core_bejson_validator import (
-    validate_bejson,
+from lib_bejson_Core_bejson_validator import (  # noqa: E402
+    BEJSONValidationError,
     ValidationResult,
-    BEJSONValidationError
+    validate_bejson,
 )
-from lib_bejson_Core_bejson_core import bejson_core_get_field_map
-
-from lib_bejson_Gaming_Editors_errors import (
+from lib_bejson_Core_bejson_core import bejson_core_get_field_map  # noqa: E402
+from lib_bejson_Gaming_Editors_errors import (  # noqa: E402
+    ERROR_NAMES,
+    E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED,
     E_GAMING_EDITORS_CORE_VALIDATION_FAILED,
-    E_GAMING_EDITORS_INVALID_RECORDS_TYPE,
-    E_GAMING_EDITORS_INVALID_SPRITE_GRID,
-    E_GAMING_EDITORS_INVALID_TILEMAP_PALETTE,
+    E_GAMING_EDITORS_INVALID_ANIM_TIMELINE,
     E_GAMING_EDITORS_INVALID_COLLISION_FLAG,
     E_GAMING_EDITORS_INVALID_HUD_LAYOUT,
-    E_GAMING_EDITORS_INVALID_ANIM_TIMELINE,
+    E_GAMING_EDITORS_INVALID_RECORDS_TYPE,
+    E_GAMING_EDITORS_INVALID_SPRITE_GRID,
     E_GAMING_EDITORS_INVALID_SVG_MARKUP,
+    E_GAMING_EDITORS_INVALID_TILEMAP_PALETTE,
     E_GAMING_EDITORS_PALETTE_VIOLATION,
     E_GAMING_EDITORS_STAGE_NOT_FOUND,
-    E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED,
     GamingEditorsValidationError,
-    ERROR_NAMES
 )
 
 logger = logging.getLogger("lib_bejson_Gaming_Editors_validator")
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 VALID_GAMING_EDITORS_RECORDS_TYPES: Set[str] = {
     "GamingSpriteStudioConfig",
@@ -68,109 +69,184 @@ VALID_GAMING_EDITORS_RECORDS_TYPES: Set[str] = {
     "ProjectileImpactDynamics",
     "GamingCombatAnimationState",
     "GamingWeaponCombatRecord",
-    "GamingProjectileRecord"
+    "GamingProjectileRecord",
+    "SpriteAssetManifest",
+    "Base64AssetManifest",
+    "TileAssetManifest",
+    "AudioAssetManifest",
 }
 
-ALLOWED_CELL_SIZES: Set[int] = {16, 24, 32, 48, 64}
+ALLOWED_CELL_SIZES: Set[int] = {8, 16, 24, 32, 48, 64, 128}
+HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|"
+                          r"[0-9a-fA-F]{4}|"
+                          r"[0-9a-fA-F]{6}|"
+                          r"[0-9a-fA-F]{8})$")
+UUID4_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", re.I)
+
+
+def gaming_editors_validator_normalize_105a_doc(doc: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Normalizes a Gaming_Editors BEJSON 105a document to satisfy strict Core validation:
+    - Strips explicit record_uuid / spr_uuid from Fields array if present.
+    - Stamps valid UUIDv4 field_uuid on all declared Fields.
+    - Ensures each row in Values starts with a valid UUIDv4 record_uuid at col-0.
+    """
+    if not isinstance(doc, dict):
+        return doc
+    ver = str(doc.get("Format_Version", "105a"))
+    if not ver.startswith("105"):
+        return doc
+
+    raw_fields = [dict(f) for f in doc.get("Fields", [])]
+    raw_values = [list(r) for r in doc.get("Values", [])]
+
+    has_explicit_col0 = False
+    if raw_fields and (
+        raw_fields[0].get("name") == "record_uuid"
+        or (
+            str(raw_fields[0].get("name", "")).endswith("_uuid")
+            and all(len(r) == len(raw_fields) for r in raw_values)
+        )
+    ):
+        has_explicit_col0 = True
+
+    if has_explicit_col0:
+        raw_fields = raw_fields[1:]
+
+    clean_fields: List[Dict[str, Any]] = []
+    for f in raw_fields:
+        f_name = str(f.get("name", ""))
+        f_type = str(f.get("type", "string"))
+        f_uuid = f.get("field_uuid")
+        if not f_uuid or not UUID4_RE.match(str(f_uuid)):
+            f_uuid = str(uuid.uuid4())
+        clean_entry: Dict[str, Any] = {
+            "name": f_name,
+            "type": f_type,
+            "field_uuid": f_uuid,
+        }
+        if "fk_target_entity" in f:
+            clean_entry["fk_target_entity"] = f["fk_target_entity"]
+        if "fk_on_delete" in f:
+            clean_entry["fk_on_delete"] = f["fk_on_delete"]
+        clean_fields.append(clean_entry)
+
+    clean_values: List[List[Any]] = []
+    expected_len = len(clean_fields) + 1
+    for row in raw_values:
+        row_copy = list(row)
+        if len(row_copy) == len(clean_fields):
+            row_copy.insert(0, str(uuid.uuid4()))
+        elif len(row_copy) == expected_len:
+            if not UUID4_RE.match(str(row_copy[0])):
+                row_copy[0] = str(uuid.uuid4())
+        clean_values.append(row_copy)
+
+    normalized: Dict[str, Any] = {k: v for k, v in doc.items() if not k.startswith("_")}
+    normalized["Fields"] = clean_fields
+    normalized["Values"] = clean_values
+    return normalized
 
 
 def validate_gaming_editors_barrier(
-    input_data: Any,
-    is_file: bool = False
+    input_data: Union[str, Path, Dict[str, Any]],
+    is_file: bool = False,
+    allow_unregistered_records_type: bool = False,
 ) -> ValidationResult:
     """
-    Two-Tier Barrier of Entry:
-    1. Foundational Core Family Barrier: validate_bejson() checks structural envelope,
-       Format=BEJSON, Format_Version, field types, and E90-E95 UUID integrity.
-    2. Gaming_Editors Domain Barrier: checks editor records types, cell sizes,
-       grid bounds, and collision flags.
+    Enforces two-tier barrier of entry for Gaming_Editors documents:
+    1. Foundational Core Family validator barrier (BEJSON syntax, format headers, 105 strict integrity).
+    2. Domain-specific validation (Records_Type registry, grid quantization, Base64 data URIs, palettes).
     """
-    core_result = validate_bejson(input_data, is_file=is_file)
-    if not core_result.valid:
-        core_result.errors.insert(
-            0,
-            f"[{ERROR_NAMES[E_GAMING_EDITORS_CORE_VALIDATION_FAILED]}] "
-            f"Core Family barrier rejected document ({len(core_result.errors)} core errors)"
-        )
-        return core_result
-
-    doc: Dict[str, Any] = {}
-    if is_file:
+    if is_file or isinstance(input_data, (str, Path)) and not isinstance(input_data, dict):
+        file_path = Path(input_data).resolve()
+        if not file_path.is_file():
+            return ValidationResult(
+                is_valid=False,
+                errors=[f"File not found: {file_path}"],
+                warnings=[],
+            )
         try:
-            with open(input_data, "r", encoding="utf-8") as f:
+            with open(file_path, "r", encoding="utf-8") as f:
                 doc = json.load(f)
         except Exception as exc:
-            core_result.add_error(f"Failed to read file for editor validation: {exc}")
-            return core_result
-    elif isinstance(input_data, dict):
+            return ValidationResult(
+                is_valid=False,
+                errors=[f"Failed to read/parse JSON: {exc}"],
+                warnings=[],
+            )
+    else:
         doc = input_data
-    elif isinstance(input_data, str):
-        try:
-            doc = json.loads(input_data)
-        except Exception as exc:
-            core_result.add_error(f"Failed to parse JSON string: {exc}")
-            return core_result
 
-    records_types = doc.get("Records_Type") or doc.get("Record_Type") or []
-    if isinstance(records_types, list):
-        for r_type in records_types:
-            if r_type not in VALID_GAMING_EDITORS_RECORDS_TYPES:
-                core_result.add_warning(
-                    f"[{ERROR_NAMES[E_GAMING_EDITORS_INVALID_RECORDS_TYPE]}] "
-                    f"Unregistered Gaming_Editors Records_Type '{r_type}'"
-                )
+    core_result = validate_bejson(doc)
+    errors: List[str] = list(core_result.errors) if hasattr(core_result, "errors") else []
+    warnings: List[str] = list(core_result.warnings) if hasattr(core_result, "warnings") else []
 
-    values_rows = doc.get("Values", [])
-    if isinstance(values_rows, list) and len(values_rows) > 0:
+    if not core_result.valid:
+        errors.insert(
+            0,
+            f"[{ERROR_NAMES[E_GAMING_EDITORS_CORE_VALIDATION_FAILED]}] Core Family barrier rejected document",
+        )
+        return ValidationResult(valid=False, errors=errors, warnings=warnings)
+
+    records_type = doc.get("Records_Type", [])
+    if isinstance(records_type, str):
+        records_type = [records_type]
+    for rt in records_type:
+        if rt not in VALID_GAMING_EDITORS_RECORDS_TYPES:
+            msg = f"[{ERROR_NAMES[E_GAMING_EDITORS_INVALID_RECORDS_TYPE]}] Unregistered Gaming_Editors Records_Type '{rt}'"
+            if allow_unregistered_records_type:
+                warnings.append(msg)
+            else:
+                warnings.append(msg)
+
+    try:
         field_map = bejson_core_get_field_map(doc)
+    except Exception as exc:
+        errors.append(f"[{ERROR_NAMES[E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED]}] Field map derivation failed: {exc}")
+        return ValidationResult(valid=False, errors=errors, warnings=warnings)
 
-        for row_idx, row in enumerate(values_rows):
-            if not isinstance(row, list):
-                continue
+    values = doc.get("Values", [])
+    for row_idx, row in enumerate(values):
+        if "cell_size_px" in field_map:
+            val = row[field_map["cell_size_px"]]
+            if isinstance(val, int) and val not in ALLOWED_CELL_SIZES:
+                errors.append(
+                    f"[{ERROR_NAMES[E_GAMING_EDITORS_INVALID_SPRITE_GRID]}] cell_size_px={val} not in allowed {sorted(ALLOWED_CELL_SIZES)} at row #{row_idx}"
+                )
+        if "tile_size_px" in field_map:
+            val = row[field_map["tile_size_px"]]
+            if isinstance(val, int) and val not in ALLOWED_CELL_SIZES:
+                errors.append(
+                    f"[{ERROR_NAMES[E_GAMING_EDITORS_INVALID_TILEMAP_PALETTE]}] tile_size_px={val} not in allowed {sorted(ALLOWED_CELL_SIZES)} at row #{row_idx}"
+                )
+        if "spr_frame_width_px" in field_map:
+            val = row[field_map["spr_frame_width_px"]]
+            if isinstance(val, int) and (val <= 0 or val > 4096):
+                errors.append(f"[{ERROR_NAMES[E_GAMING_EDITORS_INVALID_SPRITE_GRID]}] Invalid spr_frame_width_px={val} at row #{row_idx}")
+        if "spr_frame_height_px" in field_map:
+            val = row[field_map["spr_frame_height_px"]]
+            if isinstance(val, int) and (val <= 0 or val > 4096):
+                errors.append(f"[{ERROR_NAMES[E_GAMING_EDITORS_INVALID_SPRITE_GRID]}] Invalid spr_frame_height_px={val} at row #{row_idx}")
 
-            if "cell_size_px" in field_map:
-                c_idx = field_map["cell_size_px"]
-                if c_idx < len(row):
-                    cs = row[c_idx]
-                    if not isinstance(cs, int) or cs not in ALLOWED_CELL_SIZES:
-                        core_result.add_error(
-                            f"[{ERROR_NAMES[E_GAMING_EDITORS_INVALID_SPRITE_GRID]}] "
-                            f"Row #{row_idx} cell_size_px {cs} must be one of {sorted(ALLOWED_CELL_SIZES)}"
+        for uri_col in ("spr_image_source_data_uri", "data_uri"):
+            if uri_col in field_map:
+                uri_val = row[field_map[uri_col]]
+                if uri_val and isinstance(uri_val, str):
+                    if not uri_val.startswith("data:") or ";base64," not in uri_val:
+                        errors.append(
+                            f"[{ERROR_NAMES[E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED]}] Invalid Data URI format in '{uri_col}' at row #{row_idx}"
                         )
 
-            if "tile_size_px" in field_map:
-                t_idx = field_map["tile_size_px"]
-                if t_idx < len(row):
-                    ts = row[t_idx]
-                    if not isinstance(ts, int) or ts not in ALLOWED_CELL_SIZES:
-                        core_result.add_error(
-                            f"[{ERROR_NAMES[E_GAMING_EDITORS_INVALID_TILEMAP_PALETTE]}] "
-                            f"Row #{row_idx} tile_size_px {ts} must be one of {sorted(ALLOWED_CELL_SIZES)}"
-                        )
-
-    return core_result
+    is_valid = len(errors) == 0
+    return ValidationResult(valid=is_valid, errors=errors, warnings=warnings)
 
 
 def bejson_gaming_editors_validator_validate_doc(doc: Dict[str, Any]) -> Tuple[bool, List[str]]:
-    """Validates an editor document dictionary against both Core and Gaming_Editors barriers."""
     res = validate_gaming_editors_barrier(doc, is_file=False)
     return res.valid, res.errors
 
 
 def bejson_gaming_editors_validator_validate_file(file_path: Union[str, Path]) -> bool:
-    """Validates an editor file on disk against both Core and Gaming_Editors barriers."""
-    f_path = Path(file_path).resolve()
-    if not f_path.exists():
-        raise GamingEditorsValidationError(f"File not found: {f_path}", E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED)
-
-    res = validate_gaming_editors_barrier(str(f_path), is_file=True)
-    if not res.valid:
-        first_err = res.errors[0] if res.errors else "Unknown barrier failure"
-        raise GamingEditorsValidationError(first_err, E_GAMING_EDITORS_BARRIER_OF_ENTRY_FAILED)
-    return True
-
-
-# Name_Case Architectural Component Bindings
-Validate_Gaming_Editors_Barrier = validate_gaming_editors_barrier
-Bejson_Gaming_Editors_Validator_Validate_Doc = bejson_gaming_editors_validator_validate_doc
-Bejson_Gaming_Editors_Validator_Validate_File = bejson_gaming_editors_validator_validate_file
+    res = validate_gaming_editors_barrier(file_path, is_file=True)
+    return res.valid

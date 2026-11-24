@@ -5,7 +5,7 @@ Module Purpose: Core MTV Scaffolding Engine: materializes Model (105 MFDB manife
                 Template (13 canonical BEHTML 8-lane skeletons with field token binding),
                 and View (standalone zero-dependency build_site.py with polymorphic strategy renderers).
 Version:        101
-Release_Version: 300
+Release_Version: 301
 Date Created:   2026-11-06
 Changelog:      101 (2026-11-12) template names must be bare filenames; emitted build_site.py HTML-escapes tokens and URL-allowlists links
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton

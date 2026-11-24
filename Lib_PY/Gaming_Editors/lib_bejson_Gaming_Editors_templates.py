@@ -16,8 +16,8 @@ Version:        1.0.1
 Date:           2026-11-22
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0
-RELATIONAL_ID:  ae2d4f5a-6b7c-8d9e-0f1a-2b3c4d5e6f7b
-Release_Version: 300
+RELATIONAL_ID:  16a78bd0-32e2-4eb8-b110-38ea325f0aad
+Release_Version: 301
 """
 
 from __future__ import annotations

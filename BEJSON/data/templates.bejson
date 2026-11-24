@@ -1,6 +1,6 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104",
+  "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
   "Parent_Hierarchy": "../104a.mfdb.bejson",
   "Records_Type": [
@@ -9,27 +9,33 @@
   "Fields": [
     {
       "name": "TEMPLATE_NAME",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "89c99509-f2f8-4a86-ab4c-8dda6086654c"
     },
     {
       "name": "LANGUAGE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "32c91e55-8a31-4fe2-a939-7d99a2b39526"
     },
     {
       "name": "TEMPLATE_TYPE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "7cfdafad-6dcc-4553-b72b-9d558540e7a0"
     },
     {
       "name": "TEMPLATE_BODY",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "6825117a-dc9b-484b-868a-3be014863f5e"
     },
     {
       "name": "DESCRIPTION",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "57f3beb9-5a2d-4aa0-ba01-4794ff6af1bc"
     }
   ],
   "Values": [
     [
+      "79dafd75-eee7-48ce-bf61-e61e99e32427",
       "PY_File_Header",
       "PY",
       "file_header",
@@ -37,6 +43,7 @@
       "Standard triple-quoted docstring header for every .py library file across all families."
     ],
     [
+      "b84905b5-d7c5-4ed1-8ae2-44c02323f087",
       "JS_TS_File_Header",
       "ALL",
       "file_header",
@@ -44,6 +51,7 @@
       "Standard /** ... */ block comment header for every .js and .ts library file (identical shape in both languages)."
     ],
     [
+      "ee79fcb6-0a23-4d9a-8b37-203fd8ca47ef",
       "SH_File_Header",
       "SH",
       "file_header",
@@ -51,13 +59,15 @@
       "Standard '#'-prefixed line-comment header for every .sh library file."
     ],
     [
+      "1c1852b5-74f7-4e4a-8f93-f2d112a33bef",
       "New_Family_Errors_Skeleton_PY",
       "PY",
       "new_family_errors",
-      "\"\"\"\nLibrary:        lib_bejson_{FAMILY}_bejson_errors.py\nFamily:         {FAMILY}\nDescription:    Error registry for the {FAMILY} family. Created as part of the\n                 library-wide \"each family owns its own error codes\" pass \u2014\n                 no codes have been allocated to {FAMILY} yet. Add new\n                 E_{FAMILY_UPPER}_* constants here as they're introduced; do not\n                 define family error codes anywhere else.\nVersion:        1.0.0\nDate:           {DATE}\nAuthor:         Elton Boehnen\nContact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton\nFormat_Creator: Elton Boehnen\nRELATIONAL_ID:  {RELATIONAL_ID}\n\"\"\"\n\n# No {FAMILY} error codes allocated yet.",
+      "\"\"\"\nLibrary:        lib_bejson_{FAMILY}_bejson_errors.py\nFamily:         {FAMILY}\nDescription:    Error registry for the {FAMILY} family. Created as part of the\n                 library-wide \"each family owns its own error codes\" pass —\n                 no codes have been allocated to {FAMILY} yet. Add new\n                 E_{FAMILY_UPPER}_* constants here as they're introduced; do not\n                 define family error codes anywhere else.\nVersion:        1.0.0\nDate:           {DATE}\nAuthor:         Elton Boehnen\nContact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton\nFormat_Creator: Elton Boehnen\nRELATIONAL_ID:  {RELATIONAL_ID}\n\"\"\"\n\n# No {FAMILY} error codes allocated yet.",
       "Skeleton for lib_bejson_<Family>_bejson_errors.py when scaffolding a brand-new family with no codes allocated yet. Pattern used for AI/CMS/Chunker/Gaming/HTML/System/Utility (PY) and equivalents (JS/TS/SH) on 2026-07-18."
     ],
     [
+      "59a238f5-b2ad-44a1-8fd4-6998ff3d97a1",
       "New_MFDB_Entity_Skeleton",
       "ALL",
       "new_mfdb_entity",
@@ -65,6 +75,7 @@
       "Skeleton for a new MFDB entity file (Format 104): Parent_Hierarchy points back to the manifest, Records_Type is a single-element array matching the manifest's entity_name, Fields/Values follow the standard BEJSON shape."
     ],
     [
+      "ddc12683-05ad-4642-9a64-4f93b428bcc8",
       "New_MFDB_Manifest_Skeleton",
       "ALL",
       "new_mfdb_manifest",

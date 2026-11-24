@@ -1,3 +1,13 @@
+"""
+Library:         lib_bejson_Metrics_test_runner.py
+Description:     BEJSON 105 module (lib_bejson_Metrics_test_runner.py).
+Version:         1.0.0
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   f531997d-9c8e-4a09-9404-513755871c68
+License:         PolyForm-Noncommercial-1.0.0
+"""
 #!/usr/bin/env python3
 """
 Name:          lib_bejson_Metrics_test_runner.py

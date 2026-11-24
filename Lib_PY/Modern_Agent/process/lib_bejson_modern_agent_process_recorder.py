@@ -1,11 +1,23 @@
 """
-lib_bejson_modern_agent_process_recorder.py | Records process lifecycle transitions (null recorder and PROCESS-shard recorder) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
-Single concern: persistence of lifecycle rows. Knows nothing about spawning or signals.
+Library:         lib_bejson_modern_agent_process_recorder.py
+Family:          Modern_Agent
+Description:     Modern_Agent family module (lib_bejson_modern_agent_process_recorder.py).
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   86c78e09-bf3b-4ee1-8a5a-8a30fec3752e
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 from datetime import datetime, timezone
 from typing import Optional
 
-from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+from spi.lib_bejson_Modern_Agent_interfaces import (
     ProcessIdentity, ProcessRecorderInterface, ProcessRequest, SchemaRegistryInterface, ShardStoreInterface,
 )
 

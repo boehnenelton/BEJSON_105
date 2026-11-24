@@ -1,3 +1,13 @@
+"""
+Library:         drv.py
+Description:     BEJSON 105 module (drv.py).
+Version:         1.0.0
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   a3a420d6-29ce-4c50-a57f-0a99e80f6ed0
+License:         PolyForm-Noncommercial-1.0.0
+"""
 import sys,os,json,re
 core=os.path.abspath(sys.argv[1]); corpus=os.path.abspath(sys.argv[2]); only104=len(sys.argv)>3 and sys.argv[3]=="104"
 sys.path.insert(0,core)

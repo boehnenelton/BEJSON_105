@@ -1,11 +1,24 @@
 """
-schema_registry.py | Loader for config/schema_registry.104a.bejson (single canonical entity/field registry) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_schema_registry.py
+Family:          Modern_Agent
+Description:     Loader for config/schema_registry.104a.bejson (single canonical entity/field registry)
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   bd2fb38f-802e-472c-b4cd-c382c2f5418f
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 from pathlib import Path
 from typing import Dict, List
 
-from agent_core.lib_bejson_modern_agent_errors import E_AGENT_MIGRATION_FAILED, AgentError
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import (
+from lib_bejson_Modern_Agent_errors import E_AGENT_MIGRATION_FAILED, AgentError
+from primitives.lib_bejson_Modern_Agent_core_bootstrap import (
     PROJECT_ROOT_PATH, core_get_field_map, core_load_file,
 )
 

@@ -4,11 +4,11 @@ Family:          EBook
 Module Purpose:  Core primitives, semantic Markdown parser, manifest engine, and data models for EBook library family.
 Architecture:    BEJSON 104 Ecosystem Component maintaining strict schema integrity, O(1) field map caching, and standardized runtime contracts.
 Version:         1.0.0
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-11
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   480a0002-e000-11ef-9000-000000000002
+RELATIONAL_ID:   ddcf65fc-428c-4f90-a349-37d31a1a2ed0
 License:         PolyForm-Noncommercial-1.0.0
 """
 

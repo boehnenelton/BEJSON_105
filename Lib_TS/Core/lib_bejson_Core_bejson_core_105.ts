@@ -58,7 +58,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  575e44a3-2a63-4668-934a-cf8a38561f3d
- * Release_Version: 300
+ * Release_Version: 301
  *
  * Changelog:
  *   1.4.0 - 105 writers mirror 104 strictness (port of Python core 3.6.0): addRecord105 checks row length, value

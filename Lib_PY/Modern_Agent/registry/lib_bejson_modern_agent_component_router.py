@@ -1,14 +1,27 @@
 """
-lib_bejson_modern_agent_component_router.py | Single router: resolves each component from config booleans, allow-listed import, interface check | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_component_router.py
+Family:          Modern_Agent
+Description:     Single router: resolves each component from config booleans, allow-listed import, interface check
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   23198dff-15af-427e-aaa0-3c1bb1c3fb17
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 import importlib
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, Tuple
 
-from agent_core.lib_bejson_modern_agent_errors import (
+from lib_bejson_Modern_Agent_errors import (
     E_AGENT_ENGINE_DISABLED, E_AGENT_ENGINE_PATH_REJECTED, E_AGENT_GATE_DISABLED_CASCADE, AgentError,
 )
-from agent_core.primitives.lib_bejson_modern_agent_config import ModularConfig
+from primitives.lib_bejson_Modern_Agent_config import ModularConfig
 
 VERSION = 10102
 

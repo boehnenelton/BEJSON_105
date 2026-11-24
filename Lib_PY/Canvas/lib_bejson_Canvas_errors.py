@@ -14,7 +14,7 @@ Date:           2026-11-22
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0
 RELATIONAL_ID:  8c3e1a90-4b72-4d19-9a55-2e6f0c11b3d4
-Release_Version: 300
+Release_Version: 301
 
 Range claim: 630-649 (open range >= 630 claimed for Canvas family; 650-669 claimed for Canvas_Flow).
 """

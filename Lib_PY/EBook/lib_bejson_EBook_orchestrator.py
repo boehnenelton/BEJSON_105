@@ -4,11 +4,11 @@ Family:          EBook
 Module Purpose:  High-level isolated compilation and lifecycle orchestrator for EBook library family.
 Architecture:    BEJSON 104 Ecosystem Component enforcing Multi-Page Web Architecture & Subpage Routing Invariants.
 Version:         1.0.0
-Release_Version: 300
+Release_Version: 301
 Date:            2026-11-11
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   480a0005-e000-11ef-9000-000000000005
+RELATIONAL_ID:   1d9b19f4-27ca-409c-a9d6-fa8c8902866c
 License:         PolyForm-Noncommercial-1.0.0
 """
 

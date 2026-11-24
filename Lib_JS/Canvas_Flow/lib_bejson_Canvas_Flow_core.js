@@ -1692,6 +1692,20 @@ function createFlowStore(options = {}) {
     return JSON.stringify(exportBejson(), null, 2);
   }
 
+  // Read-only world description for UI layers (camera, rulers). Mode 0: world = stage.
+  function getWorldInfo() {
+    const cs = canvasStore ? canvasStore.state : null;
+    return {
+      canvasMode: canvasMode,
+      worldWidth: state.stageWidth,
+      worldHeight: state.stageHeight,
+      pageWidth: (canvasMode === 2 && cs) ? cs.pageWidth : state.stageWidth,
+      pageHeight: (canvasMode === 2 && cs) ? cs.pageHeight : state.stageHeight,
+      pageCols: (canvasMode === 2 && cs) ? cs.pageCols : 1,
+      pageRows: (canvasMode === 2 && cs) ? cs.pageRows : 1
+    };
+  }
+
   function setStageMetrics(w, h) {
     if (canvasStore && typeof canvasStore.setStageMetrics === 'function') {
       canvasStore.setStageMetrics(w, h);
@@ -1835,6 +1849,7 @@ function createFlowStore(options = {}) {
     importBejson: importBejson,
     buildLiveSchema: buildLiveSchema,
     setStageMetrics: setStageMetrics,
+    getWorldInfo: getWorldInfo,
     setShowGrid: setShowGrid
   };
 }

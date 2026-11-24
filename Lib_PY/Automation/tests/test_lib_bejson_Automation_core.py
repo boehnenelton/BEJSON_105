@@ -4,6 +4,10 @@ Family:         Automation
 Description:    Unit tests for BEJSON Automation FSM core, validator, and framework chunk exporter.
 Author:         Elton Boehnen · boehnenelton2024@gmail.com
 License:        PolyForm Noncommercial License 1.0.0
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   58f8e50e-a258-4eb8-ba80-921b5aceee84
+Release_Version: 301
+Date:            2026-11-24
 """
 
 from __future__ import annotations
@@ -41,8 +45,8 @@ from lib_bejson_Automation_automation_validator import (
 class TestAutomationFSMCore(unittest.TestCase):
 
     def setUp(self) -> None:
-        self.temp_dir = Path("/data/data/com.termux/files/home/.gemini/antigravity-cli/brain/f43c3c01-3bb1-4cbe-9116-aedefdb63578/scratch/fsm_tests")
-        self.temp_dir.mkdir(parents=True, exist_ok=True)
+        import tempfile
+        self.temp_dir = Path(tempfile.mkdtemp(prefix="fsm_tests_"))
 
     def tearDown(self) -> None:
         import shutil
@@ -85,6 +89,21 @@ class TestAutomationFSMCore(unittest.TestCase):
         self.assertTrue(result.success)
         self.assertEqual(result.exit_code, EXIT_OK)
         self.assertEqual(result.terminal_disposition, "FINAL_DELIVERY_GATE")
+
+    def test_ast_security_barrier_rejects_escapes(self) -> None:
+        doc = create_empty_fsm_manifest_105a("sec_pipe", "9f1b2c3d-0001-4000-8000-000000000001")
+        doc["Values"] = [[
+            "9f1b2c3d-0001-4000-8000-000000000001", 1, "Step1", "inline_python_block",
+            "result = {'status': 'OK'}", 0.1, 0.1, False, 1, 0.0, "true",
+            "FINAL_DELIVERY_GATE", "ABORT_TERMINAL", 10.0, "local://1",
+            "FINAL_DELIVERY_GATE", 1, "ABORT_TERMINAL"
+        ]]
+        fsm = BEJSONAutomationFSM(doc)
+        ctx = FSMExecutionContext("sec_pipe", self.temp_dir / "a.txt", self.temp_dir)
+        self.assertTrue(fsm._evaluate_predicate("output['status'] == 'OK' and iteration >= 0", {"status": "OK"}, ctx))
+        self.assertFalse(fsm._evaluate_predicate("().__class__.__bases__[0].__subclasses__()", {}, ctx))
+        with self.assertRaises(ValueError):
+            fsm._safe_ast_execute_inline_block("result = ().__class__", ctx)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,19 @@
 """
-lib_bejson_modern_agent_event_loop.py | Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_event_loop.py
+Family:          Modern_Agent
+Description:     Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   c47a2e1f-3327-4b61-a8e2-fdc7df74d5ea
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 import asyncio
 import contextlib
 import json
@@ -11,12 +24,12 @@ import uuid
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional
 
-from agent_core.action.lib_bejson_modern_agent_gatekeeper import risk_rank
-from agent_core.lib_bejson_modern_agent_errors import (
+from action.lib_bejson_Modern_Agent_gatekeeper import risk_rank
+from lib_bejson_Modern_Agent_errors import (
     E_AGENT_RECONCILE_FAILED, E_AGENT_SHUTDOWN_IN_PROGRESS,
     E_AGENT_TURN_CANCELLED, E_AGENT_TURN_IN_PROGRESS, AgentError,
 )
-from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+from spi.lib_bejson_Modern_Agent_interfaces import (
     ACTOR_ROLE_MODEL, ACTOR_ROLE_TOOL, ACTOR_ROLE_USER,
     AGENT_STATE_ANALYZING_ACTION, AGENT_STATE_AWAITING_CONFIRMATION,
     AGENT_STATE_CANCELLING, AGENT_STATE_COMMITTING_TURN_TRANSACTION,

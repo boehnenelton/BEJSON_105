@@ -12,7 +12,7 @@
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
 # RELATIONAL_ID:  800cf1af-4368-4dff-b33f-bd7f6810fb79
-# Release_Version: 300
+# Release_Version: 301
 #
 # Changelog:
 #   2.2.0 - 2026-10-27: bejson_core_add_record REFUSES 105-series documents

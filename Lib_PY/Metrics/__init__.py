@@ -1,3 +1,13 @@
+"""
+Library:         __init__.py
+Description:     BEJSON 105 module (__init__.py).
+Version:         1.0.0
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   603f756c-0632-4660-a117-718a28df1afc
+License:         PolyForm-Noncommercial-1.0.0
+"""
 #!/usr/bin/env python3
 """
 Name:          __init__.py (Metrics)

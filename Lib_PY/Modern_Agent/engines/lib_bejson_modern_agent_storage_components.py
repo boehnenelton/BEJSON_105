@@ -1,17 +1,30 @@
 """
-lib_bejson_modern_agent_storage_components.py | Default implementations of the storage interfaces (selected via config, never imported directly by callers) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_storage_components.py
+Family:          Modern_Agent
+Description:     Default implementations of the storage interfaces (selected via config, never imported directly by callers)
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   357edc4c-2590-4207-ba14-8a945be7a882
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 from pathlib import Path
 from typing import Any, Sequence
 
-from agent_core.primitives import lib_bejson_modern_agent_atomic_writer as atomic_writer_module
-from agent_core.primitives import lib_bejson_modern_agent_entity_documents as entity_documents_module
-from agent_core.primitives import lib_bejson_modern_agent_row_digest as row_digest_module
-from agent_core.primitives import lib_bejson_modern_agent_sanitizer as sanitizer_module
-from agent_core.primitives.lib_bejson_modern_agent_schema_registry import SchemaRegistry
-from agent_core.primitives.lib_bejson_modern_agent_shard_writer import ShardWriter
-from agent_core.primitives.lib_bejson_modern_agent_path_lock import TwoTierPathLock
-from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+from primitives import lib_bejson_Modern_Agent_atomic_writer as atomic_writer_module
+from primitives import lib_bejson_Modern_Agent_entity_documents as entity_documents_module
+from primitives import lib_bejson_Modern_Agent_row_digest as row_digest_module
+from primitives import lib_bejson_Modern_Agent_sanitizer as sanitizer_module
+from primitives.lib_bejson_Modern_Agent_schema_registry import SchemaRegistry
+from primitives.lib_bejson_Modern_Agent_shard_writer import ShardWriter
+from primitives.lib_bejson_Modern_Agent_path_lock import TwoTierPathLock
+from spi.lib_bejson_Modern_Agent_interfaces import (
     AtomicWriterInterface, EntityDocumentsInterface, PathLockInterface, RowDigestInterface,
     SanitizerInterface, SchemaRegistryInterface, ShardStoreInterface,
 )

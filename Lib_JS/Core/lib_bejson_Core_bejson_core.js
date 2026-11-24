@@ -13,7 +13,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  78d11421-179b-4ebf-a152-96d74be2b03f
- * Release_Version: 300
+ * Release_Version: 301
  *
  * CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-catch
  * logging fix (_bejson_hide field-map cache attach) had been reverted/lost

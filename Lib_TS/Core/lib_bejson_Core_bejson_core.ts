@@ -13,7 +13,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  94d67f37-566b-43a7-ac2e-825dd24a80ab
- * Release_Version: 300
+ * Release_Version: 301
  *
  * CHANGE (2026-08-08): LIB-C5 -- _keyCache was a single slot, same
  * rationale/fix as the JS sibling (small fixed-size LRU, 4 slots).

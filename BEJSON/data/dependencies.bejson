@@ -1,6 +1,6 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104",
+  "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
   "Parent_Hierarchy": "../104a.mfdb.bejson",
   "Records_Type": [
@@ -9,31 +9,38 @@
   "Fields": [
     {
       "name": "FROM_LIBRARY_FAMILY",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "a6fb71b9-8912-4ae4-bbc2-eccf10c1ebf9"
     },
     {
       "name": "FROM_LANGUAGE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "ccd06125-2e00-4eb2-b240-1b29ef3e7c11"
     },
     {
       "name": "FROM_FILE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "34cd53fe-3b4b-4417-986f-d8f6e6aa488c"
     },
     {
       "name": "DEPENDS_ON_FILE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "66ccdaf4-9e33-4ee6-a126-0cbdf0d7116d"
     },
     {
       "name": "DEPENDENCY_TYPE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "d72566be-c173-4490-ad45-fa1c18eee7b0"
     },
     {
       "name": "IS_CROSS_FAMILY",
-      "type": "boolean"
+      "type": "boolean",
+      "field_uuid": "9818119d-06c9-4b80-9a65-221a1c3a11a5"
     }
   ],
   "Values": [
     [
+      "faeb7341-0bc7-426d-a50b-5c6bca4b0394",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_chunking.py",
@@ -42,6 +49,7 @@
       false
     ],
     [
+      "bb85a485-f449-4116-bab0-ad1dc213434a",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_parse.py",
@@ -50,6 +58,7 @@
       false
     ],
     [
+      "847c8dae-4c5b-45b3-8733-4deb1252330f",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_parse.py",
@@ -58,6 +67,7 @@
       false
     ],
     [
+      "a32d48a9-3e57-4a4c-9496-d4c4b872fa3d",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_parse.py",
@@ -66,6 +76,7 @@
       false
     ],
     [
+      "9ff68115-4018-46e9-ba99-ba626928ecd2",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_validator.py",
@@ -74,6 +85,7 @@
       false
     ],
     [
+      "f19b3144-69bf-4647-bf77-b69779050b1e",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_mfdb_core.py",
@@ -82,6 +94,7 @@
       false
     ],
     [
+      "84903fdc-9648-4d16-a179-647bd2260c42",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_mfdb_core.py",
@@ -90,6 +103,7 @@
       false
     ],
     [
+      "a98cf19d-2bc5-4d21-816b-93c38b42fdb2",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_mfdb_core.py",
@@ -98,6 +112,7 @@
       false
     ],
     [
+      "a551897a-c9c4-481f-a96c-625716ef0473",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_mfdb_core.py",
@@ -106,6 +121,7 @@
       false
     ],
     [
+      "2a5fea4a-548f-455a-8171-1942d60409bc",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_mfdb_core.py",
@@ -114,6 +130,7 @@
       false
     ],
     [
+      "04392359-26fb-4139-b582-a8a66d7c0be3",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_core.py",
@@ -122,6 +139,7 @@
       false
     ],
     [
+      "1e0d83ad-5668-4182-82f5-6e64c23c3f3d",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_provider.py",
@@ -130,6 +148,7 @@
       false
     ],
     [
+      "391383c1-40a9-4600-a990-636123d49b9d",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_mfdb_validator.py",
@@ -138,6 +157,7 @@
       false
     ],
     [
+      "8b4dc8be-fa64-4ed3-8221-a60702bd5edc",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_mfdb_validator.py",
@@ -146,6 +166,7 @@
       false
     ],
     [
+      "817dbc64-27a0-486d-b4d5-7a4d5b52d8ef",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_mfdb_validator.py",
@@ -154,6 +175,7 @@
       false
     ],
     [
+      "4da496b6-a5bc-4f8b-84d9-9a3033de5f0f",
       "Core",
       "PY",
       "Lib_PY/Core/cli/bejson_server.py",
@@ -162,6 +184,7 @@
       false
     ],
     [
+      "e547dd29-f8f9-43b8-8ec2-e7ae1f230257",
       "Core",
       "PY",
       "Lib_PY/Core/cli/bejson_server.py",
@@ -170,6 +193,7 @@
       false
     ],
     [
+      "9571d6f8-236f-4c97-9178-1ae24939ddee",
       "Core",
       "PY",
       "Lib_PY/Core/cli/CLI_Doc_Chunker/Doc_Chunker_Flask.py",
@@ -178,6 +202,7 @@
       false
     ],
     [
+      "bff8304e-3d3a-4f2d-94b0-75a896538bf4",
       "Core",
       "PY",
       "Lib_PY/Core/cli/CLI_Doc_Chunker/Doc_Chunker.py",
@@ -186,6 +211,7 @@
       false
     ],
     [
+      "5eed1256-47f0-44dd-bdbc-4438bc823210",
       "Core",
       "PY",
       "Lib_PY/Core/cli/CLI_Doc_Chunker/Doc_Chunker.py",
@@ -194,6 +220,7 @@
       false
     ],
     [
+      "c64c0e7a-dd6a-4c86-b360-ad28bf13934b",
       "Core",
       "PY",
       "Lib_PY/Core/cli/showcase/showcase_master.py",
@@ -202,6 +229,7 @@
       false
     ],
     [
+      "2fcef86c-71dd-42ab-b8c7-f6716b983e94",
       "Core",
       "PY",
       "Lib_PY/Core/cli/showcase/showcase_master.py",
@@ -210,6 +238,7 @@
       false
     ],
     [
+      "bfd7bf4c-408a-4083-85fd-7a0ba2ac2c3e",
       "Core",
       "PY",
       "Lib_PY/Core/cli/showcase/showcase_master.py",
@@ -218,6 +247,7 @@
       false
     ],
     [
+      "2daefff6-dc3a-4d58-9623-59f29badcc62",
       "Core",
       "PY",
       "Lib_PY/Core/cli/showcase/showcase_master.py",
@@ -226,6 +256,7 @@
       false
     ],
     [
+      "dc6d5b6a-c342-4617-9205-d283562d16f1",
       "Core",
       "PY",
       "Lib_PY/Core/cli/showcase/showcase_master.py",
@@ -234,6 +265,7 @@
       false
     ],
     [
+      "de56fa6b-9947-40df-806a-a0a9acd32ea6",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_bejson_chunking.js",
@@ -242,6 +274,7 @@
       false
     ],
     [
+      "993c7ae5-d622-41f9-9270-172711400b41",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_bejson_parse.js",
@@ -250,6 +283,7 @@
       false
     ],
     [
+      "b1870240-0f5a-4e93-abdb-fca3366db0aa",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_bejson_parse.js",
@@ -258,6 +292,7 @@
       false
     ],
     [
+      "2333f08b-1a9f-4be6-80d5-30f6a2f38f7d",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_bejson_parse.js",
@@ -266,6 +301,7 @@
       false
     ],
     [
+      "68528047-2a47-47f3-8dd4-ca7402c5dffd",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_mfdb_validator.js",
@@ -274,6 +310,7 @@
       false
     ],
     [
+      "7de97171-800c-494b-afb3-6561f7d77d25",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_mfdb_validator.js",
@@ -282,6 +319,7 @@
       false
     ],
     [
+      "16fe7b66-79c1-47df-9559-e09c4c6dcfb6",
       "Core",
       "JS",
       "Lib_JS/Core/bejson_cache.test.js",
@@ -290,6 +328,7 @@
       false
     ],
     [
+      "fc01208b-3843-4c9e-9711-157b4cdaba9b",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_bejson_validator.js",
@@ -298,6 +337,7 @@
       false
     ],
     [
+      "742c6ce8-8d43-408a-931b-1dab21e28212",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_bejson_core.js",
@@ -306,6 +346,7 @@
       false
     ],
     [
+      "3c25f86e-ea54-4730-8599-d0e914d58bb3",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_mfdb_core.js",
@@ -314,6 +355,7 @@
       false
     ],
     [
+      "77206dd1-27ac-4dc8-b254-3a27f3f08046",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_mfdb_core.js",
@@ -322,6 +364,7 @@
       false
     ],
     [
+      "6e9f3648-181f-4074-90f0-a35b96a9b3cc",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_mfdb_core.js",
@@ -330,6 +373,7 @@
       false
     ],
     [
+      "725e78f5-664e-479f-82d5-78206c613ff6",
       "Core",
       "TS",
       "Lib_TS/Core/lib_bejson_Core_mfdb_validators.ts",
@@ -338,6 +382,7 @@
       false
     ],
     [
+      "e6b1a4a7-9b4e-4e76-a4fc-635d322f2f8c",
       "Core",
       "TS",
       "Lib_TS/Core/lib_bejson_Core_bejson_field_map.ts",
@@ -346,6 +391,7 @@
       false
     ],
     [
+      "7afcacdc-01c0-4e1a-bc9f-86c59adf2f59",
       "Core",
       "TS",
       "Lib_TS/Core/lib_bejson_Core_mfdb_core.ts",
@@ -354,6 +400,7 @@
       false
     ],
     [
+      "ca209774-1ef6-47fa-972b-190b22e325b5",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_mfdb_validator.sh",
@@ -362,6 +409,7 @@
       false
     ],
     [
+      "6933b21a-f6ac-49c5-93c6-1a308af76293",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_bejson_core.sh",
@@ -370,6 +418,7 @@
       false
     ],
     [
+      "075dc86f-fb38-4f9a-80c5-d94443c79174",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_bejson_core.sh",
@@ -378,6 +427,7 @@
       false
     ],
     [
+      "a5d1ec50-73db-40c5-8bec-d6c9084e908b",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_bejson_validator.sh",
@@ -386,6 +436,7 @@
       false
     ],
     [
+      "9891cb98-2688-4091-b85c-01d32b754691",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_bejson_parse.sh",
@@ -394,6 +445,7 @@
       false
     ],
     [
+      "eab69e1c-8704-46df-800f-f69528eca812",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_bejson_parse.sh",
@@ -402,6 +454,7 @@
       false
     ],
     [
+      "ca8bb50b-af65-4169-9b20-570a84b93e04",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_bejson_chunking.sh",
@@ -410,6 +463,7 @@
       false
     ],
     [
+      "8c583ae4-91cf-4fcd-8da1-caa44f2cb9bd",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_mfdb_core.sh",
@@ -418,6 +472,7 @@
       false
     ],
     [
+      "db86d54e-ba5d-4662-8568-878ef8f35023",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_mfdb_core.sh",
@@ -426,6 +481,7 @@
       false
     ],
     [
+      "643de7ec-3d15-4382-8a92-df6c86448456",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_core_nesting.py",
@@ -434,6 +490,7 @@
       false
     ],
     [
+      "c0de400d-8d42-4a36-9351-608c62adf862",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_bejson_core_nesting.js",
@@ -442,6 +499,7 @@
       false
     ],
     [
+      "3cbf2a51-df57-436e-9a17-1f2f5cab3dbd",
       "Core",
       "TS",
       "Lib_TS/Core/lib_bejson_Core_bejson_core_nesting.ts",
@@ -450,6 +508,7 @@
       false
     ],
     [
+      "ff2fd82e-83c1-4df1-921a-fbb205f6b42d",
       "Core",
       "SH",
       "Lib_SH/Core/lib_bejson_Core_bejson_core_nesting.sh",
@@ -458,6 +517,7 @@
       false
     ],
     [
+      "da644b72-cebb-4003-8c67-1d9c04cf15c9",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_core_nesting.py",
@@ -466,6 +526,7 @@
       false
     ],
     [
+      "f770f7b2-de9c-4ab1-be9a-3b0ad2106c81",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_core_nesting.py",
@@ -474,6 +535,7 @@
       false
     ],
     [
+      "d30001d1-1e49-420c-9b79-77e79d4405f0",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_bejson_core_nesting.js",
@@ -482,6 +544,7 @@
       false
     ],
     [
+      "c223156f-3898-4483-bbbe-04e1f9096be0",
       "Core",
       "JS",
       "Lib_JS/Core/lib_bejson_Core_bejson_core_nesting.js",
@@ -490,6 +553,7 @@
       false
     ],
     [
+      "0e82ea94-e060-4089-b574-ad95837cf3d4",
       "Core",
       "TS",
       "Lib_TS/Core/lib_bejson_Core_bejson_core_nesting.ts",
@@ -498,6 +562,7 @@
       false
     ],
     [
+      "e388b437-cb5f-4ef9-b5ed-d2c9e07eb015",
       "Core",
       "TS",
       "Lib_TS/Core/lib_bejson_Core_bejson_core_nesting.ts",
@@ -506,6 +571,7 @@
       false
     ],
     [
+      "9e7987fe-7fe7-4da8-93f4-1c2ded818229",
       "AI_Core",
       "PY",
       "Lib_PY/AI_Core/lib_bejson_AI_Core_core_bridge.py",
@@ -514,6 +580,7 @@
       true
     ],
     [
+      "968ff6bf-59d9-4e5b-81c4-d58197457b86",
       "AI_Core",
       "PY",
       "Lib_PY/AI_Core/lib_bejson_AI_Core_core_bridge.py",
@@ -522,6 +589,7 @@
       true
     ],
     [
+      "71053244-1728-4dc9-9a4d-ba544b255f15",
       "AI_Extensions",
       "PY",
       "Lib_PY/AI_Extensions/lib_bejson_AI_Extensions_profile_runtime.py",
@@ -530,6 +598,7 @@
       true
     ],
     [
+      "ff501d87-7ef1-4890-923e-ae31556c5083",
       "AI_Extensions",
       "PY",
       "Lib_PY/AI_Extensions/lib_bejson_AI_Extensions_profile_compiler.py",
@@ -538,6 +607,7 @@
       true
     ],
     [
+      "5f27779a-8183-48aa-bffd-ba21f4d594cf",
       "AI_Extensions",
       "PY",
       "Lib_PY/AI_Extensions/lib_bejson_AI_Extensions_profile_abstraction.py",
@@ -546,6 +616,7 @@
       false
     ],
     [
+      "0517d540-304a-4875-9227-cfdada6b328c",
       "AI_Extensions",
       "PY",
       "Lib_PY/AI_Extensions/lib_bejson_AI_Extensions_manifest_tool.py",

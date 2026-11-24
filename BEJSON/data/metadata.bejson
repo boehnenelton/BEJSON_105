@@ -1,6 +1,6 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104",
+  "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
   "Parent_Hierarchy": "../104a.mfdb.bejson",
   "Records_Type": [
@@ -9,31 +9,38 @@
   "Fields": [
     {
       "name": "RECORD_TYPE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "1dce76b3-113d-45b5-8683-5c3187fee17c"
     },
     {
       "name": "LIBRARY_FAMILY",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "057537f6-6d40-464f-9867-9513ea6e3271"
     },
     {
       "name": "LANGUAGE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "df0f966a-3d8d-492a-841f-9dc8ffe1b064"
     },
     {
       "name": "KEY",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "7dd2fe2a-c399-42b8-be13-51ff9d790787"
     },
     {
       "name": "VALUE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "81178046-4815-4827-8648-c3e1051d6c83"
     },
     {
       "name": "DESCRIPTION",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "2b919981-c027-4b60-9077-194f602e28ef"
     }
   ],
   "Values": [
     [
+      "3e8b2ff7-05b3-4935-8a6f-7311873636ce",
       "VERSION",
       "ECOSYSTEM",
       "ALL",
@@ -42,6 +49,7 @@
       "Overall libraries_105 ecosystem version matching bejson_project.json."
     ],
     [
+      "442740d4-4a8c-4750-9276-c7a7c2d8c2f7",
       "VERSION",
       "Core",
       "PY",
@@ -50,6 +58,7 @@
       "Live anchor version from Lib_PY/Core/__init__.py."
     ],
     [
+      "3999acf3-c77a-47d5-afb2-4d3aa7eda830",
       "VERSION",
       "Core",
       "JS",
@@ -58,6 +67,7 @@
       "Live anchor version from Lib_JS/Core/lib_bejson_Core_bejson_bejson.js."
     ],
     [
+      "d20f4000-74d2-4791-b089-708eb2731cd3",
       "VERSION",
       "Core",
       "TS",
@@ -66,6 +76,7 @@
       "Live anchor version from Lib_TS/Core/lib_bejson_Core_mfdb_validators.ts."
     ],
     [
+      "e3270eb8-bc82-42f4-a35a-a4ad0745edcb",
       "VERSION",
       "Core",
       "SH",
@@ -74,6 +85,7 @@
       "Live anchor version from Lib_SH/Core/lib_bejson_Core_be_core.sh."
     ],
     [
+      "3c08082a-a739-4524-8581-0643d473784f",
       "RULE",
       "Core",
       "ALL",
@@ -82,6 +94,7 @@
       "Core is the only family required to be implemented in parity across all four language systems (PY/JS/TS/SH). Confirmed by Elton Boehnen, 2026-07-18."
     ],
     [
+      "a7f376de-90e8-4147-980c-a8bcbe3581c3",
       "RULE",
       "ALL",
       "ALL",
@@ -90,6 +103,7 @@
       "MFDB is implemented as part of the Core family, not a separate family directory or a family requiring its own errors file. Confirmed by Elton Boehnen, 2026-07-18."
     ],
     [
+      "51d92b84-baf6-431c-913d-b332f63200f5",
       "RULE",
       "ALL",
       "ALL",
@@ -98,6 +112,7 @@
       "Each family maintains its own lib_bejson_<Family>_bejson_errors.<ext> file. Core must not hold error codes belonging to another family."
     ],
     [
+      "4a25dfbb-d633-4420-9ae2-bceb4bed575d",
       "RULE",
       "ALL",
       "ALL",
@@ -106,6 +121,7 @@
       "BEJSON stands for BOEHNEN ELTON JSON. This is the sole authoritative definition; no other expansion of the acronym is valid. Confirmed by Elton Boehnen, 2026-07-21. Also stated verbatim in the header of all four Core language files (PY/JS/TS/SH)."
     ],
     [
+      "ca8f233e-a010-4dbb-8aad-74898e527c96",
       "RULE",
       "Taxonomies",
       "PY",
@@ -114,6 +130,7 @@
       "Taxonomies family is deprecated; replaced by Standardized_Entities universal 14-field Format 105 schema."
     ],
     [
+      "a8a188cd-9660-448c-a21b-898e33d83479",
       "RULE",
       "Tax_Scaffolds",
       "PY",
@@ -122,6 +139,7 @@
       "Tax_Scaffolds family is deprecated; replaced by Standardized_Entities universal 14-field Format 105 schema."
     ],
     [
+      "6c8b815e-224e-4403-8616-de2539b2fd3f",
       "VERSION",
       "AI_Core",
       "PY",
@@ -130,6 +148,7 @@
       "Live anchor version from Lib_PY/AI_Core/__init__.py (bridge 3.0.0, context_bubble 3.0.0, profiles 2.0.2)."
     ],
     [
+      "fd33061c-fa56-49e0-b372-abc659958431",
       "VERSION",
       "AI_Extensions",
       "PY",
@@ -138,6 +157,7 @@
       "AI_Extensions family version (profile_runtime 1.0.2, profile_compiler 1.0.1, profile_abstraction 1.0.0)."
     ],
     [
+      "1ca87621-dfa7-4fc8-98fa-72fb0ad1e278",
       "VERSION",
       "Canvas",
       "PY",
@@ -146,6 +166,7 @@
       "Live anchor version from Lib_PY/Canvas/__init__.py (errors 630-639)."
     ],
     [
+      "fb5f8d3c-8a50-4de8-ac1f-adda5aa51d49",
       "VERSION",
       "Canvas",
       "JS",
@@ -154,6 +175,7 @@
       "Live anchor version from Lib_JS/Canvas/index.js (core 1.0.0, CLI 1.0.0, errors 630-639)."
     ],
     [
+      "457233db-ae2b-43d0-bacb-75e7ee284697",
       "VERSION",
       "Canvas_Flow",
       "JS",

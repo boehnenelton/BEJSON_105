@@ -22,7 +22,7 @@ VERSION = "1.0.0"
 SCRIPT_PATH = Path(__file__).resolve().parent
 
 # Sole permitted canonical definitions fallback: $DEFINITIONS_FILE (policy 2.4).
-_DEFAULT_DEFINITIONS_FILE = "/storage/emulated/0/.env/user/definitions.json"
+_DEFAULT_DEFINITIONS_FILE = os.environ.get("DEFINITIONS_FILE", "ENV:DEFINITIONS_FILE")
 _CORE_MARKER = "lib_bejson_Core_bejson_core.py"
 
 

@@ -1,6 +1,19 @@
 """
-atomic_file_writer.py | Atomic replace: temp file in same dir, fsync, os.replace, directory fsync, mode preserved | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_atomic_writer.py
+Family:          Modern_Agent
+Description:     Atomic replace: temp file in same dir, fsync, os.replace, directory fsync, mode preserved
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   7834628a-27b0-4171-8f61-00e40dd8a3cf
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 import contextlib
 import json
 import os
@@ -8,8 +21,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from agent_core.lib_bejson_modern_agent_errors import AgentError  # noqa: F401  (re-exported error type for callers)
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import BEJSONCoreError, core_serialize
+from lib_bejson_Modern_Agent_errors import AgentError  # noqa: F401  (re-exported error type for callers)
+from primitives.lib_bejson_Modern_Agent_core_bootstrap import BEJSONCoreError, core_atomic_write, core_serialize
 import lib_bejson_Core_bejson_errors as core_errors
 
 VERSION = 10102
@@ -52,4 +65,6 @@ def serialize_document_bytes(document: dict) -> bytes:
 
 
 def write_document_atomically(destination_file_path: Path, document: dict) -> None:
-    atomic_replace_file_content(destination_file_path, serialize_document_bytes(document))
+    """Delegates atomic BEJSON persistence directly to Lib_PY/Core bejson_core_atomic_write."""
+    if not core_atomic_write(str(destination_file_path), core_serialize(document)):
+        atomic_replace_file_content(destination_file_path, serialize_document_bytes(document))

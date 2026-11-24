@@ -60,6 +60,12 @@ const legacy = flow.createFlowStore({}); legacy.importBejson(JSON.parse(JSON.str
 assert.strictEqual(legacy.state.canvasMode, 0);
 console.log('✓ Mode 0 store opens a mode 2 file without changing its own mode.');
 
+// World info for UI layers
+assert.deepStrictEqual(s2.getWorldInfo(), { canvasMode: 2, worldWidth: 2560, worldHeight: 1440, pageWidth: 1280, pageHeight: 720, pageCols: 2, pageRows: 2 });
+assert.strictEqual(s0.getWorldInfo().canvasMode, 0);
+assert.strictEqual(s1.getWorldInfo().pageCols, 1);
+console.log('✓ getWorldInfo reports world and page grid per mode.');
+
 // CLI
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'flowmodes-'));
 const file = path.join(tmp, 'f.bejson');

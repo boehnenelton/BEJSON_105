@@ -1,6 +1,6 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104",
+  "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
   "Parent_Hierarchy": "../104a.mfdb.bejson",
   "Records_Type": [
@@ -9,48 +9,57 @@
   "Fields": [
     {
       "name": "LIBRARY_FAMILY",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "0353704e-a794-4af3-9ec7-d4de00d42411"
     },
     {
       "name": "LANGUAGE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "2c03f3e0-05ad-4f9a-af6a-ff596f1b516c"
     },
     {
       "name": "HAS_ERRORS_FILE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "039864e6-fc7b-435c-ba05-c840257ce94f"
     },
     {
       "name": "FOLDER_PATH",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "cd1d2f5e-7e31-4236-94cb-82a488be4d97"
     },
     {
       "name": "NOTES",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "bc7b3615-fbcf-4a00-96c9-2287c88ee117"
     }
   ],
   "Values": [
     [
+      "7f4f4b74-12fe-413b-a7e0-f16e354e1200",
       "Core",
       "PY",
       "true",
       "Lib_PY/Core",
-      "Includes MFDB \u2014 MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
+      "Includes MFDB — MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
     ],
     [
+      "8ef60d3a-d44d-4e45-ab28-b2e1224ef24c",
       "Core",
       "JS",
       "true",
       "Lib_JS/Core",
-      "Includes MFDB \u2014 MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
+      "Includes MFDB — MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
     ],
     [
+      "12840614-b33f-450f-93f8-49e8615f42b4",
       "External",
       "JS",
       "false",
       "Lib_JS/External",
-      "Vendored third-party code (jszip.min.js) \u2014 not a BEJSON-owned family, no errors file planned"
+      "Vendored third-party code (jszip.min.js) — not a BEJSON-owned family, no errors file planned"
     ],
     [
+      "9e9721d5-0526-445a-999d-7bc684b09dac",
       "Core",
       "TS",
       "true",
@@ -58,13 +67,15 @@
       "Codes live in lib_bejson_Core_bejson_types.ts (no separate errors.ts). Includes MFDB. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
     ],
     [
+      "224cea03-1985-4b95-8158-1af4a9c43cfd",
       "Core",
       "SH",
       "true",
       "Lib_SH/Core",
-      "Includes MFDB \u2014 MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
+      "Includes MFDB — MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
     ],
     [
+      "01830049-f907-40c7-a3e1-b001b4124b7f",
       "Standards",
       "PY",
       "true",
@@ -72,20 +83,23 @@
       "Standardized BEJSON 104a logging sink (batched, PID-locked, row-capped, secure routing). Error block 250-269 in lib_bejson_Standards_errors.py. Python only; TS/Bash parity deferred."
     ],
     [
+      "92115539-bc33-4c32-ae65-311ab4014626",
       "Taxonomies",
       "PY",
-      "false",
+      "true",
       "Lib_PY/Taxonomies",
-      "Format 105 lattice taxonomy, suffix rules (including _amount, _ratio, _date, _duration, _hash, _json, _list), and field_uuid ledger."
+      "DEPRECATED: Replaced by Standardized_Entities"
     ],
     [
+      "8bcd53f5-8b87-425b-af1f-d9804aa82724",
       "Tax_Scaffolds",
       "PY",
-      "false",
+      "true",
       "Lib_PY/Tax_Scaffolds",
-      "Format 105 Z-space slot reservation, field-set grafting, and master/slave deployment scaffolding."
+      "DEPRECATED: Replaced by Standardized_Entities"
     ],
     [
+      "7957a071-b6f9-4df2-990a-e12d95f5c01c",
       "Canvas",
       "PY",
       "true",
@@ -93,6 +107,7 @@
       "Format 105a SVG canvas studio configuration and frame sequence schemas. Error registry 630-649 in lib_bejson_Canvas_errors.py."
     ],
     [
+      "ae25ea72-ebf0-43ae-9807-6da9623029c3",
       "Canvas",
       "JS",
       "true",
@@ -100,6 +115,7 @@
       "Universal Canvas Core (reactive store, MTV collision engine, 8-lane/Ry=32 spatial math, MFDB-132 packaging, CLI) and Format 105a SVG canvas studio schemas. Error registry 630-649 in lib_bejson_Canvas_errors.js."
     ],
     [
+      "62b9e1eb-9fad-4a6c-84b8-933610419eb2",
       "Graphics",
       "PY",
       "true",
@@ -107,6 +123,7 @@
       "Format 105a blank-slate stages, row-per-frame animation ledgers, and multi-format export engine. Error registry 500-519 in lib_bejson_Graphics_graphics_errors.py."
     ],
     [
+      "06a360e4-4545-4903-ae14-8aba8a11dfdb",
       "Graphics",
       "JS",
       "false",
@@ -114,6 +131,7 @@
       "Format 105a blank-slate stages and row-per-frame animation ledgers (JS parity)."
     ],
     [
+      "a98175ff-8352-4a7c-b155-f07a2f7fe1db",
       "CMS",
       "PY",
       "false",
@@ -121,6 +139,7 @@
       "Format 105 Taxonomy-Driven MTV Scaffolding Engine & Admin Dashboard (Model, Template, View with MFDB v1.40 and 13 canonical BEHTML 8-lane templates)."
     ],
     [
+      "3369926a-5a4c-44ff-ac5c-6549131adf29",
       "AI_Core",
       "PY",
       "true",
@@ -128,6 +147,7 @@
       "3-Tier Multi-AI Provider Gateway (Gemini REST & Interactions, model catalog, config-gated tooling, plugin registry, validator, profiles). Error block 200-249 in lib_bejson_AI_Core_errors.py."
     ],
     [
+      "1abf0082-acf9-44da-ae32-8c223af78e88",
       "AI_Extensions",
       "PY",
       "false",
@@ -135,6 +155,7 @@
       "AI Extension plugins, extension manifests, manifest tool, and profiles runtime, compiler, and abstraction."
     ],
     [
+      "6c9da2ea-911e-4d21-be9b-b9cb17a2a023",
       "Standardized_Entities",
       "PY",
       "false",
@@ -142,6 +163,7 @@
       "Core + Validator for the universal 14-field Format 105 entity schema; replaces Taxonomies and Tax_Scaffolds."
     ],
     [
+      "810d656f-55ed-4308-a31c-baaf2a68d8cc",
       "Automation",
       "PY",
       "true",
@@ -149,6 +171,7 @@
       "3-Zone Automation FSM pipeline engine, barrier validator, and chunked framework registry. Exit-code registry in lib_bejson_Automation_automation_errors.py."
     ],
     [
+      "2bdb182c-0519-48cc-80d8-c3d94ae83dc2",
       "BEHTML",
       "PY",
       "true",
@@ -156,6 +179,7 @@
       "8-lane deterministic spatial layout compiler, validator, and bootstrap. Error block 300-329 in lib_bejson_BEHTML_bejson_errors.py."
     ],
     [
+      "1e5d311c-4f95-465e-92b5-f75d8b7f08ec",
       "Browser",
       "PY",
       "true",
@@ -163,6 +187,7 @@
       "Playwright/Termux browser playbook execution engine and schema validator. Error block 600-629 in lib_bejson_Browser_browser_errors.py."
     ],
     [
+      "2c439a92-5e49-4069-b92c-4e328449deb0",
       "EBook",
       "PY",
       "true",
@@ -170,6 +195,7 @@
       "Multi-chapter HTML technical e-book compiler and validator. Error block 480-489 in lib_bejson_EBook_bejson_errors.py."
     ],
     [
+      "403dbe16-5c9a-4325-94f1-ed642feab7b8",
       "Gaming_Editors",
       "PY",
       "true",
@@ -177,6 +203,7 @@
       "Format 105a Sprite Studio, Tilemap Palette, HUD Stage, and Animation Studio validators and core. Error block 520-539 in lib_bejson_Gaming_Editors_errors.py."
     ],
     [
+      "1658e8bb-ef2e-4669-b8b2-e0f76871b960",
       "Gaming_Editors",
       "JS",
       "true",
@@ -184,6 +211,7 @@
       "Format 105a Gaming_Editors JavaScript mirror. Error block 520-539 in lib_bejson_Gaming_Editors_errors.js."
     ],
     [
+      "91865c76-bea2-4fa8-8b8e-23ca854c39b8",
       "Index",
       "PY",
       "false",
@@ -191,6 +219,7 @@
       "BEJSON file indexing and fast search registry."
     ],
     [
+      "1493d11a-b066-445a-885a-df23dd445d2e",
       "Job",
       "PY",
       "true",
@@ -198,6 +227,7 @@
       "JobMaker Format 104a/105 workflow job validator and lifecycle manager. Error block 390-419 in lib_bejson_Job_bejson_errors.py."
     ],
     [
+      "5e88bf3d-de6a-44dc-806e-fd6ba6528e70",
       "Metrics",
       "PY",
       "true",
@@ -205,6 +235,7 @@
       "Format 105a benchmark telemetry collector, validator, and stacked-bar SVG/Canvas renderer. Error block 580-599 in lib_bejson_Metrics_metrics_errors.py."
     ],
     [
+      "4e98de81-eb48-42e8-b61f-627f51dc38cd",
       "Canvas_Flow",
       "JS",
       "true",
@@ -212,6 +243,7 @@
       "Flowchart extension family built on Lib_JS/Canvas with Start/End invariants, midpoint anchor connectors, variable counters, 104a schemas, and templates. Error registry 650-669 in lib_bejson_Canvas_Flow_errors.js."
     ],
     [
+      "7e1bb13e-9cb7-4858-a880-c8db24ccc9af",
       "Modern_Agent",
       "PY",
       "true",

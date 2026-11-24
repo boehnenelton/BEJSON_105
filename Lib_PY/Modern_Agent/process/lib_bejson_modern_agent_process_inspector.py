@@ -1,11 +1,23 @@
 """
-lib_bejson_modern_agent_process_inspector.py | Reads /proc: process identity (pid + start ticks), descendant snapshots, live group members | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
-Single concern: observation only. Never signals or spawns.
+Library:         lib_bejson_modern_agent_process_inspector.py
+Family:          Modern_Agent
+Description:     Modern_Agent family module (lib_bejson_modern_agent_process_inspector.py).
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   421350d7-39ef-4079-b499-f94225130ae6
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from agent_core.spi.lib_bejson_modern_agent_interfaces import ProcessIdentity, ProcessInspectorInterface
+from spi.lib_bejson_Modern_Agent_interfaces import ProcessIdentity, ProcessInspectorInterface
 
 VERSION = 10102
 PROC_ROOT_PATH = Path("/proc")  # kernel interface location, not a project path

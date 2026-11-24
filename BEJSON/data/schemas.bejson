@@ -1,6 +1,6 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104",
+  "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
   "Parent_Hierarchy": "../104a.mfdb.bejson",
   "Records_Type": [
@@ -9,35 +9,43 @@
   "Fields": [
     {
       "name": "SCHEMA_NAME",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "62ef7ca2-a4b9-4941-ac2c-60b1b896f17f"
     },
     {
       "name": "OWNING_FAMILY",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "b6384e33-5fef-41d5-a050-1f0c515242a3"
     },
     {
       "name": "LANGUAGE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "7a52293a-b761-41fd-84a2-423a27243e45"
     },
     {
       "name": "VERSION",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "f82e79cf-7d93-4d67-85b4-f485a71d16f9"
     },
     {
       "name": "FIELD_DEFINITIONS",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "acc8d190-49c1-4b23-8b63-5e93cfd36a18"
     },
     {
       "name": "DESCRIPTION",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "0096ec2d-122c-4abb-b6f3-677b5b2a1b0c"
     },
     {
       "name": "SOURCE_FILE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "f68d5de0-4a26-4212-b312-83ff6098571a"
     }
   ],
   "Values": [
     [
+      "7b32add8-c943-4e8c-9c9b-f1f59bbe93a2",
       "SCHEMA_MFDB_ENTITY",
       "Core",
       "PY",
@@ -47,6 +55,7 @@
       "Lib_PY/Core/lib_bejson_Core_bejson_schema.py (as SCHEMA_MFDB_ENTITY_v5); Lib_PY/Utility/lib_bejson_Utility_bejson_utility.py (as SCHEMA_MFDB_ENTITY)"
     ],
     [
+      "f595f74a-9e4f-47bb-a17c-6e2741366a90",
       "SCHEMA_MFDB_MANIFEST_v5",
       "Core",
       "PY",
@@ -56,6 +65,7 @@
       "Lib_PY/Core/lib_bejson_Core_bejson_schema.py"
     ],
     [
+      "811035f5-d883-4cf9-a2c6-24ac7ac94909",
       "SCHEMA_MODEL_REGISTRY__Core",
       "Core",
       "PY",

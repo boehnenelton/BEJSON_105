@@ -8,6 +8,7 @@ RELATIONAL_ID : 7879bfe6-7c9c-40ba-8b73-7cd9322b2e6a
 
 Required tier: timestamp, level, subsystem, event key, message, process id. Every other column is
 optional: stored as null when omitted, format-checked when present.
+Release_Version: 301
 """
 from __future__ import annotations
 

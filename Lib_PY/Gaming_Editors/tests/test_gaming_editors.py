@@ -4,6 +4,10 @@ Unit tests for libraries_105 Gaming_Editors family:
 - Schemas and O(1) field map caching
 - Two-tier barrier validator (Core + Gaming_Editors)
 - Stage template resolution
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   2020c309-f5b3-44a3-8fcf-0edf59e4fbb0
+Release_Version: 301
+Date:            2026-11-24
 """
 
 import os

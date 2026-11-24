@@ -1,6 +1,19 @@
 """
-lib_bejson_modern_agent_session_manager.py | Multi-session concurrency, CAS context swaps, turn commits, and revert enforcement | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_session_manager.py
+Family:          Modern_Agent
+Description:     Multi-session concurrency, CAS context swaps, turn commits, and revert enforcement
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   8763f666-6cf8-4d84-a25d-a6c9f1ad88fa
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 import asyncio
 import os
 import uuid
@@ -8,19 +21,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional
 
-from agent_core.lib_bejson_modern_agent_errors import (
+from lib_bejson_Modern_Agent_errors import (
     E_AGENT_GRAPH_POINTER_DESYNC, E_AGENT_REVERT_LOCK_VIOLATION,
     E_AGENT_SESSION_ISOLATION_BREACH, AgentError,
 )
-from agent_core.primitives.lib_bejson_modern_agent_atomic_writer import write_document_atomically
-from agent_core.primitives.lib_bejson_modern_agent_core_bootstrap import core_get_field_map, core_load_file
-from agent_core.primitives.lib_bejson_modern_agent_entity_documents import (
+from primitives.lib_bejson_Modern_Agent_atomic_writer import write_document_atomically
+from primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map, core_load_file
+from primitives.lib_bejson_Modern_Agent_entity_documents import (
     append_row, build_entity_document, refresh_row_digest, verify_document,
 )
-from agent_core.primitives.lib_bejson_modern_agent_path_lock import TwoTierPathLock
-from agent_core.session.lib_bejson_modern_agent_audit_trail import AuditTrailManager
-from agent_core.session.lib_bejson_modern_agent_state_machine import StateMachineValidator
-from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+from primitives.lib_bejson_Modern_Agent_path_lock import TwoTierPathLock
+from session.lib_bejson_Modern_Agent_audit_trail import AuditTrailManager
+from session.lib_bejson_Modern_Agent_state_machine import StateMachineValidator
+from spi.lib_bejson_Modern_Agent_interfaces import (
     AGENT_STATE_IDLE, AuditCompletionRequest, AuditIntentRequest,
     ProcessInspectorInterface, SchemaRegistryInterface,
     SessionManagerInterface, SessionStateContext, ShardStoreInterface,

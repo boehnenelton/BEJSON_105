@@ -1,16 +1,20 @@
 /**
- * Family:         Gaming_Editors (libraries_105)
- * Description:    Gaming Editors 105 Family JS exports.
- * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
- * License:        PolyForm-Noncommercial-1.0.0
- * Version:        1.0.0
- * RELATIONAL_ID:  bf3e5a6b-7c8d-9e0f-1a2b-3c4d5e6f7a8b
+ * Library:         index.js
+ * Family:          Gaming_Editors (libraries_105)
+ * Description:     Unified exports for Gaming_Editors JS family (Errors, Schemas, Templates, Validator, Core).
+ * Version:         1.1.0
+ * Release_Version: 301
+ * Date:            2026-11-24
+ * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+ * RELATIONAL_ID:   2527a828-96ff-4bfa-a3f9-eb5f4e7f6093
+ * License:         PolyForm-Noncommercial-1.0.0
  */
+"use strict";
 
-'use strict';
-
-const errors = require('./lib_bejson_Gaming_Editors_errors.js');
-const schemas = require('./lib_bejson_Gaming_Editors_schemas.js');
-const templates = require('./lib_bejson_Gaming_Editors_templates.js');
-
-module.exports = Object.assign({}, errors, schemas, templates);
+module.exports = {
+  ...require("./lib_bejson_Gaming_Editors_errors"),
+  ...require("./lib_bejson_Gaming_Editors_schemas"),
+  ...require("./lib_bejson_Gaming_Editors_templates"),
+  ...require("./lib_bejson_Gaming_Editors_validator"),
+  ...require("./lib_bejson_Gaming_Editors_core")
+};

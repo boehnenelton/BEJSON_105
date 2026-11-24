@@ -1,6 +1,6 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104",
+  "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
   "Parent_Hierarchy": "../104a.mfdb.bejson",
   "Records_Type": [
@@ -9,27 +9,33 @@
   "Fields": [
     {
       "name": "LIBRARY_FAMILY",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "3a6ef1a5-880e-4d8b-b6c9-9d32261afc61"
     },
     {
       "name": "LANGUAGE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "84a46903-3569-4957-bca8-5653b453121e"
     },
     {
       "name": "LIBRARY_FILE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "4f10b33f-aad3-4de3-b904-5e9d920759a1"
     },
     {
       "name": "CHANGE_DATE",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "9a22735f-6aff-4788-af20-8322e6dcd1d3"
     },
     {
       "name": "CHANGE_DETAILS",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "f42342a4-1291-4b65-8a6f-0cb3354ae207"
     }
   ],
   "Values": [
     [
+      "3fc4148b-8503-4cd9-be8b-12a52434e72e",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/104a.mfdb.bejson",
@@ -37,6 +43,7 @@
       "Rebuilt manifest: added Families entity, bumped MFDB_Version/Schema_Version"
     ],
     [
+      "cdb7acae-52ef-47bf-acce-6f3eacd099d3",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/data/errors.bejson",
@@ -44,6 +51,7 @@
       "Rebuilt as the global cross-family error code map; populated with Core, Core_Nesting, Cognition, MD codes across all languages"
     ],
     [
+      "018cc23b-c910-42cd-84a8-705cee248702",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/data/metadata.bejson",
@@ -51,6 +59,7 @@
       "Rebuilt with LIBRARY_FAMILY+LANGUAGE granularity; added ECOSYSTEM row (2.0.41)"
     ],
     [
+      "c91877e4-fdd6-4abc-b162-e7abab6b05c6",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/data/library_changes.bejson",
@@ -58,6 +67,7 @@
       "Rebuilt changelog entity (this file) - now tracks LANGUAGE per entry"
     ],
     [
+      "3b486f8e-680d-488c-aef2-dea88c8ee3df",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/data/families.bejson",
@@ -65,6 +75,7 @@
       "New entity: registry of every family x language combo and whether it has an owned errors file"
     ],
     [
+      "fde09bd8-d1b3-403c-bb2c-c914b1381aa0",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_errors.py",
@@ -72,6 +83,7 @@
       "v2.4.0: removed Core_Nesting (130-159) and Cognition (270-289) ranges, now owned by their own families"
     ],
     [
+      "bd5624e7-e983-499a-8ce1-576b0f04ac0b",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_errors.js",
@@ -79,6 +91,7 @@
       "v2.3.0: removed Core_Nesting (130-159) range (moved) and Cognition (270-275) range (deleted as dead code - no Lib_JS/Cognition family exists)"
     ],
     [
+      "fde1006b-0b71-4e9a-86ba-32ba6a7e7957",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_types.ts",
@@ -86,6 +99,7 @@
       "v2.4.0: removed CORE_NESTING_CODES block, now owned by Core_Nesting family"
     ],
     [
+      "08f0e8af-7ea5-40a2-a7d9-ab733bf12137",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_errors.sh",
@@ -93,6 +107,7 @@
       "v1.4.0: removed Core_Nesting (130-159) range, now owned by Core_Nesting family"
     ],
     [
+      "d1d8ca71-6e37-426e-9640-15367a5adc3f",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/data/metadata.bejson",
@@ -100,6 +115,7 @@
       "Redesigned as EAV-style (RECORD_TYPE/KEY/VALUE) to hold both per-family versions AND governance rules (Core language-parity requirement, MFDB-is-part-of-Core), per Elton's clarification"
     ],
     [
+      "45810446-e741-4d75-9137-72f149f05501",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_core.py",
@@ -107,6 +123,7 @@
       "v2.0.4: added BEJSON acronym clarification (BOEHNEN ELTON JSON) to header per Elton's direct order"
     ],
     [
+      "1c2f9f1b-b2d5-4f48-b293-8d47af4e8917",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_core.js",
@@ -114,6 +131,7 @@
       "v2.0.4: added BEJSON acronym clarification (BOEHNEN ELTON JSON) to header per Elton's direct order"
     ],
     [
+      "c5c26f5e-e398-4706-9a40-233a1db8bc80",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_core.ts",
@@ -121,6 +139,7 @@
       "v2.1.2: added BEJSON acronym clarification (BOEHNEN ELTON JSON) to header per Elton's direct order"
     ],
     [
+      "04334ef8-c98e-4694-93c8-275006156d59",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_core.sh",
@@ -128,6 +147,7 @@
       "v2.0.4: added BEJSON acronym clarification (BOEHNEN ELTON JSON) to header per Elton's direct order"
     ],
     [
+      "cb542527-283a-43fa-acbb-1a278f886c56",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/data/metadata.bejson",
@@ -135,6 +155,7 @@
       "Schema v3.1: added BEJSON_ACRONYM_DEFINITION rule (BOEHNEN ELTON JSON) and PMS_DEPRECATED rule; bumped ECOSYSTEM version to 2.0.42"
     ],
     [
+      "387981bf-f337-40e2-a800-1a21f28e8747",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/104a.mfdb.bejson",
@@ -142,6 +163,7 @@
       "Manifest v1.33/Schema 2.2.0: bumped Metadata and Library_Changes record_count to reflect this session's additions"
     ],
     [
+      "4dd7d781-61b6-4384-905b-6364dbdfcbdc",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/data/dependencies.bejson",
@@ -149,6 +171,7 @@
       "New entity (Task 1 of MFDB expansion plan): 167 import/require/source edges scanned across Lib_PY, Lib_JS, Lib_TS, Lib_SH"
     ],
     [
+      "be954525-ec6f-492b-84ed-7640ab81aee8",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/104a.mfdb.bejson",
@@ -156,6 +179,7 @@
       "Manifest v1.34/Schema 2.3.0: registered Dependencies entity, record_count 167"
     ],
     [
+      "48c3547d-882f-4b5c-8a41-1efbc4cc9207",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_chunking.py",
@@ -163,6 +187,7 @@
       "MFDB-132 self-identification fix: create_mfdb132_package now overwrites Schema_Name->'MFDB-132' and Records_Type->['MFDB-132'] instead of inheriting Chunked-104a identity"
     ],
     [
+      "cc5afb2e-5330-489c-bf58-8b9585d03083",
       "Core",
       "PY",
       "lib_bejson_Core_mfdb_validator.py",
@@ -170,6 +195,7 @@
       "is_mfdb132_package/validate_mfdb132_package now check for Schema_Name=='MFDB-132' and Records_Type==['MFDB-132'] instead of the old Chunked-104a values"
     ],
     [
+      "1ed258c8-c0db-4731-9ffa-7096d483a1d0",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_chunking.ts",
@@ -177,6 +203,7 @@
       "MFDB-132 self-identification fix: same Schema_Name/Records_Type overwrite as PY"
     ],
     [
+      "02ef9cc6-a2cc-4d93-bf4c-dff1a3d4737a",
       "Core",
       "TS",
       "lib_bejson_Core_mfdb_validators.ts",
@@ -184,6 +211,7 @@
       "isMfdb132Package/validateMfdb132Package updated to check MFDB-132 identity instead of Chunked-104a"
     ],
     [
+      "38256325-deee-48a1-918e-4f72c8ceb47a",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_chunking.sh",
@@ -191,6 +219,7 @@
       "MFDB-132 self-identification fix: same Schema_Name/Records_Type overwrite as PY (via jq)"
     ],
     [
+      "c2b55a22-c317-4752-95e6-3a54a84d7777",
       "Core",
       "SH",
       "lib_bejson_Core_mfdb_validator.sh",
@@ -198,6 +227,7 @@
       "mfdb_validator_is_mfdb132_package/validate_mfdb132_package updated to check MFDB-132 identity instead of Chunked-104a"
     ],
     [
+      "6b34dcd3-028d-49fe-8ee6-244612b3ca2c",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_chunking.js",
@@ -205,6 +235,7 @@
       "MFDB-132 self-identification fix: same Schema_Name/Records_Type overwrite as PY"
     ],
     [
+      "4f0dda5d-4836-4cf8-a2cf-708099fc53fc",
       "Core",
       "JS",
       "lib_bejson_Core_mfdb_validator.js",
@@ -212,6 +243,7 @@
       "mfdb_validator_is_mfdb132_package/validate_mfdb132_package updated to check MFDB-132 identity instead of Chunked-104a"
     ],
     [
+      "5b7f853b-6817-486a-ad79-e2e94856a026",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/data/templates.bejson",
@@ -219,6 +251,7 @@
       "New entity (Task 2 of MFDB expansion plan): 6 rows - PY/JS-TS/SH file header templates, new-family errors skeleton (PY), MFDB entity skeleton, MFDB manifest skeleton"
     ],
     [
+      "2db2acbc-00b6-4a19-9c8e-d1a849ebb971",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/104a.mfdb.bejson",
@@ -226,6 +259,7 @@
       "Manifest v1.36/Schema 2.4.0: registered Templates entity, record_count 6"
     ],
     [
+      "99817d19-337f-4fbb-a925-058c9837c478",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/data/schemas.bejson",
@@ -233,6 +267,7 @@
       "New entity (Task 3 of MFDB expansion plan): 9 rows inventorying every SCHEMA_* constant found across Lib_PY. Resolved SCHEMA_MFDB_ENTITY_v5/SCHEMA_MFDB_ENTITY as a true duplicate (byte-identical fields, diffed) - merged to one row. Resolved SCHEMA_MODEL_REGISTRY as a name collision, not a duplicate (Core=Gemini AI_Model schema, AI=OpenRouterModelRegistry schema, genuinely different fields/Records_Type) - kept as two rows, flagged the shared constant name for a future rename pass."
     ],
     [
+      "28d44902-dc19-441e-8dfd-c4de3f6b9302",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/104a.mfdb.bejson",
@@ -240,6 +275,7 @@
       "Manifest v1.37/Schema 2.5.0: registered Schemas entity, record_count 9"
     ],
     [
+      "4234241e-22a1-4c81-8ec2-7cd2b8776e8e",
       "MFDB",
       "N/A",
       "BEJSON/MFDB/104a.mfdb.bejson",
@@ -247,6 +283,7 @@
       "Manifest v1.38/Schema 2.5.1: registered GeminiModelRegistry entity (Lib_PY/AI/gemini_model_registry.104a.bejson, 12 rows, PK model_id). File existed on disk but was never registered until this entry -- change log had gone stale after the 2026-07-22 Schemas-entity bump and was never updated for this registration. Filed retroactively during the 2026-08-15 registry-drift audit/cleanup pass."
     ],
     [
+      "c82bfe71-504c-42ab-aa81-7ea0aec825ee",
       "Core",
       "N/A",
       "context.bejson",
@@ -254,34 +291,39 @@
       "LOW-1 remediation: fixed typos in the Release_Versioning entry text ('to o declare' -> 'to declare', stray 'IAll' -> 'All', 'Core A BEJSON' -> 'Core BEJSON'). Content meaning unchanged, wording now matches the intended policy statement. Valid JSON verified post-edit."
     ],
     [
+      "c6fe72de-7c39-4e73-9e4b-d506f2a8af0a",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_core.py",
       "2026-08-15",
-      "v2.0.5->3.0.0: Format105_Master_Plan_Rev2 Phase 2 (\u00a72.1-\u00a72.6) landed -- resolve_field_index, write_cell (dual-key heal), add_field/add_record_105/remove_field/delete_record, transaction batching + content-hash cache, verify_105_integrity. Additive; 104-series paths byte-identical. Deviation flagged: add_record_105 ships under a new name rather than overloading the existing bejson_core_add_record (live callers elsewhere have an incompatible signature). Bugfix vs. plan draft: add_field now pads existing Values rows to preserve positional integrity."
+      "v2.0.5->3.0.0: Format105_Master_Plan_Rev2 Phase 2 (§2.1-§2.6) landed -- resolve_field_index, write_cell (dual-key heal), add_field/add_record_105/remove_field/delete_record, transaction batching + content-hash cache, verify_105_integrity. Additive; 104-series paths byte-identical. Deviation flagged: add_record_105 ships under a new name rather than overloading the existing bejson_core_add_record (live callers elsewhere have an incompatible signature). Bugfix vs. plan draft: add_field now pads existing Values rows to preserve positional integrity."
     ],
     [
+      "19dcc821-62b4-4bdf-9b67-8d36d4561cbf",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_validator.py",
       "2026-08-15",
-      "v2.0.3->3.0.0: Phase 3 (\u00a73.1-\u00a73.2) -- 105/105a/105db registered in VALID_VERSIONS, new bejson_validator_check_105_strict_integrity(), single added branch in validate_bejson(). 104-series call sequence untouched."
+      "v2.0.3->3.0.0: Phase 3 (§3.1-§3.2) -- 105/105a/105db registered in VALID_VERSIONS, new bejson_validator_check_105_strict_integrity(), single added branch in validate_bejson(). 104-series call sequence untouched."
     ],
     [
+      "5e67cc37-7695-4093-92aa-7f763ebdf491",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_upgrade.py",
       "2026-08-15",
-      "New file v1.0.0: Phase 4 (\u00a74.1) bejson_core_upgrade_to_105() -- backup to Backups/*.104.bak, atomic temp-then-replace swap, validated before commit. Round-trip + interrupted-write + 104db-discriminator tests all pass."
+      "New file v1.0.0: Phase 4 (§4.1) bejson_core_upgrade_to_105() -- backup to Backups/*.104.bak, atomic temp-then-replace swap, validated before commit. Round-trip + interrupted-write + 104db-discriminator tests all pass."
     ],
     [
+      "bb73c949-6d8b-4660-8cbb-bdc1487c32be",
       "Core",
       "PY",
       "Lib_PY/Core/cli/bejson_upgrade_cli.py",
       "2026-08-15",
-      "New file v1.0.0: Phase 4 (\u00a74.2) --dry-run CLI, 3-line output template."
+      "New file v1.0.0: Phase 4 (§4.2) --dry-run CLI, 3-line output template."
     ],
     [
+      "1e30d671-5ea8-4388-8ada-2796abd1c4b4",
       "Core",
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_errors.py",
@@ -289,6 +331,7 @@
       "v2.4.0->2.5.0: reserved error codes 80-89 (Appendix B); 80-85 assigned (E_FIELD_INTEGRITY_MISMATCH, E_FORMAT_UNSUPPORTED, E_RECORD_NOT_FOUND, E_UPGRADE_VALIDATION_FAILED, E_DUPLICATE_FIELD_NAME, E_DUPLICATE_FIELD_UUID); 86-89 held unassigned."
     ],
     [
+      "2f180f9d-8e3a-415c-8d4e-2d87c698cf86",
       "Core",
       "PY",
       "Lib_PY/Core/tests/test_format105_suite.py",
@@ -296,13 +339,15 @@
       "New file v1.0.0: 65-case unittest suite covering every Format105 function (resolve_field_index, write_cell, add_field, add_record_105, remove_field, delete_record, transaction, serialize, verify_105_integrity, upgrade_to_105/dry_run, validator strict-integrity, upgrade_cli.py end-to-end) plus a 104/104a/104db regression class. Every test creates its own real file in a fresh temp dir (setUp) and deletes it (tearDown) -- zero shared state, zero leftover files. 65/65 pass. One real bug caught: the 104db test fixture itself was missing the required Record_Type_Parent marker -- fixed in the fixture, not the library."
     ],
     [
+      "b21cc1b7-7d3d-4701-97c9-5420c5294fd0",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_upgrade.py",
       "2026-08-16",
-      "v1.0.0->1.0.1: AUDIT FIX -- 104a sources were silently upgrading to 105 instead of 105a (bug inherited from the master plan Rev.2 \u00a74.1 example code itself; the original test suite had zero 104a coverage and missed it). Now maps 104->105/104a->105a/104db->105db explicitly in both upgrade_to_105() and upgrade_dry_run(). Removed unused typing.Optional import."
+      "v1.0.0->1.0.1: AUDIT FIX -- 104a sources were silently upgrading to 105 instead of 105a (bug inherited from the master plan Rev.2 §4.1 example code itself; the original test suite had zero 104a coverage and missed it). Now maps 104->105/104a->105a/104db->105db explicitly in both upgrade_to_105() and upgrade_dry_run(). Removed unused typing.Optional import."
     ],
     [
+      "d6a734ca-a82c-4069-b854-da19468bff22",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_core.py",
@@ -310,13 +355,15 @@
       "v3.0.0->3.0.1: AUDIT FIX -- removed two dead imports (E_UPGRADE_VALIDATION_FAILED, E_DUPLICATE_FIELD_UUID) that were imported but never referenced in this file."
     ],
     [
+      "a0bdddd7-c0da-49a3-956c-42edd8863c54",
       "Core",
       "PY",
       "cli/bejson_upgrade_cli.py",
       "2026-08-16",
-      "v1.0.0->1.0.1: AUDIT FIX -- self-location now uses the mandated SCRIPT_PATH = Path(__file__).resolve().parent pattern (Policy \u00a74.1) instead of a bare os.path chain."
+      "v1.0.0->1.0.1: AUDIT FIX -- self-location now uses the mandated SCRIPT_PATH = Path(__file__).resolve().parent pattern (Policy §4.1) instead of a bare os.path chain."
     ],
     [
+      "1a812335-084f-44ce-8a76-f51f5172a30b",
       "Core",
       "PY",
       "Lib_PY/Core/tests/test_format105_suite.py",
@@ -324,6 +371,7 @@
       "v1.0.0->1.1.0: added TestUpgradeTo105a class (5 cases) after audit found zero 104a coverage in the original 65-case suite -- the exact gap that let the 104a->105 bug through. Suite now 70/70."
     ],
     [
+      "c0161902-e869-47b7-9fda-b721e006be73",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_validator.py",
@@ -331,6 +379,7 @@
       "v3.0.0->3.1.0: MERGE -- a parallel session independently added strict Field-type enforcement (VALID_FIELD_TYPES, 6 canonical types) on the pre-105 baseline as v2.1.0. Merged into the 105-series line rather than picking one lineage. Runs unconditionally across all versions incl. 105/105a/105db."
     ],
     [
+      "2c65078a-9351-4eaa-8532-0dfcefa8a895",
       "Core",
       "PY",
       "lib_bejson_Core_mfdb_core.py",
@@ -338,6 +387,7 @@
       "v2.3.0->3.0.0: Phase 6 -- 105-series Referential Integrity. Ref_Integrity manifest switch (enable/disable, same convention as Debug_Mode). FK declared on the Field dict (fk_target_entity, fk_on_delete: restrict/cascade/null). New mfdb_core_create_entity_file/create_database format_version param (default \"104\", unchanged; \"105\" stamps field_uuid). New mfdb_core_add/update/delete_entity_record_105 -- uuid-addressed CRUD with write-time FK exists-check and delete-time cascade/restrict/null resolution (cycle-guarded). mfdb_core_check_entity_droppable() read-only entity-level check. Zero changes to any 104-series code path -- every new function gates on Format_Version up front."
     ],
     [
+      "83ed51c2-3983-4ea4-ab50-c6187fc9b280",
       "Core",
       "PY",
       "lib_bejson_Core_mfdb_validator.py",
@@ -345,6 +395,7 @@
       "v2.2.0->2.3.0: mfdb_validator_check_referential_integrity() standalone audit, strict_fk param on validate_mfdb_database() finally wired (existed since 2.2.0, dead until now). BUG FIX: _rows_as_dicts() misaligned every column for any 105-series entity (no awareness of the reserved record_uuid column) -- caught by the new test suite, fixed, 104-series path untouched. BUG FIX: validate_mfdb_entity_file() hardcoded Format_Version==\"104\", rejecting every 105-series entity outright -- widened to accept 105/105a/105db."
     ],
     [
+      "e5ce4edb-8aa7-4fa5-8ce1-360de945e69c",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_errors.py",
@@ -352,6 +403,7 @@
       "v2.5.0->2.6.0: added 43-47 for 105-series MFDB Referential Integrity, reused pre-existing E_MFDB_FK_UNRESOLVED (39) rather than duplicating it."
     ],
     [
+      "3c27f739-cf0d-471e-95ca-8a0cebff51fd",
       "Core",
       "PY",
       "Lib_PY/Core/tests/test_mfdb_ref_integrity_suite.py",
@@ -359,6 +411,7 @@
       "New file v1.0.0: 31-case suite for Phase 6, real MFDB create/delete per test. Caught 2 real pre-existing bugs in mfdb_validator.py (see above) that had nothing to do with ref integrity itself -- just never had a 105-series entity exercised through that code path before."
     ],
     [
+      "0ab3f4a1-741a-4d7c-a41d-f91ccdc6357a",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_core.py",
@@ -366,6 +419,7 @@
       "v3.0.1->3.1.0: Phase 8 -- bejson_core_define_field() (eager-validated field creation, the one sanctioned entry point), bejson_core_upsert_105(), bejson_core_row_checksum()/verify_row_checksums() (104+105), bejson_core_paginate_105() (cursor-based, 105-only). BUG FIX during testing: upsert_105 insert-path silently dropped unknown field keys in values instead of raising like the update-path did -- now validates all keys up front, before branching."
     ],
     [
+      "87581560-35a9-4942-a768-6682fb25e071",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_validator.py",
@@ -373,6 +427,7 @@
       "v3.1.0->3.2.0: bejson_validator_check_105_schema_constraints() -- required, unique, enum, min/max, minLength/maxLength. Audit-only, wired into validate_bejson() as a second added branch for 105-series. Every key independently opt-in; fields declaring none of them are skipped without a row scan."
     ],
     [
+      "13ff49ad-f9c8-4cd0-a1a7-5daf90d7f867",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_errors.py",
@@ -380,6 +435,7 @@
       "v2.6.0->2.7.0: added 90-94 for 105-series Schema Constraints (E_REQUIRED_FIELD_NULL, E_UNIQUE_CONSTRAINT_VIOLATION, E_ENUM_VALUE_INVALID, E_VALUE_OUT_OF_RANGE, E_LENGTH_OUT_OF_RANGE). 95-97 held for pattern/immutable/default."
     ],
     [
+      "2295bcbd-2077-4c9a-8376-542691825fa6",
       "Core",
       "PY",
       "Lib_PY/Core/tests/test_phase8_suite.py",
@@ -387,6 +443,7 @@
       "New file v1.0.0: 54-case suite covering all 8 Phase 8 additions. Caught 1 real bug (see bejson_core.py entry above)."
     ],
     [
+      "5e715c3b-fcc8-436b-bcbd-8ef8bfd411ca",
       "Core",
       "PY",
       "Phase8_Demo/demo_phase8.py",
@@ -394,6 +451,7 @@
       "New file v1.0.0: standalone interactive demo (not unittest) -- creates a real MFDB database, walks all 8 Phase 8 additions one step at a time with input() pauses between each, writes a full transcript to results/demo_report.txt alongside the actual generated database at results/demo_db/. Caught one bug during first run: the demo's own bad-record test data had two field values swapped (email/username), which silently reduced the schema-constraint violations from 4 to 2. Bug was in the demo script, not the library -- confirmed via isolated repro against bejson_validator_check_105_schema_constraints() directly, which caught all 4 violations correctly. Fixed the demo's field ordering."
     ],
     [
+      "84460ccb-4506-4b09-b6ad-2c8260cfdfe5",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_types.ts",
@@ -401,6 +459,7 @@
       "v2.4.0->2.5.0: BEJSONVersion widened to 105/105a/105db, BEJSONField widened with Phase 2/6/8 optional keys, new BEJSON_105_CODES block (80-85,90-94) numerically mirroring the Python registry. MFDB Referential Integrity codes (43-47) deliberately not added yet."
     ],
     [
+      "8bf9cdb8-c493-48f2-8e84-983d4c3ebc64",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_core_105.ts",
@@ -408,6 +467,7 @@
       "New file v1.0.0: resolveFieldIndex, writeCell, defineField (supersedes a bare addField -- see file header), addRecord105, removeField, deleteRecord105, verify105Integrity, upgradeTo105 (pure in-memory, no disk I/O -- matches this library's existing zero-fs-coupling design), upsert105, rowChecksum/verifyRowChecksums (async, uses crypto.subtle matching existing encryptRecord/decryptRecord), paginate105. Immutable-return contract throughout, matching appendRecord/updateRecord/deleteRecord/setFieldValue's existing convention in lib_bejson_Core_bejson_core.ts."
     ],
     [
+      "ee663eaa-4adf-470d-94a9-d0c50baee609",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_validators.ts",
@@ -415,6 +475,7 @@
       "v2.0.2->2.1.0: validVersions widened to include 105/105a/105db, check105StrictIntegrity()/check105SchemaConstraints() added and wired into validateDocument() as a guarded branch replacing _checkValues() for 105-series. 104-series call sequence untouched."
     ],
     [
+      "08ec2b49-e175-48f1-968e-a52b126ae803",
       "Core",
       "TS",
       "index.ts",
@@ -422,6 +483,7 @@
       "v2.0.3->2.0.4: export the new bejson_core_105.ts module and the two new validator check functions."
     ],
     [
+      "ad6373de-696e-4a16-b869-8f370da9a3fb",
       "Core",
       "TS",
       "Lib_TS/Core/tests/test_phase_105_parity.ts",
@@ -429,6 +491,7 @@
       "New file v1.0.0: 58-case functional suite (no test framework dependency, matching this library's existing lack of one), covering every new function plus a 104-series regression section. Compiled and run from the real final library location with the exact documented tsc/node commands before delivery; 58/58 pass."
     ],
     [
+      "1c73169c-f1a6-497c-bc42-6e4df0aa50e2",
       "Core",
       "TS",
       "index.ts",
@@ -436,6 +499,7 @@
       "v2.0.4->2.0.5: BUG FIX (architecture) -- removed 7 export*from \"../Gaming/...\" lines. Core is a leaf dependency; Core must never import from a feature family. Predates this session entirely (present since at least v2.0.3). Checked the rest of Lib_TS/Core and all of Lib_PY/Core for the same pattern -- this was the only instance. Found while extracting a Core-only zip for Elton, who was (rightly) furious that a 'Core' package pulled in Gaming."
     ],
     [
+      "e74b2035-fa2a-4bd0-8535-486d84d70e23",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_types.ts",
@@ -443,6 +507,7 @@
       "v2.5.0->2.6.0: added FK_TARGET_ENTITY_UNKNOWN(43)/FK_RESTRICT_VIOLATION(44)/FK_CASCADE_CYCLE(45)/FK_ENTITY_STILL_REFERENCED(46)/FK_INVALID_ON_DELETE(47) to MFDB_VALIDATION_CODES, numerically mirroring Python. Reused pre-existing FK_UNRESOLVED(39)."
     ],
     [
+      "4fa3c675-d3ec-49b1-87df-0dfd12b6c671",
       "Core",
       "TS",
       "lib_bejson_Core_mfdb_validators.ts",
@@ -450,6 +515,7 @@
       "v2.1.0->2.2.0: checkReferentialIntegrity() standalone audit, wired into validateDatabase() additively alongside the pre-existing name-convention-based _checkFKResolution(). Pure function, no disk I/O, matches validateDatabase's existing Map<file_path,doc> contract."
     ],
     [
+      "4424ceff-4618-4f3a-adc6-bec5d0f212aa",
       "Core",
       "TS",
       "lib_bejson_Core_mfdb_core.ts",
@@ -457,6 +523,7 @@
       "v2.2.0->2.3.0: Phase 6 enforcement helpers -- enableRefIntegrity/disableRefIntegrity/isRefIntegrityEnabled (advisory -- no entity-CRUD wrapper exists in this file to auto-gate, unlike Python), checkFKWrite, checkEntityDroppable, resolveDeleteDependents (cycle-guarded cascade/restrict/null, immutable, built on the already-tested writeCell/deleteRecord105 from Phase 2.7 rather than hand-rolled row manipulation). KNOWN BUG found, not fixed (shared, outside Phase 6 scope): registerEntity() crashes via parseInt(null,10) when record_count is omitted."
     ],
     [
+      "dd4a09d6-ea4e-49c7-ab82-7e4a9d401f33",
       "Core",
       "TS",
       "Lib_TS/Core/tests/test_phase6_ref_integrity.ts",
@@ -464,6 +531,7 @@
       "New file v1.0.0: 24-case suite, entirely in-memory (zero filesystem, sidesteps the pre-existing fs/path bug in the unrelated Node-only debug/federation functions). 82/82 total across both TS suites confirmed before delivery."
     ],
     [
+      "e2c05572-831f-4a74-82ba-504b0fc4375b",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_errors.py",
@@ -471,6 +539,7 @@
       "v2.7.0->2.8.0: AUDIT FIX (C1) -- renumbered 105-series Schema Constraints 90-94 -> 110-114. 90-94 collided with MD's 90-99 range (5th claim-then-collide occurrence). errors.bejson is now the required check-before-claim source of truth for any new Core range."
     ],
     [
+      "fe357939-8e51-44d1-9ded-83a66fc47a1b",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_types.ts",
@@ -478,6 +547,7 @@
       "v2.7.0->2.8.0: AUDIT FIX (C1) -- BEJSON_105_CODES renumbered 90-94 -> 110-114 to match the PY fix. Consumers use named E105.* constants, no call-site changes needed."
     ],
     [
+      "1fa12028-33be-4610-b42a-fee61404cc47",
       "Core",
       "SH",
       "lib_bejson_Core_mfdb_validator.sh",
@@ -485,6 +555,7 @@
       "v2.1.1->2.2.0: AUDIT FIX (H1) -- added mfdb_validator_validate_entity_file and mfdb_validator_validate_database (ported from PY). lib_bejson_Core_bejson_chunking.sh's mfdb132_archive_mount/commit called validate_database unguarded; it did not exist in SH, so both call sites hit 'command not found' at runtime. Verified against real fixtures (pass + two failure paths) before delivery. strict_fk accepted for signature parity, documented no-op until referential-integrity checking is ported to SH."
     ],
     [
+      "48c4e280-d3fe-48da-8bf4-51bc34f2bb3f",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_errors.sh",
@@ -492,6 +563,7 @@
       "v1.5.0->1.6.0: AUDIT FIX (H2) -- SH was three generations behind, ending at code 72. Added 43-47 (MFDB Referential Integrity), 80-85 (Format 105 Integrity Era), 110-114 (Format 105 Schema Constraints, added directly at the post-C1 numbers). SH now matches the PY/JS/TS error surface."
     ],
     [
+      "52cc3a96-b740-473f-8693-ac0a744b2bf1",
       "Core",
       "JS",
       "Lib_JS/Core/*",
@@ -499,6 +571,7 @@
       "AUDIT FIX (H3), scope correction per Elton: removed the 8 mislabeled gaming-engine files from Lib_JS/Core entirely rather than relocating them anywhere in this package (bejson_assets.js, bejson_grid.js, bejson_physics.js, bejson_renderer.js, bejson_input.js, bejson_ui_screens.js, bejson_events.js, bejson_engine_core.js). Only the Core family is on 105 right now -- there is no 105 Gaming family and none is being created. Files pulled out to removed_non_core/ pending Elton's direction on where (if anywhere) they belong; nothing else in Lib_JS/Core imported them, confirmed by dependency grep before removal."
     ],
     [
+      "3251b01f-ff2a-4177-981a-71f83acb964e",
       "Core",
       "Package",
       "libraries_105.zip (root/tree)",
@@ -506,6 +579,7 @@
       "POST-DELIVERY AUDIT: removed a leaked Environment_Deployment_Tool artifact (a directory literally named ' containing download_maintenance_service.log/.lock from /storage/emulated/0/.env, pulled in by a packaging quoting bug upstream, not related to 105 libraries at all); removed all __pycache__ directories (5 locations, ~660KB of compiled bytecode); removed Lib_PY/Core/cli/CLI_Doc_Chunker/ entirely -- a full standalone Flask app (own .bejson_project.json + .bak, templates, static assets, live data file) that does not declare Family: Core anywhere and is not part of this library, matching the same violation class as H3's gaming files; deleted a dead 0-byte audit.md. Flagged but did NOT touch: gemini_showcase_intro.py / showcase/showcase_master.py both declare Family: Core but have blank Description and Date: Unknown -- header-policy violation (Sec 9.1), needs real content from Elton rather than an invented one."
     ],
     [
+      "05243f6e-0744-4aa9-9f95-571bd331a35a",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_parse.py",
@@ -513,6 +587,7 @@
       "v2.1.0->2.1.1: BEST-PRACTICES FIX (policy 7.3): replaced print() with logging.warning() in the backup-copy exception handler -- ran inside real library logic, not a __main__ guard."
     ],
     [
+      "1dd7d7ae-ce37-46b9-b78c-f642f516993b",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_static_backend.py",
@@ -520,6 +595,7 @@
       "v2.1.0->2.1.1: BEST-PRACTICES FIX (policy 7.3): replaced print() with logging.error() in _load_mfdb's malformed-manifest branch. Return-{} contract on failure left unchanged."
     ],
     [
+      "e3d51cfa-0f4c-48eb-bd0c-ccc8ea85db6b",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_errors.py",
@@ -527,6 +603,7 @@
       "v2.8.0->2.9.0: REMOVED 110-114 Schema Constraints block (required/unique/enum/range/length) per Be25. Field UUID (84-85) and FK/cascade (43-47) kept."
     ],
     [
+      "66892071-89e4-4387-8ded-18aa11cc2d42",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_validator.py",
@@ -534,6 +611,7 @@
       "v3.2.0->3.3.0: REMOVED bejson_validator_check_105_schema_constraints() and its call in validate_bejson()."
     ],
     [
+      "89da1e47-9333-43b4-95ed-9647178fd950",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_core.py",
@@ -541,6 +619,7 @@
       "v3.1.0->3.2.0: define_field() drops required/unique/enum/min/max/minLength/maxLength; FK options kept."
     ],
     [
+      "9ce1db44-7c90-41d4-9c33-d0fabc696d0a",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_types.ts",
@@ -548,6 +627,7 @@
       "v2.8.0->2.9.0: REMOVED 110-114 from BEJSON_105_CODES and constraint keys from BEJSONField."
     ],
     [
+      "5182cafd-eda0-4c8b-9f6b-f76708ce280a",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_validators.ts",
@@ -555,6 +635,7 @@
       "v2.1.0->2.2.0: REMOVED check105SchemaConstraints() + call site; dropped unused imports."
     ],
     [
+      "82a2da65-67d7-41b0-91c3-7cb89c012bff",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_core_105.ts",
@@ -562,6 +643,7 @@
       "v1.1.0->1.2.0: defineField() drops constraint options; FK options kept."
     ],
     [
+      "ef14d0a7-07bc-48b3-9259-3f3fdf1e36f8",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_errors.sh",
@@ -569,6 +651,7 @@
       "v1.6.0->1.7.0: REMOVED 110-114 constants."
     ],
     [
+      "1c4950de-547c-48d5-8b52-187d32cfaf78",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_core.py",
@@ -576,6 +659,7 @@
       "v3.2.0->3.3.0: REMOVED upsert_105, row_checksum, verify_row_checksums, paginate_105 per Be25. Kept: UUID functions, FK/cascade, UUID-aware field map (by_name/by_uuid)."
     ],
     [
+      "cd1cbf75-71a3-4f18-a074-a023a0b72df2",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_core_105.ts",
@@ -583,6 +667,7 @@
       "v1.2.0->1.3.0: REMOVED upsert105, rowChecksum, verifyRowChecksums, paginate105. Lookups now use cached UUID-aware field map instead of findIndex scans."
     ],
     [
+      "65395227-177f-4eb6-80b2-3e949aa00607",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_field_map.ts",
@@ -590,6 +675,7 @@
       "v2.1.1->2.2.0: ADDED bejson_core_get_field_map_105() (byName + byUuid) mirroring PY by_name/by_uuid; clear_field_map_cache clears both."
     ],
     [
+      "21775ead-879a-4ff8-802c-aff09fa9cb8c",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_core.py",
@@ -597,6 +683,7 @@
       "v3.3.0->3.4.0: SELF-MAINTAINING 105 field map (validated on every lookup/read, warmed on load/upgrade). FIXED get_field_index returning -1 after any 105 op and KeyError 'content_hash' on plain-then-105 calls. get_field_map/get_field_index on 105 docs now return row positions."
     ],
     [
+      "d17d6722-1c63-4066-8975-f04e6e367d0f",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_upgrade.py",
@@ -604,6 +691,7 @@
       "v1.0.1->1.0.2: upgrade_to_105 returns a doc with its field map already built."
     ],
     [
+      "2ba8d969-9fc4-4adc-942b-3febdc8c5a63",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_field_map.ts",
@@ -611,6 +699,7 @@
       "v2.2.0->2.3.0: get_field_map_105 self-validates every call; per-document WeakMap replaces a never-evicting global Map."
     ],
     [
+      "081783f9-5a54-471b-b9e4-1097675ae474",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_core_nesting.py",
@@ -618,6 +707,7 @@
       "0.5.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_core_nesting.py, 0.4.5). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "9738a561-cad1-4ee2-8313-a49295e652a3",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_nesting_query.py",
@@ -625,6 +715,7 @@
       "0.2.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_nesting_query.py, 0.1.3). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "9887f07e-8553-47a0-b908-58a5fc1a4a4d",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_nesting_errors.py",
@@ -632,6 +723,7 @@
       "1.1.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_errors.py, 1.0.2). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "523bb1b6-e798-4c6d-8f91-9bf1951376d8",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_core_nesting.js",
@@ -639,6 +731,7 @@
       "0.5.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_core_nesting.js, 0.4.5). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "2fd4a071-c2be-4d30-a67a-685ba93be287",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_nesting_query.js",
@@ -646,6 +739,7 @@
       "0.2.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_nesting_query.js, 0.1.5). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "c1dcdcae-a672-4aae-abe0-cab331333c6d",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_nesting_errors.js",
@@ -653,6 +747,7 @@
       "1.1.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_errors.js, 1.0.2). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "5d5ab0ea-4295-4dac-a79a-9e6ccbeb83df",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_core_nesting.ts",
@@ -660,6 +755,7 @@
       "0.5.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_core_nesting.ts, 0.4.5). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "a0cfe32e-76bc-492a-9a79-40fe85dd04ba",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_nesting_query.ts",
@@ -667,6 +763,7 @@
       "0.2.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_nesting_query.ts, 0.1.5). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "b122e4e6-32b6-4b89-8bc0-4181c11d3811",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_nesting_errors.ts",
@@ -674,6 +771,7 @@
       "1.1.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_errors.ts, 1.0.2). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "5f21988b-1397-4e48-9810-9d270b5dabc8",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_core_nesting.sh",
@@ -681,6 +779,7 @@
       "0.5.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_core_nesting.sh, 0.4.5). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "e95cfc64-f345-4b0e-8b46-80ce4dc65d44",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_nesting_query.sh",
@@ -688,6 +787,7 @@
       "0.2.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_nesting_query.sh, 0.1.5). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "860a45e6-64d3-4576-9bdf-59dd8d6bf3cd",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_nesting_errors.sh",
@@ -695,6 +795,7 @@
       "1.1.0: moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_errors.sh, 1.0.2). Renamed; same-directory imports updated. No code, API, error-code (130-139) or output change. Core_Nesting dependency/metadata/families rows folded into Core."
     ],
     [
+      "d1ff2d05-220e-470b-8cc4-f8a9f0ff3c26",
       "Core",
       "ALL",
       "Lib_*/Core/tests/test_nesting_smoke.*",
@@ -702,6 +803,7 @@
       "1.0.0: new smoke/behavior tests for the nesting modules (scan, mutate, query, error codes). SH scan/query recorded as expected-fail: pre-existing defect in _nesting_quick_validate_104 (jq keys[] scoping) makes SH reject every nested doc."
     ],
     [
+      "b556db34-9206-411a-ad3b-2b6ec22a73e7",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_env.py",
@@ -709,6 +811,7 @@
       "2.3.0: new source_env_fill() (secureenv_file.json + numbered env slots); existing functions unchanged. Registered 2026-10-14 (change was in dev/change-log.md only)."
     ],
     [
+      "b541452d-1c37-43d7-83bc-b9cd5955b5dc",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_errors.py",
@@ -716,6 +819,7 @@
       "2.5.0: Core nesting codes 130-139 (E_NESTING_* constants) moved in from lib_bejson_Core_bejson_nesting_errors.py, which is removed; Core resolves every code through this file. Codes, names and values unchanged."
     ],
     [
+      "2659aab7-244f-43c0-9792-aef9f83d01fb",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_core_nesting.py",
@@ -723,6 +827,7 @@
       "0.5.1: error codes now resolved from the Core error file (nesting errors file removed). No behavior change."
     ],
     [
+      "cb05570c-5d0f-48e4-8c4d-3a483b78ae1d",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_nesting_query.py",
@@ -730,6 +835,7 @@
       "0.2.1: error codes now resolved from the Core error file (nesting errors file removed). No behavior change."
     ],
     [
+      "59dc8807-dd62-4563-b36a-47077657ac64",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_errors.js",
@@ -737,6 +843,7 @@
       "2.4.0: Core nesting codes 130-139 (E_NESTING_* constants) moved in from lib_bejson_Core_bejson_nesting_errors.js, which is removed; Core resolves every code through this file. Codes, names and values unchanged."
     ],
     [
+      "b8bdc1da-ca23-4798-a3bc-ddfc6f44aeda",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_core_nesting.js",
@@ -744,6 +851,7 @@
       "0.5.1: error codes now resolved from the Core error file (nesting errors file removed). No behavior change."
     ],
     [
+      "27a3854f-a87a-49ab-8005-7a10601e6b22",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_nesting_query.js",
@@ -751,6 +859,7 @@
       "0.2.1: error codes now resolved from the Core error file (nesting errors file removed). No behavior change."
     ],
     [
+      "369eccc2-a324-4a38-ad44-bdbc4ce4f756",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_errors.sh",
@@ -758,6 +867,7 @@
       "1.6.0: Core nesting codes 130-139 (E_NESTING_* constants) moved in from lib_bejson_Core_bejson_nesting_errors.sh, which is removed; Core resolves every code through this file. Codes, names and values unchanged."
     ],
     [
+      "cbecc04e-8af7-4338-83b6-40ecb78f0a0b",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_core_nesting.sh",
@@ -765,6 +875,7 @@
       "0.5.1: error codes now resolved from the Core error file (nesting errors file removed). No behavior change."
     ],
     [
+      "0a6fbded-334b-4319-80d0-f5373f81fea5",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_nesting_query.sh",
@@ -772,6 +883,7 @@
       "0.2.1: error codes now resolved from the Core error file (nesting errors file removed). No behavior change."
     ],
     [
+      "a1409824-5eee-40d6-8de9-aa559bb6e8c4",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_types.ts",
@@ -779,6 +891,7 @@
       "2.5.0: Core nesting codes 130-139 (CORE_NESTING_ERRORS) moved in from lib_bejson_Core_bejson_nesting_errors.ts, which is removed; Core resolves every code through this file. Codes, names and values unchanged."
     ],
     [
+      "7a3251a7-f15f-40cc-8d47-acb55f165124",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_core_nesting.ts",
@@ -786,6 +899,7 @@
       "0.5.1: error codes now resolved from the Core error file (nesting errors file removed). No behavior change."
     ],
     [
+      "ea8aa5a7-2a72-4fdc-aabb-b8ccf8434092",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_nesting_query.ts",
@@ -793,6 +907,7 @@
       "0.2.1: error codes now resolved from the Core error file (nesting errors file removed). No behavior change."
     ],
     [
+      "72317dc3-cd9d-4954-9c2f-8e7cf19267f6",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_core_nesting.py",
@@ -800,6 +915,7 @@
       "0.6.0: Merged lib_bejson_Core_bejson_nesting_query into this module (query module removed, no alias); validation delegates to the Core validator and field maps to the Core field-map cache; no-RELATIONAL_ID fingerprint now hashes Fields + Values (fixes stale cache hits between same-schema documents)."
     ],
     [
+      "77dc7893-4312-4d85-b4d5-749996e972c1",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_core_nesting.js",
@@ -807,6 +923,7 @@
       "0.6.0: Merged lib_bejson_Core_bejson_nesting_query into this module (query module removed, no alias); validation delegates to the Core validator and field maps to the Core field-map cache; no-RELATIONAL_ID fingerprint now hashes Fields + Values (fixes stale cache hits between same-schema documents)."
     ],
     [
+      "58cf54fd-ede7-453e-9ec4-298f41279a3e",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_core_nesting.ts",
@@ -814,6 +931,7 @@
       "0.6.0: Merged lib_bejson_Core_bejson_nesting_query into this module (query module removed, no alias); validation delegates to the Core validator and field maps to the Core field-map cache; no-RELATIONAL_ID fingerprint now hashes Fields + Values (fixes stale cache hits between same-schema documents)."
     ],
     [
+      "fbd3e3c4-a69a-4c51-86bc-5e9f947880fc",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_core_nesting.sh",
@@ -821,6 +939,7 @@
       "0.6.0: Merged lib_bejson_Core_bejson_nesting_query into this module (no alias); fixed scan rejecting every nested doc (jq mandatory-key test), valid cells also counted invalid, query skipping null/false cells and returning strings; fingerprint hashes Fields + Values. Validation stays local (Core Bash validator is file-based)."
     ],
     [
+      "a69327ac-fbeb-49b6-bb88-8f57987a5ab9",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_validator.js",
@@ -828,6 +947,7 @@
       "2.1.0: added bejson_validator_validate_object (isolated in-memory validation that preserves the caller's state); Format_Creator must be 'Elton Boehnen' (was any string), matching the PY/TS/SH validators."
     ],
     [
+      "3dd957a7-16be-4ffe-8cc4-b60a9300e23f",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_errors.js",
@@ -835,6 +955,7 @@
       "2.5.0: added E_MFDB_CORE_DUPLICATE_ENTITY_NAME (57), RECORD_COUNT_SYNC_FAILED (58), NULL_MANIFEST (59), ENTITY_NOT_IN_MANIFEST (60); registry now matches Python (66 codes)."
     ],
     [
+      "1c0f9de7-7dbf-4912-871f-e0f236f4d486",
       "Core",
       "SH",
       "lib_bejson_Core_bejson_errors.sh",
@@ -842,6 +963,7 @@
       "1.7.0: added E_CORE_PARSE_ERROR (17), SERIALIZATION_ERROR (18), NULL_DOCUMENT (19) and MFDB codes 57-60; registry now matches Python (66 codes)."
     ],
     [
+      "46d2a147-fffc-48aa-bdd9-04584766c25f",
       "Taxonomies",
       "PY",
       "lib_bejson_Taxonomies_core.py",
@@ -849,6 +971,7 @@
       "3.1.0: Added 7 suffix-only rules (_amount, _ratio, _date, _duration, _hash, _json, _list) mapped to existing primitive/array BEJSON types and replaced positional row indexing in bejson_taxonomies_core_read_definition with O(1) field-map lookup."
     ],
     [
+      "2d61d629-6305-4a50-bc5d-a33e09809248",
       "Canvas",
       "PY",
       "lib_bejson_Canvas_canvas_schemas.py",
@@ -856,6 +979,7 @@
       "1.0.1: Fixed Record_Type -> Records_Type in 105a schema builders and removed lowercase forwarding stubs."
     ],
     [
+      "4b1777cc-bc8d-4880-be71-e3efd0ab9f85",
       "Canvas",
       "JS",
       "lib_bejson_Canvas_canvas_schemas.js",
@@ -863,6 +987,7 @@
       "1.0.1: Fixed Record_Type -> Records_Type in 105a schema builders and removed lowercase forwarding stubs."
     ],
     [
+      "d062b02c-d596-42ba-9592-d9f9496ab323",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_schemas.py",
@@ -870,6 +995,7 @@
       "1.0.1: Standardized cased module names (lib_bejson_Graphics_*) and removed lowercase forwarding stubs."
     ],
     [
+      "2d7a1a8f-35c4-482a-9a00-cca79463fd93",
       "Graphics",
       "JS",
       "lib_bejson_Graphics_graphics_schemas.js",
@@ -877,6 +1003,7 @@
       "1.0.1: Fixed Record_Type -> Records_Type in 105a schema builders."
     ],
     [
+      "ae9cbbb6-ff88-43cb-a5d5-900310d92626",
       "Core",
       "PY",
       "lib_bejson_Core_mfdb_validator.py",
@@ -884,6 +1011,7 @@
       "2.4.1: Path-escape error carries [33]; absolute paths escape the root."
     ],
     [
+      "7b9b4939-bbfc-4d6d-923d-7c473a74c4d6",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_path_guard.py",
@@ -891,6 +1019,7 @@
       "1.3.1: Reject absolute paths pointing outside database root."
     ],
     [
+      "6f4bde2a-ab01-4715-8e2f-eba7d7005c2a",
       "Core",
       "JS",
       "lib_bejson_Core_mfdb_validator.js",
@@ -898,6 +1027,7 @@
       "2.2.0: Root-escape and absolute path validation parity with PY."
     ],
     [
+      "9ff60b3b-917d-4351-a65d-6d2109afda2e",
       "Core",
       "TS",
       "lib_bejson_Core_mfdb_validators.ts",
@@ -905,6 +1035,7 @@
       "2.4.0: Root-escape and fk_on_delete:null validation parity with PY."
     ],
     [
+      "deb5ee5c-a9a7-4ed7-8cbe-ae324a83578d",
       "Core",
       "TS",
       "lib_bejson_Core_mfdb_core.ts",
@@ -912,6 +1043,7 @@
       "2.3.5: fk_on_delete:null rejection and parent hierarchy code parity."
     ],
     [
+      "c49da25e-17ca-4b32-9a17-635cdefd96f3",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_types.ts",
@@ -919,6 +1051,7 @@
       "2.9.1: Type annotations updated for strict MFDB error codes."
     ],
     [
+      "47d62a81-f0c1-4697-9c6f-1504a5506f41",
       "Core",
       "SH",
       "lib_bejson_Core_mfdb_validator.sh",
@@ -926,6 +1059,7 @@
       "2.5.0: Two-phase manifest error flow and path-escape code [33]."
     ],
     [
+      "8b4263eb-9af9-4f76-99ab-31c34e8ad4b4",
       "Core",
       "SH",
       "lib_bejson_Core_mfdb_core.sh",
@@ -933,6 +1067,7 @@
       "2.3.1: Explicit fk_on_delete:null rejection parity."
     ],
     [
+      "ec16e876-af3f-49ce-9cdc-62d245ac0902",
       "Canvas",
       "PY",
       "lib_bejson_Canvas_canvas_schemas.py",
@@ -940,6 +1075,7 @@
       "1.0.1: Records_Type schema bump and fresh Relational ID."
     ],
     [
+      "5156703c-4a9e-400c-b229-109a7d78d488",
       "Canvas",
       "JS",
       "lib_bejson_Canvas_canvas_schemas.js",
@@ -947,6 +1083,7 @@
       "1.0.1: Records_Type schema bump and fresh Relational ID."
     ],
     [
+      "fa53554b-435e-48c5-aabd-a5b479fdbfa3",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_schemas.py",
@@ -954,6 +1091,7 @@
       "1.0.1: Records_Type schema bump and fresh Relational ID."
     ],
     [
+      "93990ab1-d78c-457f-a477-e0b855a7e819",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_canvas_templates.py",
@@ -961,6 +1099,7 @@
       "1.0.1: Template registry and Relational ID bump."
     ],
     [
+      "19692c24-78a8-4a9a-8253-c1998aad4664",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_core.py",
@@ -968,6 +1107,7 @@
       "1.0.1: Graphics core module version and Relational ID bump."
     ],
     [
+      "58f9972c-e8af-4fcd-b28d-524b1c851c1f",
       "Graphics",
       "JS",
       "lib_bejson_Graphics_graphics_schemas.js",
@@ -975,6 +1115,7 @@
       "1.0.1: Records_Type schema bump and fresh Relational ID."
     ],
     [
+      "e66097f1-50d3-4a5d-9c80-2f7a3ef6fc86",
       "CMS",
       "PY",
       "lib_bejson_CMS_mtv_core.py",
@@ -982,6 +1123,7 @@
       "101: bejson_cms_resolve_confined_path + bejson_cms_validate_identifier (admin-server confinement)"
     ],
     [
+      "0e067836-6beb-4cb6-8a6f-f47ea62f4e83",
       "CMS",
       "PY",
       "lib_bejson_CMS_mtv_scaffold.py",
@@ -989,6 +1131,7 @@
       "101: bare-filename template guard; emitted build_site.py HTML-escapes tokens and URL-allowlists links"
     ],
     [
+      "4fb7bdc4-e48d-4e6b-9d07-e5f4c7b1f686",
       "CMS",
       "PY",
       "Scaffold_Admin_Entry.py",
@@ -996,6 +1139,7 @@
       "101: loopback bind, per-process secret key, same-origin POST gate, security headers, output root"
     ],
     [
+      "34d13174-1733-4003-932e-4fa0e63b8ba9",
       "CMS",
       "PY",
       "routes/exporter.py",
@@ -1003,6 +1147,7 @@
       "101: export confined to output root, symlinks skipped, atomic archive write, no exception text to clients"
     ],
     [
+      "5e968f0e-d920-4c9a-b1ce-c9a8db977a10",
       "CMS",
       "PY",
       "routes/blueprints.py",
@@ -1010,6 +1155,7 @@
       "101: instantiate confined to output root; typed error mapping"
     ],
     [
+      "56be5ae1-9fbb-4af7-9fcd-496f7d9ed0a5",
       "CMS",
       "PY",
       "routes/custom_builder.py",
@@ -1017,6 +1163,7 @@
       "101: strict identifier/field/template validation, bounded custom catalog, built-in collision refused"
     ],
     [
+      "a0ca06f7-0780-40ac-8eab-5f7174401667",
       "Canvas",
       "PY",
       "lib_bejson_Canvas_canvas_templates.py",
@@ -1024,6 +1171,7 @@
       "1.0.1: template roots from CANVAS_TEMPLATE_DIRS / ADMIN_DEV (no hard-coded /storage paths)"
     ],
     [
+      "f334d392-62f8-4c20-84a9-bb97df40e353",
       "Canvas",
       "JS",
       "lib_bejson_Canvas_canvas_templates.js",
@@ -1031,6 +1179,7 @@
       "1.0.1: template roots from CANVAS_TEMPLATE_DIRS / ADMIN_DEV (no hard-coded /storage paths)"
     ],
     [
+      "7f764d0d-3c3d-47a8-bf64-ee01ee1e8ab4",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_canvas_templates.py",
@@ -1038,6 +1187,7 @@
       "1.0.1: legacy exemplar directory resolved from ADMIN_DEV"
     ],
     [
+      "a3325ffc-f3f6-42b9-b751-3e02f7c10d7f",
       "Graphics",
       "JS",
       "lib_bejson_Graphics_graphics_schemas.js",
@@ -1045,6 +1195,7 @@
       "1.0.2: header RELATIONAL_ID fingerprint (code unchanged)"
     ],
     [
+      "31cd4d94-9d36-4022-946a-db503d53fb4b",
       "Graphics",
       "JS",
       "lib_bejson_Graphics_graphics_canvas_templates.js",
@@ -1052,6 +1203,7 @@
       "1.0.1: header RELATIONAL_ID fingerprint (code unchanged)"
     ],
     [
+      "9b4af46c-13d4-4bea-86d7-0e411c9eac49",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_schemas.py",
@@ -1059,6 +1211,7 @@
       "1.1.0 (PKG113): Added GRAPHIC_ANIMATION_TIMELINE_FIELDS, compute_frame_timeline_105a, create_svg_animation_timeline_105a, and create_graphics_mfdb_manifest_105a."
     ],
     [
+      "ba3a9677-4e4b-4c1d-b3cb-403612001911",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_validator.py",
@@ -1066,6 +1219,7 @@
       "1.1.0 (PKG113): Two-tier Barrier of Entry validator enforcing error codes 500-519."
     ],
     [
+      "03cffef4-eae5-4552-b224-f38829b32edf",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_errors.py",
@@ -1073,6 +1227,7 @@
       "1.1.0 (PKG113): Unified error registry for Graphics domain (500-519)."
     ],
     [
+      "39c00daa-e7b9-44b7-ae21-cf2dfa7a74cb",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_core.py",
@@ -1080,6 +1235,7 @@
       "1.2.0 (PKG113/PKG115): Procedural SVG renderers, frame pruning, slide dwell durations, and presentation video compilation."
     ],
     [
+      "1e2d9bdb-f608-4899-88fd-d7fe186e9282",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_canvas_templates.py",
@@ -1087,6 +1243,7 @@
       "1.0.0 (PKG115): Registered 5 canonical 16:9 branding slide archetypes into canvas_templates_registry.105a.bejson."
     ],
     [
+      "a9b2c76c-0c37-47e6-88d2-ba46a93bf290",
       "Standards",
       "PY",
       "lib_bejson_Standards_bejson_logging.py",
@@ -1094,6 +1251,7 @@
       "1.1.0 (PKG116): Stateful loaded chamber logging module and unit test suite."
     ],
     [
+      "8a96db44-7247-4726-bc11-cbeff40d2888",
       "Core",
       "JS",
       "lib_bejson_Core_bejson_errors.js",
@@ -1101,6 +1259,7 @@
       "2.3.1: Added codes 57-60 (E_MFDB_CORE_DUPLICATE_ENTITY_NAME .. E_MFDB_CORE_ENTITY_NOT_IN_MANIFEST) for 77-code parity."
     ],
     [
+      "81874c5d-8d0b-491d-b491-27b9976de557",
       "Core",
       "JS",
       "lib_bejson_Core_mfdb_core.js",
@@ -1108,6 +1267,7 @@
       "2.3.6: Throw E_MFDB_CORE_DUPLICATE_ENTITY_NAME (57) on duplicate entity registration matching TS."
     ],
     [
+      "d6792a20-c25f-463c-bc0e-e9f78f0721c1",
       "Core",
       "TS",
       "lib_bejson_Core_bejson_core.ts",
@@ -1115,6 +1275,7 @@
       "2.3.1: Permit null/undefined in _coerceValue without throwing WRITE_TYPE_MISMATCH."
     ],
     [
+      "3dab79ac-8beb-47b9-bcb4-8c70b18fcd20",
       "Core",
       "PY",
       "lib_bejson_Core_bejson_static_backend.py",
@@ -1122,6 +1283,7 @@
       "2.1.5: Added realpath containment guard on entity file_path and replaced print with logger.error."
     ],
     [
+      "ca765c3e-3bd4-46ff-972d-64c56b58dd26",
       "Graphics",
       "PY",
       "lib_bejson_Graphics_graphics_validator.py",
@@ -1129,6 +1291,7 @@
       "1.1.1: Extended palette inspection to hex colors inside svg_markup."
     ],
     [
+      "dd1ee92a-ea7c-4415-8f67-843b8693a5b8",
       "Graphics",
       "JS",
       "lib_bejson_Graphics_graphics_validator.js",
@@ -1136,6 +1299,7 @@
       "1.0.1: Extended palette inspection to hex colors inside svg_markup."
     ],
     [
+      "0162ddb5-fb1f-4c84-82b2-aee2bd61e954",
       "AI_Core",
       "PY",
       "Lib_PY/AI_Core",
@@ -1143,6 +1307,7 @@
       "2.0.0: Renamed from AI to AI_Core; added validator, Core bridge, plugin subsystem, 105 profiles, and error range 200-249."
     ],
     [
+      "c1ed3194-52be-4654-96d4-d67963b307ed",
       "AI_Extensions",
       "PY",
       "Lib_PY/AI_Extensions",
@@ -1150,6 +1315,7 @@
       "1.0.0: New family for AI extension plugins, manifests, and profiles runtime/compiler/abstraction."
     ],
     [
+      "960be200-6a30-4867-8112-64dd151098db",
       "Standardized_Entities",
       "PY",
       "Lib_PY/Standardized_Entities",
@@ -1157,6 +1323,7 @@
       "1.0.0: New family for universal 14-field Format 105 entity schema, Core MFDB v1.40 writers, and read-only Validator."
     ],
     [
+      "cf73ef21-23e6-4d01-ade0-598eb3be35f3",
       "Taxonomies",
       "PY",
       "Lib_PY/Taxonomies",
@@ -1164,6 +1331,7 @@
       "Deprecated: Formally deprecated and moved to historical reference; replaced by Standardized_Entities."
     ],
     [
+      "29266b05-069d-4303-a0ff-ffbee418d0a8",
       "Tax_Scaffolds",
       "PY",
       "Lib_PY/Tax_Scaffolds",
@@ -1171,6 +1339,7 @@
       "Deprecated: Formally deprecated and moved to historical reference; replaced by Standardized_Entities."
     ],
     [
+      "9fab4dbf-3855-4446-aab3-5ffbdd91419d",
       "AI_Core",
       "PY",
       "Lib_PY/AI_Core (family)",
@@ -1178,6 +1347,7 @@
       "Renamed Lib_PY/AI -> Lib_PY/AI_Core (lib_bejson_AI_Core_<module>.py); BEJSON I/O only through lib_bejson_AI_Core_core_bridge.py."
     ],
     [
+      "e7eb2b32-070e-44aa-8e52-e0c3064fcf8c",
       "AI_Core",
       "PY",
       "Lib_PY/AI_Core/lib_bejson_AI_Core_validator.py",
@@ -1185,6 +1355,7 @@
       "2.1.0: family validator + freeze manifest; allow pragma (reason mandatory); checks every .py (non-lib_bejson files were skipped before)."
     ],
     [
+      "8e7a3580-e657-4b4c-98ae-11976e725f21",
       "AI_Core",
       "PY",
       "Lib_PY/AI_Core/lib_bejson_AI_Core_plugin_*.py",
@@ -1192,6 +1363,7 @@
       "New plugin schema/base/registry: pre/post/render stages, plugins_enabled gate, SHA-pinned manifests, trusted-directory rule; errors 236-244."
     ],
     [
+      "63920a74-2b16-41f6-9fd4-fddfc849bba2",
       "AI_Core",
       "PY",
       "Lib_PY/AI_Core/lib_bejson_AI_Core_profiles.py",
@@ -1199,6 +1371,7 @@
       "2.0.2: 105 profiles; converter works on a deep copy (2.0.1); Mode forbidden, new defaults, affective-features switch (bumped now)."
     ],
     [
+      "3630a3b5-35cc-4964-8a7b-4bc08e75a01d",
       "AI_Extensions",
       "PY",
       "Lib_PY/AI_Extensions/lib_bejson_AI_Extensions_profile_*.py",
@@ -1206,6 +1379,7 @@
       "profile_runtime 1.0.2, profile_compiler 1.0.1 (affective-disabled handling, bumped 2026-11-20), profile_abstraction 1.0.0; 21 tests."
     ],
     [
+      "cc6e4c84-a32a-44e1-bec5-7f1742f42182",
       "AI_Core",
       "PY",
       "Lib_PY/AI_Core docs",
@@ -1213,6 +1387,7 @@
       "README (verified quickstart), ARCHITECTURE, ARCHITECTURE_MAP, NEXT_STEP_PLAN, AGENTS refreshed for bridge, plugin stages, profiles, governance, range 200-249."
     ],
     [
+      "7a83e67f-38fa-4597-9f8a-710d6436c2f3",
       "Browser",
       "PY",
       "Lib_PY/Browser",
@@ -1220,6 +1395,7 @@
       "1.0.0: New family for Chromium and Playwright automation, browser schemas, session management, and DOM interaction (errors 600-606)."
     ],
     [
+      "8ce13f8f-1f91-4414-afdc-5220c57df601",
       "Canvas_Flow",
       "JS",
       "Lib_JS/Canvas_Flow",
@@ -1227,6 +1403,7 @@
       "1.0.0: New extension family for Canvas visual flowcharts with Start/End node invariants, midpoint connector anchor dots, and traffic routing."
     ],
     [
+      "603b6342-7b51-425c-9f57-e8d67f387ea0",
       "Canvas",
       "JS",
       "Lib_JS/Canvas/canvas_cli.js",
@@ -1234,6 +1411,7 @@
       "1.0.0: Canvas CLI tool, stage restoration fix in lib_bejson_canvas_core, and Canvas AGENTS.md immutability headers."
     ],
     [
+      "a62504bf-aa5f-4262-ac62-45113f5888ce",
       "Core",
       "ALL",
       "Ecosystem",
@@ -1241,6 +1419,7 @@
       "5.9.16 / PKG128: Phase 1 Remediation (Nov 21 Audit): H1 core bridge v3.0.0 & AIPreprocessor bubble; H2 Automation 105a contract & barrier validator; root .nomedia."
     ],
     [
+      "76d712f9-c497-4627-a8ef-c70b782b9856",
       "Core",
       "ALL",
       "Ecosystem",
@@ -1248,6 +1427,7 @@
       "5.9.17 / PKG129: Phase 2 Remediation (Nov 21 Audit): H3 error-range governance reconciled; H4 errors.bejson rebuilt (492 rows, ERR_AI_* names), families.bejson expanded (26 rows), metadata synced."
     ],
     [
+      "52d3fbab-5239-4252-8671-b7062ae49d66",
       "Core",
       "ALL",
       "Ecosystem",
@@ -1255,6 +1435,7 @@
       "5.9.18 / PKG130: Phase 3 Remediation (Nov 21 Audit): M1 tracking backfill; M2 Gaming_Editors template skip-guards; M3 benchmark log writer 105 schema fix; M4 workflow_state orphan test skip-guard."
     ],
     [
+      "ab47238a-eb96-4586-9803-6f75fb3a7e8e",
       "Canvas",
       "JS",
       "Lib_JS/Canvas/lib_bejson_Canvas_errors.js",
@@ -1262,6 +1443,7 @@
       "1.2.0: Add unified Canvas error registry (630-639 in range 630-649) in both Lib_JS/Canvas and Lib_PY/Canvas; re-export from index.js and __init__.py."
     ],
     [
+      "c046d3f6-6f73-4459-840a-aa46eb1a6255",
       "Canvas_Flow",
       "JS",
       "Lib_JS/Canvas_Flow",
@@ -1269,6 +1451,7 @@
       "1.2.0: Synchronize Canvas_Flow family from BEJSON_Flow (core reactive store, undo/redo, stage bridge methods, lib_bejson_Canvas_Flow_schemas.js with O(1) field map cache, lib_bejson_Canvas_Flow_templates.js, and lib_bejson_Canvas_Flow_errors.js range 650-669)."
     ],
     [
+      "41d5ac6b-76ed-4d08-ad80-6495d94b3189",
       "Core",
       "ALL",
       "Ecosystem",

@@ -1,15 +1,28 @@
 """
-lib_bejson_modern_agent_session_composer.py | Builds session stack by resolving components through config-gated router | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_session_composer.py
+Family:          Modern_Agent
+Description:     Builds session stack by resolving components through config-gated router
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   989f6556-369a-4871-84e5-a785397c7921
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 from dataclasses import dataclass
 from pathlib import Path
 
-from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter
-from agent_core.registry.lib_bejson_modern_agent_process_composer import ProcessStack
-from agent_core.registry.lib_bejson_modern_agent_storage_composer import StorageStack
-from agent_core.session.lib_bejson_modern_agent_audit_trail import AuditTrailManager
-from agent_core.session.lib_bejson_modern_agent_state_machine import StateMachineValidator
-from agent_core.spi.lib_bejson_modern_agent_interfaces import ReconcilerInterface, SessionManagerInterface
+from registry.lib_bejson_Modern_Agent_component_router import ComponentRouter
+from registry.lib_bejson_Modern_Agent_process_composer import ProcessStack
+from registry.lib_bejson_Modern_Agent_storage_composer import StorageStack
+from session.lib_bejson_Modern_Agent_audit_trail import AuditTrailManager
+from session.lib_bejson_Modern_Agent_state_machine import StateMachineValidator
+from spi.lib_bejson_Modern_Agent_interfaces import ReconcilerInterface, SessionManagerInterface
 
 VERSION = 10102
 SESSION_SUBSYSTEM = "session"

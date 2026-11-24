@@ -7,7 +7,7 @@
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
 # RELATIONAL_ID:  3eebff4c-5350-4af0-be78-38bdc9ea18cc
-# Release_Version: 300
+# Release_Version: 301
 #
 # Changelog:
 #   2.5.0 - 2026-10-27: version rules now apply to 104/104a/104db too (single jq pass shared with 105-series):

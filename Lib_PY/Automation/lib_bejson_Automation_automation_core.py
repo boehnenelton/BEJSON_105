@@ -7,7 +7,8 @@ BEJSON:         BEJSON stands for BOEHNEN ELTON JSON. Authoritative definition;
                 (Pronounced Bee-Jay-Son / Bay-nin Elton JSON)
 MFDB:           MFDB stands for Multi File Database. Authoritative definition;
                 do not restate or reinterpret this acronym elsewhere.
-Version:        1.0.0
+Version:        1.1.0
+Release_Version: 301
 Date:           2026-11-11
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  7d193f2c-e24a-4a81-b51c-3298ec8a0914
@@ -16,6 +17,7 @@ License:        PolyForm Noncommercial License 1.0.0
 
 from __future__ import annotations
 
+import ast
 from dataclasses import dataclass, field
 import hashlib
 import importlib
@@ -329,16 +331,7 @@ class BEJSONAutomationFSM:
             return result, out_file
 
         elif mode == "inline_python_block":
-            restricted_globals = {
-                "__builtins__": {
-                    "len": len, "range": range, "isinstance": isinstance,
-                    "dict": dict, "list": list, "str": str, "int": int, "float": float,
-                    "bool": bool, "print": LOG.info, "time": time
-                }
-            }
-            local_scope = {"ctx": context, "result": None}
-            exec(payload, restricted_globals, local_scope)
-            return local_scope.get("result"), context.staged_asset_path
+            return self._safe_ast_execute_inline_block(payload, context), context.staged_asset_path
 
         elif mode == "shell_command":
             formatted_cmd = payload.format(
@@ -361,11 +354,153 @@ class BEJSONAutomationFSM:
         else:
             raise ValueError(f"Unknown dispatch mode: {mode}")
 
+    @staticmethod
+    def _safe_ast_eval_expr(node: ast.AST, scope: Dict[str, Any]) -> Any:
+        if isinstance(node, ast.Expression):
+            return BEJSONAutomationFSM._safe_ast_eval_expr(node.body, scope)
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id.startswith("_"):
+                raise ValueError(f"Disallowed identifier: {node.id}")
+            literals = {"true": True, "false": False, "null": None, "True": True, "False": False, "None": None}
+            if node.id in literals:
+                return literals[node.id]
+            if node.id in scope:
+                return scope[node.id]
+            raise ValueError(f"Unknown identifier: {node.id}")
+        if isinstance(node, ast.Dict):
+            return {
+                BEJSONAutomationFSM._safe_ast_eval_expr(k, scope): BEJSONAutomationFSM._safe_ast_eval_expr(v, scope)
+                for k, v in zip(node.keys, node.values)
+                if k is not None
+            }
+        if isinstance(node, (ast.List, ast.Tuple)):
+            items = [BEJSONAutomationFSM._safe_ast_eval_expr(e, scope) for e in node.elts]
+            return tuple(items) if isinstance(node, ast.Tuple) else items
+        if isinstance(node, ast.Subscript):
+            target_val = BEJSONAutomationFSM._safe_ast_eval_expr(node.value, scope)
+            key_val = BEJSONAutomationFSM._safe_ast_eval_expr(node.slice, scope)
+            return target_val[key_val]
+        if isinstance(node, ast.UnaryOp):
+            operand = BEJSONAutomationFSM._safe_ast_eval_expr(node.operand, scope)
+            if isinstance(node.op, ast.Not):
+                return not operand
+            if isinstance(node.op, ast.USub):
+                return -operand
+            if isinstance(node.op, ast.UAdd):
+                return +operand
+            raise ValueError("Disallowed unary operator")
+        if isinstance(node, ast.BinOp):
+            left = BEJSONAutomationFSM._safe_ast_eval_expr(node.left, scope)
+            right = BEJSONAutomationFSM._safe_ast_eval_expr(node.right, scope)
+            if isinstance(node.op, ast.Add):
+                return left + right
+            if isinstance(node.op, ast.Sub):
+                return left - right
+            if isinstance(node.op, ast.Mult):
+                return left * right
+            if isinstance(node.op, ast.Div):
+                return left / right
+            if isinstance(node.op, ast.FloorDiv):
+                return left // right
+            if isinstance(node.op, ast.Mod):
+                return left % right
+            raise ValueError("Disallowed binary operator")
+        if isinstance(node, ast.BoolOp):
+            if isinstance(node.op, ast.And):
+                return all(bool(BEJSONAutomationFSM._safe_ast_eval_expr(v, scope)) for v in node.values)
+            if isinstance(node.op, ast.Or):
+                return any(bool(BEJSONAutomationFSM._safe_ast_eval_expr(v, scope)) for v in node.values)
+            raise ValueError("Disallowed boolean operator")
+        if isinstance(node, ast.Compare):
+            left = BEJSONAutomationFSM._safe_ast_eval_expr(node.left, scope)
+            for op, comp in zip(node.ops, node.comparators):
+                right = BEJSONAutomationFSM._safe_ast_eval_expr(comp, scope)
+                if isinstance(op, ast.Eq):
+                    ok = left == right
+                elif isinstance(op, ast.NotEq):
+                    ok = left != right
+                elif isinstance(op, ast.Lt):
+                    ok = left < right
+                elif isinstance(op, ast.LtE):
+                    ok = left <= right
+                elif isinstance(op, ast.Gt):
+                    ok = left > right
+                elif isinstance(op, ast.GtE):
+                    ok = left >= right
+                elif isinstance(op, ast.In):
+                    ok = left in right
+                elif isinstance(op, ast.NotIn):
+                    ok = left not in right
+                elif isinstance(op, ast.Is):
+                    ok = left is right
+                elif isinstance(op, ast.IsNot):
+                    ok = left is not right
+                else:
+                    raise ValueError("Disallowed comparison operator")
+                if not ok:
+                    return False
+                left = right
+            return True
+        if isinstance(node, ast.Attribute):
+            if node.attr.startswith("_"):
+                raise ValueError("Underscore attributes forbidden")
+            ctx = scope.get("ctx")
+            if isinstance(ctx, FSMExecutionContext):
+                src = ast.unparse(node) if hasattr(ast, "unparse") else ""
+                if src == "ctx.staged_asset_path.stat().st_size":
+                    return ctx.staged_asset_path.stat().st_size if ctx.staged_asset_path.exists() else 0
+                if src == "ctx.staged_asset_path.name":
+                    return ctx.staged_asset_path.name
+                if src == "ctx.current_iteration":
+                    return ctx.current_iteration
+                if src == "ctx.pipeline_identifier":
+                    return ctx.pipeline_identifier
+                if src == "ctx.custom_state":
+                    return ctx.custom_state
+            raise ValueError(f"Attribute traversal forbidden: {node.attr}")
+        if isinstance(node, ast.Call):
+            ctx = scope.get("ctx")
+            if isinstance(ctx, FSMExecutionContext) and hasattr(ast, "unparse"):
+                if ast.unparse(node) == "ctx.staged_asset_path.stat()":
+                    return ctx.staged_asset_path.stat()
+            raise ValueError("Arbitrary function calls forbidden in inline block/predicate")
+        raise ValueError(f"Disallowed AST expression node: {type(node).__name__}")
+
+    def _safe_ast_execute_inline_block(self, payload: str, context: FSMExecutionContext) -> Any:
+        tree = ast.parse(payload, mode="exec")
+        scope: Dict[str, Any] = {"ctx": context, "result": None, "iteration": context.current_iteration}
+        for stmt in tree.body:
+            if isinstance(stmt, ast.Assign):
+                val = self._safe_ast_eval_expr(stmt.value, scope)
+                for target in stmt.targets:
+                    if isinstance(target, ast.Name) and target.id == "result":
+                        scope["result"] = val
+                    elif (
+                        isinstance(target, ast.Subscript)
+                        and isinstance(target.value, ast.Attribute)
+                        and isinstance(target.value.value, ast.Name)
+                        and target.value.value.id == "ctx"
+                        and target.value.attr == "custom_state"
+                    ):
+                        key = self._safe_ast_eval_expr(target.slice, scope)
+                        context.custom_state[str(key)] = val
+                    else:
+                        raise ValueError("Only assignments to 'result' or 'ctx.custom_state[key]' are allowed")
+            elif isinstance(stmt, ast.Pass):
+                continue
+            else:
+                raise ValueError(f"Disallowed statement in inline_python_block: {type(stmt).__name__}")
+        return scope.get("result")
+
     def _evaluate_predicate(self, expr: str, output: Any, context: FSMExecutionContext) -> bool:
         try:
+            tree = ast.parse(expr.strip(), mode="eval")
             scope = {"output": output, "ctx": context, "iteration": context.current_iteration}
-            return bool(eval(expr, {"__builtins__": {}}, scope))
-        except Exception:
+            return bool(self._safe_ast_eval_expr(tree, scope))
+        except Exception as exc:
+            LOG.debug("Predicate evaluation rejected (%s): %s", expr, exc)
             return False
 
     def _resolve_next_transition(
@@ -494,12 +629,15 @@ def stage_asset(input_dir: Path, staged_dir: Path) -> Optional[Path]:
     # 4. Processing with FSM Core integration
     proc_code = '''#!/usr/bin/env python3
 """Processing router executing BEJSON Automation FSM row-by-row."""
+import os
 from pathlib import Path
 import sys
 from typing import Any, Dict, Optional
 
-# Link to core library
-sys.path.insert(0, "/storage/emulated/0/Admin/Libraries/libraries_105/Lib_PY/Automation")
+# Dynamic link to core library via environment or relative lib bundle
+_LIB_105 = os.environ.get("ADMIN_LIBRARIES_105", "")
+if _LIB_105:
+    sys.path.insert(0, str(Path(_LIB_105) / "Lib_PY" / "Automation"))
 try:
     from lib_bejson_Automation_automation_core import (
         BEJSONAutomationFSM,

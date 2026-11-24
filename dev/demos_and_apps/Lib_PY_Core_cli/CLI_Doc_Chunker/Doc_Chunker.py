@@ -224,7 +224,7 @@ def get_next_version(project_root):
         if d.is_dir() and d.name.startswith("v"):
             try:
                 versions.append(int(d.name[1:]))
-            except:
+            except Exception:
                 pass
     if not versions:
         return "v1"
@@ -236,7 +236,7 @@ def save_to_registry(project_name, original_path):
         try:
             doc = BEJSONCore.bejson_core_load_file(str(REGISTRY_FILE))
             registry = doc.get("Values", [])
-        except:
+        except Exception:
             pass
     found = False
     for i, row in enumerate(registry):
@@ -256,7 +256,7 @@ def save_to_history(project_name, version, file_path):
         try:
             doc = BEJSONCore.bejson_core_load_file(str(HISTORY_FILE))
             history = doc.get("Values", [])
-        except:
+        except Exception:
             pass
     history.insert(0, [get_timestamp(), project_name, version, str(file_path)])
     history = history[:100]
@@ -312,7 +312,7 @@ def resolve_registry_id(index_str):
         values = doc.get("Values", [])
         if 0 <= idx < len(values):
             return values[idx][0]
-    except:
+    except Exception:
         pass
     return None
 
@@ -325,7 +325,7 @@ def resolve_registry_path(index_str):
         values = doc.get("Values", [])
         if 0 <= idx < len(values):
             return values[idx][1]
-    except:
+    except Exception:
         pass
     return None
 
@@ -338,7 +338,7 @@ def resolve_history_path(index_str):
         values = doc.get("Values", [])
         if 0 <= idx < len(values):
             return values[idx][-1]
-    except:
+    except Exception:
         pass
     return None
 

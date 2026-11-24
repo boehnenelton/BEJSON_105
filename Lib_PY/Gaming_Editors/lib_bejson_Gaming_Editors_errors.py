@@ -13,8 +13,8 @@ Version:        1.0.0
 Date:           2026-11-15
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0
-RELATIONAL_ID:  7b9a1c2d-3e4f-5a6b-7c8d-9e0f1a2b3c4d
-Release_Version: 300
+RELATIONAL_ID:  b3936522-cb07-49d8-a39c-c3281fddeb3d
+Release_Version: 301
 
 Range claim: 520-539. Checked against libraries_104 + libraries_105:
 Core 1-99 (MD 90-99), Core_Nesting 130-159, Core_Extension 160-189, AI 200-235,

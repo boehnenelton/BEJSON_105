@@ -12,8 +12,8 @@ Version:        1.0.0
 Date:           2026-11-15
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0
-RELATIONAL_ID:  8c0b2d3e-4f5a-6b7c-8d9e-0f1a2b3c4d5e
-Release_Version: 300
+RELATIONAL_ID:  73795151-1ef8-47e7-811f-9e9efc1af57a
+Release_Version: 301
 """
 
 from __future__ import annotations
@@ -356,3 +356,36 @@ Create_Tilemap_Palette_Config_105a = create_tilemap_palette_config_105a
 Create_Hud_Stage_Config_105a = create_hud_stage_config_105a
 Create_Projectile_Impact_Registry_105a = create_projectile_impact_registry_105a
 
+
+
+# ---------------------------------------------------------------------------
+# 5. Canonical Game Asset & Combat Manifest Schemas (Format 105a)
+# ---------------------------------------------------------------------------
+
+GAMING_SPRITES_MANIFEST_FIELDS: List[Dict[str, str]] = [
+    {"name": "spr_record_type",                   "type": "string",  "field_uuid": "c5a6b7c8-5555-4000-8000-000000000001"},
+    {"name": "spr_animation_sheet_type",          "type": "string",  "field_uuid": "c5a6b7c8-5555-4000-8000-000000000002"},
+    {"name": "spr_slug_code",                     "type": "string",  "field_uuid": "c5a6b7c8-5555-4000-8000-000000000003"},
+    {"name": "spr_frame_width_px",                "type": "integer", "field_uuid": "c5a6b7c8-5555-4000-8000-000000000004"},
+    {"name": "spr_frame_height_px",               "type": "integer", "field_uuid": "c5a6b7c8-5555-4000-8000-000000000005"},
+    {"name": "spr_total_frames_count",            "type": "integer", "field_uuid": "c5a6b7c8-5555-4000-8000-000000000006"},
+    {"name": "spr_walk_frame_duration_ms_metric", "type": "integer", "field_uuid": "c5a6b7c8-5555-4000-8000-000000000007"},
+    {"name": "spr_attack_frame_duration_ms_metric","type": "integer","field_uuid": "c5a6b7c8-5555-4000-8000-000000000008"},
+    {"name": "spr_palette_tint_hex",              "type": "string",  "field_uuid": "c5a6b7c8-5555-4000-8000-000000000009"},
+    {"name": "spr_image_source_data_uri",         "type": "string",  "field_uuid": "c5a6b7c8-5555-4000-8000-000000000010"},
+    {"name": "spr_created_utc_timestamp",         "type": "string",  "field_uuid": "c5a6b7c8-5555-4000-8000-000000000011"}
+]
+
+GAMING_BASE64_ASSET_MANIFEST_FIELDS: List[Dict[str, str]] = [
+    {"name": "asset_slug",          "type": "string",  "field_uuid": "c6a7b8c9-6666-4000-8000-000000000001"},
+    {"name": "file_name",           "type": "string",  "field_uuid": "c6a7b8c9-6666-4000-8000-000000000002"},
+    {"name": "category",            "type": "string",  "field_uuid": "c6a7b8c9-6666-4000-8000-000000000003"},
+    {"name": "mime_type",           "type": "string",  "field_uuid": "c6a7b8c9-6666-4000-8000-000000000004"},
+    {"name": "raw_byte_size",       "type": "integer", "field_uuid": "c6a7b8c9-6666-4000-8000-000000000005"},
+    {"name": "base64_char_length",  "type": "integer", "field_uuid": "c6a7b8c9-6666-4000-8000-000000000006"},
+    {"name": "sha256_digest",       "type": "string",  "field_uuid": "c6a7b8c9-6666-4000-8000-000000000007"},
+    {"name": "raw_relative_path",   "type": "string",  "field_uuid": "c6a7b8c9-6666-4000-8000-000000000008"},
+    {"name": "b64_relative_path",   "type": "string",  "field_uuid": "c6a7b8c9-6666-4000-8000-000000000009"},
+    {"name": "data_uri",            "type": "string",  "field_uuid": "c6a7b8c9-6666-4000-8000-000000000010"},
+    {"name": "created_utc",         "type": "string",  "field_uuid": "c6a7b8c9-6666-4000-8000-000000000011"}
+]

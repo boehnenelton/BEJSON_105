@@ -6,6 +6,7 @@ Date Created:  2026-11-18
 Author Credit: Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:       PolyForm-Noncommercial-1.0.0
 RELATIONAL_ID: 7e4a9c10-3b2d-4f88-9a11-c502e81b4501
+Release_Version: 301
 """
 
 import json
@@ -171,15 +172,16 @@ def bejson_index_load(target_path: Path) -> Dict[str, Any]:
 
 
 def _resolve_libraries_104_core() -> Optional[Path]:
-    """Locate canonical libraries_104/Lib_PY/Core dynamically via environment."""
-    env_root = os.environ.get("ADMIN_LIBRARIES_104", "").strip()
-    if env_root:
-        candidate = Path(env_root) / "Lib_PY" / "Core"
-        if candidate.is_dir():
-            return candidate
-    fallback = Path("/storage/emulated/0/Admin/Libraries/libraries_104/Lib_PY/Core")
-    if fallback.is_dir():
-        return fallback
+    """Locate canonical Lib_PY/Core dynamically via sibling directory or environment."""
+    sibling = Path(__file__).resolve().parent.parent / "Core"
+    if sibling.is_dir():
+        return sibling
+    for env_key in ("ADMIN_LIBRARIES_105", "ADMIN_LIBRARIES_104"):
+        env_root = os.environ.get(env_key, "").strip()
+        if env_root:
+            candidate = Path(env_root) / "Lib_PY" / "Core"
+            if candidate.is_dir():
+                return candidate
     return None
 
 

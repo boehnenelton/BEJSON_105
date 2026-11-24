@@ -1,13 +1,26 @@
 """
-lib_bejson_modern_agent_process_composer.py | Builds the process stack by resolving every component through the config-gated router | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:         lib_bejson_modern_agent_process_composer.py
+Family:          Modern_Agent
+Description:     Builds the process stack by resolving every component through the config-gated router
+Version:         10104
+Release_Version: 301
+Date:            2026-11-24
+Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:   06a89cda-fb9f-4dc2-89ab-0ad54d661b88
+License:         PolyForm-Noncommercial-1.0.0
 """
+import sys as _sys
+from pathlib import Path as _Path
+_MA_ROOT = str(_Path(__file__).resolve().parents[1])
+if _MA_ROOT not in _sys.path:
+    _sys.path.insert(0, _MA_ROOT)
 from dataclasses import dataclass
 from typing import Optional
 
-from agent_core.process.lib_bejson_modern_agent_process_recorder import NullProcessRecorder
-from agent_core.registry.lib_bejson_modern_agent_component_router import ComponentRouter, DisabledComponent
-from agent_core.registry.lib_bejson_modern_agent_storage_composer import StorageStack
-from agent_core.spi.lib_bejson_modern_agent_interfaces import (
+from process.lib_bejson_Modern_Agent_process_recorder import NullProcessRecorder
+from registry.lib_bejson_Modern_Agent_component_router import ComponentRouter, DisabledComponent
+from registry.lib_bejson_Modern_Agent_storage_composer import StorageStack
+from spi.lib_bejson_Modern_Agent_interfaces import (
     ProbeChannelInterface, ProcessInspectorInterface, ProcessRecorderInterface, ProcessSupervisorInterface,
 )
 
