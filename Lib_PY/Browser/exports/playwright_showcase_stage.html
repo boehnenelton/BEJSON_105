@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BEJSON 105 Playwright Automation Stage</title>
+  <style>
+    body { background-color: #0C0C10; color: #FFFFFF; font-family: system-ui, sans-serif; padding: 32px; }
+    .card { background: #181820; border: 1px solid #2A2A38; border-radius: 8px; padding: 24px; max-width: 600px; margin: 0 auto; }
+    h1 { color: #FFFFFF; font-size: 24px; border-bottom: 2px solid #DE2626; padding-bottom: 8px; }
+    input[type="text"] { width: 100%; padding: 10px; box-sizing: border-box; background: #0C0C10; border: 1px solid #2A2A38; color: #FFFFFF; border-radius: 4px; margin-top: 12px; }
+    button { background: #DE2626; color: #FFFFFF; border: none; padding: 10px 20px; font-weight: bold; border-radius: 4px; cursor: pointer; margin-top: 16px; }
+    button:hover { background: #B91C1C; }
+    #status-display { margin-top: 20px; padding: 12px; background: #22222E; border-left: 3px solid #DE2626; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>BEJSON 105 Playwright Stage</h1>
+    <p>Automated row-by-row action script execution test fixture.</p>
+    <label for="action-input">Action Input Field:</label>
+    <input type="text" id="action-input" placeholder="Type automated command here..." />
+    <button id="execute-btn" onclick="document.getElementById('status-display').innerText = 'Processed: ' + document.getElementById('action-input').value;">Submit Action</button>
+    <div id="status-display">Status: Standing by for automated actions...</div>
+    <div id="metric-counter" data-count="105">Verified Format 105a Integration</div>
+  </div>
+</body>
+</html>

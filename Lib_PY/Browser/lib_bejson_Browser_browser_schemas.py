@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import os
 import sys
-from typing import Any, Dict, Final, List
+import uuid
+from typing import Any, Dict, Final, List, Optional
 
 if sys.version_info < (3, 10):
     raise RuntimeError("Python 3.10+ is required.")
@@ -169,3 +170,64 @@ def create_empty_playbook(name: str) -> Dict[str, Any]:
         "Fields": [dict(field_def) for field_def in BROWSER_ACTION_ROW_FIELDS],
         "Values": []
     }
+
+
+def create_playwright_action_list_105a(
+    name: str,
+    actions: Optional[List[Dict[str, Any]]] = None,
+    config: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Constructs a full, canonical BEJSON 105a Playwright Action List / Playbook document.
+    Enforces Format 105a invariants:
+    - Column 0 is reserved for an immutable row-level UUIDv4 record_uuid.
+    - Fields definition strictly omits record_uuid.
+    - Sequential integer step_index beginning at 1.
+    """
+    playbook_doc = create_empty_playbook(name)
+    if config:
+        playbook_doc["Session_Config"].update(config)
+
+    if not actions:
+        return playbook_doc
+
+    rows: List[List[Any]] = []
+    for idx, act in enumerate(actions, start=1):
+        record_uuid = str(uuid.uuid4())
+        step_index = int(act.get("step_index", idx))
+        action_verb = str(act.get("action_verb", "")).strip()
+        locator_strategy = str(act.get("locator_strategy", "none" if action_verb in ("goto", "press", "eval_js") else "css")).strip()
+        locator_value = str(act.get("locator_value", "")).strip()
+        input_payload = str(act.get("input_payload", "")).strip()
+        timeout_ms = int(act.get("timeout_ms", 30000))
+        wait_after_ms = int(act.get("wait_after_ms", 0))
+        save_var_key = str(act.get("save_var_key", "")).strip()
+        extracted_value = str(act.get("extracted_value", "")).strip()
+        artifact_path = str(act.get("artifact_path", "")).strip()
+        is_completed = bool(act.get("is_completed", False))
+        error_code = int(act.get("error_code", 0))
+
+        row = [
+            record_uuid,
+            step_index,
+            action_verb,
+            locator_strategy,
+            locator_value,
+            input_payload,
+            timeout_ms,
+            wait_after_ms,
+            save_var_key,
+            extracted_value,
+            artifact_path,
+            is_completed,
+            error_code,
+        ]
+        rows.append(row)
+
+    playbook_doc["Values"] = rows
+    return playbook_doc
+
+
+# Canonical aliases
+create_browser_playbook_105a = create_playwright_action_list_105a
+

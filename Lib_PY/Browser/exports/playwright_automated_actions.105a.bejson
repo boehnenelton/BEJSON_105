@@ -1,0 +1,214 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "Browser_Playbook"
+  ],
+  "Playbook_Name": "BEJSON_105_Automated_Playwright_Flow",
+  "Session_Config": {
+    "headless": true,
+    "viewport_width": 1280,
+    "viewport_height": 720,
+    "default_timeout_ms": 30000,
+    "user_agent": "",
+    "storage_state_path": "",
+    "auto_attach_monitor": true
+  },
+  "Fields": [
+    {
+      "name": "step_index",
+      "type": "integer",
+      "field_uuid": "eed8b208-f047-4494-8740-9785321f745d",
+      "description": "Sequential integer order index of the browser execution step"
+    },
+    {
+      "name": "action_verb",
+      "type": "string",
+      "field_uuid": "7ffb5389-b9ca-4743-83fc-e426eaae146a",
+      "description": "Browser action verb: goto, click, fill, select, press, wait_for, extract_text, extract_attr, screenshot, eval_js"
+    },
+    {
+      "name": "locator_strategy",
+      "type": "string",
+      "field_uuid": "1ecab4f4-8332-494e-b219-3f772fe4fa8d",
+      "description": "Playwright selector strategy: css, role, text, testid, xpath, or none"
+    },
+    {
+      "name": "locator_value",
+      "type": "string",
+      "field_uuid": "30cc11c5-953a-4c97-aff8-ad782166fdc4",
+      "description": "Target selector expression, URL for goto, or empty if strategy is none"
+    },
+    {
+      "name": "input_payload",
+      "type": "string",
+      "field_uuid": "86d075c3-2c10-419b-bc0a-b0ab215f07b8",
+      "description": "Input payload for fill/select/press, script for eval_js, or attribute name"
+    },
+    {
+      "name": "timeout_ms",
+      "type": "integer",
+      "field_uuid": "5f415851-6a58-403e-a44e-190272107651",
+      "description": "Maximum execution timeout in milliseconds for this step (positive integer)"
+    },
+    {
+      "name": "wait_after_ms",
+      "type": "integer",
+      "field_uuid": "703ed1e9-a32b-4f2b-ad92-a98e3cb5a91a",
+      "description": "Settling pause in milliseconds to wait immediately after step execution"
+    },
+    {
+      "name": "save_var_key",
+      "type": "string",
+      "field_uuid": "7f14b06a-bbd1-439b-8ae0-26e76da60269",
+      "description": "Session variable name to bind extracted value or evaluation output"
+    },
+    {
+      "name": "extracted_value",
+      "type": "string",
+      "field_uuid": "09a6b2fc-f5bc-4539-bf64-1fb49e72096b",
+      "description": "Resulting text content or attribute extracted during step execution"
+    },
+    {
+      "name": "artifact_path",
+      "type": "string",
+      "field_uuid": "80a8bca3-f4af-4c89-9606-1250e33b9f1d",
+      "description": "File path where screenshot artifact is captured and saved"
+    },
+    {
+      "name": "is_completed",
+      "type": "boolean",
+      "field_uuid": "486ed6ac-c4c9-4b2b-bcd5-af90839c6601",
+      "description": "Execution status flag indicating whether step finished successfully"
+    },
+    {
+      "name": "error_code",
+      "type": "integer",
+      "field_uuid": "d4db9974-774f-4606-8705-f24d9161d3c5",
+      "description": "Exit status code: 0 for success or Browser family error code on failure"
+    }
+  ],
+  "Values": [
+    [
+      "2fac15ea-371b-485a-ae93-e0ac7d6b6bfd",
+      1,
+      "goto",
+      "none",
+      "file:///storage/emulated/0/Admin/Libraries/libraries_105/Lib_PY/Browser/exports/playwright_showcase_stage.html",
+      "",
+      15000,
+      500,
+      "",
+      "",
+      "",
+      false,
+      0
+    ],
+    [
+      "32ef83bc-4fe0-4fec-a20f-8e52b1647143",
+      2,
+      "wait_for",
+      "css",
+      ".card",
+      "",
+      10000,
+      0,
+      "",
+      "",
+      "",
+      false,
+      0
+    ],
+    [
+      "92d7e9e6-647a-47db-9309-f7d68fda58d0",
+      3,
+      "fill",
+      "css",
+      "#action-input",
+      "BEJSON 105a Action Verified",
+      30000,
+      300,
+      "",
+      "",
+      "",
+      false,
+      0
+    ],
+    [
+      "27c683e4-d5e7-4171-948f-05752b73d29f",
+      4,
+      "click",
+      "css",
+      "#execute-btn",
+      "",
+      30000,
+      500,
+      "",
+      "",
+      "",
+      false,
+      0
+    ],
+    [
+      "dfa80732-b71c-4b07-859d-2987f4ca439c",
+      5,
+      "extract_text",
+      "css",
+      "#status-display",
+      "",
+      30000,
+      0,
+      "processed_result",
+      "",
+      "",
+      false,
+      0
+    ],
+    [
+      "4d39195a-bca4-405c-ab43-7e5ce8f840f4",
+      6,
+      "extract_attr",
+      "css",
+      "#metric-counter",
+      "data-count",
+      30000,
+      0,
+      "format_era",
+      "",
+      "",
+      false,
+      0
+    ],
+    [
+      "543d6b5c-7b73-43a7-ba37-4bf5c2fd9795",
+      7,
+      "eval_js",
+      "none",
+      "",
+      "document.title + ' | ' + window.location.protocol",
+      30000,
+      0,
+      "page_summary",
+      "",
+      "",
+      false,
+      0
+    ],
+    [
+      "5aa8133c-114a-43cb-b0ec-c8304161ece4",
+      8,
+      "screenshot",
+      "none",
+      "",
+      "",
+      10000,
+      0,
+      "",
+      "",
+      "/storage/emulated/0/Admin/Libraries/libraries_105/Lib_PY/Browser/exports/playwright_showcase_snap.png",
+      false,
+      0
+    ]
+  ]
+}

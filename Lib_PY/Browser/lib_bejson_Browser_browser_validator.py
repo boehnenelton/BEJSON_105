@@ -240,5 +240,8 @@ def validate_browser_playbook(
     return core_result
 
 
-# Canonical alias matching two-tier barrier naming convention
+# Canonical aliases matching two-tier barrier naming convention
 validate_browser_barrier = validate_browser_playbook
+validate_playwright_barrier = validate_browser_playbook
+validate_playwright_action_list = validate_browser_playbook
+validate_playwright_playbook = validate_browser_playbook

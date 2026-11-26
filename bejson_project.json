@@ -3,9 +3,9 @@
   "Format_Version": "104a",
   "Format_Creator": "Elton Boehnen",
   "Project_Name": "libraries_105",
-  "Project_Version": "5.9.23",
-  "Package_Version": 135,
-  "Versioned_UUID": "6cdf85da-5d13-4b86-9e5a-863ef7c4f9a3",
+  "Project_Version": "5.9.24",
+  "Package_Version": 136,
+  "Versioned_UUID": "d0341305-9b01-4829-8524-6c18f9e20b54",
   "Project_GUID": "1952586a-42b4-44ce-9471-40831d0bf46b",
   "Type": "library",
   "Status": "Active",
@@ -19,6 +19,9 @@
     }
   ],
   "Values": [
+    [
+      "5.9.24 | 2026-11-25 | Add Playwright/Browser ActionList line-by-line automated action builder, Playwright family parity layer (Lib_PY/Playwright), live monitor auto-attachment in Core driver, generate_bejson_105_playwright.py exemplar script, and comprehensive two-tier barrier validator test suites."
+    ],
     [
       "5.9.23 | 2026-11-24 | Add Gaming_Editors Core & Validator parity pair (PY + JS): lib_bejson_Gaming_Editors_core.{py,js} and lib_bejson_Gaming_Editors_validator.{py,js}; dual-section asset exporter (raw image + .b64.txt Data URI + .meta.json), Format 105a normalizer, 2-tier barrier validator, O(1) field map upserting, 13 unit tests passing."
     ],

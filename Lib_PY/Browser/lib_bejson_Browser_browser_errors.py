@@ -54,3 +54,15 @@ class BrowserLibraryError(Exception):
         self.message: str = message
         self.description: str = ERROR_DESCRIPTIONS.get(code, "Unknown Browser library error")
         super().__init__(f"[Error {self.code}] {self.description}: {self.message}")
+
+
+# Canonical Playwright family aliases
+ERR_PLAYWRIGHT_SUCCESS = ERR_BROWSER_SUCCESS
+ERR_PLAYWRIGHT_SCHEMA_INVALID = ERR_BROWSER_SCHEMA_INVALID
+ERR_PLAYWRIGHT_UNKNOWN_VERB = ERR_BROWSER_UNKNOWN_VERB
+ERR_PLAYWRIGHT_LOCATOR_NOT_FOUND = ERR_BROWSER_LOCATOR_NOT_FOUND
+ERR_PLAYWRIGHT_ACTION_TIMEOUT = ERR_BROWSER_ACTION_TIMEOUT
+ERR_PLAYWRIGHT_LAUNCH_FAILED = ERR_BROWSER_LAUNCH_FAILED
+ERR_PLAYWRIGHT_IO_FAILURE = ERR_BROWSER_IO_FAILURE
+PlaywrightLibraryError = BrowserLibraryError
+

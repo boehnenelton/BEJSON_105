@@ -73,7 +73,7 @@ class TestStandardizedEntities(unittest.TestCase):
 
     def test_build_fields(self):
         fields = se_core_build_fields()
-        self.assertEqual(len(fields), 14)
+        self.assertEqual(len(fields), 16)
         for idx, (exp_name, exp_type, _, _) in enumerate(STANDARDIZED_ENTITY_FIELDS):
             self.assertEqual(fields[idx]["name"], exp_name)
             self.assertEqual(fields[idx]["type"], exp_type)
@@ -88,11 +88,13 @@ class TestStandardizedEntities(unittest.TestCase):
             details="Site details",
             tags=["site", "cloudflare"],
             flags=["production"],
+            relationship_owner="PROJECT_TEST",
+            relationship="live_app",
             context_mode="inject",
             is_active=True,
             sender="admin",
         )
-        self.assertEqual(len(row), 14)
+        self.assertEqual(len(row), 16)
         self.assertEqual(row[0], "CF_SITE")
         self.assertEqual(row[1], "My Site")
         self.assertEqual(row[2], "https://example.com")
@@ -102,11 +104,19 @@ class TestStandardizedEntities(unittest.TestCase):
         self.assertEqual(row[6], "Site details")
         self.assertEqual(row[7], ["site", "cloudflare"])
         self.assertEqual(row[8], ["production"])
-        self.assertEqual(row[9], "inject")
-        self.assertEqual(row[10], True)
-        self.assertIsInstance(row[11], str)  # created_at
-        self.assertIsNone(row[12])           # updated_at
-        self.assertEqual(row[13], "admin")   # sender
+        self.assertEqual(row[9], "PROJECT_TEST")
+        self.assertEqual(row[10], "live_app")
+        self.assertEqual(row[11], "inject")
+        self.assertEqual(row[12], True)
+        self.assertIsInstance(row[13], str)  # created_at
+        self.assertIsNone(row[14])           # updated_at
+        self.assertEqual(row[15], "admin")   # sender
+
+        # Test invalid relationship_owner and relationship types
+        with self.assertRaises(TypeError):
+            se_core_build_record("URL_Site", "K", "L", "V", relationship_owner=123)
+        with self.assertRaises(TypeError):
+            se_core_build_record("URL_Site", "K", "L", "V", relationship=123)
 
         # Test invalid value_type
         with self.assertRaises(ValueError):
@@ -204,17 +214,18 @@ class TestStandardizedEntities(unittest.TestCase):
             sender="lead_dev",
         )
 
-        # Verify updated values and updated_at stamp
+        # Verify updated values and updated_at stamp via Core field_map
+        from lib_bejson_Core_bejson_core import bejson_core_get_field_map, bejson_core_load_file
         entity_path = os.path.join(db_root, "data", "url_cloudflare_site.bejson")
-        with open(entity_path, "r", encoding="utf-8") as f:
-            ent_doc = json.load(f)
+        ent_doc = bejson_core_load_file(entity_path)
+        fm = bejson_core_get_field_map(ent_doc)
 
-        row_map = {r[0]: r for r in ent_doc["Values"]}
+        row_map = {r[fm.get("record_uuid", 0)]: r for r in ent_doc["Values"]}
         updated_row = row_map[rec_uuid1]
-        self.assertEqual(updated_row[7], "Updated homepage description")  # details
-        self.assertEqual(updated_row[4], "url")                          # value_type
-        self.assertEqual(updated_row[14], "lead_dev")                   # sender
-        self.assertIsNotNone(updated_row[13])                           # updated_at
+        self.assertEqual(updated_row[fm["details"]], "Updated homepage description")
+        self.assertEqual(updated_row[fm["value_type"]], "url")
+        self.assertEqual(updated_row[fm["sender"]], "lead_dev")
+        self.assertIsNotNone(updated_row[fm["updated_at"]])
 
         # Verify whole DB validates cleanly
         val_report = se_validator_validate_database(manifest_path)

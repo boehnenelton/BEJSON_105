@@ -14,7 +14,7 @@ from typing import Dict
 
 VERSION = "1.0.0"
 
-E_SE_SCHEMA_INVALID = 770  # Entity failed 14-field STANDARDIZED_ENTITY_FIELDS validation
+E_SE_SCHEMA_INVALID = 770  # Entity failed 15-field STANDARDIZED_ENTITY_FIELDS validation
 E_SE_DOMAIN_GRAMMAR_INVALID = 771  # Entity name violates (Domain)_(Category) naming grammar
 E_SE_ENUM_INVALID = 772  # value_type or context_mode outside permitted enumeration
 E_SE_RECORD_NOT_FOUND = 773  # Target key or record_uuid not found in entity

@@ -46,9 +46,32 @@ from lib_bejson_Browser_browser_errors import (
     ERR_BROWSER_UNKNOWN_VERB,
     BrowserLibraryError,
 )
+from lib_bejson_Browser_browser_schemas import create_playwright_action_list_105a
 from lib_bejson_Browser_browser_validator import validate_browser_playbook
 
 logger: logging.Logger = logging.getLogger("BrowserPlaybookCore")
+
+
+def _attach_monitor_live_feed(page: Any) -> bool:
+    """
+    Safely resolves and attaches the Playwright monitor live feed to a page.
+    Honors $PLAYWRIGHT_MONITOR_ROOT and forces active feed attachment so
+    live monitoring is always operational even during raw core driver execution.
+    """
+    try:
+        monitor_root = os.environ.get(
+            "PLAYWRIGHT_MONITOR_ROOT",
+            "/storage/emulated/0/Admin/System/playwright_monitor"
+        )
+        if os.path.isdir(monitor_root) and monitor_root not in sys.path:
+            sys.path.insert(0, monitor_root)
+        from feed_helper import attach_live_feed  # type: ignore
+        attach_live_feed(page, force=True)
+        logger.info("Playwright monitor live feed successfully auto-attached to page.")
+        return True
+    except Exception as exc:
+        logger.debug("Playwright monitor auto-attach deferred: %s", exc)
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -68,6 +91,7 @@ class BrowserSession:
         default_timeout_ms: int = 30000,
         user_agent: Optional[str] = None,
         storage_state_path: Optional[str] = None,
+        auto_attach_monitor: bool = True,
     ) -> None:
         self.headless: bool = headless
         self.viewport_width: int = viewport_width
@@ -75,6 +99,7 @@ class BrowserSession:
         self.default_timeout_ms: int = default_timeout_ms
         self.user_agent: Optional[str] = user_agent
         self.storage_state_path: Optional[str] = storage_state_path
+        self.auto_attach_monitor: bool = auto_attach_monitor
 
         self.pw_cm: Any = None
         self.pw_driver: Any = None
@@ -119,6 +144,10 @@ class BrowserSession:
             self.context = await self.browser.new_context(**context_kwargs)
             self.context.set_default_timeout(self.default_timeout_ms)
             self.page = await self.context.new_page()
+
+            if self.auto_attach_monitor:
+                _attach_monitor_live_feed(self.page)
+
             return self
         except Exception as launch_err:
             await self._cleanup()
@@ -283,6 +312,7 @@ async def run_browser_playbook_async(
     default_timeout = int(config_dict.get("default_timeout_ms", 30000))
     user_agent_setting = config_dict.get("user_agent") or None
     storage_state_setting = config_dict.get("storage_state_path") or None
+    auto_attach_setting = bool(config_dict.get("auto_attach_monitor", True))
 
     # 6. Execute actions within a single BrowserSession
     async with BrowserSession(
@@ -292,6 +322,7 @@ async def run_browser_playbook_async(
         default_timeout_ms=default_timeout,
         user_agent=user_agent_setting,
         storage_state_path=storage_state_setting,
+        auto_attach_monitor=auto_attach_setting,
     ) as session:
         page = session.page
 
@@ -516,3 +547,185 @@ def run_browser_playbook(
                 resume=resume
             )
         )
+
+
+# ---------------------------------------------------------------------------
+# High-Level Fluent Action List / Script Engine
+# ---------------------------------------------------------------------------
+class PlaywrightActionList:
+    """
+    Fluent, line-by-line, row-by-row, record-by-record action list builder
+    for automated Playwright scripts in canonical BEJSON 105a format.
+    Simplifies writing Playwright automation quickly while enforcing strict
+    Format 105a invariants (column 0 record_uuid, O(1) field-map caching).
+    """
+
+    def __init__(
+        self,
+        name: str = "Playwright_Automation_Script",
+        headless: bool = True,
+        viewport_width: int = 1280,
+        viewport_height: int = 720,
+        default_timeout_ms: int = 30000,
+        user_agent: str = "",
+        storage_state_path: str = "",
+        auto_attach_monitor: bool = True,
+    ) -> None:
+        self.name: str = name
+        self.config: Dict[str, Any] = {
+            "headless": headless,
+            "viewport_width": viewport_width,
+            "viewport_height": viewport_height,
+            "default_timeout_ms": default_timeout_ms,
+            "user_agent": user_agent,
+            "storage_state_path": storage_state_path,
+            "auto_attach_monitor": auto_attach_monitor,
+        }
+        self.actions: List[Dict[str, Any]] = []
+
+    def add_action(
+        self,
+        action_verb: str,
+        locator_strategy: str = "none",
+        locator_value: str = "",
+        input_payload: str = "",
+        timeout_ms: int = 30000,
+        wait_after_ms: int = 0,
+        save_var_key: str = "",
+        artifact_path: str = "",
+        extracted_value: str = "",
+        is_completed: bool = False,
+        error_code: int = 0,
+    ) -> "PlaywrightActionList":
+        """Appends a single action record to the automated action list."""
+        step_index = len(self.actions) + 1
+        action_record = {
+            "step_index": step_index,
+            "action_verb": action_verb,
+            "locator_strategy": locator_strategy,
+            "locator_value": locator_value,
+            "input_payload": input_payload,
+            "timeout_ms": timeout_ms,
+            "wait_after_ms": wait_after_ms,
+            "save_var_key": save_var_key,
+            "extracted_value": extracted_value,
+            "artifact_path": artifact_path,
+            "is_completed": is_completed,
+            "error_code": error_code,
+        }
+        self.actions.append(action_record)
+        return self
+
+    def goto(self, url: str, timeout_ms: int = 30000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Navigates to the specified URL."""
+        return self.add_action("goto", locator_strategy="none", locator_value=url, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def click(self, selector: str, strategy: str = "css", timeout_ms: int = 30000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Clicks on a target DOM element."""
+        return self.add_action("click", locator_strategy=strategy, locator_value=selector, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def fill(self, selector: str, value: str, strategy: str = "css", timeout_ms: int = 30000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Fills an input or textarea element with text value."""
+        return self.add_action("fill", locator_strategy=strategy, locator_value=selector, input_payload=value, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def select(self, selector: str, value: str, strategy: str = "css", timeout_ms: int = 30000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Selects an option in a dropdown element."""
+        return self.add_action("select", locator_strategy=strategy, locator_value=selector, input_payload=value, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def press(self, key: str, selector: str = "", strategy: str = "none", timeout_ms: int = 30000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Presses a key on the keyboard or focused element."""
+        return self.add_action("press", locator_strategy=strategy, locator_value=selector, input_payload=key, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def wait_for(self, selector: str = "", strategy: str = "css", timeout_ms: int = 5000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Waits for a selector to appear or a timeout pause if selector is empty."""
+        actual_strategy = strategy if selector else "none"
+        return self.add_action("wait_for", locator_strategy=actual_strategy, locator_value=selector, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def extract_text(self, selector: str, strategy: str = "css", save_var_key: str = "", timeout_ms: int = 30000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Extracts text content from a DOM element into a session variable."""
+        return self.add_action("extract_text", locator_strategy=strategy, locator_value=selector, save_var_key=save_var_key, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def extract_attr(self, selector: str, attribute: str, strategy: str = "css", save_var_key: str = "", timeout_ms: int = 30000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Extracts an attribute value from a DOM element into a session variable."""
+        return self.add_action("extract_attr", locator_strategy=strategy, locator_value=selector, input_payload=attribute, save_var_key=save_var_key, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def screenshot(self, artifact_path: str, selector: str = "", strategy: str = "none", timeout_ms: int = 30000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Captures a screenshot of the entire page or a specific locator."""
+        return self.add_action("screenshot", locator_strategy=strategy, locator_value=selector, artifact_path=artifact_path, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def eval_js(self, script: str, save_var_key: str = "", timeout_ms: int = 30000, wait_after_ms: int = 0) -> "PlaywrightActionList":
+        """Evaluates JavaScript expression in browser context."""
+        return self.add_action("eval_js", locator_strategy="none", locator_value="", input_payload=script, save_var_key=save_var_key, timeout_ms=timeout_ms, wait_after_ms=wait_after_ms)
+
+    def to_bejson_105a(self) -> Dict[str, Any]:
+        """Compiles the action list into a canonical BEJSON 105a document dictionary."""
+        return create_playwright_action_list_105a(
+            name=self.name,
+            actions=self.actions,
+            config=self.config,
+        )
+
+    def validate(self, raise_on_error: bool = False) -> Any:
+        """Validates the in-memory action list against the two-tier barrier validator."""
+        doc = self.to_bejson_105a()
+        res = validate_browser_playbook(doc, is_file=False)
+        if raise_on_error and not res.valid:
+            raise BrowserLibraryError(
+                ERR_BROWSER_SCHEMA_INVALID,
+                f"Action list validation failed: {'; '.join(res.errors)}"
+            )
+        return res
+
+    def save(self, file_path: Union[str, Path], validate_first: bool = True) -> Path:
+        """Atomically saves the action list to a BEJSON 105a file."""
+        if validate_first:
+            self.validate(raise_on_error=True)
+        doc = self.to_bejson_105a()
+        target_path = Path(file_path).resolve()
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        success = bejson_core_atomic_write(str(target_path), doc)
+        if not success:
+            raise BrowserLibraryError(
+                ERR_BROWSER_IO_FAILURE,
+                f"Failed to atomically write action list to {target_path}"
+            )
+        return target_path
+
+    def run(
+        self,
+        playbook_path: Optional[Union[str, Path]] = None,
+        vars_override: Optional[Dict[str, Any]] = None,
+        resume: bool = True
+    ) -> Dict[str, Any]:
+        """Runs the action list using the synchronous Playwright runner."""
+        if playbook_path:
+            p = self.save(playbook_path)
+        else:
+            import tempfile
+            tmp = tempfile.NamedTemporaryFile(suffix=".105a.bejson", delete=False)
+            tmp.close()
+            p = self.save(tmp.name)
+        return run_browser_playbook(p, vars_override=vars_override, resume=resume)
+
+    async def run_async(
+        self,
+        playbook_path: Optional[Union[str, Path]] = None,
+        vars_override: Optional[Dict[str, Any]] = None,
+        resume: bool = True
+    ) -> Dict[str, Any]:
+        """Runs the action list using the asynchronous Playwright runner."""
+        if playbook_path:
+            p = self.save(playbook_path)
+        else:
+            import tempfile
+            tmp = tempfile.NamedTemporaryFile(suffix=".105a.bejson", delete=False)
+            tmp.close()
+            p = self.save(tmp.name)
+        return await run_browser_playbook_async(p, vars_override=vars_override, resume=resume)
+
+
+# Canonical Aliases
+BrowserActionList = PlaywrightActionList
+PlaywrightScript = PlaywrightActionList
+BrowserPlaybookBuilder = PlaywrightActionList
+

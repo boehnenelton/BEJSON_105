@@ -1,7 +1,7 @@
 """
 File Name      : lib_bejson_Standardized_Entities_validator.py
 Rel. Path      : Lib_PY/Standardized_Entities/lib_bejson_Standardized_Entities_validator.py
-Description    : Standardized_Entities Validator module enforcing read-only 14-field schema invariants and MFDB integrity.
+Description    : Standardized_Entities Validator module enforcing read-only 15-field schema invariants and MFDB integrity.
 Version        : 1.0.0
 Date Created   : 2026-11-20
 Author Credit  : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
@@ -29,6 +29,7 @@ if os.path.isdir(_CORE_PATH) and _CORE_PATH not in sys.path:
 
 from lib_bejson_Core_bejson_core import (  # noqa: E402
     bejson_core_get_field_map,
+    bejson_core_load_file,
     bejson_core_verify_105_integrity,
 )
 from lib_bejson_Core_bejson_validator import validate_bejson  # noqa: E402
@@ -51,7 +52,7 @@ logger = logging.getLogger(__name__)
 
 def se_validator_validate_schema(doc: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Validate that doc['Fields'] has exactly 14 fields matching STANDARDIZED_ENTITY_FIELDS
+    Validate that doc['Fields'] has exactly 16 fields matching STANDARDIZED_ENTITY_FIELDS
     in name, type, and order, with valid unique UUIDv4 field_uuids.
     """
     errors: List[str] = []
@@ -117,8 +118,8 @@ def se_validator_validate_entity(
     is_file: bool = True,
 ) -> Dict[str, Any]:
     """
-    Validate that an entity complies with BEJSON 105, 14-field schema, and all Value Invariants.
-    Pure read-only verification gate.
+    Validate that an entity complies with BEJSON 105, 16-field schema, and all Value Invariants.
+    Pure read-only verification gate sourcing Core family.
     """
     errors: List[str] = []
     warnings: List[str] = []
@@ -135,8 +136,7 @@ def se_validator_validate_entity(
         if not val_res.is_valid:
             errors.extend([f"[BaseValidation] {e}" for e in val_res.errors])
         try:
-            with open(entity_path_or_doc, "r", encoding="utf-8") as f:
-                doc = json.load(f)
+            doc = bejson_core_load_file(entity_path_or_doc)
         except Exception as e:
             return {
                 "passed": False,
@@ -169,7 +169,7 @@ def se_validator_validate_entity(
     except Exception as e:
         errors.append(f"bejson_core_verify_105_integrity raised exception: {e}")
 
-    # 4. Schema verification (14 fields, names, types, field_uuids)
+    # 4. Schema verification (16 fields, names, types, field_uuids)
     schema_res = se_validator_validate_schema(doc)
     if not schema_res["passed"]:
         errors.extend(schema_res["errors"])
@@ -194,6 +194,7 @@ def se_validator_validate_entity(
         errors.append("Values is not a list.")
         values = []
 
+    field_map = bejson_core_get_field_map(doc) if schema_res["passed"] else {}
     seen_record_uuids: Set[str] = set()
     seen_keys: Set[str] = set()
 
@@ -202,28 +203,34 @@ def se_validator_validate_entity(
             errors.append(f"Row {row_idx} is not a list.")
             continue
 
-        # Invariant 1: Exactly 15 cells (record_uuid + 14 fields)
-        if len(row) != 15:
+        # Invariant 1: Exactly 17 cells (record_uuid + 16 fields)
+        expected_cells = len(STANDARDIZED_ENTITY_FIELDS) + 1
+        if len(row) != expected_cells:
             errors.append(
-                f"Row {row_idx} length mismatch: expected 15 cells (record_uuid + 14 fields), got {len(row)}"
+                f"Row {row_idx} length mismatch: expected {expected_cells} cells (record_uuid + {len(STANDARDIZED_ENTITY_FIELDS)} fields), got {len(row)}"
             )
             continue
 
-        row_uuid = row[0]
-        key = row[1]
-        label = row[2]
-        value = row[3]
-        value_type = row[4]
-        domain = row[5]
-        category = row[6]
-        details = row[7]
-        tags = row[8]
-        flags = row[9]
-        context_mode = row[10]
-        is_active = row[11]
-        created_at = row[12]
-        updated_at = row[13]
-        sender = row[14]
+        if not field_map:
+            continue
+
+        row_uuid = row[field_map.get("record_uuid", 0)]
+        key = row[field_map["key"]]
+        label = row[field_map["label"]]
+        value = row[field_map["value"]]
+        value_type = row[field_map["value_type"]]
+        domain = row[field_map["domain"]]
+        category = row[field_map["category"]]
+        details = row[field_map["details"]]
+        tags = row[field_map["tags"]]
+        flags = row[field_map["flags"]]
+        relationship_owner = row[field_map["relationship_owner"]]
+        relationship = row[field_map["relationship"]]
+        context_mode = row[field_map["context_mode"]]
+        is_active = row[field_map["is_active"]]
+        created_at = row[field_map["created_at"]]
+        updated_at = row[field_map["updated_at"]]
+        sender = row[field_map["sender"]]
 
         # Invariant 2: record_uuid is unique UUIDv4 at index 0
         try:
@@ -281,12 +288,18 @@ def se_validator_validate_entity(
                 f"Row {row_idx} field 'is_active' must be a boolean, got {type(is_active).__name__}"
             )
 
-        # Invariant 8: tags, flags null or array of strings; details, sender null or string
+        # Invariant 8: tags, flags null or array of strings; details, sender, relationship_owner, relationship null or string
         if tags is not None and (not isinstance(tags, list) or not all(isinstance(t, str) for t in tags)):
             errors.append(f"Row {row_idx} field 'tags' must be null or list of strings.")
 
         if flags is not None and (not isinstance(flags, list) or not all(isinstance(f, str) for f in flags)):
             errors.append(f"Row {row_idx} field 'flags' must be null or list of strings.")
+
+        if relationship_owner is not None and not isinstance(relationship_owner, str):
+            errors.append(f"Row {row_idx} field 'relationship_owner' must be null or string.")
+
+        if relationship is not None and not isinstance(relationship, str):
+            errors.append(f"Row {row_idx} field 'relationship' must be null or string.")
 
         if details is not None and not isinstance(details, str):
             errors.append(f"Row {row_idx} field 'details' must be null or string.")
@@ -359,8 +372,7 @@ def se_validator_validate_database(
 
     # 2. Check manifest format and MFDB_Version
     try:
-        with open(manifest_path, "r", encoding="utf-8") as f:
-            manifest_doc = json.load(f)
+        manifest_doc = bejson_core_load_file(manifest_path)
     except Exception as e:
         return {
             "passed": False,
@@ -403,8 +415,7 @@ def se_validator_validate_database(
 
         # Check Records_Type[0] matches manifest entity_name
         try:
-            with open(resolved_path, "r", encoding="utf-8") as f:
-                ent_doc = json.load(f)
+            ent_doc = bejson_core_load_file(resolved_path)
             rt = ent_doc.get("Records_Type", [])
             if not rt or rt[0] != ent_name:
                 errors.append(

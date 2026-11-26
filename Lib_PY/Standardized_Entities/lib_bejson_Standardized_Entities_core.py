@@ -1,7 +1,7 @@
 """
 File Name      : lib_bejson_Standardized_Entities_core.py
 Rel. Path      : Lib_PY/Standardized_Entities/lib_bejson_Standardized_Entities_core.py
-Description    : Standardized_Entities Core module owning 14-field schema constants and MFDB v1.40 writers.
+Description    : Standardized_Entities Core module owning 15-field schema constants and MFDB v1.40 writers.
 Version        : 1.0.0
 Date Created   : 2026-11-20
 Author Credit  : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
@@ -43,7 +43,7 @@ from lib_bejson_Core_mfdb_core import (  # noqa: E402
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
-# Universal 14-Field Schema Constants & Enums
+# Universal 16-Field Schema Constants & Enums
 # ---------------------------------------------------------------------------
 STANDARDIZED_ENTITY_FIELDS: Tuple[Tuple[str, str, bool, Any], ...] = (
     ("key", "string", True, None),
@@ -55,6 +55,8 @@ STANDARDIZED_ENTITY_FIELDS: Tuple[Tuple[str, str, bool, Any], ...] = (
     ("details", "string", False, None),
     ("tags", "array", False, None),
     ("flags", "array", False, None),
+    ("relationship_owner", "string", False, None),
+    ("relationship", "string", False, None),
     ("context_mode", "string", False, "inject"),
     ("is_active", "boolean", False, True),
     ("created_at", "string", True, None),
@@ -89,6 +91,8 @@ _MUTABLE_FIELDS = {
     "details",
     "tags",
     "flags",
+    "relationship_owner",
+    "relationship",
     "context_mode",
     "is_active",
     "sender",
@@ -209,6 +213,8 @@ def se_core_build_record(
     details = kwargs.pop("details", None)
     tags = kwargs.pop("tags", None)
     flags = kwargs.pop("flags", None)
+    relationship_owner = kwargs.pop("relationship_owner", None)
+    relationship = kwargs.pop("relationship", None)
     context_mode = kwargs.pop("context_mode", "inject")
     is_active = kwargs.pop("is_active", True)
     sender = kwargs.pop("sender", None)
@@ -232,6 +238,12 @@ def se_core_build_record(
     if sender is not None and not isinstance(sender, str):
         raise TypeError("Field 'sender' must be a string or None.")
 
+    if relationship_owner is not None and not isinstance(relationship_owner, str):
+        raise TypeError("Field 'relationship_owner' must be a string or None.")
+
+    if relationship is not None and not isinstance(relationship, str):
+        raise TypeError("Field 'relationship' must be a string or None.")
+
     if tags is not None:
         if not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
             raise TypeError("Field 'tags' must be a list of strings or None.")
@@ -253,6 +265,8 @@ def se_core_build_record(
         details,
         tags,
         flags,
+        relationship_owner,
+        relationship,
         context_mode,
         is_active,
         created_at,
@@ -352,6 +366,12 @@ def se_core_update_record(
         fl = changes["flags"]
         if not isinstance(fl, list) or not all(isinstance(x, str) for x in fl):
             raise TypeError("Field 'flags' must be a list of strings or None.")
+
+    if "relationship_owner" in changes and changes["relationship_owner"] is not None and not isinstance(changes["relationship_owner"], str):
+        raise TypeError("Field 'relationship_owner' must be a string or None.")
+
+    if "relationship" in changes and changes["relationship"] is not None and not isinstance(changes["relationship"], str):
+        raise TypeError("Field 'relationship' must be a string or None.")
 
     if "label" in changes and (not isinstance(changes["label"], str) or not changes["label"].strip()):
         raise ValueError("Field 'label' must be a non-empty string.")
