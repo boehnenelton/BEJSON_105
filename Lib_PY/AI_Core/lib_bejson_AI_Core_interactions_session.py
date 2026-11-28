@@ -116,6 +116,7 @@ class InteractionsSessionCoordinator:
         self.tools_directory_path: Optional[Path] = Path(tools_directory_path) if tools_directory_path else None
         self._session_interaction_ids: Dict[str, str] = {}
         self._session_turn_counts: Dict[str, int] = {}
+        self._session_models: Dict[str, str] = {}
         self._tools_catalog: Dict[str, Dict[str, Any]] = {}
         self._enabled_tool_names: set[str] = set()
         if self.tools_directory_path is not None:
@@ -222,20 +223,24 @@ class InteractionsSessionCoordinator:
         """Return the last recorded interaction_id for session_id, if any."""
         return self._session_interaction_ids.get(session_id)
 
-    def record_turn(self, session_id: str, interaction_id: Optional[str]) -> None:
-        """Update session state with the newly returned interaction_id."""
+    def record_turn(self, session_id: str, interaction_id: Optional[str], model: Optional[str] = None) -> None:
+        """Update session state with the newly returned interaction_id and model."""
         if interaction_id and str(interaction_id).strip():
             self._session_interaction_ids[session_id] = str(interaction_id).strip()
             self._session_turn_counts[session_id] = self._session_turn_counts.get(session_id, 0) + 1
+            if model and str(model).strip():
+                self._session_models[session_id] = str(model).strip()
 
     def clear_session(self, session_id: Optional[str] = None) -> None:
         """Clear stored interaction_id for a session (or all sessions if None)."""
         if session_id is None:
             self._session_interaction_ids.clear()
             self._session_turn_counts.clear()
+            self._session_models.clear()
         else:
             self._session_interaction_ids.pop(session_id, None)
             self._session_turn_counts.pop(session_id, None)
+            self._session_models.pop(session_id, None)
 
     def prepare_request_payload(
         self,
@@ -250,7 +255,12 @@ class InteractionsSessionCoordinator:
         direct tool system_instruction injection, and normalized attachment inputs.
         """
         prepared = dict(base_payload)
-        prev_id = None if force_new_turn else self.get_session_interaction_id(session_id)
+        session_model = self._session_models.get(session_id)
+        requested_model = str(base_payload.get("model") or "").strip()
+        if session_model and requested_model and session_model != requested_model:
+            prev_id = None
+        else:
+            prev_id = None if force_new_turn else self.get_session_interaction_id(session_id)
         if prev_id:
             prepared["previous_interaction_id"] = prev_id
 
