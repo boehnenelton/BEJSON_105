@@ -1,3 +1,4 @@
+# @bejson:mod id=be_core
 # -----------------------------------------------------------------------------
 # Library:         lib_bejson_Core_be_core.sh
 # Family:          Core
@@ -8,11 +9,11 @@
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
 #                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
 # Version:         2.2.5
-# Release_Version: 301
+# Release_Version: 310
 # Date:            2026-10-02
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # Format_Creator:  Elton Boehnen
-# RELATIONAL_ID:   e1671aeb-816a-4608-88f3-493d9739b69f
+# RELATIONAL_ID:   1e0a5e4b-5374-4134-8f9a-53eef2953897
 # -----------------------------------------------------------------------------
 
 # Echoes the root path: ADMIN_ROOT, or BEJSON_STORAGE_ROOT when ADMIN_ROOT is unset.

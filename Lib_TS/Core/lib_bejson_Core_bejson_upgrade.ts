@@ -1,12 +1,13 @@
+// @bejson:mod id=bejson_upgrade
 /**
  * Library:         lib_bejson_Core_bejson_upgrade.ts
  * Family:          Core
  * Description:     Atomic BEJSON 104 to Format 105 upgrade engine with UUIDv4 minting for TypeScript.
  * Version:         1.0.0
- * Release_Version: 301
+ * Release_Version: 310
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
- * RELATIONAL_ID:   ae87839e-edb1-4642-b7bd-3dd7ed1416d8
+ * RELATIONAL_ID:   c18c4d2e-d63b-4c28-84c5-e78e93efcaf8
  * License:         PolyForm-Noncommercial-1.0.0
  */
 import * as crypto from "crypto";

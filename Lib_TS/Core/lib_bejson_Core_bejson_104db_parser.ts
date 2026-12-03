@@ -1,12 +1,13 @@
+// @bejson:mod id=bejson_104db_parser
 /**
  * Library:         lib_bejson_Core_bejson_104db_parser.ts
  * Family:          Core
  * Description:     Multi-entity BEJSON 104db/105db Record_Type_Parent partition parser for TypeScript.
  * Version:         1.0.0
- * Release_Version: 301
+ * Release_Version: 310
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
- * RELATIONAL_ID:   e4a79e6d-81c4-4f2a-ac0d-7c710641a884
+ * RELATIONAL_ID:   77977b07-2b2e-4efc-8d88-c9447467bbc0
  * License:         PolyForm-Noncommercial-1.0.0
  */
 export function bejson_104db_group_by_parent(doc: Record<string, any>): Record<string, any[][]> {

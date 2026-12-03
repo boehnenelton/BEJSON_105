@@ -2,7 +2,7 @@
 Library:         drv.py
 Description:     BEJSON 105 module (drv.py).
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   a3a420d6-29ce-4c50-a57f-0a99e80f6ed0

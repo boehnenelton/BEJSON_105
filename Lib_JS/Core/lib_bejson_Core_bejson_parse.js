@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_parse deps=bejson_core,bejson_secure_zip,bejson_validator
 /**
  * Library:        lib_bejson_Core_bejson_parse.js
  * Family:         Core
@@ -7,8 +8,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  455ff0ca-ed56-4381-a7bd-f794a4cf2ea2
- * Release_Version: 301
+ * RELATIONAL_ID:  a59986ed-904b-4b97-a32b-42f0f1a65c22
+ * Release_Version: 310
  *
  * Changelog:
  *   2.0.4 - Audit fix (2026-08-15 second-pass audit, HIGH-4): parse_json()

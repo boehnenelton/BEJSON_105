@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_core_105 deps=bejson_core,bejson_field_map,bejson_types,bejson_validators
 /**
  * Library:        lib_bejson_Core_bejson_core_105.ts
  * Family:         Core
@@ -57,8 +58,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  575e44a3-2a63-4668-934a-cf8a38561f3d
- * Release_Version: 301
+ * RELATIONAL_ID:  f1e8690a-3a00-404f-88a0-90853d24d6ed
+ * Release_Version: 310
  *
  * Changelog:
  *   1.4.0 - 105 writers mirror 104 strictness (port of Python core 3.6.0): addRecord105 checks row length, value

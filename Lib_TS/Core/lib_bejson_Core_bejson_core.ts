@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_core deps=bejson_field_map,bejson_types
 /**
  * Library:        lib_bejson_Core_bejson_core.ts
  * Family:         Core
@@ -12,8 +13,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  94d67f37-566b-43a7-ac2e-825dd24a80ab
- * Release_Version: 301
+ * RELATIONAL_ID:  aa092777-2d42-4a58-a243-0358dfcb6f04
+ * Release_Version: 310
  *
  * CHANGE (2026-08-08): LIB-C5 -- _keyCache was a single slot, same
  * rationale/fix as the JS sibling (small fixed-size LRU, 4 slots).
@@ -31,7 +32,7 @@ import { bejson_core_get_field_index, bejson_core_warm } from "./lib_bejson_Core
 // Universal library release line (Policy 2026-08-14). Only this file --
 // the Core BEJSON file -- defines RELEASE_VERSION as a real code variable;
 // all other library files declare it in the header comment only.
-export const RELEASE_VERSION: number = 300;
+export const RELEASE_VERSION: number = 310;
 
 // ---------------------------------------------------------------------------
 // Parse & Serialize

@@ -3,7 +3,7 @@
  * Family:          Gaming_Editors (libraries_105)
  * Description:     Two-tier barrier of entry validator and Format 105a normalizer for Gaming_Editors in Node.js / JS.
  * Version:         1.1.0
- * Release_Version: 301
+ * Release_Version: 311
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   da4fbe67-d2b7-4a3a-bbce-38e541617aa3

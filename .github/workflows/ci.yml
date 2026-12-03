@@ -1,0 +1,39 @@
+name: BEJSON Core CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify jq is installed
+        run: jq --version
+
+      - name: Run Python Core test suite
+        run: bash run_tests.sh --py
+
+      - name: Run JavaScript Core test suite
+        run: bash run_tests.sh --js
+
+      - name: Run Bash Core test suite
+        run: bash run_tests.sh --sh
+
+      - name: Run Cross-Language Conformance Harness
+        run: bash run_tests.sh --conformance

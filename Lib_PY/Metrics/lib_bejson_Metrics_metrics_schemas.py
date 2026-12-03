@@ -2,7 +2,7 @@
 Library:         lib_bejson_Metrics_metrics_schemas.py
 Description:     BEJSON 105 module (lib_bejson_Metrics_metrics_schemas.py).
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   3e97ddb9-f8d7-447d-99ab-c76d709bd9e4

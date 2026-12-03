@@ -40,7 +40,7 @@
       "PY",
       "true",
       "Lib_PY/Core",
-      "Includes MFDB — MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
+      "Includes MFDB \u2014 MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
     ],
     [
       "8ef60d3a-d44d-4e45-ab28-b2e1224ef24c",
@@ -48,7 +48,7 @@
       "JS",
       "true",
       "Lib_JS/Core",
-      "Includes MFDB — MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
+      "Includes MFDB \u2014 MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
     ],
     [
       "12840614-b33f-450f-93f8-49e8615f42b4",
@@ -56,7 +56,7 @@
       "JS",
       "false",
       "Lib_JS/External",
-      "Vendored third-party code (jszip.min.js) — not a BEJSON-owned family, no errors file planned"
+      "Vendored third-party code (jszip.min.js) \u2014 not a BEJSON-owned family, no errors file planned"
     ],
     [
       "9e9721d5-0526-445a-999d-7bc684b09dac",
@@ -72,7 +72,7 @@
       "SH",
       "true",
       "Lib_SH/Core",
-      "Includes MFDB — MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
+      "Includes MFDB \u2014 MFDB is implemented as part of Core, not a separate family. Also includes the nesting modules (error codes 130-159, resolved through the Core errors file; no separate nesting errors file as of 2026-10-16), moved from the former Core_Nesting family 2026-10-14."
     ],
     [
       "01830049-f907-40c7-a3e1-b001b4124b7f",
@@ -249,6 +249,14 @@
       "true",
       "Lib_PY/Modern_Agent",
       "Modern Agent Design Core (Agent Core) runtime, provider interfaces, and event loop. Error block 540-579 in lib_bejson_modern_agent_errors.py."
+    ],
+    [
+      "e929cdc7-9c86-43dd-af0e-916ca286985a",
+      "Playwright",
+      "PY",
+      "true",
+      "Lib_PY/Playwright",
+      "Playwright browser automation family. Error codes in lib_bejson_Playwright_playwright_errors.py."
     ]
   ]
 }

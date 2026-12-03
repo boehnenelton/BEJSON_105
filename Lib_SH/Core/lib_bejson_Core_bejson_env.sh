@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
+# @bejson:mod id=bejson_env
 # Library:         lib_bejson_Core_bejson_env.sh
 # Family:          Core
 # Description:     Dynamic DEFINITIONS_FILE environment variable loader and ENV: pointer resolver for Bash.
 # Version:         1.0.0
-# Release_Version: 301
+# Release_Version: 310
 # Date:            2026-11-24
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-# RELATIONAL_ID:   2ce557c7-5c51-41fb-b7bb-f829c0f4bff8
+# RELATIONAL_ID:   04a43ae9-c133-419e-ae34-b7515d0b194a
 # License:         PolyForm-Noncommercial-1.0.0
 
 bejson_env_resolve_path() {

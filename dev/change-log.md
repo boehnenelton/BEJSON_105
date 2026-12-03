@@ -1,5 +1,18 @@
 # libraries_105 Change Log (Unified 104 + 105 Parity Build)
 
+## 2026-12-02 - V5.9.25 PKG139: Pin/Freeze/Manifest Correction
+- Re-pinned `module_sha256` for all 5 `AI_Extensions` plugins (headers changed in PKG138 re-stamp; plugin discovery returned 0 plugins, 3 test failures).
+- Regenerated `ai_core_freeze_manifest.105a.bejson` (35 stale entries -> 0 differences).
+- Restored `.gitignore`, `.github/workflows/`, `tools/compile_core.py` (missing from PKG138).
+- Converted `bejson_project.json` from the 1-column `change_log` shape to the standard v1.7.0 root-package schema (`Project_GUID: GUID_PLACEHOLDER`).
+- Tests: AI_Core 115/115, AI_Extensions 31/31, Modern_Agent 5/5, Playwright 17/17, ledger parity 4/4.
+
+## 2026-11-30 - V5.9.25 PKG137: Rev 4.1 Phase 0 & Phase 1 Remediation
+- **Manifest Restoration:** Restored `bejson_project.json` from `BEJSON_Core` clobber to `libraries_105` (`Project_GUID: GUID_PLACEHOLDER`).
+- **AI_Core 2.2.0 & Governance:** Verified `Playwright` registration, `errors.bejson` codes `245`/`249`, `BUBBLE_MAX_ALLOTMENTS = 12`, `interfaces`/`config_manager`/`router`, and upgraded `_frozen_files()` / `freeze_manifest_build()` / `freeze_manifest_verify()` to recursive relative POSIX keys with regenerated freeze manifest.
+- **Test Runner Hardening:** Upgraded `run_tests.sh` with incremental per-series crash-safe logging, 4 merged language logs (`results_{py,js,ts,sh}.log`), and `--families` mode.
+
+
 ## 2026-11-23 - V5.9.21 PKG133: Canvas_Flow sync
 - Lib_JS/Canvas_Flow replaced with BEJSON_Flow 1.1.0 copy (adds runtime, presets, flow_cli, `canvasMode` option, `getWorldInfo()`); default remains mode 0. Flow tests + mode tests pass.
 

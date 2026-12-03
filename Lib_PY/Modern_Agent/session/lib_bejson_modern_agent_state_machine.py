@@ -1,28 +1,16 @@
 """
-Library:         lib_bejson_modern_agent_state_machine.py
-Family:          Modern_Agent
-Description:     Modern_Agent family module (lib_bejson_modern_agent_state_machine.py).
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   2e1cd0cf-4df0-4cfd-b49b-526f8082d318
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_state_machine.py | State machine transition validator and tool-loop bound counter | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Single concern: validates state transitions against STATE_TRANSITION_MAP and bounds tool depth.
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 from typing import Dict
 
-from lib_bejson_Modern_Agent_errors import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_INVALID_STATE_TRANSITION, E_AGENT_TOOL_LOOP_DEPTH_EXCEEDED, AgentError,
 )
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     AGENT_STATE_CANCELLING, AGENT_STATE_COMMITTING_TURN_TRANSACTION, AGENT_STATE_DISPATCHING_PROVIDER,
     AGENT_STATE_IDLE, AGENT_STATE_RECOVERING_ERROR, AGENT_STATE_TERMINATED, AGENT_STATE_TERMINATING,
-    AGENT_STATE_USER_PROMPT_INGESTED, STATE_TRANSITION_MAP,
+    AGENT_STATE_USER_PROMPT_INGESTED, STATE_TRANSITION_MAP, StateMachineInterface,
 )
 
 VERSION = 10102
@@ -33,8 +21,8 @@ TURN_BOUNDARY_STATES = frozenset({
 })
 
 
-class StateMachineValidator:
-    def __init__(self, max_tool_iterations: int = DEFAULT_MAX_TOOL_ITERATIONS):
+class StateMachineValidator(StateMachineInterface):
+    def __init__(self, max_tool_iterations: int = DEFAULT_MAX_TOOL_ITERATIONS, **_ignored_options):
         self.max_tool_iterations = max_tool_iterations
         self._iteration_count_by_session: Dict[str, int] = {}
 

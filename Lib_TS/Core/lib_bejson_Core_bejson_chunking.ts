@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_chunking deps=mfdb_validators
 /**
  * Library:         lib_bejson_Core_bejson_chunking.ts
  * Family:          Core
@@ -8,11 +9,11 @@
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
  *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
  * Version:         1.8.4
- * Release_Version: 301
+ * Release_Version: 310
  * Date:            2026-10-02
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   9dc86f94-a69f-45dd-b23c-e835629a93c9
+ * RELATIONAL_ID:   2547acaa-16b7-45ac-9f83-88033f69040c
  */
 
 import * as fs from "fs";

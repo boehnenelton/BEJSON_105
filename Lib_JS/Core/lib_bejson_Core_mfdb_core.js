@@ -1,3 +1,4 @@
+// @bejson:mod id=mfdb_core deps=bejson_core,bejson_errors,bejson_secure_zip,mfdb_validator
 /**
  * Library:        lib_bejson_Core_mfdb_core.js
  * Family:         Core
@@ -7,8 +8,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  d56d02f9-a46c-432f-8e5b-a5f82402ccbf
- * Release_Version: 301
+ * RELATIONAL_ID:  44ae7de0-072c-4d68-b56c-0d84de6c7e08
+ * Release_Version: 310
  *
  * CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-catch
  * logging fix (5 sites: federation temp-cleanup, meta auto-trim, nested

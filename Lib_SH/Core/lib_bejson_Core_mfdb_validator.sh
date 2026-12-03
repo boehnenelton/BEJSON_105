@@ -1,3 +1,4 @@
+# @bejson:mod id=mfdb_validator deps=bejson_chunking,bejson_validator
 # Library:        lib_bejson_Core_mfdb_validator.sh
 # Family:         Core
 # Description:    Bidirectional path and manifest-entity relationship validator.
@@ -15,8 +16,8 @@
 # Author:         Elton Boehnen
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
-# RELATIONAL_ID:  c37015fb-ed96-4134-aefe-d3e24a3b31f0
-# Release_Version: 301
+# RELATIONAL_ID:  dcc4fdda-c268-4578-a208-4799c7dfed34
+# Release_Version: 310
 #
 # FEATURE (2026-10-27, 2.4.0): MFDB spec Level 1/2/3 now ENFORCED (port of PY
 # mfdb_validator 2.4.0). Entity: Records_Type exactly one string equal to the

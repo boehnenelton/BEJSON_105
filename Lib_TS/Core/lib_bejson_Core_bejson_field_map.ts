@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_field_map deps=bejson_types
 /**
  * Library:        lib_bejson_Core_bejson_field_map.ts
  * Family:         Core
@@ -7,8 +8,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  5b9b9119-137e-44c6-bce9-9dbb7af2dab5
- * Release_Version: 301
+ * RELATIONAL_ID:  5619d35e-6240-4fd8-ba9b-92301df52c55
+ * Release_Version: 310
  *
  * Changelog:
  *   2.4.0 - ONE self-maintaining cache for every lookup (mirrors Python core

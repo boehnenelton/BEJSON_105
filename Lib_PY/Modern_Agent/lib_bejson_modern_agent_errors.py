@@ -1,22 +1,10 @@
 """
-Library:         lib_bejson_modern_agent_errors.py
-Family:          Modern_Agent
-Description:     Agent error registry (codes 520-579, Agent Core range reserved in libraries_105); Core codes are reused, never redefined
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   42acaf02-19ee-4b7b-94d6-9a1a48d38105
-License:         PolyForm-Noncommercial-1.0.0
+errors.py | Agent error registry (codes 520-579, Agent Core range reserved in libraries_105); Core codes are reused, never redefined | 10103 | 2026-11-19 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[0])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
-VERSION = "10104"
+VERSION = 10103
 
-(AGENT_ERROR_RANGE_MINIMUM, AGENT_ERROR_RANGE_MAXIMUM) = (700, 759)
+AGENT_ERROR_RANGE_MINIMUM = int(700)
+AGENT_ERROR_RANGE_MAXIMUM = int(759)
 
 # Persistence
 E_AGENT_ROW_DIGEST_MISMATCH = 701
@@ -70,16 +58,10 @@ E_AGENT_ACTION_PARSE_FAILED = 757  # malformed, truncated, unsupported or oversi
 E_AGENT_FREE_MODELS_FETCH_FAILED = 758  # OpenRouter model list could not be fetched (network, HTTP status, timeout)
 E_AGENT_FREE_MODELS_BAD_RESPONSE = 759  # OpenRouter model list had an unexpected shape; nothing was written
 
-CLI_EXIT_CODES = {
-    "EXIT_SUCCESS": 0,
-    "EXIT_PATH_SELECTION_FAILURE": 10,
-    "EXIT_ENVIRONMENT_FAILURE": 20,
-    "EXIT_SCHEMA_VALIDATION_FAILURE": 30,
-}
-EXIT_SUCCESS = CLI_EXIT_CODES["EXIT_SUCCESS"]
-EXIT_PATH_SELECTION_FAILURE = CLI_EXIT_CODES["EXIT_PATH_SELECTION_FAILURE"]
-EXIT_ENVIRONMENT_FAILURE = CLI_EXIT_CODES["EXIT_ENVIRONMENT_FAILURE"]
-EXIT_SCHEMA_VALIDATION_FAILURE = CLI_EXIT_CODES["EXIT_SCHEMA_VALIDATION_FAILURE"]
+EXIT_SUCCESS = 0
+EXIT_PATH_SELECTION_FAILURE = 10
+EXIT_ENVIRONMENT_FAILURE = 20
+EXIT_SCHEMA_VALIDATION_FAILURE = 30
 
 
 def agent_error_registry() -> dict:

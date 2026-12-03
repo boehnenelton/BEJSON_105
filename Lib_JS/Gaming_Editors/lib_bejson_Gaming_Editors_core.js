@@ -4,7 +4,7 @@
  * Description:     Authoritative Gaming_Editors Core Engine for Node.js/JS asset dual-export,
  *                  Base64 Data URI conversion, and validated Format 105a manifest writing.
  * Version:         1.1.0
- * Release_Version: 301
+ * Release_Version: 311
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   5d96c33b-643c-45a0-9a62-3ad3f3f5699c

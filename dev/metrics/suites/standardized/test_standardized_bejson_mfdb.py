@@ -2,7 +2,7 @@
 Library:         test_standardized_bejson_mfdb.py
 Description:     BEJSON 105 module (test_standardized_bejson_mfdb.py).
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   cbae00ea-8462-4bf0-9ef5-1395644755a2

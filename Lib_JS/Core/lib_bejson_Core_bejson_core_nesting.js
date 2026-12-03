@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_core_nesting deps=bejson_core,bejson_errors,bejson_validator
 /**
  * Library:         lib_bejson_Core_bejson_core_nesting.js
  * Family:          Core
@@ -8,11 +9,11 @@
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
  *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
  * Version:         0.6.0
- * Release_Version: 301
+ * Release_Version: 310
  * Date:            2026-10-16
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   3b532ca9-3b5d-4e8a-875d-5941c196057d
+ * RELATIONAL_ID:   c60d9760-6832-4168-abc2-01bdaf197987
  * Changelog:
  *   0.6.0 (2026-10-16) - Merged lib_bejson_Core_bejson_nesting_query into this module (bejsonNestingQuery, bejsonNestingGetPath, bejsonNestingQuerySummary); query module removed, no alias.
  *           Nested-cell validation now delegates to Core bejson_validator_validate_object; field maps use Core bejson_core_get_field_map (key _bejson_field_map replaces _nestingFieldMap). Local _buildFieldMap removed.

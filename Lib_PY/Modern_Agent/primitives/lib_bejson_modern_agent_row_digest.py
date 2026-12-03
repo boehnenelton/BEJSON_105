@@ -1,25 +1,12 @@
 """
-Library:         lib_bejson_modern_agent_row_digest.py
-Family:          Modern_Agent
-Description:     Canonical SHA-256 row digest (agent-layer tamper check; Core neither computes nor validates it)
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   eaaf3248-7d48-4b5d-be2f-9bfafda5a92e
-License:         PolyForm-Noncommercial-1.0.0
+row_digest.py | Canonical SHA-256 row digest (agent-layer tamper check; Core neither computes nor validates it) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import hashlib
 import json
 from typing import Sequence
 
-from primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map
-from primitives.lib_bejson_Modern_Agent_sanitizer import sanitize_value
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_sanitizer import sanitize_value
 
 VERSION = 10102
 DIGEST_FIELD_SUFFIX = "_row_sha256_digest"

@@ -2,7 +2,7 @@
 Library:         test_metrics_family.py
 Description:     BEJSON 105 module (test_metrics_family.py).
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   ea6a03bb-4bea-4de9-9920-d450866f95d5

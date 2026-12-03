@@ -3,7 +3,7 @@ Test Suite:      test_canvas_schemas.py
 Family:          Canvas
 Purpose:         Unit tests for BEJSON 105a Canvas schema generation and frame sequences
 Version:         1.0.0
-Release_Version: 300
+Release_Version: 311
 Date:            2026-11-14
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   c8e1f2a3-4b5c-46d7-8e9f-0a1b2c3d4e5f

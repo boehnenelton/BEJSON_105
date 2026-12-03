@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_core deps=bejson_errors,bejson_validator
 /**
  * Library:        lib_bejson_Core_bejson_core.js
  * Family:         Core
@@ -12,8 +13,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  78d11421-179b-4ebf-a152-96d74be2b03f
- * Release_Version: 301
+ * RELATIONAL_ID:  50cfa89c-6797-43dc-80ef-9b50abac4519
+ * Release_Version: 310
  *
  * CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-catch
  * logging fix (_bejson_hide field-map cache attach) had been reverted/lost
@@ -56,7 +57,7 @@ const BEJSON_ERRORS = (typeof require !== 'undefined')
 // Universal library release line (Policy 2026-08-14). Only this file --
 // the Core BEJSON file -- defines RELEASE_VERSION as a real code variable;
 // all other library files declare it in the header comment only.
-const RELEASE_VERSION = 300;
+const RELEASE_VERSION = 310;
 
  // --- Environment Detection ---
 let crypto = (typeof window !== 'undefined' && window.crypto) ? window.crypto : null;

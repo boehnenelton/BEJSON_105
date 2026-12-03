@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_errors
 /**
  * Library:        lib_bejson_Core_bejson_errors.js
  * Family:         Core
@@ -7,8 +8,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  2a4e37d8-e4ca-4aa0-9c25-cb3a1a044945
- * Release_Version: 301
+ * RELATIONAL_ID:  2ab7e745-3545-49f1-a562-3a486671dcb3
+ * Release_Version: 310
  *
  * Changelog:
  *   2.4.0 - 2026-10-03: Added 105-series codes mirroring PY/SH registries:

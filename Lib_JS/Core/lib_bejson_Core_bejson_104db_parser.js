@@ -1,12 +1,13 @@
+// @bejson:mod id=bejson_104db_parser
 /**
  * Library:         lib_bejson_Core_bejson_104db_parser.js
  * Family:          Core
  * Description:     Multi-entity BEJSON 104db/105db Record_Type_Parent partition parser for Node.js.
  * Version:         1.0.0
- * Release_Version: 301
+ * Release_Version: 310
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
- * RELATIONAL_ID:   6aff99c1-6344-41b5-8038-dd45a13da201
+ * RELATIONAL_ID:   0618f3e1-ae11-4453-99c0-1c94d74ffe64
  * License:         PolyForm-Noncommercial-1.0.0
  */
 "use strict";

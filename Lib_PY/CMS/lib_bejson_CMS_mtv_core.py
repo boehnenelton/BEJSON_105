@@ -4,7 +4,7 @@ Family:         CMS
 Module Purpose: Foundational data contracts, Format 105 entity schemas, and pre-built
                 taxonomy archetypes for the Taxonomy-Driven MTV Scaffolding Engine.
 Version:        101
-Release_Version: 301
+Release_Version: 311
 Date Created:   2026-11-06
 Changelog:      101 (2026-11-12) added bejson_cms_resolve_confined_path / bejson_cms_validate_identifier (admin-server path confinement)
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton

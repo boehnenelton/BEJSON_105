@@ -1,0 +1,27 @@
+{
+  "name": "bejson-core",
+  "version": "1.0.0",
+  "description": "Zero-dependency, polyglot flat-file relational database and validated positional JSON format (BEJSON 105 & MFDB v1.40).",
+  "main": "Lib_JS/Core/lib_bejson_Core_bejson_core.js",
+  "types": "Lib_TS/index.ts",
+  "license": "MIT",
+  "author": "Elton Boehnen <boehnenelton2024@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/boehnenelton/BEJSON_Core.git"
+  },
+  "scripts": {
+    "test": "bash run_tests.sh --js",
+    "test:all": "bash run_tests.sh --all"
+  },
+  "dependencies": {},
+  "files": [
+    "Lib_JS/Core",
+    "Lib_TS",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "SUPPORT.md",
+    "ENTERPRISE.md"
+  ]
+}

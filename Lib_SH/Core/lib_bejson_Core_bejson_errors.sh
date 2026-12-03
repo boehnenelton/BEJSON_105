@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_errors
 # -----------------------------------------------------------------------------
 # Library:         lib_bejson_Core_bejson_errors.sh
 # Family:          Core
@@ -8,11 +9,11 @@
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
 #                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
 # Version:         1.7.0
-# Release_Version: 301
+# Release_Version: 310
 # Date:            2026-10-16
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # Format_Creator:  Elton Boehnen
-# RELATIONAL_ID:   21a3adb9-7d03-4fd1-ba06-161643594e88
+# RELATIONAL_ID:   ae1e4d5b-5002-483b-ba68-a5aa89f83f99
 # Changelog:
 #   1.7.0 (2026-10-16) - Added the seven Core codes missing versus the Python registry: E_CORE_PARSE_ERROR (17), SERIALIZATION_ERROR (18), NULL_DOCUMENT (19), E_MFDB_CORE_DUPLICATE_ENTITY_NAME (57), RECORD_COUNT_SYNC_FAILED (58), NULL_MANIFEST (59), ENTITY_NOT_IN_MANIFEST (60).
 #           Bash now has every code the Python Core registry has (66), same names and values.

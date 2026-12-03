@@ -4,7 +4,7 @@ Family:          BEHTML
 Module Purpose:  Unit tests for BEHTML 105 Z math, layer rules, policy overrides and Core 105 compatibility.
 Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access via the Core field map.
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-13
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

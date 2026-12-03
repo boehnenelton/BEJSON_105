@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bejson-core"
+version = "1.0.0"
+description = "Zero-dependency, polyglot (Python/JS/TS/Bash) flat-file relational database and validated positional JSON format (BEJSON 105 & MFDB v1.40)."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Elton Boehnen", email = "boehnenelton2024@gmail.com" }
+]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["json", "database", "flat-file", "relational", "zero-dependency", "bejson", "mfdb", "enterprise"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Database",
+]
+
+[project.urls]
+Homepage = "https://github.com/boehnenelton/BEJSON_Core"
+Repository = "https://github.com/boehnenelton/BEJSON_Core"
+Issues = "https://github.com/boehnenelton/BEJSON_Core/issues"
+
+[tool.setuptools.packages.find]
+include = ["Lib_PY*"]
+exclude = ["Lib_PY.Core.tests*"]

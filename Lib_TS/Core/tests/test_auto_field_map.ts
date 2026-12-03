@@ -8,8 +8,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  51a2e8d9-7802-40d1-afde-5c7848ebe1e4
- * Release_Version: 300
+ * RELATIONAL_ID:  2cc5981d-13f4-4694-b201-12ba36f14ac6
+ * Release_Version: 310
  */
 import * as assert from "assert";
 import { parse, getFieldIndex, getFieldValue, setFieldValue } from "../lib_bejson_Core_bejson_core";

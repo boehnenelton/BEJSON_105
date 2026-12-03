@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_types deps=bejson_errors
 /**
  * Library:        lib_bejson_Core_bejson_types.ts
  * Family:         Core
@@ -7,8 +8,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  35db67de-fef9-4d0d-8325-68b7ebbcea55
- * Release_Version: 301
+ * RELATIONAL_ID:  0f29e77d-a71c-4075-9c06-09a6ae3d90f2
+ * Release_Version: 310
  *
  * Changelog:
  *   2.9.1 - 2026-10-30: MFDBDatabaseMeta gains optional network_role.

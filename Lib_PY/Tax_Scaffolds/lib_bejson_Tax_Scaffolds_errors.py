@@ -3,7 +3,7 @@ Library:         lib_bejson_Tax_Scaffolds_errors.py
 Family:          Tax_Scaffolds
 Description:     Canonical error-code registry (785-789) for the Tax_Scaffolds 105 library family.
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   01943e77-77fd-4820-ba84-d79197a687c4

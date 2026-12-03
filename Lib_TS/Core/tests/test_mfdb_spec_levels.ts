@@ -5,11 +5,11 @@
  * Architecture:    Standalone script (pure in-memory validators); imports libraries relative to this file.
  * Format_Scope:    MFDB only (104a manifest + 104/105 entity files; NOT 104db)
  * Version:         1.0.0
- * Release_Version: 300
+ * Release_Version: 310
  * Date:            2026-10-28
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   7e809c11-a092-4d96-962d-e787a29640e3
+ * RELATIONAL_ID:   a51c1662-02e6-4b43-86e9-468d4530cbe0
  * Usage: tsc --target es2020 --module commonjs --skipLibCheck --outDir out *.ts tests/*.ts && node out/tests/test_mfdb_spec_levels.js
  */
 import { createManifest, registerEntity } from "../lib_bejson_Core_mfdb_core";

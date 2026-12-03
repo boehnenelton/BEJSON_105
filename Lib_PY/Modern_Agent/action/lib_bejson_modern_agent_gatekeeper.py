@@ -1,19 +1,6 @@
 """
-Library:         lib_bejson_modern_agent_gatekeeper.py
-Family:          Modern_Agent
-Description:     Unified security gatekeeper: shlex risk classifier, symlink-resolved path confinement, confirmation dispatch, capability token enforcement, and single-use bypass guard
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   65587b13-804a-42fe-ab1c-0392323fd0b8
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_gatekeeper.py | Unified security gatekeeper: shlex risk classifier, symlink-resolved path confinement, confirmation dispatch, capability token enforcement, and single-use bypass guard | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import asyncio
 import json
 import secrets
@@ -21,12 +8,12 @@ import shlex
 from pathlib import Path
 from typing import Awaitable, Callable, Dict, Optional, Tuple
 
-from lib_bejson_Modern_Agent_errors import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_CONFIRMATION_DECLINED, E_AGENT_DELEGATION_ESCALATION,
     E_AGENT_GATEKEEPER_DENIED, E_AGENT_GATE_BYPASS,
     E_AGENT_PATH_CONFINEMENT_VIOLATION, E_AGENT_UNKNOWN_TOOL, AgentError,
 )
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     ActionRequest, AuthorizationDecision, CapabilityTokenInterface,
     CONFIRMATION_APPROVED, CONFIRMATION_DECLINED, CONFIRMATION_NOT_REQUIRED,
     CONFIRMATION_TIMEOUT, ConfirmationDispatcherInterface, GatekeeperInterface,
@@ -38,44 +25,10 @@ from spi.lib_bejson_Modern_Agent_interfaces import (
 
 VERSION = 10102
 
-READ_ONLY_SHELL_COMMANDS = frozenset({
-    "ls", "cat", "head", "tail", "pwd", "echo", "true", "false",
-    "stat", "wc", "uname", "whoami", "id", "date", "which",
-})
-DENIED_SHELL_EXECUTABLES = frozenset({
-    "sudo", "su", "mkfs", "fdisk", "parted", "dd", "shutdown", "reboot",
-    "halt", "poweroff", "mount", "umount", "insmod", "rmmod", "chroot",
-})
-DENIED_COMMAND_SUBSTRINGS = (
-    "rm -rf /",
-    ":(){ :|:& };:",
-    "secureenv_file.json",
-    "/.env/secure",
+from Lib_PY.Modern_Agent.action.lib_bejson_Modern_Agent_confinement_helpers import (  # noqa: E402
+    DENIED_COMMAND_SUBSTRINGS, DENIED_SHELL_EXECUTABLES, READ_ONLY_SHELL_COMMANDS,
+    SHELL_WRITE_OPERATORS, resolve_confined_path, risk_rank,
 )
-SHELL_WRITE_OPERATORS = (">", ">>", "| tee")
-
-
-def risk_rank(risk_level_enum: str) -> int:
-    return RISK_LEVEL_ORDER.index(risk_level_enum)
-
-
-def resolve_confined_path(workspace_root_path: Path, working_directory_path: Path,
-                          raw_target_path: str) -> Path:
-    """Resolve symlinks and verify that target path stays inside workspace_root_path."""
-    resolved_workspace = Path(workspace_root_path).resolve()
-    base_dir = Path(working_directory_path).resolve()
-    candidate = Path(raw_target_path)
-    if not candidate.is_absolute():
-        candidate = base_dir / candidate
-    resolved_candidate = candidate.resolve(strict=False)
-    try:
-        resolved_candidate.relative_to(resolved_workspace)
-    except ValueError as exc:
-        raise AgentError(
-            f"path {raw_target_path!r} resolves outside workspace {resolved_workspace}",
-            E_AGENT_PATH_CONFINEMENT_VIOLATION,
-        ) from exc
-    return resolved_candidate
 
 
 class PolicyConfirmationDispatcher(ConfirmationDispatcherInterface):

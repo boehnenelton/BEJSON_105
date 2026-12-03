@@ -4,7 +4,7 @@ Family:         CMS
 Module Purpose: Structural and schema validator for 105 CMS MTV packages, manifests,
                 entity tables, referential integrity links, and template bindings.
 Version:        100
-Release_Version: 301
+Release_Version: 311
 Date Created:   2026-11-06
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  f1839a24-8172-4e09-bca1-6284f18d7934

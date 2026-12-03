@@ -8,11 +8,11 @@
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
  *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
  * Version:         1.1.0
- * Release_Version: 300
+ * Release_Version: 310
  * Date:            2026-10-16
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   e8210873-eb0c-49b2-9fb7-d8269205d0f0
+ * RELATIONAL_ID:   5b9c1bef-785b-4965-829f-64672b79d5c2
  * Changelog:
  *   1.1.0 (2026-10-16) - Added tests: Core validator rules apply to nested cells; same-schema documents do not share cache entries.
  *   1.0.2 (2026-10-16) - Query API now imported from core_nesting (nesting_query merged).

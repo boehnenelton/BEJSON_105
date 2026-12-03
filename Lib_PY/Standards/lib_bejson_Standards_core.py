@@ -10,7 +10,7 @@ One log file = one BEJSON 104a document. A batch of rows costs ONE locked read-m
 callers (the registry) batch so a log call is not a full-file rewrite. Persisted header keys:
 Log_Row_Cap, Log_Min_Level, Log_Schema_Version, Log_Is_Secure. Core's atomic_write already strips
 '_' runtime keys. A secure file only accepts secure rows and a normal file never does (E257).
-Release_Version: 301
+Release_Version: 311
 """
 from __future__ import annotations
 

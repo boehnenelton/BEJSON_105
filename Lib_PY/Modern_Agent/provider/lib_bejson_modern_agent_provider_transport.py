@@ -1,19 +1,6 @@
 """
-Library:         lib_bejson_modern_agent_provider_transport.py
-Family:          Modern_Agent
-Description:     Zero-SDK REST provider transport with header-only auth, query-leak guard, bounded streaming, retry/backoff, and circuit breaker
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   e8426f0e-bda0-458e-8d67-076616574a16
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_provider_transport.py | Zero-SDK REST provider transport with header-only auth, query-leak guard, bounded streaming, retry/backoff, and circuit breaker | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import asyncio
 import json
 import logging
@@ -27,18 +14,18 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from lib_bejson_Modern_Agent_errors import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_PROVIDER_CIRCUIT_OPEN, E_AGENT_PROVIDER_REQUEST_REJECTED,
     E_AGENT_PROVIDER_RESPONSE_INVALID, E_AGENT_PROVIDER_RETRY_EXHAUSTED,
     E_AGENT_QUERY_AUTH_LEAK_PREVENTED, E_AGENT_STREAM_DEADLINE,
     E_AGENT_STREAM_OVERFLOW, AgentError,
 )
-from primitives.lib_bejson_Modern_Agent_core_bootstrap import PROJECT_ROOT_PATH
-from provider.lib_bejson_Modern_Agent_stream_accumulator import (
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import PROJECT_ROOT_PATH
+from Lib_PY.Modern_Agent.provider.lib_bejson_Modern_Agent_stream_accumulator import (
     BoundedStreamAccumulator, DEFAULT_LINE_CAP_BYTES, DEFAULT_NARRATIVE_CAP_BYTES,
     DEFAULT_PINNED_CAP_BYTES, DEFAULT_STREAM_DEADLINE_SECONDS,
 )
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     ACTOR_ROLE_MODEL, ACTOR_ROLE_TOOL, ACTOR_ROLE_USER,
     CredentialResolverInterface, ProviderMessage, ProviderRequest,
     ProviderResponse, ProviderTransportInterface, ToolCallRequest,

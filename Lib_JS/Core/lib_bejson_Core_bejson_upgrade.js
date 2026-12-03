@@ -1,12 +1,13 @@
+// @bejson:mod id=bejson_upgrade
 /**
  * Library:         lib_bejson_Core_bejson_upgrade.js
  * Family:          Core
  * Description:     Atomic BEJSON 104 to Format 105 upgrade engine with UUIDv4 minting for Node.js.
  * Version:         1.0.0
- * Release_Version: 301
+ * Release_Version: 310
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
- * RELATIONAL_ID:   ade28979-f318-4fbe-960c-6615f942c6eb
+ * RELATIONAL_ID:   52aa7278-cd96-4357-a2cf-96f10772674b
  * License:         PolyForm-Noncommercial-1.0.0
  */
 "use strict";

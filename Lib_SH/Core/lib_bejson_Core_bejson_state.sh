@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
+# @bejson:mod id=bejson_state
 # Library:         lib_bejson_Core_bejson_state.sh
 # Family:          Core
 # Description:     Key-value state persistence helper for Bash BEJSON workflows.
 # Version:         1.0.0
-# Release_Version: 301
+# Release_Version: 310
 # Date:            2026-11-24
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-# RELATIONAL_ID:   2a4fe3b1-c733-4789-b346-d1d521e30d6d
+# RELATIONAL_ID:   3a072874-154b-4122-8a00-08d54337d080
 # License:         PolyForm-Noncommercial-1.0.0
 
 declare -gA _BEJSON_STATE_MAP=()

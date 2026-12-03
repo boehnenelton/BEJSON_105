@@ -4857,6 +4857,22 @@
       "Tax_Scaffolds",
       "PY",
       "Tax_Scaffolds (PY)"
+    ],
+    [
+      "e38669de-0604-462e-8ada-b7adb6b48efc",
+      245,
+      "ERR_AI_ENGINE_SWITCH_FAILED",
+      "AI_Core",
+      "PY",
+      "AI_Core (PY)"
+    ],
+    [
+      "5f9d6772-3c48-41f9-aab3-fa0ace0250a7",
+      249,
+      "ERR_AI_NO_HEALTHY_ENGINE",
+      "AI_Core",
+      "PY",
+      "AI_Core (PY)"
     ]
   ]
 }

@@ -1,12 +1,13 @@
+// @bejson:mod id=bejson_env
 /**
  * Library:         lib_bejson_Core_bejson_env.ts
  * Family:          Core
  * Description:     Dynamic DEFINITIONS_FILE environment variable loader and ENV: pointer resolver for TypeScript.
  * Version:         1.0.0
- * Release_Version: 301
+ * Release_Version: 310
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
- * RELATIONAL_ID:   ec64943e-ec6f-4692-8341-9b45e5a4e338
+ * RELATIONAL_ID:   1359a63d-c33a-419b-9b46-5b3fdb691ef7
  * License:         PolyForm-Noncommercial-1.0.0
  */
 import * as fs from "fs";

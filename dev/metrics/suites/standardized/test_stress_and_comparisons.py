@@ -2,7 +2,7 @@
 Library:         test_stress_and_comparisons.py
 Description:     BEJSON 105 module (test_stress_and_comparisons.py).
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   75631a90-acdf-4ec2-bfa1-c32426604155

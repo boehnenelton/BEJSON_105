@@ -16,7 +16,7 @@ Changelog:
   1.0.1 - 2026-10-30: Imports standardized to the cased module names; Records_Type fix.
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  c2b8a79c-cc62-41b1-b11b-3368d308b25e
-Release_Version: 301
+Release_Version: 311
 """
 
 from __future__ import annotations

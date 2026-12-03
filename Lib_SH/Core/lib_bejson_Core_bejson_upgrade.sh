@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
+# @bejson:mod id=bejson_upgrade
 # Library:         lib_bejson_Core_bejson_upgrade.sh
 # Family:          Core
 # Description:     Atomic BEJSON 104 to Format 105 upgrade helper for Bash.
 # Version:         1.0.0
-# Release_Version: 301
+# Release_Version: 310
 # Date:            2026-11-24
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-# RELATIONAL_ID:   b1c6c886-2fed-40d4-a6d1-654393db54de
+# RELATIONAL_ID:   f4cb036a-0d69-4427-b292-f1b0662c4c61
 # License:         PolyForm-Noncommercial-1.0.0
 
 bejson_upgrade_104_to_105_file() {

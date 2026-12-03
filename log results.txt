@@ -1,0 +1,3 @@
+there was one bash failure
+
+needs to log to a file for each test series as soon as it completes the test and in case running all the tests crashes or something and if it completes all of them then it needs to emergency into four language specific test log files with the result of each test in each of the four files for each of the systems

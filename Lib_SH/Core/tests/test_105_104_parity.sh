@@ -7,8 +7,8 @@
 # Author:         Elton Boehnen
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
-# RELATIONAL_ID:  6c1e8a37-9d42-4f05-b1a8-3e7d5c90f2a1
-# Release_Version: 300
+# RELATIONAL_ID:  6e00760e-ff7c-44e5-bdb6-6ac3619d1870
+# Release_Version: 310
 SCRIPT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_PATH}/../lib_bejson_Core_bejson_validator.sh"
 source "${SCRIPT_PATH}/../lib_bejson_Core_bejson_core.sh"

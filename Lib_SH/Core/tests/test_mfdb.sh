@@ -9,11 +9,11 @@
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
 #                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
 # Version:         1.0.0
-# Release_Version: 300
+# Release_Version: 310
 # Date:            2026-10-16
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # Format_Creator:  Elton Boehnen
-# RELATIONAL_ID:   3fabc7d9-65d4-46d2-840e-a64c1e2ab9bf
+# RELATIONAL_ID:   9fa3c426-a652-492c-981d-a99e704869d9
 # -----------------------------------------------------------------------------
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

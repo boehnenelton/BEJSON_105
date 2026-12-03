@@ -1,19 +1,8 @@
 """
-Library:         lib_bejson_modern_agent_ai_core_transport.py
-Family:          Modern_Agent
-Description:     Modern_Agent family module (lib_bejson_modern_agent_ai_core_transport.py).
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   62a222a1-068c-40d6-93d8-e35d3c277f88
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_ai_core_transport.py | ProviderTransportInterface adapter that calls AI_Core (geminirest, Release 301) as the provider call site; native tools first, strict XML action tags as an opt-in fallback; fail-closed | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 0c8f6c1e-2b7a-4d41-9a53-5e1d7f0b6a92
+Tool execution never happens in AI_Core: every dispatch passes tool_loop_enabled=False and a startup self-check
+proves the chosen path can carry tools. Execution stays in Gatekeeper -> ToolExecutor -> ProcessSupervisor.
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import asyncio
 import inspect
 import json
@@ -26,17 +15,17 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from lib_bejson_Modern_Agent_errors import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_AUTH_MISSING, E_AGENT_PROVIDER_CAPABILITY_MISSING, E_AGENT_PROVIDER_CIRCUIT_OPEN,
     E_AGENT_PROVIDER_REQUEST_REJECTED, E_AGENT_PROVIDER_RESPONSE_INVALID, E_AGENT_PROVIDER_RETRY_EXHAUSTED,
     E_AGENT_STREAM_OVERFLOW, E_AGENT_UNKNOWN_TOOL, AgentError,
 )
-from primitives.lib_bejson_Modern_Agent_core_bootstrap import PROJECT_ROOT_PATH
-from provider.lib_bejson_Modern_Agent_action_tags import (
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import PROJECT_ROOT_PATH
+from Lib_PY.Modern_Agent.provider.lib_bejson_Modern_Agent_action_tags import (
     ACTION_TAG_SYSTEM_INSTRUCTIONS, DEFAULT_MAX_PAYLOAD_BYTES, DEFAULT_MAX_TAGS_PER_RESPONSE,
     parse_action_tags, render_action_tag, wrap_tool_output,
 )
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     ACTOR_ROLE_MODEL, ACTOR_ROLE_SYSTEM, ACTOR_ROLE_TOOL, ACTOR_ROLE_USER,
     CredentialResolverInterface, ProviderMessage, ProviderRequest, ProviderResponse,
     ProviderTransportInterface, ToolCallRequest,
@@ -64,11 +53,18 @@ def _load_ai_core() -> Dict[str, Any]:
         import lib_bejson_AI_Core_errors as errors_module
         import lib_bejson_AI_Core_client_geminirest as rest_module
         import lib_bejson_AI_Core_dispatcher as dispatcher_module
+        import lib_bejson_AI_Core_preprocessor as preprocessor_module
         import lib_bejson_AI_Core_tooling_registry as tooling_module
     except ImportError as import_error:
         raise AgentError(f"AI_Core is not importable from {AI_CORE_DIRECTORY_PATH}: {import_error}",
                          E_AGENT_PROVIDER_CAPABILITY_MISSING) from import_error
-    return {"errors": errors_module, "rest": rest_module, "dispatcher": dispatcher_module, "tooling": tooling_module}
+    return {
+        "errors": errors_module,
+        "rest": rest_module,
+        "dispatcher": dispatcher_module,
+        "preprocessor": preprocessor_module,
+        "tooling": tooling_module,
+    }
 
 
 class AICoreProviderTransport(ProviderTransportInterface):
@@ -99,6 +95,11 @@ class AICoreProviderTransport(ProviderTransportInterface):
                  action_tags_enabled: bool = False,
                  action_tags_max_per_response: int = DEFAULT_MAX_TAGS_PER_RESPONSE,
                  action_tags_max_payload_bytes: int = DEFAULT_MAX_PAYLOAD_BYTES,
+                 context_bubble_enabled: bool = False,
+                 context_bubble_context_dir: Optional[Path] = None,
+                 context_bubble_config_dir: Optional[Path] = None,
+                 context_bubble_profiles_dir: Optional[Path] = None,
+                 context_bubble_rebuild_interval: int = 5,
                  **ignored_rest_only_options: Any):
         self._ai_core = _load_ai_core()
         self.credential_resolver = credential_resolver
@@ -120,10 +121,29 @@ class AICoreProviderTransport(ProviderTransportInterface):
         self.max_backoff_seconds = float(max_backoff_seconds)
         self.circuit_failure_threshold = int(circuit_failure_threshold)
         self.circuit_cooldown_seconds = float(circuit_cooldown_seconds)
+        self.context_bubble_enabled = bool(context_bubble_enabled)
+        self.context_bubble_context_dir = (
+            Path(context_bubble_context_dir) if context_bubble_context_dir else PROJECT_ROOT_PATH / "data" / "context"
+        )
+        self.context_bubble_config_dir = (
+            Path(context_bubble_config_dir) if context_bubble_config_dir else PROJECT_ROOT_PATH / "config"
+        )
+        self.context_bubble_profiles_dir = (
+            Path(context_bubble_profiles_dir) if context_bubble_profiles_dir else PROJECT_ROOT_PATH / "data" / "profiles"
+        )
+        self.context_bubble_rebuild_interval = int(context_bubble_rebuild_interval)
         self._consecutive_failures = 0
         self._circuit_opened_until = 0.0
         if ignored_rest_only_options:
             LOGGER.debug("ignoring options owned by AI_Core or the REST transport: %s", sorted(ignored_rest_only_options))
+        if self.context_bubble_enabled:
+            from Lib_PY.Modern_Agent.provider.lib_bejson_Modern_Agent_context_bubble import setup_modern_agent_context_bubble
+            setup_modern_agent_context_bubble(
+                context_dir=self.context_bubble_context_dir,
+                config_dir=self.context_bubble_config_dir,
+                profiles_dir=self.context_bubble_profiles_dir,
+                rebuild_interval=self.context_bubble_rebuild_interval,
+            )
         self.dispatcher = ai_core_dispatcher if ai_core_dispatcher is not None else self._build_default_dispatcher(
             Path(ai_core_config_path) if ai_core_config_path else DEFAULT_AI_CORE_CONFIG_PATH)
         self.verify_ready()
@@ -131,10 +151,22 @@ class AICoreProviderTransport(ProviderTransportInterface):
     # ---- construction and startup self-check ---------------------------------------------------------------
     def _build_default_dispatcher(self, config_path: Path) -> Any:
         config_path.parent.mkdir(parents=True, exist_ok=True)
-        tooling_module, rest_module, dispatcher_module = (self._ai_core[k] for k in ("tooling", "rest", "dispatcher"))
+        tooling_module, rest_module, dispatcher_module, preprocessor_module = (
+            self._ai_core[key] for key in ("tooling", "rest", "dispatcher", "preprocessor")
+        )
         registry = tooling_module.ToolingRegistry(
             config_manager_instance=tooling_module.AIGlobalConfigManager(config_target_file_path=config_path))
-        dispatcher = dispatcher_module.AIDispatcher(tooling_registry=registry, auto_register_defaults=False)
+        preprocessor = preprocessor_module.AIPreprocessor(
+            bubble_enabled=self.context_bubble_enabled,
+            bubble_context_dir=self.context_bubble_context_dir if self.context_bubble_enabled else None,
+            bubble_config_dir=self.context_bubble_config_dir if self.context_bubble_enabled else None,
+            bubble_rebuild_interval=self.context_bubble_rebuild_interval if self.context_bubble_enabled else None,
+        )
+        dispatcher = dispatcher_module.AIDispatcher(
+            tooling_registry=registry,
+            preprocessor=preprocessor,
+            auto_register_defaults=False,
+        )
         dispatcher.register_provider(rest_module.GeminiRestClient())
         return dispatcher
 
@@ -144,7 +176,7 @@ class AICoreProviderTransport(ProviderTransportInterface):
             raise AgentError(f"unknown tool channel {self.tool_channel!r}", E_AGENT_PROVIDER_CAPABILITY_MISSING)
         if self.tool_channel == CHANNEL_XML and not self.action_tags_enabled:
             raise AgentError("XML tool channel requires provider_action_tags_enabled=true (default off)", E_AGENT_PROVIDER_CAPABILITY_MISSING)
-        if self.provider_name not in SUPPORTED_AI_CORE_PROVIDERS:
+        if self.provider_name not in getattr(self, 'ALLOWED_PROVIDERS', SUPPORTED_AI_CORE_PROVIDERS):
             raise AgentError(f"AI_Core provider {self.provider_name!r} is not supported (server-side state or no native tools)",
                              E_AGENT_PROVIDER_CAPABILITY_MISSING)
         if self.provider_name not in self.dispatcher.list_providers():

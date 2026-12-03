@@ -3,7 +3,7 @@ Library:         test_modern_agent.py
 Family:          Modern_Agent
 Description:     Unit test suite for Lib_PY/Modern_Agent verifying module import integrity, 700-759 error registry de-collision, Core primitive delegation, sanitizer, row digest, and session state machine.
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   c782d1f4-9b30-4c6e-a125-8304d9e15f22
@@ -91,3 +91,23 @@ class TestModernAgentLibrary(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MirrorCompletenessAndOffsetParityTests(unittest.TestCase):
+    def test_mirrored_subsystem_engines_and_701_759_parity(self):
+        import json, re
+        from pathlib import Path
+        ma_dir = Path(__file__).resolve().parent.parent
+        l105_root = ma_dir.parent.parent
+        # Verify all subsystem engine folders exist and are populated (27+ engine modules)
+        eng_files = [p for p in (ma_dir / "engines").rglob("*.py") if "__pycache__" not in p.parts and p.name != "__init__.py"]
+        self.assertGreaterEqual(len(eng_files), 27)
+        # Verify 45-to-45 error code parity with BEJSON/data/errors.bejson (701-759)
+        err_txt = (ma_dir / "lib_bejson_Modern_Agent_errors.py").read_text(encoding="utf-8")
+        codes = {m.group(1): int(m.group(2)) for m in re.finditer(r"^\s*(E_AGENT_[A-Z0-9_]+)\s*(?::\s*[^=]+)?=\s*(\d{3})\b", err_txt, re.M)}
+        self.assertEqual(len(codes), 45)
+        self.assertEqual(min(codes.values()), 701)
+        self.assertEqual(max(codes.values()), 759)
+        ledger = json.loads((l105_root / "BEJSON/data/errors.bejson").read_text(encoding="utf-8"))
+        ledger_ma = {r[2]: r[1] for r in ledger["Values"] if len(r) > 3 and r[3] == "Modern_Agent"}
+        self.assertEqual(codes, ledger_ma)

@@ -1,29 +1,16 @@
 """
-Library:         lib_bejson_modern_agent_entity_documents.py
-Family:          Modern_Agent
-Description:     Build, append to, and verify Format 105 entity documents via Core public API
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   632379d0-9ec3-41ba-bc1c-a2c2dcfd4981
-License:         PolyForm-Noncommercial-1.0.0
+entity_documents.py | Build, append to, and verify Format 105 entity documents via Core public API | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
-from lib_bejson_Modern_Agent_errors import E_AGENT_ROW_DIGEST_MISMATCH, AgentError
-from primitives.lib_bejson_Modern_Agent_core_bootstrap import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import E_AGENT_ROW_DIGEST_MISMATCH, AgentError
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import (
     BEJSONCoreError, core_add_record_105, core_define_field, core_get_field_map,
     core_verify_105_integrity,
 )
-from primitives.lib_bejson_Modern_Agent_row_digest import (
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_row_digest import (
     compute_row_digest, digest_field_name, row_values_excluding_digest,
 )
-from primitives.lib_bejson_Modern_Agent_sanitizer import sanitize_row
-from primitives.lib_bejson_Modern_Agent_schema_registry import SchemaRegistry
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_sanitizer import sanitize_row
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_schema_registry import SchemaRegistry
 import lib_bejson_Core_bejson_errors as core_errors
 
 VERSION = 10102

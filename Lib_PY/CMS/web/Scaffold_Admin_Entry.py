@@ -5,7 +5,7 @@ Family:         CMS
 Module Purpose: Lightweight Python/Flask server entry point running on port 5020
                 for the Taxonomy-Driven MTV Scaffolding Engine.
 Version:        101
-Release_Version: 300
+Release_Version: 311
 Date Created:   2026-11-06
 Changelog:      101 (2026-11-12) loopback bind by default, per-process secret key, same-origin POST gate, security headers, output-root config
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton

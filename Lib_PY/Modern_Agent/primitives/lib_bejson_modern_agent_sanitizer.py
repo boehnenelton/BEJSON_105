@@ -1,19 +1,6 @@
 """
-Library:         lib_bejson_modern_agent_sanitizer.py
-Family:          Modern_Agent
-Description:     Boundary-layer sanitizer (Policy 10.9): strip surrounding whitespace on keys and string values
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   ef6d1d10-23f0-4499-8e48-05b9181ac7e4
-License:         PolyForm-Noncommercial-1.0.0
+sanitizer.py | Boundary-layer sanitizer (Policy 10.9): strip surrounding whitespace on keys and string values | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 from typing import Any
 
 VERSION = 10102

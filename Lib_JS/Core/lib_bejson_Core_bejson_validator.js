@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_validator deps=bejson_errors
 /**
  * Library:        lib_bejson_Core_bejson_validator.js
  * Family:         Core
@@ -7,8 +8,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  f15db41c-7720-44e2-9d3a-1cec28c95570
- * Release_Version: 301
+ * RELATIONAL_ID:  82aab30e-2a5b-42a5-aaac-58fbb0679d8f
+ * Release_Version: 310
  *
  * Changelog:
  *   3.4.1 - 2026-10-29: error-code fix: JS now returns the same code as Python on the conformance corpus.

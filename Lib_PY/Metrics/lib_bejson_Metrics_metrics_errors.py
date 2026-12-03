@@ -2,7 +2,7 @@
 Library:         lib_bejson_Metrics_metrics_errors.py
 Description:     BEJSON 105 module (lib_bejson_Metrics_metrics_errors.py).
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   f9103167-0435-495d-a206-da0c4dde323b

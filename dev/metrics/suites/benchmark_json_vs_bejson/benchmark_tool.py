@@ -2,7 +2,7 @@
 Library:         benchmark_tool.py
 Description:     BEJSON 105 module (benchmark_tool.py).
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   817e675f-c36a-45d6-866b-273276098c25

@@ -3,7 +3,7 @@ Library:         lib_bejson_CMS_errors.py
 Family:          CMS
 Description:     Canonical error-code registry (680-689) for the CMS 105 library family.
 Version:         1.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   60b5348d-b0b5-4f4b-953a-ce13e05891e5

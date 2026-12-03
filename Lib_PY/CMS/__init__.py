@@ -1,7 +1,7 @@
 """
 Library Family: CMS
 Ecosystem:      BEJSON 105 / Integrity Era (libraries_105)
-Release_Version: 300
+Release_Version: 311
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  8c19d45a-39b0-4ec1-9876-02a81f364bc9
 """

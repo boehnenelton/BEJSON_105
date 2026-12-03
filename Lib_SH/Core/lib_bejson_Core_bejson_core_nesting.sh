@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_core_nesting deps=bejson_errors
 # -----------------------------------------------------------------------------
 # Library:         lib_bejson_Core_bejson_core_nesting.sh
 # Family:          Core
@@ -8,11 +9,11 @@
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
 #                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
 # Version:         0.6.0
-# Release_Version: 301
+# Release_Version: 310
 # Date:            2026-10-16
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # Format_Creator:  Elton Boehnen
-# RELATIONAL_ID:   3b78a025-3e57-4204-bd84-b71dc04bdd4f
+# RELATIONAL_ID:   6b92f482-125e-43cc-8ae6-d7bbf6ef4743
 # Changelog:
 #   0.6.0 (2026-10-16) - Merged lib_bejson_Core_bejson_nesting_query into this module (bejson_nesting_query, bejson_nesting_get_path, bejson_nesting_query_summary); query module removed, no alias.
 #           Fixed: _nesting_quick_validate_104 mandatory-key jq test was evaluated against the key string instead of the document, so EVERY nested doc was rejected as not BEJSON (scan found 0 nested cells).

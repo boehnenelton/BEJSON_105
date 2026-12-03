@@ -8,11 +8,11 @@
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
  *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
  * Version:         1.0.0
- * Release_Version: 300
+ * Release_Version: 310
  * Date:            2026-10-15
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   b0d58a7c-0e61-4c7b-bf72-21640f78730b
+ * RELATIONAL_ID:   9ebd2fba-d61a-4c43-b959-223b27705888
  * Usage: tsc --target es2020 --module commonjs --moduleResolution node10 --skipLibCheck --outDir out test_field_map_integrity.ts && node out/tests/test_field_map_integrity.js
  */
 import { bejson_core_get_field_map, bejson_core_get_field_index } from "../lib_bejson_Core_bejson_field_map";

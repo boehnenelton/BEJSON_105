@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# @bejson:mod id=bejson_schema
 # -----------------------------------------------------------------------------
 # Library:         lib_bejson_Core_bejson_schema.sh
 # Family:          Core
@@ -9,11 +10,11 @@
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
 #                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
 # Version:         2.0.3
-# Release_Version: 301
+# Release_Version: 310
 # Date:            2026-10-02
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # Format_Creator:  Elton Boehnen
-# RELATIONAL_ID:   ca1ea901-63ec-48b2-97a5-8dddbd24544e
+# RELATIONAL_ID:   4386e9d8-0696-4bdb-bc0c-bdc2848bdc7b
 # -----------------------------------------------------------------------------
 
 # Echoes a document's schema: header keys and Fields with Values emptied (any BEJSON version).

@@ -1,3 +1,4 @@
+// @bejson:mod id=mfdb_core deps=bejson_core,bejson_core_105,bejson_field_map,bejson_types,mfdb_validators
 /**
  * Library:        lib_bejson_Core_mfdb_core.ts
  * Family:         Core
@@ -9,8 +10,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  a7516546-97f3-4c4c-abd4-397db28159c0
- * Release_Version: 301
+ * RELATIONAL_ID:  8646974e-867a-4302-b97d-b5f04ba9c329
+ * Release_Version: 310
  *
  * FIX (2026-10-03): registerEntity() now defaults record_count to 0 instead
  * of null, closing the previously documented parseInt(null) -> NaN ->

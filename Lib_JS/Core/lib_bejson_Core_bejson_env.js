@@ -1,12 +1,13 @@
+// @bejson:mod id=bejson_env
 /**
  * Library:         lib_bejson_Core_bejson_env.js
  * Family:          Core
  * Description:     Dynamic DEFINITIONS_FILE environment variable loader and ENV: pointer resolver for Node.js.
  * Version:         1.0.0
- * Release_Version: 301
+ * Release_Version: 310
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
- * RELATIONAL_ID:   bb4dfe35-16c8-4b43-a941-a5d941fb9e58
+ * RELATIONAL_ID:   d639d144-84ab-4729-b167-7b5bb47df7ca
  * License:         PolyForm-Noncommercial-1.0.0
  */
 "use strict";

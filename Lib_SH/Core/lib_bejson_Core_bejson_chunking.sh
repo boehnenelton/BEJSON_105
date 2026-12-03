@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# @bejson:mod id=bejson_chunking deps=mfdb_validator
 # Library:         lib_bejson_Core_bejson_chunking.sh
 # Family:          Core
 # Description:     Standardized BEJSON project chunking engine. Ported 1:1 from
@@ -18,8 +19,8 @@
 # Version:          1.8.1
 # Library_Version:  226
 # Date:             2026-10-03
-# RELATIONAL_ID:    190a5aa2-7a0b-447b-9658-c592b73390eb
-# Release_Version: 301
+# RELATIONAL_ID:    e6c5f1ad-0c89-484b-8ce4-da14477fdf83
+# Release_Version: 310
 #
 # CHANGE (2026-08-08): LIB-D3 -- renamed top-level session header
 # "Is_Mounted" to "Session_Is_Mounted" (collided with the per-row

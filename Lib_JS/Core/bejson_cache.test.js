@@ -8,8 +8,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  4bdc2361-900f-4ffb-927c-72bfad1cc09a
- * Release_Version: 300
+ * RELATIONAL_ID:  46e43ba1-4a69-461a-8a37-4b46fc124b0d
+ * Release_Version: 310
  */
 const assert = require('assert');
 const BEJSON = require('./lib_bejson_Core_bejson_core.js');

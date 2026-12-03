@@ -7,7 +7,7 @@
  *                  - Maintains a live BEJSON schema (MFDB-132 package, 104a manifest, and live position map).
  *                  - Supports single-file MFDB-132 import/export validated via Core JS libraries.
  * Version:         1.1.0
- * Release_Version: 301
+ * Release_Version: 311
  * Date:            2026-11-23
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen

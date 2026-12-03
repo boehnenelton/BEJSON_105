@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_secure_zip
 /**
  * Library:         lib_bejson_Core_bejson_secure_zip.js
  * Family:          Core
@@ -8,11 +9,11 @@
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
  *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
  * Version:         1.1.4
- * Release_Version: 301
+ * Release_Version: 310
  * Date:            2026-10-02
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   ccd1d678-119a-4f91-aed3-acd108894e90
+ * RELATIONAL_ID:   8b945567-cf2e-4cad-83a7-3867b6779486
  */
 
 'use strict';

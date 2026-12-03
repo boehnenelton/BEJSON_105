@@ -1,3 +1,4 @@
+// @bejson:mod id=bejson_validators deps=bejson_types,bejson_validator
 /**
  * Library:        lib_bejson_Core_bejson_validators.ts
  * Family:         Core
@@ -7,8 +8,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  244fbc9c-10b6-4c1e-a77a-0a1e6bf999cd
- * Release_Version: 301
+ * RELATIONAL_ID:  5db07560-a68d-444d-8537-8d12345f3bb1
+ * Release_Version: 310
  *
  * Changelog:
  *   2.3.0 - 105<->104 parity (port of Python validator 3.4.0): 105-series now

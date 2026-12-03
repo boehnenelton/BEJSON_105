@@ -1,3 +1,4 @@
+# @bejson:mod id=bejson_validator deps=bejson_errors
 # Library:        lib_bejson_Core_bejson_validator.sh
 # Family:         Core
 # Description:    Structural integrity checker for positional values and mandatory keys.
@@ -6,8 +7,8 @@
 # Author:         Elton Boehnen
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
-# RELATIONAL_ID:  3eebff4c-5350-4af0-be78-38bdc9ea18cc
-# Release_Version: 301
+# RELATIONAL_ID:  8a47ac1b-ecde-422b-81c6-a4608c825563
+# Release_Version: 310
 #
 # Changelog:
 #   2.5.0 - 2026-10-27: version rules now apply to 104/104a/104db too (single jq pass shared with 105-series):

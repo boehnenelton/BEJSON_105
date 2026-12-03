@@ -7,8 +7,8 @@
  * Author:         Elton Boehnen
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  98ee5f7c-c1c7-41de-8bba-4249a74a03b6
- * Release_Version: 300
+ * RELATIONAL_ID:  2422bd89-85f7-4e9b-a185-37f4c5175063
+ * Release_Version: 310
  *
  * Run: node Lib_JS/Core/tests/test_adversarial_remediation.js
  */

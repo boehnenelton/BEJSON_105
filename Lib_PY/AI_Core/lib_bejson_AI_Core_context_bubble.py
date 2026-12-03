@@ -4,7 +4,7 @@ Family:          AI_Core
 Module Purpose:  BEJSON 105 Context Bubble Engine & Preprocessor (Ranked Allotments, Spill-Up Allocator, Two-Level Chunk Verification)
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Inbound Context Bubble & Preprocessor Gate)
 Version:         3.0.0
-Release_Version: 301
+Release_Version: 311
 Date:            2026-11-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -61,7 +61,7 @@ logger = logging.getLogger("lib_bejson_AI_Core_context_bubble")
 
 # ── Declared constants ────────────────────────────────────────────────────────
 
-BUBBLE_MAX_ALLOTMENTS = 8
+BUBBLE_MAX_ALLOTMENTS = 12
 
 DEFAULT_REBUILD_INTERVAL_TURNS = 7
 DEFAULT_MAX_CONTEXT_TOKENS = 16000

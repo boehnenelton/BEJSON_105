@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
+# @bejson:mod id=bejson_path_guard
 # Library:         lib_bejson_Core_bejson_path_guard.sh
 # Family:          Core
 # Description:     Path confinement guard preventing root escape and directory traversal in Bash.
 # Version:         1.0.0
-# Release_Version: 301
+# Release_Version: 310
 # Date:            2026-11-24
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-# RELATIONAL_ID:   6144b495-398a-4949-bb8a-b00b7ba275b4
+# RELATIONAL_ID:   e559eb83-55f0-4a05-8a2b-bc13402cd46f
 # License:         PolyForm-Noncommercial-1.0.0
 
 bejson_path_guard_is_within_root() {

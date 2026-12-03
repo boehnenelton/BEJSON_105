@@ -4,7 +4,7 @@ Family:          EBook
 Module Purpose:  Package initialization and canonical exports for the lib_bejson_ebook family.
 Architecture:    BEJSON 104 Ecosystem Component enforcing Multi-Page Web Architecture & Subpage Routing Invariants.
 Version:         1.0.0
-Release_Version: 300
+Release_Version: 311
 Date:            2026-11-11
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
