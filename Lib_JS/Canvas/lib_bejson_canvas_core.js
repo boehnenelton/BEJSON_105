@@ -6,18 +6,27 @@
  *                  - Maps every canvas object to its own dense BEJSON 104 MFDB entity.
  *                  - Maintains a live BEJSON schema (MFDB-132 package, 104a manifest, and live position map).
  *                  - Supports single-file MFDB-132 import/export validated via Core JS libraries.
- * Version:         1.1.0
- * Release_Version: 311
- * Date:            2026-11-23
+ * Version:         1.2.0
+ * Release_Version: 300
+ * Date:            2026-11-30
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   382ec4ac-ddf6-4c66-8356-034797296ce3
+ * RELATIONAL_ID:   90e70a11-5959-4d31-a279-8b19c595dba1
  *
  * canvas_mode gate (createCanvasStore option `canvasMode`):
  *   0 = legacy (default). Behaviour and export bytes identical to v1.0.1.
  *   1 = scaled world: fixed world bounds separate from the viewport; rectangle-aware collision.
  *   2 = paged world: mode 1 plus a pageCols x pageRows grid of pageWidth x pageHeight pages with
  *       continuous global coordinates and per-page 8-lane / Ry=32 quantization.
+ *
+ * Snap to grid (v1.2.0, view preference, never exported):
+ *   snapToGrid(cx, cy, cfg) is a pure helper that quantizes an object centre to a snapSize square grid
+ *   (default BEHTML_RY = 32). The grid origin is (0,0) in modes 0/1 and the containing page's top-left
+ *   in mode 2, so snap lines coincide with the visible Ry=32 row lines and 8-lane lines. The result is
+ *   kept inside the page (mode 2). Store: state.snapToGrid / state.snapSize, setSnapToGrid(flag),
+ *   snapPoint(cx, cy). addObject/moveObject snap the target BEFORE collision resolution, so
+ *   collision always wins over the grid. Extensions that mirror positions into their own state call
+ *   the static helper directly. Default OFF: exports and behaviour are byte-identical to v1.1.0.
  */
 
 (function () {
@@ -36,6 +45,7 @@
   const DEFAULT_PAGE_HEIGHT = 720;
   const DEFAULT_PAGE_COLS = 2;
   const DEFAULT_PAGE_ROWS = 2;
+  const DEFAULT_SNAP_SIZE = BEHTML_RY;
   const CANVAS_MODE_LEGACY = 0;
   const CANVAS_MODE_SCALED = 1;
   const CANVAS_MODE_PAGED = 2;
@@ -373,6 +383,43 @@
     return { col: col, row: row };
   }
 
+  // Quantize one axis (page/world-local) to the grid and keep it inside [0, span].
+  function snapAxis(local, step, span) {
+    let snapped = Math.round(local / step) * step;
+    if (snapped > span) snapped = Math.floor(span / step) * step;
+    if (snapped <= 0) snapped = 0;
+    return snapped;
+  }
+
+  /**
+   * Pure snap-to-grid helper. Quantizes a centre point (cx, cy) to a square grid of cfg.snapSize
+   * (default DEFAULT_SNAP_SIZE = 32). cfg is a store state or any object with {canvasMode, snapSize,
+   * pageWidth, pageHeight, pageCols, pageRows}. Mode 2 snaps relative to the containing page origin.
+   * Does NOT check any enabled flag; callers gate on their own snap preference. Non-finite input is
+   * returned unchanged.
+   */
+  function snapToGrid(cx, cy, cfg) {
+    if (!Number.isFinite(cx) || !Number.isFinite(cy)) return { cx: cx, cy: cy };
+    const c = cfg || {};
+    const step = posInt(c.snapSize, DEFAULT_SNAP_SIZE);
+    let ox = 0;
+    let oy = 0;
+    let spanW = Infinity;
+    let spanH = Infinity;
+    if (Number(c.canvasMode) === CANVAS_MODE_PAGED && isPositive(c.pageWidth) && isPositive(c.pageHeight) &&
+        isPositive(c.pageCols) && isPositive(c.pageRows)) {
+      const pg = pageOf(c, cx, cy);
+      ox = pg.col * c.pageWidth;
+      oy = pg.row * c.pageHeight;
+      spanW = c.pageWidth;
+      spanH = c.pageHeight;
+    }
+    return {
+      cx: snapAxis(cx - ox, step, spanW) + ox,
+      cy: snapAxis(cy - oy, step, spanH) + oy
+    };
+  }
+
   /* ---------------------------------------------------------------------------
      CanvasCoreStore — Reactive Backend & Live MFDB-132 Engine
      --------------------------------------------------------------------------- */
@@ -420,6 +467,8 @@
       selectedShapeId: null,
       nextId: 1,
       showGrid: false,
+      snapToGrid: false,
+      snapSize: DEFAULT_SNAP_SIZE,
       stageWidth: worldWidth,
       stageHeight: worldHeight,
       updatedAt: getIsoTimestamp(),
@@ -908,7 +957,8 @@
       const rectW = (canvasMode >= CANVAS_MODE_SCALED && extra && isPositive(extra.width)) ? extra.width : 0;
       const rectH = (canvasMode >= CANVAS_MODE_SCALED && extra && isPositive(extra.height)) ? extra.height : 0;
       const mover = canvasMode >= CANVAS_MODE_SCALED ? { w: rectW || safeSize, h: rectH || safeSize } : safeSize;
-      const placed = resolveDropPosition(state.shapes, targetCx, targetCy, mover, state.stageWidth, state.stageHeight);
+      const snappedDrop = snapPoint(targetCx, targetCy);
+      const placed = resolveDropPosition(state.shapes, snappedDrop.cx, snappedDrop.cy, mover, state.stageWidth, state.stageHeight);
       if (!placed) return null;
 
       snapshot();
@@ -950,10 +1000,11 @@
         if (!Number.isFinite(targetCx) || !Number.isFinite(targetCy)) return null;
       }
 
+      const snappedTarget = snapPoint(targetCx, targetCy);
       const resolved = resolveDragPosition(
         state.shapes,
-        targetCx,
-        targetCy,
+        snappedTarget.cx,
+        snappedTarget.cy,
         canvasMode >= CANVAS_MODE_SCALED
           ? { w: isPositive(shape.width) ? shape.width : shape.size, h: isPositive(shape.height) ? shape.height : shape.size }
           : shape.size,
@@ -1028,6 +1079,18 @@
       notify('view:grid');
     }
 
+    // Snap-to-grid view preference. Not part of the BEJSON export, so file bytes never change.
+    function setSnapToGrid(flag) {
+      state.snapToGrid = Boolean(flag);
+      notify('view:snap');
+    }
+
+    // Returns the target snapped to the grid when snapping is enabled, otherwise unchanged.
+    function snapPoint(cx, cy) {
+      if (!state.snapToGrid) return { cx: cx, cy: cy };
+      return snapToGrid(cx, cy, state);
+    }
+
     return {
       state: state,
       subscribe: subscribe,
@@ -1049,6 +1112,8 @@
       pageLocal: pageLocal,
       pageBounds: pageBounds,
       setShowGrid: setShowGrid,
+      setSnapToGrid: setSnapToGrid,
+      snapPoint: snapPoint,
       buildCanvasMetaEntityDoc: buildCanvasMetaEntityDoc,
       buildObjectEntityDoc: buildObjectEntityDoc,
       buildMfdbManifest: buildMfdbManifest,
@@ -1059,7 +1124,7 @@
   }
 
   const CanvasCoreExports = {
-    VERSION: '1.1.0',
+    VERSION: '1.2.0',
     RELEASE_VERSION: 300,
     BEHTML_LANES: BEHTML_LANES,
     BEHTML_RY: BEHTML_RY,
@@ -1076,6 +1141,7 @@
     DEFAULT_WORLD_HEIGHT: DEFAULT_WORLD_HEIGHT,
     DEFAULT_PAGE_WIDTH: DEFAULT_PAGE_WIDTH,
     DEFAULT_PAGE_HEIGHT: DEFAULT_PAGE_HEIGHT,
+    DEFAULT_SNAP_SIZE: DEFAULT_SNAP_SIZE,
     pageOf: pageOf,
     OBJECT_ENTITY_FIELDS: OBJECT_ENTITY_FIELDS,
     createCanvasStore: createCanvasStore,
@@ -1084,6 +1150,7 @@
     generateUuidV4: generateUuidV4,
     sha256Hex: sha256Hex,
     clampToStage: clampToStage,
+    snapToGrid: snapToGrid,
     hasOverlap: hasOverlap,
     resolveMTV: resolveMTV,
     resolveDragPosition: resolveDragPosition,
