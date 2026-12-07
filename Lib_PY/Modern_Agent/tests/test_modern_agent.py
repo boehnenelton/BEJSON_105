@@ -55,17 +55,26 @@ class TestModernAgentLibrary(unittest.TestCase):
             spec = importlib.util.spec_from_file_location(p.stem, str(p))
             self.assertIsNotNone(spec, f"Spec failed for {p}")
             mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
+            prev = sys.modules.get(p.stem)
+            sys.modules[p.stem] = mod
+            try:
+                spec.loader.exec_module(mod)
+            finally:
+                if prev is None:
+                    sys.modules.pop(p.stem, None)
+                else:
+                    sys.modules[p.stem] = prev
 
     def test_error_registry_range_700_to_759_no_collision(self) -> None:
         reg = agent_errors.agent_error_registry()
-        self.assertEqual(len(reg), 45)
+        self.assertEqual(len(reg), 52)
         self.assertEqual(agent_errors.AGENT_ERROR_RANGE_MINIMUM, 700)
-        self.assertEqual(agent_errors.AGENT_ERROR_RANGE_MAXIMUM, 759)
+        self.assertEqual(agent_errors.AGENT_ERROR_RANGE_MAXIMUM, 809)
         for name, code in reg.items():
             self.assertTrue(name.startswith("E_AGENT_"))
-            self.assertGreaterEqual(code, 700, f"{name}={code} below 700")
-            self.assertLessEqual(code, 759, f"{name}={code} above 759")
+            in_core = 700 <= code <= 759
+            in_hud = 790 <= code <= 809
+            self.assertTrue(in_core or in_hud, f"{name}={code} outside reserved Modern_Agent ranges (700-759, 790-809)")
 
     def test_core_delegated_atomic_writer_and_loader(self) -> None:
         doc = core_create_104a(
@@ -105,9 +114,9 @@ class MirrorCompletenessAndOffsetParityTests(unittest.TestCase):
         # Verify 45-to-45 error code parity with BEJSON/data/errors.bejson (701-759)
         err_txt = (ma_dir / "lib_bejson_Modern_Agent_errors.py").read_text(encoding="utf-8")
         codes = {m.group(1): int(m.group(2)) for m in re.finditer(r"^\s*(E_AGENT_[A-Z0-9_]+)\s*(?::\s*[^=]+)?=\s*(\d{3})\b", err_txt, re.M)}
-        self.assertEqual(len(codes), 45)
+        self.assertEqual(len(codes), 52)
         self.assertEqual(min(codes.values()), 701)
-        self.assertEqual(max(codes.values()), 759)
+        self.assertEqual(max(codes.values()), 796)
         ledger = json.loads((l105_root / "BEJSON/data/errors.bejson").read_text(encoding="utf-8"))
         ledger_ma = {r[2]: r[1] for r in ledger["Values"] if len(r) > 3 and r[3] == "Modern_Agent"}
         self.assertEqual(codes, ledger_ma)

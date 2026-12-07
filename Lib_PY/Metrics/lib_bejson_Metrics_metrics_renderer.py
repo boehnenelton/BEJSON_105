@@ -1,13 +1,3 @@
-"""
-Library:         lib_bejson_Metrics_metrics_renderer.py
-Description:     BEJSON 105 module (lib_bejson_Metrics_metrics_renderer.py).
-Version:         1.0.0
-Release_Version: 311
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   8217f797-1a6e-440d-88a6-616a6f1ed696
-License:         PolyForm-Noncommercial-1.0.0
-"""
 #!/usr/bin/env python3
 """
 Name:          lib_bejson_Metrics_metrics_renderer.py

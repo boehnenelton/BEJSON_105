@@ -1,5 +1,16 @@
 # libraries_105 Change Log (Unified 104 + 105 Parity Build)
 
+## 2026-12-06 - V5.9.25 PKG142: SF (104SF/105SF) Tempering, Optimization, 4-Way Parity Remediation & Crash Course V4
+- **Crash Course 105-V4 (`docs/BEJSON_Crash_Course_105-V4.md`):** Replaced historical V3 audit guide with concise, authoritative rules set in stone for `104SF`, `105SF`, `105`/`105a`, and `MFDB 1.40` (deprecated `104db`/`105db` isolated to legacy upgrade paths).
+- **Write-Time Integrity (`PY`/`JS`/`TS` `sf_core`):** Enforced cell type validation (`E_TYPE_MISMATCH = 8`) and strict UUIDv4 validation on `sf_core_define_field`, `sf_core_add_record`, and `sf_core_update_record` before mutation.
+- **O(1) UUID Index Optimization (`PY`/`JS`/`TS` `sf_core`):** Replaced O(N^2) per-insert UUID/FK scans with a row-count-stamped cached `_uuid_index` inside `_bejson_field_map` (2,000-row SF insert verified in < 0.04s).
+- **4-Way Parity Remediation:**
+  - Wired `104SF`/`105SF` dispatch into `validate_bejson` in `Lib_JS`, `Lib_TS`, and `Lib_SH`.
+  - Fixed 6 parity gaps in `Lib_SH/Core/lib_bejson_Core_sf_validator.sh` (persisted `_`-key rejection, non-object field guard, `_`-prefixed/explicit `record_uuid` field rejection, `104SF` metadata boundary, non-string FK check, orphan `fk_on_delete` check) and preserved exit codes in `lib_bejson_Core_sf_core.sh`.
+  - Enforced `104SF` forbidden `field_uuid`/FK boundary across PY, JS, TS, and SH.
+  - Completed `Lib_TS/Core/lib_bejson_Core_sf_core.ts` CRUD parity (`sfCoreGetRecords`, `sfCoreGetByUuid`, `sfCoreUpdateRecord`, `sfCoreLoadFile`) and temp-file cleanup on write errors in JS/TS.
+- **Packaging Hygiene:** Removed stray nested 2.2 MB `SF_105_PROTOTYPE.zip` from project root and bumped `bejson_project.json` to `PKG142`.
+
 ## 2026-12-02 - V5.9.25 PKG139: Pin/Freeze/Manifest Correction
 - Re-pinned `module_sha256` for all 5 `AI_Extensions` plugins (headers changed in PKG138 re-stamp; plugin discovery returned 0 plugins, 3 test failures).
 - Regenerated `ai_core_freeze_manifest.105a.bejson` (35 stale entries -> 0 differences).

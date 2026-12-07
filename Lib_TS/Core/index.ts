@@ -76,3 +76,9 @@ export * from "./lib_bejson_Core_bejson_schema";
 
 // Nested BEJSON 104
 export * from "./lib_bejson_Core_bejson_core_nesting";
+
+// BEJSON SF (104SF / 105SF) & Isolated Legacy 104db/105db
+export * from "./lib_bejson_Core_sf_validator";
+export * from "./lib_bejson_Core_sf_core";
+export * from "./lib_bejson_Core_legacy_104db_validator";
+export * from "./lib_bejson_Core_legacy_104db_core";

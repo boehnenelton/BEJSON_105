@@ -87,6 +87,21 @@ bejson_validator_validate_file() {
         return $E_INVALID_JSON
     fi
 
+    # 1b. Dispatch 104SF / 105SF to SF validator
+    local _sf_ver
+    _sf_ver="$(jq -r '.Format_Version // ""' "$file_path" 2>/dev/null || true)"
+    if [[ "$_sf_ver" == "104SF" || "$_sf_ver" == "105SF" ]]; then
+        if ! declare -F validate_sf_file >/dev/null 2>&1; then
+            local _sf_vdir
+            _sf_vdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+            if [[ -f "$_sf_vdir/lib_bejson_Core_sf_validator.sh" ]]; then
+                source "$_sf_vdir/lib_bejson_Core_sf_validator.sh"
+            fi
+        fi
+        validate_sf_file "$file_path"
+        return $?
+    fi
+
     # 2. Mandatory Keys — exact presence check via jq (FIX SH1)
     #    Using =~ on a joined key string caused substring collisions:
     #    "Format" matched inside "Format_Creator", making missing bare "Format" go undetected.

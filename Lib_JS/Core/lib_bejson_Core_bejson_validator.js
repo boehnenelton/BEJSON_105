@@ -722,8 +722,21 @@ function bejson_validator_check_field_map_cache(doc, persisted) {
 function bejson_validator_validate_string(jsonString) {
   bejson_validator_reset_state();
   const doc          = bejson_validator_check_json_syntax(jsonString, false);
-  const version      = bejson_validator_check_mandatory_keys(doc);
   const persisted    = typeof jsonString === 'string';
+  if (doc && typeof doc === 'object' && (doc.Format_Version === '104SF' || doc.Format_Version === '105SF')) {
+    const sfVal = (typeof validate_sf_document === 'function')
+      ? validate_sf_document
+      : require('./lib_bejson_Core_sf_validator').validate_sf_document;
+    const sfRes = sfVal(doc, { persisted, strict_fk: true });
+    if (!sfRes.valid) {
+      for (const err of sfRes.errors) {
+        _state.addError(`[${err.code}] ${err.message}`, 'SF');
+      }
+      throw new BEJSONValidationError(sfRes.errors[0].message, sfRes.errors[0].code);
+    }
+    return true;
+  }
+  const version      = bejson_validator_check_mandatory_keys(doc);
   bejson_validator_check_field_map_cache(doc, persisted);
   bejson_validator_check_custom_headers(doc, version, persisted);
   bejson_validator_check_records_type(doc, version);

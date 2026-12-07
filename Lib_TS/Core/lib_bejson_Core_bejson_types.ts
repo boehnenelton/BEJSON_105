@@ -385,3 +385,8 @@ export const CORE_NESTING_ERRORS = {
 } as const;
 
 export type CoreNestingErrorCode = typeof CORE_NESTING_ERRORS[keyof typeof CORE_NESTING_ERRORS];
+// BEJSON SF (104SF / 105SF) & legacy DB isolation error codes (86-89)
+export const E_SF_ENTITY_KEY_MISMATCH    = 86;
+export const E_SF_INVALID_ENTITY_NAME    = 87;
+export const E_SF_DUPLICATE_RECORD_UUID  = 88;
+export const E_SF_DEPRECATED_DB_REDIRECT = 89;

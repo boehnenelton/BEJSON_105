@@ -4747,6 +4747,62 @@
       "Modern_Agent (PY)"
     ],
     [
+      "c96dbaaa-1645-43c7-af9d-63ffc0aa145b",
+      790,
+      "E_AGENT_HUD_DISABLED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "0bc361ae-e96e-460b-abd6-a79bf1b5b7d1",
+      791,
+      "E_AGENT_HUD_RENDER_OVERFLOW",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "9c5d0bff-7ced-455d-9a96-54e8059b106d",
+      792,
+      "E_AGENT_HUD_SLOT_COLLISION",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "bd50b4a3-23b1-401c-b6f4-833b9a6581e5",
+      793,
+      "E_AGENT_HUD_ENGINE_UNAVAILABLE",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "4f4529b3-1b32-48e3-b033-770ce4f73b66",
+      794,
+      "E_AGENT_HUD_SWAP_FAILED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "539392ce-bfac-45fb-b47b-de8ed43667a8",
+      795,
+      "E_AGENT_HUD_REPLAY_CORRUPT",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
+      "b0ac2625-b214-4ecd-980f-e612aedbd189",
+      796,
+      "E_AGENT_HUD_CAPABILITY_UNSUPPORTED",
+      "Modern_Agent",
+      "PY",
+      "Modern_Agent (PY)"
+    ],
+    [
       "f02ef35f-3e69-4d89-bf8a-60e31aed415a",
       760,
       "E_AI_EXT_PROFILE_INVALID",
@@ -4873,6 +4929,134 @@
       "AI_Core",
       "PY",
       "AI_Core (PY)"
+    ],
+    [
+      "aa63806d-7963-4ec0-b458-b3f74e3749bf",
+      86,
+      "E_SF_ENTITY_KEY_MISMATCH",
+      "Core",
+      "PY",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "68bd8bc0-da32-4965-b1bf-67ce4a5a5335",
+      87,
+      "E_SF_INVALID_ENTITY_NAME",
+      "Core",
+      "PY",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "075f22ac-354d-4709-bbad-2ab27d2a7b01",
+      88,
+      "E_SF_DUPLICATE_RECORD_UUID",
+      "Core",
+      "PY",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "847765df-65f5-4b6b-b49f-7387e892283a",
+      89,
+      "E_SF_DEPRECATED_DB_REDIRECT",
+      "Core",
+      "PY",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "d820b819-0d1d-4fb9-9dd2-112492e894fc",
+      86,
+      "E_SF_ENTITY_KEY_MISMATCH",
+      "Core",
+      "JS",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "2468adfa-4760-40cf-9393-7d46611bca59",
+      87,
+      "E_SF_INVALID_ENTITY_NAME",
+      "Core",
+      "JS",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "02e570f9-bd27-40a5-adc6-11df6764e44b",
+      88,
+      "E_SF_DUPLICATE_RECORD_UUID",
+      "Core",
+      "JS",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "68e307b5-c3d4-4387-a9fe-0c45afa6a775",
+      89,
+      "E_SF_DEPRECATED_DB_REDIRECT",
+      "Core",
+      "JS",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "36bfcfa1-bfe3-4755-b99e-c7e995317966",
+      86,
+      "E_SF_ENTITY_KEY_MISMATCH",
+      "Core",
+      "TS",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "56e00da2-9fe8-4abf-a145-437db42e68de",
+      87,
+      "E_SF_INVALID_ENTITY_NAME",
+      "Core",
+      "TS",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "d17a8d61-31db-47fb-b5aa-d521ae4ef6a3",
+      88,
+      "E_SF_DUPLICATE_RECORD_UUID",
+      "Core",
+      "TS",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "04ce1daf-0f73-4697-9efc-a2e2c1552fc2",
+      89,
+      "E_SF_DEPRECATED_DB_REDIRECT",
+      "Core",
+      "TS",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "556c36c8-967d-4b13-ad4e-c27dacc7f5c4",
+      86,
+      "E_SF_ENTITY_KEY_MISMATCH",
+      "Core",
+      "SH",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "484008fb-1e7d-4282-a8cf-8dcdc84387b5",
+      87,
+      "E_SF_INVALID_ENTITY_NAME",
+      "Core",
+      "SH",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "05cedd7d-c453-4081-b991-b97e45d0a8e0",
+      88,
+      "E_SF_DUPLICATE_RECORD_UUID",
+      "Core",
+      "SH",
+      "Format 105 Integrity Era"
+    ],
+    [
+      "20340770-770b-4a1e-b894-e9cf5f7e7673",
+      89,
+      "E_SF_DEPRECATED_DB_REDIRECT",
+      "Core",
+      "SH",
+      "Format 105 Integrity Era"
     ]
   ]
 }

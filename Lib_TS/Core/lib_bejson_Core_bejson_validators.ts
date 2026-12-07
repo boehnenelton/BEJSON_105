@@ -35,6 +35,7 @@
  */
 
 import {
+import { validateSFDocument } from "./lib_bejson_Core_sf_validator";
   BEJSONDocument,
   BEJSONField,
   BEJSONFieldType,
@@ -83,6 +84,14 @@ export function validateDocument(doc: unknown): ValidationResult {
   }
 
   const d = doc as Record<string, unknown>;
+
+  if (d.Format_Version === "104SF" || d.Format_Version === "105SF") {
+    const sfRes = validateSFDocument(d, { persisted: false, strict_fk: true });
+    for (const err of sfRes.errors) {
+      _err(result, err.code as unknown as typeof E.INVALID_VALUES, err.message);
+    }
+    return result;
+  }
 
   _checkFieldMapCache(d, result);
   _checkReservedKeys(d, result);
