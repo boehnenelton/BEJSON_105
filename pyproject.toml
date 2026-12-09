@@ -17,7 +17,7 @@ keywords = ["json", "database", "flat-file", "relational", "zero-dependency", "b
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
+  "License :: Other/Proprietary License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
@@ -26,9 +26,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/boehnenelton/BEJSON_Core"
-Repository = "https://github.com/boehnenelton/BEJSON_Core"
-Issues = "https://github.com/boehnenelton/BEJSON_Core/issues"
+Homepage = "https://github.com/boehnenelton/BEJSON_105"
+Repository = "https://github.com/boehnenelton/BEJSON_105"
+Issues = "https://github.com/boehnenelton/BEJSON_105/issues"
 
 [tool.setuptools.packages.find]
 include = ["Lib_PY*"]

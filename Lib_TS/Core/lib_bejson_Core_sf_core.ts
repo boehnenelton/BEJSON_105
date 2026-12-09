@@ -4,12 +4,12 @@
  * Family:         Core
  * Description:    Single-File Multi-Entity (BEJSON 104SF / 105SF) relational engine for TypeScript.
  * Format_Scope:   104SF | 105SF
- * Version:        1.1.0
+ * Version:        1.2.0
  * Release_Version: 310
  * Date:           2026-12-06
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  e7f299d2-ac76-4fc3-a272-a64962abf7c3
+ * RELATIONAL_ID:  31e494d4-f386-4cae-81bf-6330995599d7
  */
 import * as crypto from "crypto";
 import * as fs from "fs";
@@ -122,17 +122,17 @@ export function sfCoreGetFieldMap(doc: SFDocument): SFFieldMap {
 
   const is105 = doc.Format_Version === "105SF";
   const rowOffset = is105 ? 1 : 0;
-  const by_entity: Record<string, SFEntityFieldMap> = {};
-  const by_uuid: Record<string, [string, number]> = {};
-  const reverse_fks: Record<string, Array<[string, number, string, string]>> = {};
+  const by_entity: Record<string, SFEntityFieldMap> = Object.create(null);
+  const by_uuid: Record<string, [string, number]> = Object.create(null);
+  const reverse_fks: Record<string, Array<[string, number, string, string]>> = Object.create(null);
   for (const ent of doc.Records_Type) reverse_fks[ent] = [];
 
   for (const ent of doc.Records_Type) {
     const fields = doc[`Fields_${ent}`] as SFFieldDef[];
-    const by_name_row: Record<string, number> = {};
-    const by_col_type: Record<number, string> = {};
-    const ent_by_uuid: Record<string, number> = {};
-    const fk_fields: Record<number, [string, string]> = {};
+    const by_name_row: Record<string, number> = Object.create(null);
+    const by_col_type: Record<number, string> = Object.create(null);
+    const ent_by_uuid: Record<string, number> = Object.create(null);
+    const fk_fields: Record<number, [string, string]> = Object.create(null);
     for (let i = 0; i < fields.length; i++) {
       const f = fields[i];
       const col = i + rowOffset;
@@ -206,7 +206,7 @@ export function sfCoreCreateDocument(
   }
   const doc: SFDocument = { Format: "BEJSON", Format_Version: fmt, Format_Creator: "Elton Boehnen", Records_Type: entityNames };
   for (const ent of entityNames) {
-    doc[`Fields_${ent}`] = [...entities[ent]];
+    doc[`Fields_${ent}`] = entities[ent].map((f) => ({ ...f }));
     doc[`Values_${ent}`] = [];
   }
   if (opts.validate !== false) {
@@ -221,7 +221,7 @@ function getUuidIndex(doc: SFDocument, fmap: SFFieldMap): SFUuidIndex {
   const entities = doc.Records_Type;
   const countsKey = entities.map((e) => (doc[`Values_${e}`] as unknown[][]).length).join(",");
   if (fmap._uuid_index && fmap._uuid_index.countsKey === countsKey) return fmap._uuid_index;
-  const byEntity: Record<string, Set<string>> = {};
+  const byEntity: Record<string, Set<string>> = Object.create(null);
   const allUuids = new Set<string>();
   for (const ent of entities) {
     const s = new Set<string>();
@@ -371,35 +371,68 @@ export function sfCoreDeleteRecord(
   const keyOf = (e: string, u: string) => `${e}\u0000${u}`;
   const toDelete = new Map<string, [string, string]>();
   const toNullify: Array<[string, string, number, string]> = [];
+  const pendingRestricts: Array<[string, string, string, string, string]> = [];
   const visiting = new Set<string>();
 
-  const plan = (curEnt: string, curUuid: string) => {
+  const revRowsByEdge = new Map<string, Map<string, string[]>>();
+  for (const edges of Object.values(fmap.reverse_fks)) {
+    for (const [childEnt, colIdx] of edges) {
+      const edgeKey = `${childEnt}\u0000${colIdx}`;
+      if (!revRowsByEdge.has(edgeKey)) {
+        const idxMap = new Map<string, string[]>();
+        for (const crow of doc[`Values_${childEnt}`] as unknown[][]) {
+          const fkVal = crow[colIdx];
+          if (typeof fkVal === "string") {
+            let bucket = idxMap.get(fkVal);
+            if (!bucket) { bucket = []; idxMap.set(fkVal, bucket); }
+            bucket.push(String(crow[0]));
+          }
+        }
+        revRowsByEdge.set(edgeKey, idxMap);
+      }
+    }
+  }
+
+  const stack: Array<[number, string, string]> = [[0, entity, recordUuid]];
+  while (stack.length > 0) {
+    const [phase, curEnt, curUuid] = stack.pop()!;
     const k = keyOf(curEnt, curUuid);
+    if (phase === 1) {
+      visiting.delete(k);
+      continue;
+    }
     if (visiting.has(k)) throw new SFCascadeCycleError(`FK cascade cycle involving (${curEnt}, ${curUuid}).`);
-    if (toDelete.has(k)) return;
+    if (toDelete.has(k)) continue;
     visiting.add(k);
     toDelete.set(k, [curEnt, curUuid]);
+    stack.push([1, curEnt, curUuid]);
+
+    const cascadeChildren: Array<[string, string]> = [];
     for (const [childEnt, colIdx, action, fName] of fmap.reverse_fks[curEnt] || []) {
-      for (const childRow of doc[`Values_${childEnt}`] as unknown[][]) {
-        if (childRow[colIdx] !== curUuid) continue;
-        const childUuid = String(childRow[0]);
+      const idxMap = revRowsByEdge.get(`${childEnt}\u0000${colIdx}`);
+      const childUuids = idxMap ? (idxMap.get(curUuid) || []) : [];
+      for (const childUuid of childUuids) {
         if (action === "restrict") {
-          if (!toDelete.has(keyOf(childEnt, childUuid))) {
-            throw new SFCoreError(`FK restrict violation on '${childEnt}.${fName}'.`, E_MFDB_FK_RESTRICT_VIOLATION);
-          }
+          pendingRestricts.push([childEnt, childUuid, fName, curEnt, curUuid]);
         } else if (action === "cascade") {
-          plan(childEnt, childUuid);
+          cascadeChildren.push([childEnt, childUuid]);
         } else if (action === "null") {
           toNullify.push([childEnt, childUuid, colIdx, fName]);
         }
       }
     }
-    visiting.delete(k);
-  };
+    for (let i = cascadeChildren.length - 1; i >= 0; i--) {
+      stack.push([0, cascadeChildren[i][0], cascadeChildren[i][1]]);
+    }
+  }
 
-  plan(entity, recordUuid);
+  for (const [childEnt, childUuid, fName] of pendingRestricts) {
+    if (!toDelete.has(keyOf(childEnt, childUuid))) {
+      throw new SFCoreError(`FK restrict violation on '${childEnt}.${fName}'.`, E_MFDB_FK_RESTRICT_VIOLATION);
+    }
+  }
 
-  const deletedByEnt: Record<string, Set<string>> = {};
+  const deletedByEnt: Record<string, Set<string>> = Object.create(null);
   for (const [e, u] of toDelete.values()) (deletedByEnt[e] ||= new Set()).add(u);
   const nullIdx = new Map<string, Array<[number, string]>>();
   for (const [e, u, c, f] of toNullify) {
@@ -445,7 +478,7 @@ export function sfCoreAtomicWrite(filePath: string, doc: SFDocument): void {
   if (!res.valid) throw new SFCoreError(res.errors.map((e) => e.message).join("; "), res.errors[0].code);
   const target = path.resolve(filePath);
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  const tmp = `${target}.${process.pid}.${Date.now()}.tmp`;
+  const tmp = `${target}.${crypto.randomBytes(8).toString("hex")}.tmp`;
   try {
     fs.writeFileSync(tmp, JSON.stringify(sfCoreSerialize(doc), null, 2) + "\n", "utf8");
     fs.renameSync(tmp, target);

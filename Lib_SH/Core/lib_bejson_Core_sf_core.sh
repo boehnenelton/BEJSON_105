@@ -3,11 +3,11 @@
 # Family:         Core
 # Description:    Single-File Multi-Entity (BEJSON 104SF / 105SF) core engine for Bash + jq.
 # Format_Scope:   104SF | 105SF
-# Version:        1.1.0
+# Version:        1.2.0
 # Release_Version: 310
 # Date:           2026-12-06
 # Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-# RELATIONAL_ID:  5f3d996c-5e9d-482c-8d4e-d5f22fad3618
+# RELATIONAL_ID:  68b097c5-bb85-445d-83af-2b3133cb4a28
 
 [[ -n "${_LIB_BEJSON_CORE_SF_CORE_LOADED:-}" ]] && return 0
 readonly _LIB_BEJSON_CORE_SF_CORE_LOADED=1
@@ -37,9 +37,18 @@ sf_core_add_record() {
     local file_path="$1"
     local entity="$2"
     local row_json="$3"
+    if [[ ! -f "$file_path" ]]; then
+        echo "[$E_FILE_NOT_FOUND] File not found: $file_path" >&2
+        return "$E_FILE_NOT_FOUND"
+    fi
+    if ! jq -e --arg e "$entity" '. as $d | ($d.Records_Type | type == "array") and ($e | IN($d.Records_Type[]))' "$file_path" >/dev/null 2>&1; then
+        echo "[$E_INVALID_RECORDS_TYPE] Unknown entity: $entity" >&2
+        return "$E_INVALID_RECORDS_TYPE"
+    fi
     local ver
     ver="$(jq -r '.Format_Version' "$file_path")"
-    local tmp="${file_path}.$$.tmp"
+    local tmp
+    tmp="$(mktemp "${file_path}.XXXXXX.tmp")"
 
     if [[ "$ver" == "105SF" ]]; then
         local ruuid
@@ -96,14 +105,26 @@ sf_core_upgrade_104db_to_105sf() {
         echo "[$E_FORMAT_UNSUPPORTED] Unsupported upgrade source: $ver" >&2
         return "$E_FORMAT_UNSUPPORTED"
     fi
-    local tmp="${dest}.$$.tmp"
+    local dest_dir
+    dest_dir="$(dirname "$dest")"
+    mkdir -p "$dest_dir"
+    local tmp
+    tmp="$(mktemp "${dest}.XXXXXX.tmp")"
     if ! command -v python3 >/dev/null 2>&1; then
         echo "[$E_CORE_INVALID_OPERATION] python3 is required for sf_core_upgrade_104db_to_105sf" >&2
         return "$E_CORE_INVALID_OPERATION"
     fi
     if [[ "$ver" == "104SF" ]]; then
         if ! validate_sf_file "$src"; then
+            rm -f "$tmp"
             return "$E_UPGRADE_VALIDATION_FAILED"
+        fi
+    else
+        if declare -F validate_legacy_db_file >/dev/null 2>&1; then
+            if ! validate_legacy_db_file "$src"; then
+                rm -f "$tmp"
+                return "$E_UPGRADE_VALIDATION_FAILED"
+            fi
         fi
     fi
     if command -v python3 >/dev/null 2>&1; then

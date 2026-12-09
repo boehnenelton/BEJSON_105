@@ -97,6 +97,7 @@ run_js() {
       local rc=$?
       fail=$((fail + 1))
       record_series "js" "core_${b}" "FAIL" "$rc" "$(( $(date +%s) - t0 ))" "$tmp_out"
+      tail -n 30 "$tmp_out"
     fi
     rm -f "$tmp_out"
   done
@@ -120,6 +121,7 @@ run_sh() {
       local rc=$?
       fail=$((fail + 1))
       record_series "sh" "core_${b}" "FAIL" "$rc" "$(( $(date +%s) - t0 ))" "$tmp_out"
+      tail -n 30 "$tmp_out"
     fi
     rm -f "$tmp_out"
   done
@@ -127,9 +129,39 @@ run_sh() {
   [ "$fail" -eq 0 ]
 }
 
+
+run_js_families() {
+  echo "=== [JavaScript Family Suites (--families)] ==="
+  local pass=0 fail=0
+  for fam_dir in "${SCRIPT_DIR}/Lib_JS"/*; do
+    [ -d "${fam_dir}/tests" ] || continue
+    local fam; fam="$(basename "$fam_dir")"
+    [ "$fam" = "Core" ] && continue
+    for t in "${fam_dir}/tests"/test_*.js; do
+      [ -f "$t" ] || continue
+      local b; b="$(basename "$t" .js)"
+      local t0; t0="$(date +%s)"
+      local tmp_out; tmp_out="$(mktemp)"
+      echo "-> Lib_JS/${fam}/tests/${b}.js"
+      if node "$t" >"$tmp_out" 2>&1; then
+        pass=$((pass + 1))
+        record_series "js" "family_${fam}_${b}" "PASS" 0 "$(( $(date +%s) - t0 ))" "$tmp_out"
+      else
+        local rc=$?
+        fail=$((fail + 1))
+        record_series "js" "family_${fam}_${b}" "FAIL" "$rc" "$(( $(date +%s) - t0 ))" "$tmp_out"
+        tail -n 30 "$tmp_out"
+      fi
+      rm -f "$tmp_out"
+    done
+  done
+  echo "JavaScript Families summary: ${pass} passed, ${fail} failed"
+  [ "$fail" -eq 0 ]
+}
+
 case "$MODE" in
   --py) run_py_core ;;
-  --families) run_py_core && run_py_families ;;
+  --families) run_py_core && run_py_families && run_js && run_js_families ;;
   --js) run_js ;;
   --sh) run_sh ;;
   --all)

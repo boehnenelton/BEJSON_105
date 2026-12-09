@@ -1,4 +1,4 @@
-# @bejson:mod id=bejson_validator deps=bejson_errors
+# @bejson:mod id=bejson_validator deps=bejson_errors,sf_validator
 # Library:        lib_bejson_Core_bejson_validator.sh
 # Family:         Core
 # Description:    Structural integrity checker for positional values and mandatory keys.

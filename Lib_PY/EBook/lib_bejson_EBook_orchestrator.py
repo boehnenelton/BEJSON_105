@@ -3,9 +3,9 @@ Library:         lib_bejson_EBook_orchestrator.py
 Family:          EBook
 Module Purpose:  High-level isolated compilation and lifecycle orchestrator for EBook library family.
 Architecture:    BEJSON 104 Ecosystem Component enforcing Multi-Page Web Architecture & Subpage Routing Invariants.
-Version:         1.0.0
+Version:         2.1.0
 Release_Version: 311
-Date:            2026-11-11
+Date:            2026-12-08
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   1d9b19f4-27ca-409c-a9d6-fa8c8902866c
@@ -176,6 +176,7 @@ def orchestrate_ebook_compilation(
             relative_hub_path="../../index.html",
             relative_taxonomy_path="../index.html",
             theme=theme,
+            raw_markdown=Path(rec.source_file).read_text(encoding="utf-8", errors="replace") if Path(rec.source_file).is_file() else None,
         )
 
         subpage_dest = ebook_root / rec.subpage_rel_path

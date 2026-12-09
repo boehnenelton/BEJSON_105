@@ -1,4 +1,4 @@
-// @bejson:mod id=bejson_validator deps=bejson_errors
+// @bejson:mod id=bejson_validator deps=bejson_errors,sf_validator
 /**
  * Library:        lib_bejson_Core_bejson_validator.js
  * Family:         Core

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+_CLEANUP_DIRS=()
+trap 'rm -rf "${_CLEANUP_DIRS[@]:-}"' EXIT
 # Library:        test_adversarial_remediation.sh
 # Family:         Core
 # Description:    Regression tests for adversarial-review remediation (SH): non-transactional cascade delete (sibling restrict must leave every file untouched) and 105db column mapping.
@@ -41,7 +43,7 @@ mk_entity() {
 }
 # build <book_on_delete> <review_on_delete> <note_on_delete>
 build() {
-    DIR="$(mktemp -d)"; MP="$DIR/mfdb.bejson"
+    DIR="$(mktemp -d)"; _CLEANUP_DIRS+=("$DIR"); MP="$DIR/mfdb.bejson"
     mk_entity authors.bejson Author '[{"name":"name","type":"string"}]'
     mk_entity books.bejson   Book   "[{\"name\":\"title\",\"type\":\"string\"},{\"name\":\"author_id\",\"type\":\"string\",\"fk_target_entity\":\"authors\",\"fk_on_delete\":\"${1:-restrict}\"}]"
     mk_entity reviews.bejson Review "[{\"name\":\"text\",\"type\":\"string\"},{\"name\":\"book_id\",\"type\":\"string\",\"fk_target_entity\":\"books\",\"fk_on_delete\":\"${2:-restrict}\"}]"

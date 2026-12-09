@@ -657,5 +657,73 @@ class TestSFDiskIOAndScale(unittest.TestCase):
         self.assertEqual(len(doc["Values_Child"]), 1000)
 
 
+    def test_20_rejects_nan_infinity_and_corrupt_utf8(self) -> None:
+        doc = sf_core_create_document({
+            "Metric": [sf_core_define_field("val", "number")],
+            "Tag": [sf_core_define_field("name", "string")],
+        })
+        for bad_num in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(SFCoreError) as ctx:
+                sf_core_add_record(doc, "Metric", {"val": bad_num})
+            self.assertEqual(ctx.exception.code, E_TYPE_MISMATCH)
+        mid = sf_core_add_record(doc, "Metric", {"val": 1.25})
+        with self.assertRaises(SFCoreError) as ctx:
+            sf_core_update_record(doc, "Metric", mid, {"val": float("nan")})
+        self.assertEqual(ctx.exception.code, E_TYPE_MISMATCH)
+        with tempfile.TemporaryDirectory() as td:
+            bad_bin = Path(td) / "corrupt.bejson"
+            bad_bin.write_bytes(b"\xff\xfe\x00\x01")
+            res = validate_sf_file(bad_bin)
+            self.assertFalse(res.valid)
+            self.assertEqual(res.errors[0].code, E_INVALID_JSON)
+            with self.assertRaises(SFCoreError) as ctx:
+                sf_core_load_file(bad_bin)
+            self.assertEqual(ctx.exception.code, E_INVALID_JSON)
+            nan_file = Path(td) / "nan.bejson"
+            nan_file.write_text(
+                '{"Format":"BEJSON","Format_Version":"104SF","Format_Creator":"Elton Boehnen",'
+                '"Records_Type":["A","B"],"Fields_A":[{"name":"v","type":"number"}],"Values_A":[[NaN]],'
+                '"Fields_B":[{"name":"k","type":"string"}],"Values_B":[]}',
+                encoding="utf-8",
+            )
+            res_nan = validate_sf_file(nan_file)
+            self.assertFalse(res_nan.valid)
+
+    def test_21_deep_cascade_chain_no_recursion_dos(self) -> None:
+        doc = sf_core_create_document({
+            "Node": [sf_core_define_field("parent_fk", "string", fk_target_entity="Node", fk_on_delete="cascade")],
+            "Meta": [sf_core_define_field("k", "string")],
+        })
+        prev = sf_core_add_record(doc, "Node", {"parent_fk": None})
+        root_id = prev
+        for _ in range(1500):
+            prev = sf_core_add_record(doc, "Node", {"parent_fk": prev})
+        rep = sf_core_delete_record(doc, "Node", root_id)
+        self.assertEqual(len(rep["deleted"]["Node"]), 1501)
+        self.assertEqual(len(doc["Values_Node"]), 0)
+
+    def test_22_diamond_cascade_and_restrict_order_independence(self) -> None:
+        doc = sf_core_create_document({
+            "A": [sf_core_define_field("name", "string")],
+            "B": [sf_core_define_field("a_fk", "string", fk_target_entity="A", fk_on_delete="cascade")],
+            "C": [
+                sf_core_define_field("a_fk", "string", fk_target_entity="A", fk_on_delete="cascade"),
+                sf_core_define_field("b_fk", "string", fk_target_entity="B", fk_on_delete="restrict"),
+            ],
+        })
+        a_id = sf_core_add_record(doc, "A", {"name": "root"})
+        b_id = sf_core_add_record(doc, "B", {"a_fk": a_id})
+        c_id = sf_core_add_record(doc, "C", {"a_fk": a_id, "b_fk": b_id})
+        # Deleting B alone must fail restrict because C survives
+        with self.assertRaises(SFCoreError) as ctx:
+            sf_core_delete_record(doc, "B", b_id)
+        self.assertEqual(ctx.exception.code, E_MFDB_FK_RESTRICT_VIOLATION)
+        # Deleting A must succeed because both B and C are in the cascade closure
+        rep = sf_core_delete_record(doc, "A", a_id)
+        self.assertEqual(rep["deleted"]["A"], [a_id])
+        self.assertEqual(rep["deleted"]["B"], [b_id])
+        self.assertEqual(rep["deleted"]["C"], [c_id])
+
+
 if __name__ == "__main__":
     unittest.main()

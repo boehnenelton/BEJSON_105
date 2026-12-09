@@ -16,7 +16,7 @@ const core = require('../lib_bejson_canvas_core.js');
 console.log('--- Starting Universal Canvas Core Unit Test Suite ---');
 
 // 1. Module Exports & Constants Verification
-assert.strictEqual(core.VERSION, '1.1.0');
+assert.strictEqual(core.VERSION, '1.2.0');
 assert.strictEqual(core.RELEASE_VERSION, 300);
 assert.strictEqual(core.BEHTML_LANES, 8);
 assert.strictEqual(core.BEHTML_RY, 32);

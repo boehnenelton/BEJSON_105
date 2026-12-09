@@ -133,5 +133,12 @@ else
     fail "SH bejson_validator_validate_file failed on 105SF"
 fi
 
+
+if ! sf_core_add_record "$WORK/upgraded.105sf.bejson" "NON_EXISTENT_ENTITY" '["x"]' 2>/dev/null; then
+    ok "SH sf_core_add_record rejects unknown entity before mutation"
+else
+    fail "SH sf_core_add_record accepted unknown entity"
+fi
+
 echo "SH SF & legacy 104db tests: $PASS passed, $FAIL failed"
 [[ "$FAIL" -eq 0 ]]

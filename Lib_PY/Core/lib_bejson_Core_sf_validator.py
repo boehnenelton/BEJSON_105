@@ -11,17 +11,18 @@ Architecture:   Flat-suffix Fields_<ENTITY> / Values_<ENTITY> topology (exact 4 
                 - 105SF (Integrity Era): uniform +1 offset (row[0] = record_uuid),
                   document-wide unique field_uuid and record_uuid, plus cross-entity FK checks.
 Format_Scope:   104SF | 105SF
-Version:        1.1.0
+Version:        1.2.0
 Date:           2026-12-06
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  2cc7cac5-a96a-4445-bc34-e16953734655
+RELATIONAL_ID:  3fd6bb24-c863-4484-a769-687810bb4344
 Release_Version: 310
 """
 from __future__ import annotations
 
 import json
+import math
 import re
 import uuid
 from dataclasses import dataclass, field
@@ -99,7 +100,7 @@ def _matches_type(value: Any, expected_type: str) -> bool:
     if expected_type == "integer":
         return isinstance(value, int) and not isinstance(value, bool)
     if expected_type == "number":
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
     if expected_type == "array":
         return isinstance(value, list)
     if expected_type == "object":
@@ -420,11 +421,15 @@ def validate_sf_document(doc: Any, *, persisted: bool = False, strict_fk: bool =
     return SFValidationResult(valid=len(errors) == 0, format_version=version, errors=errors)
 
 
+def _reject_non_finite_json_constant(token: str) -> Any:
+    raise ValueError(f"Non-standard JSON constant forbidden: {token}")
+
+
 def validate_sf_file(path: str | Path, *, strict_fk: bool = True) -> SFValidationResult:
     try:
         with Path(path).open("r", encoding="utf-8") as fh:
-            doc = json.load(fh)
-    except (OSError, json.JSONDecodeError) as exc:
+            doc = json.load(fh, parse_constant=_reject_non_finite_json_constant)
+    except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError) as exc:
         return SFValidationResult(False, None, [SFValidationError(E_INVALID_JSON, f"Read/parse error: {exc}")])
     return validate_sf_document(doc, persisted=True, strict_fk=strict_fk)
 

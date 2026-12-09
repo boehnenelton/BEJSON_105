@@ -5,12 +5,12 @@
  * Description:    Single-File Multi-Entity (BEJSON 104SF / 105SF) structural, UUIDv4,
  *                 and cross-entity FK referential integrity validator (4-way parity with PY/JS/SH).
  * Format_Scope:   104SF | 105SF
- * Version:        1.1.0
+ * Version:        1.2.0
  * Release_Version: 310
  * Date:           2026-12-06
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  8dc3cbc1-7bf8-4608-a658-fc41a1bb06c7
+ * RELATIONAL_ID:  f13d3af9-9fc7-4453-815a-942cd02e0d42
  */
 import * as fs from "fs";
 import {
@@ -131,7 +131,7 @@ export function validateSFDocument(
   if (missing.length) return { valid: false, is_valid: false, format_version: version, errors };
 
   const seenFieldUuids = new Set<string>();
-  const entitySpecs: Record<string, Array<[string, string, string | null]>> = {};
+  const entitySpecs: Record<string, Array<[string, string, string | null]>> = Object.create(null);
 
   for (const ent of entityNames) {
     const rawFields = obj[`Fields_${ent}`];
@@ -198,7 +198,7 @@ export function validateSFDocument(
   }
 
   const seenRecordUuids = new Set<string>();
-  const recordUuidsByEntity: Record<string, Set<string>> = {};
+  const recordUuidsByEntity: Record<string, Set<string>> = Object.create(null);
   for (const ent of entityNames) recordUuidsByEntity[ent] = new Set();
   const fkChecks: Array<[string, number, string, string, string]> = [];
   const rowOffset = is105 ? 1 : 0;

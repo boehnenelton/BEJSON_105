@@ -12,12 +12,12 @@ Architecture:   Flat-suffix Fields_<ENTITY> / Values_<ENTITY> topology with zero
                   checks, and atomic in-memory FK cascades (restrict / cascade / null) with
                   deterministic cycle breaking.
 Format_Scope:   104SF | 105SF
-Version:        1.2.0
+Version:        1.3.0
 Date:           2026-12-06
 Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
-RELATIONAL_ID:  ea64a9f3-1c80-48ef-b8e1-d3333faef1ee
+RELATIONAL_ID:  974a08b0-7e5b-4d10-91f3-87386af92db8
 Release_Version: 310
 """
 from __future__ import annotations
@@ -34,6 +34,7 @@ from lib_bejson_Core_bejson_errors import (
     E_CORE_INVALID_OPERATION,
     E_FIELD_INTEGRITY_MISMATCH,
     E_INVALID_FIELDS,
+    E_INVALID_JSON,
     E_INVALID_RECORDS_TYPE,
     E_INVALID_VERSION,
     E_MFDB_FK_CASCADE_CYCLE,
@@ -91,7 +92,7 @@ def _fallback_atomic_write(path: str | Path, doc: dict[str, Any], indent: int = 
     fd, tmp_name = tempfile.mkstemp(prefix=".bejson_sf_", suffix=".tmp", dir=str(target.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump(sf_core_serialize(doc), fh, indent=indent, ensure_ascii=False)
+            json.dump(sf_core_serialize(doc), fh, indent=indent, ensure_ascii=False, allow_nan=False)
             fh.write("\n")
             fh.flush()
             os.fsync(fh.fileno())
@@ -317,7 +318,7 @@ def sf_core_create_document(
         "Records_Type": entity_names,
     }
     for ent, fields in entities.items():
-        doc[f"Fields_{ent}"] = list(fields)
+        doc[f"Fields_{ent}"] = [dict(f) if isinstance(f, dict) else f for f in fields]
         doc[f"Values_{ent}"] = []
 
     if validate:
@@ -544,44 +545,65 @@ def sf_core_delete_record(
     if record_uuid not in _entity_uuid_set(doc, entity, fmap):
         raise SFCoreError(f"Record '{record_uuid}' not found in '{entity}'.", code=E_RECORD_NOT_FOUND)
 
-    # Phase 1: Plan delete/nullify graph without mutating `doc`
+    # Phase 1: Iterative two-pass plan (stack-safe, deterministic cycle breaking, diamond-safe restrict)
     to_delete: set[tuple[str, str]] = set()
     to_nullify: list[tuple[str, str, int, str]] = []
+    pending_restricts: list[tuple[str, str, str, str, str]] = []
     visiting: set[tuple[str, str]] = set()
     reverse_fks = fmap["reverse_fks"]
 
-    def _plan(cur_ent: str, cur_uuid: str) -> None:
+    # Build reverse FK lookup index for O(1) child lookup per parent UUID during cascade
+    rev_rows_by_edge: dict[tuple[str, int], dict[str, list[str]]] = {}
+    for target_ent, edges in reverse_fks.items():
+        for child_ent, col_idx, _action, _f_name in edges:
+            edge_key = (child_ent, col_idx)
+            if edge_key not in rev_rows_by_edge:
+                idx_map: dict[str, list[str]] = {}
+                for crow in doc[f"Values_{child_ent}"]:
+                    fk_val = crow[col_idx]
+                    if fk_val is not None:
+                        idx_map.setdefault(fk_val, []).append(crow[0])
+                rev_rows_by_edge[edge_key] = idx_map
+
+    # Iterative DFS with explicit ENTER(0) / EXIT(1) frames
+    stack: list[tuple[int, str, str]] = [(0, entity, record_uuid)]
+    while stack:
+        phase, cur_ent, cur_uuid = stack.pop()
         node = (cur_ent, cur_uuid)
+        if phase == 1:
+            visiting.discard(node)
+            continue
         if node in visiting:
             raise SFCascadeCycleError(f"FK cascade cycle detected involving ({cur_ent}, {cur_uuid}).")
         if node in to_delete:
-            return
+            continue
 
         visiting.add(node)
         to_delete.add(node)
+        stack.append((1, cur_ent, cur_uuid))
 
+        cascade_children: list[tuple[str, str]] = []
         for child_ent, col_idx, action, f_name in reverse_fks.get(cur_ent, ()):
-            for child_row in doc[f"Values_{child_ent}"]:
-                if child_row[col_idx] != cur_uuid:
-                    continue
-                child_uuid = child_row[0]
-                child_node = (child_ent, child_uuid)
-
+            child_uuids = rev_rows_by_edge.get((child_ent, col_idx), {}).get(cur_uuid, ())
+            for child_uuid in child_uuids:
                 if action == "restrict":
-                    if child_node not in to_delete:
-                        raise SFCoreError(
-                            f"FK restrict violation: '{child_ent}.{f_name}' on record '{child_uuid}' "
-                            f"references '{cur_ent}' record '{cur_uuid}'.",
-                            code=E_MFDB_FK_RESTRICT_VIOLATION,
-                        )
+                    pending_restricts.append((child_ent, child_uuid, f_name, cur_ent, cur_uuid))
                 elif action == "cascade":
-                    _plan(child_ent, child_uuid)
+                    cascade_children.append((child_ent, child_uuid))
                 elif action == "null":
                     to_nullify.append((child_ent, child_uuid, col_idx, f_name))
 
-        visiting.remove(node)
+        for c_ent, c_uuid in reversed(cascade_children):
+            stack.append((0, c_ent, c_uuid))
 
-    _plan(entity, record_uuid)
+    # Pass 2: Enforce restrict constraints only after full cascade closure is computed
+    for child_ent, child_uuid, f_name, cur_ent, cur_uuid in pending_restricts:
+        if (child_ent, child_uuid) not in to_delete:
+            raise SFCoreError(
+                f"FK restrict violation: '{child_ent}.{f_name}' on record '{child_uuid}' "
+                f"references '{cur_ent}' record '{cur_uuid}'.",
+                code=E_MFDB_FK_RESTRICT_VIOLATION,
+            )
 
     # Phase 2: Commit atomically in memory
     deleted_by_entity: dict[str, set[str]] = {}
@@ -616,8 +638,12 @@ def sf_core_delete_record(
 
 
 def sf_core_load_file(path: str | Path, *, validate: bool = True) -> dict[str, Any]:
-    with Path(path).open("r", encoding="utf-8") as fh:
-        doc = json.load(fh)
+    from lib_bejson_Core_sf_validator import _reject_non_finite_json_constant
+    try:
+        with Path(path).open("r", encoding="utf-8") as fh:
+            doc = json.load(fh, parse_constant=_reject_non_finite_json_constant)
+    except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError) as exc:
+        raise SFCoreError(f"Failed to read/parse SF file: {exc}", code=E_INVALID_JSON) from exc
     if validate:
         res = validate_sf_document(doc, persisted=True)
         if not res.valid:

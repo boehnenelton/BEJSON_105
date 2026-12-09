@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+_CLEANUP_DIRS=()
+trap 'rm -rf "${_CLEANUP_DIRS[@]:-}"' EXIT
 # Library:        test_phase6_ref_integrity.sh
 # Family:         Core
 # Description:    Phase 6 (105-series referential integrity) test suite for the SH port: write-time FK checks, restrict/cascade/null delete, cycle guard, droppable check, RI audit and strict_fk. Real sourced libraries, real temp-dir MFDB; no hardcoded absolute paths.
@@ -41,7 +43,7 @@ mk_entity() {
 }
 # build <book_on_delete> <review_on_delete> <note_on_delete>
 build() {
-    DIR="$(mktemp -d)"; MP="$DIR/mfdb.bejson"
+    DIR="$(mktemp -d)"; _CLEANUP_DIRS+=("$DIR"); MP="$DIR/mfdb.bejson"
     mk_entity authors.bejson authors '[{"name":"name","type":"string"}]'
     mk_entity books.bejson   books   "[{\"name\":\"title\",\"type\":\"string\"},{\"name\":\"author_id\",\"type\":\"string\",\"fk_target_entity\":\"authors\",\"fk_on_delete\":\"${1:-restrict}\"}]"
     mk_entity reviews.bejson reviews "[{\"name\":\"text\",\"type\":\"string\"},{\"name\":\"book_id\",\"type\":\"string\",\"fk_target_entity\":\"books\",\"fk_on_delete\":\"${2:-restrict}\"}]"
@@ -108,7 +110,7 @@ expect_rc "delete cascade into restricted grandchild: blocked 44" 44 mfdb_core_d
 expect_eq "cascade-blocked: nothing deleted" "$(count authors)-$(count books)-$(count reviews)" "1-1-1"
 
 # cycle
-DIR="$(mktemp -d)"; MP="$DIR/mfdb.bejson"
+DIR="$(mktemp -d)"; _CLEANUP_DIRS+=("$DIR"); MP="$DIR/mfdb.bejson"
 mk_entity a.bejson A '[{"name":"label","type":"string"},{"name":"b_id","type":"string","fk_target_entity":"b","fk_on_delete":"cascade"}]'
 mk_entity b.bejson B '[{"name":"label","type":"string"},{"name":"a_id","type":"string","fk_target_entity":"a","fk_on_delete":"cascade"}]'
 jq -n '{Format:"BEJSON",Format_Version:"104a",Format_Creator:"Elton Boehnen",Records_Type:["mfdb"],

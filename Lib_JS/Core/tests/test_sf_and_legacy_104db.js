@@ -160,4 +160,38 @@ test('105SF write-time type/UUID checks, 104SF boundary, and validate_bejson dis
     assert.strictEqual(validate_bejson(bad104, false).valid, false);
 });
 
+
+test('Red-team: prototype-key immunity, diamond restrict, and 1500-deep cascade chain', () => {
+    const doc = sf_core_create_document({
+        A: [sf_core_define_field('name', 'string')],
+        B: [sf_core_define_field('a_fk', 'string', { fk_target_entity: 'A', fk_on_delete: 'cascade' })],
+        C: [
+            sf_core_define_field('a_fk', 'string', { fk_target_entity: 'A', fk_on_delete: 'cascade' }),
+            sf_core_define_field('b_fk', 'string', { fk_target_entity: 'B', fk_on_delete: 'restrict' }),
+        ],
+    });
+    // Prototype-key confusion attacks must fail cleanly as unknown entity / field
+    assert.throws(() => sf_core_add_record(doc, 'constructor', { name: 'x' }), /5/);
+    assert.throws(() => sf_core_add_record(doc, 'toString', { name: 'x' }), /5/);
+    assert.throws(() => sf_core_add_record(doc, 'A', { toString: 'x' }), /6/);
+    assert.throws(() => sf_core_add_record(doc, 'A', { constructor: 'x' }), /6/);
+    // Diamond cascade + restrict
+    const aId = sf_core_add_record(doc, 'A', { name: 'root' });
+    const bId = sf_core_add_record(doc, 'B', { a_fk: aId });
+    const cId = sf_core_add_record(doc, 'C', { a_fk: aId, b_fk: bId });
+    assert.throws(() => sf_core_delete_record(doc, 'B', bId), /44/);
+    const rep = sf_core_delete_record(doc, 'A', aId);
+    assert.deepStrictEqual(rep.deleted.C, [cId]);
+    // 1500-deep cascade chain (iterative DFS)
+    const chain = sf_core_create_document({
+        Node: [sf_core_define_field('parent_fk', 'string', { fk_target_entity: 'Node', fk_on_delete: 'cascade' })],
+        Meta: [sf_core_define_field('k', 'string')],
+    });
+    let prev = sf_core_add_record(chain, 'Node', { parent_fk: null });
+    const rootId = prev;
+    for (let i = 0; i < 1500; i++) prev = sf_core_add_record(chain, 'Node', { parent_fk: prev });
+    const crep = sf_core_delete_record(chain, 'Node', rootId);
+    assert.strictEqual(crep.deleted.Node.length, 1501);
+});
+
 console.log(`JS SF & legacy 104db tests: ${passed} passed, 0 failed`);

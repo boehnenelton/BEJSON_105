@@ -5,12 +5,12 @@
  * Description:    Single-File Multi-Entity (BEJSON 104SF / 105SF) structural, UUIDv4,
  *                 and cross-entity FK referential integrity validator (4-way parity with PY/TS/SH).
  * Format_Scope:   104SF | 105SF
- * Version:        1.1.0
+ * Version:        1.2.0
  * Release_Version: 310
  * Date:           2026-12-06
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  3271613c-cdd0-4f9d-aa82-d0ec31c765c5
+ * RELATIONAL_ID:  b16e0a06-3827-4e77-abb6-c448f766813c
  */
 'use strict';
 
@@ -94,7 +94,7 @@ function validate_sf_document(doc, opts = {}) {
 
     // Validate Fields_<ENTITY>
     const seenFieldUuids = new Set();
-    const entitySpecs = {};
+    const entitySpecs = Object.create(null);
     for (const ent of recordsType) {
         const rawFields = doc[`Fields_${ent}`];
         if (!Array.isArray(rawFields) || rawFields.length === 0) {
@@ -170,7 +170,7 @@ function validate_sf_document(doc, opts = {}) {
 
     // Validate Values_<ENTITY>
     const seenRecordUuids = new Set();
-    const recordUuidsByEntity = {};
+    const recordUuidsByEntity = Object.create(null);
     for (const ent of recordsType) recordUuidsByEntity[ent] = new Set();
     const fkChecks = [];
     const rowOffset = is105 ? 1 : 0;

@@ -1,5 +1,22 @@
 # libraries_105 Change Log (Unified 104 + 105 Parity Build)
 
+## 2026-12-06 - V5.9.25 PKG145: Test Coverage & Quality Audit Remediation
+- **Hidden JS Family Failure Fixed (`Lib_JS/Canvas/tests/test_canvas_core.js`):** Updated stale `VERSION === '1.1.0'` assertion to `'1.2.0'` matching `lib_bejson_canvas_core.js`.
+- **New Security & Upgrade Test Coverage:** Added `Lib_PY/Core/tests/test_path_guard_suite.py`, `Lib_JS/Core/tests/test_path_guard_and_upgrade.js`, and `Lib_SH/Core/tests/test_path_guard_and_upgrade.sh` covering traversal/symlink/zip-slip confinement and `104 -> 105` / `104db -> 105db` / `105SF` upgrades.
+- **Bash Temp-Directory Leak Fix:** Added `trap 'rm -rf ...' EXIT` cleanup to `test_adversarial_remediation.sh`, `test_phase6_ref_integrity.sh`, and `test_validator_types.sh`.
+- **Test Runner Hardening (`run_tests.sh`):** Added failure-output diagnostics to `run_js`/`run_sh` and wired `run_js_families` (`Canvas`, `Canvas_Flow`, `Gaming_Editors`) into `--families`.
+
+## 2026-12-06 - V5.9.25 PKG144: Full Core Parity, Error Registration & Cohesion Remediation
+- **81/81 4-Way Error Code Parity (`Lib_TS/Core/lib_bejson_Core_bejson_errors.ts`):** Exported all 81 canonical `E_*` Core error constants in TypeScript (matching PY/JS/SH and `BEJSON/data/errors.bejson` with 0 diffs), resolving missing-export compile errors for `sf_core.ts`, `sf_validator.ts`, `legacy_104db_core.ts`, and `legacy_104db_validator.ts`.
+- **4-Way `bejson_upgrade` Parity & Bug Fix (`Lib_JS`, `Lib_TS`, `Lib_SH`):** Fixed `104db -> 105db` placing `record_uuid` at column 0 instead of column 1, added `bejson_upgrade_to_105sf` (`104db`/`105db`/`104SF` -> `105SF`) with validation across JS/TS/SH, made `Lib_SH` upgrade writes atomic via `mktemp`, and exported `lib_bejson_Core_bejson_upgrade` in `Lib_TS/Core/index.ts`.
+- **Compiler Graph Cohesion (`@bejson:mod`):** Added `sf_validator` to `bejson_validator` (`PY`/`JS`/`SH`) and `bejson_validators` (`TS`) and wired `bejson_upgrade` dependencies so subset `--only` compilation pulls all transitive SF dependencies cleanly with zero cycles.
+
+## 2026-12-06 - V5.9.25 PKG143: Red-Team Security Audit & Hardening (PY / JS / TS / SH)
+- **JS/TS Prototype-Key Immunity:** Replaced plain `{}` lookup maps with `Object.create(null)` across `sf_validator` and `sf_core` (JS & TS), blocking `constructor`/`toString`/`__proto__` entity and field confusion.
+- **Stack-Overflow DoS & Diamond-Restrict Fix (`PY`/`JS`/`TS`):** Replaced unbounded recursive DFS in `sf_core_delete_record` with an indexed $O(V + E)$ iterative DFS and two-pass diamond-safe `restrict` verification (verified on 1,500-deep cascade chains and diamond `A -> B/C` + `C -restrict-> B` graphs).
+- **Non-Finite JSON & Corrupt-Byte Hardening (`PY`):** Enforced `math.isfinite()` on `number` cells, `allow_nan=False` on `json.dump`, `parse_constant` rejection of `NaN`/`Infinity` on `json.load`, and `UnicodeDecodeError` handling in `validate_sf_file` / `sf_core_load_file`.
+- **Tempfile & Mutation Hygiene (`JS`/`TS`/`SH`/`PY`):** Replaced predictable `.tmp` names with `crypto.randomBytes(8)` (JS/TS) and `mktemp` (SH), added upfront entity validation + legacy source validation in `Lib_SH/Core/lib_bejson_Core_sf_core.sh`, and deep-cloned field descriptors in `sf_core_create_document`.
+
 ## 2026-12-06 - V5.9.25 PKG142: SF (104SF/105SF) Tempering, Optimization, 4-Way Parity Remediation & Crash Course V4
 - **Crash Course 105-V4 (`docs/BEJSON_Crash_Course_105-V4.md`):** Replaced historical V3 audit guide with concise, authoritative rules set in stone for `104SF`, `105SF`, `105`/`105a`, and `MFDB 1.40` (deprecated `104db`/`105db` isolated to legacy upgrade paths).
 - **Write-Time Integrity (`PY`/`JS`/`TS` `sf_core`):** Enforced cell type validation (`E_TYPE_MISMATCH = 8`) and strict UUIDv4 validation on `sf_core_define_field`, `sf_core_add_record`, and `sf_core_update_record` before mutation.

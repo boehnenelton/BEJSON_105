@@ -30,7 +30,7 @@
  */
 
 // Types & error classes
-export * from "./lib_bejson_Core_bejson_types";
+export * from "./lib_bejson_Core_bejson_errors";
 
 // Core operations (parse, serialize, record CRUD)
 export * from "./lib_bejson_Core_bejson_core";
@@ -82,3 +82,4 @@ export * from "./lib_bejson_Core_sf_validator";
 export * from "./lib_bejson_Core_sf_core";
 export * from "./lib_bejson_Core_legacy_104db_validator";
 export * from "./lib_bejson_Core_legacy_104db_core";
+export * from "./lib_bejson_Core_bejson_upgrade";

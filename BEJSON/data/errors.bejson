@@ -5057,6 +5057,38 @@
       "Core",
       "SH",
       "Format 105 Integrity Era"
+    ],
+    [
+      "05e97087-72b1-4045-9e02-8e63f4a73090",
+      607,
+      "ERR_PLAYWRIGHT_RECON_INVALID_URL",
+      "Playwright",
+      "PY",
+      "Playwright (PY)"
+    ],
+    [
+      "88dbe378-65af-4472-907b-aacfae5ac2c0",
+      608,
+      "ERR_PLAYWRIGHT_RECON_NAVIGATION_FAILED",
+      "Playwright",
+      "PY",
+      "Playwright (PY)"
+    ],
+    [
+      "567960b5-2628-4432-9ef4-01980c11b55b",
+      609,
+      "ERR_PLAYWRIGHT_RECON_PACKAGE_FAILED",
+      "Playwright",
+      "PY",
+      "Playwright (PY)"
+    ],
+    [
+      "82ad6519-2484-4f38-9672-1f663573bb9d",
+      610,
+      "ERR_PLAYWRIGHT_RECON_DEPENDENCY_MISSING",
+      "Playwright",
+      "PY",
+      "Playwright (PY)"
     ]
   ]
 }

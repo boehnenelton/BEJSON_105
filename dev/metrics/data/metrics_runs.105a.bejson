@@ -10,67 +10,67 @@
     {
       "name": "series_id",
       "type": "string",
-      "field_uuid": "e8b61cd9-8c83-46df-b785-32d8056f2b13"
+      "field_uuid": "89435f33-4cfa-488f-9e00-6d8bcad81c33"
     },
     {
       "name": "suite_name",
       "type": "string",
-      "field_uuid": "ed65aa18-48c9-4955-8f82-c406a6042531"
+      "field_uuid": "96010411-1c8f-4fc7-be74-8e3e947c2d65"
     },
     {
       "name": "metric_name",
       "type": "string",
-      "field_uuid": "b2729d18-3424-4fbc-85ff-56e63304719b"
+      "field_uuid": "48715e66-475b-471f-a33a-40fb7d634530"
     },
     {
       "name": "metric_category",
       "type": "string",
-      "field_uuid": "7185e5b7-7fcb-4994-80cb-8f8a611399e0"
+      "field_uuid": "6cb8e34c-79f9-42bc-a557-767cd583916f"
     },
     {
       "name": "primary_value",
       "type": "number",
-      "field_uuid": "be113137-ef83-4228-b41b-4589338c9546"
+      "field_uuid": "7f443af5-87ce-42ea-ae70-b588a99da485"
     },
     {
       "name": "baseline_value",
       "type": "number",
-      "field_uuid": "ce4810b0-3881-4bbb-a468-d2e020d6a2e1"
+      "field_uuid": "e2e7cdce-d7eb-4856-90ae-9eafbde74bee"
     },
     {
       "name": "unit",
       "type": "string",
-      "field_uuid": "b16b7965-8030-4074-aa0e-6f4527637383"
+      "field_uuid": "2f0ec588-e75d-48e6-b2a7-aa26539b03a0"
     },
     {
       "name": "reduction_pct",
       "type": "number",
-      "field_uuid": "50467446-c3de-48de-8369-c096f3040e77"
+      "field_uuid": "579509b4-4c2f-42cb-9ded-6c4733f2e677"
     },
     {
       "name": "speedup_factor",
       "type": "number",
-      "field_uuid": "c9f514d5-aaa3-4269-8db2-ea444cb0d65f"
+      "field_uuid": "073c25ee-4028-4653-9793-1c5bf4717823"
     },
     {
       "name": "peak_rss_mb",
       "type": "number",
-      "field_uuid": "f57ede29-bf11-477b-a3a7-455e9cc986c1"
+      "field_uuid": "344b5ca2-d7d3-431f-9133-9b9c5eca5a5a"
     },
     {
       "name": "passed",
       "type": "boolean",
-      "field_uuid": "3d0ec464-eee9-449b-b35c-bb8f6e38f918"
+      "field_uuid": "ddc92cf3-d462-4286-9f1f-9e3361feb488"
     },
     {
       "name": "recorded_at",
       "type": "string",
-      "field_uuid": "eabc1260-7aa7-48b3-8d08-f794298f9dbb"
+      "field_uuid": "6421b203-026d-4971-bf1f-a23401887221"
     }
   ],
   "Values": [
     [
-      "f35d13a0-1f23-4162-beee-22a5002802ac",
+      "e0395bd0-78af-4660-83d0-17ff297650d1",
       "test_series_1",
       "federation_core",
       "token_consumption",
@@ -85,7 +85,7 @@
       "2026-11-09T19:11:58.477029+00:00"
     ],
     [
-      "e8d8b0ac-9eb0-4422-8675-087a59b68f2d",
+      "aa0ac609-05aa-45c3-b956-597a96afb0e5",
       "test_series_1",
       "federation_core",
       "point_lookup_throughput",
@@ -100,7 +100,7 @@
       "2026-11-09T19:11:58.477029+00:00"
     ],
     [
-      "585fedd2-e9a4-416f-acef-c31edf329463",
+      "e8f0e12f-043b-44ef-8bdb-4976b6da955c",
       "test_series_2",
       "bejson_vs_sqlite",
       "point_query_throughput",
@@ -115,7 +115,7 @@
       "2026-11-09 22:24:55 UTC"
     ],
     [
-      "84b6a16d-fda0-46f0-9ecc-2882d4a1cf89",
+      "0c8829f5-56ae-47e3-9465-9fcefc26dd93",
       "test_series_2",
       "bejson_vs_sqlite",
       "llm_token_savings",
@@ -130,7 +130,7 @@
       "2026-11-09 22:24:55 UTC"
     ],
     [
-      "c4d84e3b-fbb6-4fbb-9a93-5663a2acf034",
+      "14db4498-f236-4a54-b336-d5c88fb3fcce",
       "test_series_3",
       "25k_in_5_entities",
       "ingestion_throughput",
@@ -145,7 +145,7 @@
       "2026-11-09 22:41:51 UTC"
     ],
     [
-      "f979b8ce-9913-4912-a4a4-14818dc2a000",
+      "b60b2574-c6cb-4715-9d1c-bacd874e5294",
       "test_series_3",
       "25k_in_5_entities",
       "point_lookup_throughput",
@@ -160,7 +160,7 @@
       "2026-11-09 22:41:51 UTC"
     ],
     [
-      "fb9815d1-476d-466c-885b-e416a8bad6e2",
+      "46e21d0c-dd80-4071-b1c2-26aa83ea2059",
       "test_series_3",
       "60k_in_3_entities",
       "ingestion_throughput",
@@ -175,7 +175,7 @@
       "2026-11-09 22:41:51 UTC"
     ],
     [
-      "a59e8d0e-bbec-4997-ab28-4c0915870de3",
+      "7ef1a6dd-8ff1-45c3-9619-f664e39224f1",
       "test_series_3",
       "60k_in_3_entities",
       "point_lookup_throughput",

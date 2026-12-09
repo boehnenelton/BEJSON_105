@@ -1,11 +1,11 @@
 """
 Library:        __init__.py
 Family:         Playwright
-Description:    Package entry point for the BEJSON 105a Playwright library family.
-Version:        1.1.0
-Date:           2026-11-26
+Description:    Package entry point for the BEJSON 105/105a/105SF Playwright library family.
+Version:        1.2.0
+Date:           2026-12-08
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:  7c4d5e6f-8a9b-4120-a345-202611260615
+RELATIONAL_ID:  f5b8d0e2-6a9c-4c1f-c34b-5d7a9c1e3f46
 Release_Version: 311
 License:        PolyForm-Noncommercial-1.0.0
 """
@@ -24,6 +24,10 @@ from lib_bejson_Playwright_playwright_errors import (
     ERR_PLAYWRIGHT_IO_FAILURE,
     ERR_PLAYWRIGHT_LAUNCH_FAILED,
     ERR_PLAYWRIGHT_LOCATOR_NOT_FOUND,
+    ERR_PLAYWRIGHT_RECON_DEPENDENCY_MISSING,
+    ERR_PLAYWRIGHT_RECON_INVALID_URL,
+    ERR_PLAYWRIGHT_RECON_NAVIGATION_FAILED,
+    ERR_PLAYWRIGHT_RECON_PACKAGE_FAILED,
     ERR_PLAYWRIGHT_SCHEMA_INVALID,
     ERR_PLAYWRIGHT_SUCCESS,
     ERR_PLAYWRIGHT_UNKNOWN_VERB,
@@ -67,6 +71,27 @@ from lib_bejson_Playwright_playwright_recipes import (
     run_playwright_recipe,
     run_playwright_recipe_async,
 )
+from lib_bejson_Playwright_recon_schemas import (
+    RECON_BROWSER_ENGINES,
+    RECON_ENTITIES,
+    RECON_GUARD_SIGNAL_TYPES,
+    RECON_LOCATOR_STRATEGIES,
+    build_recon_blueprint_from_scan,
+    create_empty_recon_blueprint_105sf,
+)
+from lib_bejson_Playwright_recon_validator import (
+    recon_write_validated,
+    validate_recon_blueprint,
+)
+from lib_bejson_Playwright_recon_core import (
+    ReconBundleResult,
+    ReconConfig,
+    extract_recon_from_html,
+    normalize_and_validate_url,
+    package_recon_bundle_zip,
+    scan_urls_with_playwright,
+    validate_recon_zip,
+)
 
 __all__ = [
     "ERR_PLAYWRIGHT_SUCCESS",
@@ -76,6 +101,10 @@ __all__ = [
     "ERR_PLAYWRIGHT_ACTION_TIMEOUT",
     "ERR_PLAYWRIGHT_LAUNCH_FAILED",
     "ERR_PLAYWRIGHT_IO_FAILURE",
+    "ERR_PLAYWRIGHT_RECON_INVALID_URL",
+    "ERR_PLAYWRIGHT_RECON_NAVIGATION_FAILED",
+    "ERR_PLAYWRIGHT_RECON_PACKAGE_FAILED",
+    "ERR_PLAYWRIGHT_RECON_DEPENDENCY_MISSING",
     "ERROR_DESCRIPTIONS",
     "PlaywrightLibraryError",
     "PLAYWRIGHT_ACTION_ROW_FIELDS",
@@ -107,4 +136,19 @@ __all__ = [
     "import_playwright_recipe_json",
     "run_playwright_recipe",
     "run_playwright_recipe_async",
+    "RECON_ENTITIES",
+    "RECON_LOCATOR_STRATEGIES",
+    "RECON_GUARD_SIGNAL_TYPES",
+    "RECON_BROWSER_ENGINES",
+    "create_empty_recon_blueprint_105sf",
+    "build_recon_blueprint_from_scan",
+    "validate_recon_blueprint",
+    "recon_write_validated",
+    "ReconConfig",
+    "ReconBundleResult",
+    "normalize_and_validate_url",
+    "extract_recon_from_html",
+    "scan_urls_with_playwright",
+    "package_recon_bundle_zip",
+    "validate_recon_zip",
 ]

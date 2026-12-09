@@ -11,7 +11,7 @@
 # Release_Version: 310
 SCRIPT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_PATH}/../lib_bejson_Core_bejson_validator.sh"
-T="$(mktemp -d)"; P=0; F=0
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; P=0; F=0
 chk() { local t="$1" want="$2" f="$T/d.json"
   jq -n --arg t "$t" '{Format:"BEJSON",Format_Version:"104",Format_Creator:"Elton Boehnen",Records_Type:["R"],Fields:[{name:"a",type:$t}],Values:[]}' > "$f"
   bejson_validator_validate_file "$f"; local rc=$?

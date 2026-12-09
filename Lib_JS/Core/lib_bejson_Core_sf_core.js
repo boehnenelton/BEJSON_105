@@ -6,12 +6,12 @@
  *                 Self-maintaining in-memory _bejson_field_map cache, live FK checks, and atomic
  *                 in-memory FK cascades (restrict / cascade / null) with cycle breaking.
  * Format_Scope:   104SF | 105SF
- * Version:        1.1.0
+ * Version:        1.2.0
  * Release_Version: 310
  * Date:           2026-12-06
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  23071f51-a48f-4062-b563-614366767499
+ * RELATIONAL_ID:  cd718a06-ad1e-412f-80a4-f0bd60fcb803
  */
 'use strict';
 
@@ -82,17 +82,17 @@ function _buildFieldMap(doc) {
     const rowOffset = is105 ? 1 : 0;
     const entities = doc.Records_Type;
 
-    const by_entity = {};
-    const by_uuid = {};
-    const reverse_fks = {};
+    const by_entity = Object.create(null);
+    const by_uuid = Object.create(null);
+    const reverse_fks = Object.create(null);
     for (const ent of entities) reverse_fks[ent] = [];
 
     for (const ent of entities) {
         const fields = doc[`Fields_${ent}`];
-        const by_name_row = {};
-        const by_col_type = {};
-        const ent_by_uuid = {};
-        const fk_fields = {};
+        const by_name_row = Object.create(null);
+        const by_col_type = Object.create(null);
+        const ent_by_uuid = Object.create(null);
+        const fk_fields = Object.create(null);
         for (let idx = 0; idx < fields.length; idx++) {
             const fDef = fields[idx];
             const rowCol = idx + rowOffset;
@@ -172,7 +172,7 @@ function sf_core_create_document(entities, opts = {}) {
     }
     const doc = { Format: 'BEJSON', Format_Version: fmt, Format_Creator: 'Elton Boehnen', Records_Type: entityNames };
     for (const ent of entityNames) {
-        doc[`Fields_${ent}`] = [...entities[ent]];
+        doc[`Fields_${ent}`] = entities[ent].map(f => (f && typeof f === 'object' ? { ...f } : f));
         doc[`Values_${ent}`] = [];
     }
     if (validate) {
@@ -188,7 +188,7 @@ function _getUuidIndex(doc, fmap) {
     const countsKey = entities.map(e => doc[`Values_${e}`].length).join(',');
     const idx = fmap._uuid_index;
     if (idx && idx.countsKey === countsKey) return idx;
-    const byEntity = {};
+    const byEntity = Object.create(null);
     const allUuids = new Set();
     for (const ent of entities) {
         const s = new Set();
@@ -324,38 +324,71 @@ function sf_core_delete_record(doc, entity, recordUuid) {
     const keyOf = (e, u) => `${e}\u0000${u}`;
     const toDelete = new Map();
     const toNullify = [];
+    const pendingRestricts = [];
     const visiting = new Set();
 
-    function plan(curEnt, curUuid) {
+    // Build reverse FK lookup index for O(1) child lookup
+    const revRowsByEdge = new Map();
+    for (const edges of Object.values(fmap.reverse_fks)) {
+        for (const [childEnt, colIdx] of edges) {
+            const edgeKey = `${childEnt}\u0000${colIdx}`;
+            if (!revRowsByEdge.has(edgeKey)) {
+                const idxMap = new Map();
+                for (const crow of doc[`Values_${childEnt}`]) {
+                    const fkVal = crow[colIdx];
+                    if (fkVal !== null && fkVal !== undefined) {
+                        if (!idxMap.has(fkVal)) idxMap.set(fkVal, []);
+                        idxMap.get(fkVal).push(crow[0]);
+                    }
+                }
+                revRowsByEdge.set(edgeKey, idxMap);
+            }
+        }
+    }
+
+    // Iterative DFS with ENTER(0) / EXIT(1) frames
+    const stack = [[0, entity, recordUuid]];
+    while (stack.length > 0) {
+        const [phase, curEnt, curUuid] = stack.pop();
         const k = keyOf(curEnt, curUuid);
+        if (phase === 1) {
+            visiting.delete(k);
+            continue;
+        }
         if (visiting.has(k)) throw new SFCascadeCycleError(`FK cascade cycle detected involving (${curEnt}, ${curUuid}).`);
-        if (toDelete.has(k)) return;
+        if (toDelete.has(k)) continue;
         visiting.add(k);
         toDelete.set(k, [curEnt, curUuid]);
+        stack.push([1, curEnt, curUuid]);
 
+        const cascadeChildren = [];
         for (const [childEnt, colIdx, action, fName] of (fmap.reverse_fks[curEnt] || [])) {
-            for (const childRow of doc[`Values_${childEnt}`]) {
-                if (childRow[colIdx] !== curUuid) continue;
-                const childUuid = childRow[0];
-                const childKey = keyOf(childEnt, childUuid);
+            const idxMap = revRowsByEdge.get(`${childEnt}\u0000${colIdx}`);
+            const childUuids = idxMap ? (idxMap.get(curUuid) || []) : [];
+            for (const childUuid of childUuids) {
                 if (action === 'restrict') {
-                    if (!toDelete.has(childKey)) {
-                        throw new SFCoreError(`FK restrict violation: '${childEnt}.${fName}' references '${curEnt}' '${curUuid}'.`, ERRORS.E_MFDB_FK_RESTRICT_VIOLATION);
-                    }
+                    pendingRestricts.push([childEnt, childUuid, fName, curEnt, curUuid]);
                 } else if (action === 'cascade') {
-                    plan(childEnt, childUuid);
+                    cascadeChildren.push([childEnt, childUuid]);
                 } else if (action === 'null') {
                     toNullify.push([childEnt, childUuid, colIdx, fName]);
                 }
             }
         }
-        visiting.delete(k);
+        for (let i = cascadeChildren.length - 1; i >= 0; i--) {
+            stack.push([0, cascadeChildren[i][0], cascadeChildren[i][1]]);
+        }
     }
 
-    plan(entity, recordUuid);
+    // Pass 2: Check restrict constraints after full cascade closure
+    for (const [childEnt, childUuid, fName, curEnt, curUuid] of pendingRestricts) {
+        if (!toDelete.has(keyOf(childEnt, childUuid))) {
+            throw new SFCoreError(`FK restrict violation: '${childEnt}.${fName}' references '${curEnt}' '${curUuid}'.`, ERRORS.E_MFDB_FK_RESTRICT_VIOLATION);
+        }
+    }
 
     // Phase 2: Commit atomically in memory
-    const deletedByEntity = {};
+    const deletedByEntity = Object.create(null);
     for (const [delEnt, delUuid] of toDelete.values()) {
         if (!deletedByEntity[delEnt]) deletedByEntity[delEnt] = new Set();
         deletedByEntity[delEnt].add(delUuid);
@@ -411,7 +444,7 @@ function sf_core_atomic_write(filePath, doc, opts = {}) {
     }
     const target = path.resolve(filePath);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    const tmp = `${target}.${process.pid}.${Date.now()}.tmp`;
+    const tmp = `${target}.${crypto.randomBytes(8).toString('hex')}.tmp`;
     try {
         fs.writeFileSync(tmp, JSON.stringify(sf_core_serialize(doc), null, 2) + '\n', 'utf8');
         fs.renameSync(tmp, target);
