@@ -30,14 +30,10 @@ eq() { if [[ "$2" == "$3" ]]; then PASS=$((PASS+1)); echo "  ok - $1"; else FAIL
 
 D104='{"Format":"BEJSON","Format_Version":"104","Format_Creator":"x","Records_Type":["T"],"Fields":[{"name":"id","type":"string"},{"name":"name","type":"string"}],"Values":[["1","a"]]}'
 D105='{"Format":"BEJSON","Format_Version":"105","Format_Creator":"x","Records_Type":["T"],"Fields":[{"name":"a","type":"string","field_uuid":"ua"},{"name":"b","type":"string","field_uuid":"ub"}],"Values":[["r1","x","y"]]}'
-D105DB='{"Format":"BEJSON","Format_Version":"105db","Format_Creator":"x","Records_Type":["T"],"Fields":[{"name":"a","type":"string","field_uuid":"ua"}],"Values":[["T","r1","x"]]}'
 
 eq "104 lookup, no setup call"          "$(bejson_core_get_field_index "$D104" name)" "1"
 eq "104 miss is -1"                     "$(bejson_core_get_field_index "$D104" nope)" "-1"
 eq "105 get_field_map returns ROW pos (offset 1)" "$(bejson_core_get_field_map "$D105" | tr '\t\n' '=;')" "a=1;b=2;"
-eq "105db Fields[0] (discriminator) is column 0" "$(bejson_core_get_field_map "$D105DB" | tr '\t\n' '=;')" "a=0;"
-D105DB2='{"Format":"BEJSON","Format_Version":"105db","Format_Creator":"x","Records_Type":["T"],"Fields":[{"name":"Record_Type_Parent","type":"string","field_uuid":"u0"},{"name":"b","type":"string","field_uuid":"u1"}],"Values":[["T","r1","x"]]}'
-eq "105db Fields[1] is column 2 (after record_uuid)" "$(bejson_core_get_field_map "$D105DB2" | tr '\t\n' '=;' | tr -d ' ')" "Record_Type_Parent=0;b=2;"
 
 # The point of the file-backed design: the cache survives $(...) subshells.
 bejson_core_get_field_index "$D104" id >/dev/null; before=$(jq_calls)

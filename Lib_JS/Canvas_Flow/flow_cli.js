@@ -328,8 +328,8 @@ function handleValidate(filePath, options) {
   }
 
   printHeader('FLOW VALIDATION AUDIT');
-  printFeedback(valid, valid ? '100% VALID BEJSON 104a FLOW' : 'VALIDATION ERRORS FOUND');
-  console.log(`  BEJSON 104a : ${bejsonRes.valid ? 'PASS' : 'FAIL'}`);
+  printFeedback(valid, valid ? '100% VALID BEJSON 105a FLOW' : 'VALIDATION ERRORS FOUND');
+  console.log(`  BEJSON 105a : ${bejsonRes.valid ? 'PASS' : 'FAIL'}`);
   console.log(`  Flow Graph  : ${flowRes.valid ? 'PASS' : 'FAIL'}`);
   console.log(DIVIDER_49);
   return valid ? EXIT_OK : EXIT_OP_ERROR;
@@ -344,7 +344,7 @@ function handleExportNodeOptions(filePath, options) {
   const schemaDoc = store.exportNodeOptionsSchema(Number(options.id));
   const bejsonCheck = Validator.validate_bejson(schemaDoc);
   if (!bejsonCheck.valid) {
-    printFeedback(false, 'Sanitized Node Options Schema failed BEJSON 104a validation.');
+    printFeedback(false, 'Sanitized Node Options Schema failed BEJSON 105a validation.');
     return EXIT_OP_ERROR;
   }
 

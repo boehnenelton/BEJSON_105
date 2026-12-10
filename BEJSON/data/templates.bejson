@@ -2,7 +2,7 @@
   "Format": "BEJSON",
   "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
-  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
   "Records_Type": [
     "Templates"
   ],
@@ -63,7 +63,7 @@
       "New_Family_Errors_Skeleton_PY",
       "PY",
       "new_family_errors",
-      "\"\"\"\nLibrary:        lib_bejson_{FAMILY}_bejson_errors.py\nFamily:         {FAMILY}\nDescription:    Error registry for the {FAMILY} family. Created as part of the\n                 library-wide \"each family owns its own error codes\" pass —\n                 no codes have been allocated to {FAMILY} yet. Add new\n                 E_{FAMILY_UPPER}_* constants here as they're introduced; do not\n                 define family error codes anywhere else.\nVersion:        1.0.0\nDate:           {DATE}\nAuthor:         Elton Boehnen\nContact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton\nFormat_Creator: Elton Boehnen\nRELATIONAL_ID:  {RELATIONAL_ID}\n\"\"\"\n\n# No {FAMILY} error codes allocated yet.",
+      "\"\"\"\nLibrary:        lib_bejson_{FAMILY}_bejson_errors.py\nFamily:         {FAMILY}\nDescription:    Error registry for the {FAMILY} family. Created as part of the\n                 library-wide \"each family owns its own error codes\" pass \u2014\n                 no codes have been allocated to {FAMILY} yet. Add new\n                 E_{FAMILY_UPPER}_* constants here as they're introduced; do not\n                 define family error codes anywhere else.\nVersion:        1.0.0\nDate:           {DATE}\nAuthor:         Elton Boehnen\nContact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton\nFormat_Creator: Elton Boehnen\nRELATIONAL_ID:  {RELATIONAL_ID}\n\"\"\"\n\n# No {FAMILY} error codes allocated yet.",
       "Skeleton for lib_bejson_<Family>_bejson_errors.py when scaffolding a brand-new family with no codes allocated yet. Pattern used for AI/CMS/Chunker/Gaming/HTML/System/Utility (PY) and equivalents (JS/TS/SH) on 2026-07-18."
     ],
     [
@@ -71,7 +71,7 @@
       "New_MFDB_Entity_Skeleton",
       "ALL",
       "new_mfdb_entity",
-      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"104\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"Parent_Hierarchy\": \"../104a.mfdb.bejson\",\n  \"Records_Type\": [\n    \"{ENTITY_NAME}\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"{FIELD_NAME}\",\n      \"type\": \"{FIELD_TYPE}\"\n    }\n  ],\n  \"Values\": []\n}",
+      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"104\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"Parent_Hierarchy\": \"../105a.mfdb.bejson\",\n  \"Records_Type\": [\n    \"{ENTITY_NAME}\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"{FIELD_NAME}\",\n      \"type\": \"{FIELD_TYPE}\"\n    }\n  ],\n  \"Values\": []\n}",
       "Skeleton for a new MFDB entity file (Format 104): Parent_Hierarchy points back to the manifest, Records_Type is a single-element array matching the manifest's entity_name, Fields/Values follow the standard BEJSON shape."
     ],
     [
@@ -79,8 +79,8 @@
       "New_MFDB_Manifest_Skeleton",
       "ALL",
       "new_mfdb_manifest",
-      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"104a\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"MFDB_Version\": \"{MFDB_VERSION}\",\n  \"DB_Name\": \"{DB_NAME}\",\n  \"DB_Description\": \"{DB_DESCRIPTION}\",\n  \"Schema_Version\": \"{SCHEMA_VERSION}\",\n  \"Author\": \"Elton Boehnen\",\n  \"Created_At\": \"{CREATED_AT}\",\n  \"Modified_At\": \"{MODIFIED_AT}\",\n  \"Network_Role\": \"Master\",\n  \"Records_Type\": [\n    \"mfdb\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"entity_name\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"file_path\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"description\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"record_count\",\n      \"type\": \"integer\"\n    },\n    {\n      \"name\": \"schema_version\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"primary_key\",\n      \"type\": \"string\"\n    }\n  ],\n  \"Values\": []\n}",
-      "Skeleton for a new 104a.mfdb.bejson manifest: fixed Fields (entity_name/file_path/description/record_count/schema_version/primary_key), empty Values to be populated as entities are registered."
+      "{\n  \"Format\": \"BEJSON\",\n  \"Format_Version\": \"105a\",\n  \"Format_Creator\": \"Elton Boehnen\",\n  \"MFDB_Version\": \"{MFDB_VERSION}\",\n  \"DB_Name\": \"{DB_NAME}\",\n  \"DB_Description\": \"{DB_DESCRIPTION}\",\n  \"Schema_Version\": \"{SCHEMA_VERSION}\",\n  \"Author\": \"Elton Boehnen\",\n  \"Created_At\": \"{CREATED_AT}\",\n  \"Modified_At\": \"{MODIFIED_AT}\",\n  \"Network_Role\": \"Master\",\n  \"Records_Type\": [\n    \"mfdb\"\n  ],\n  \"Fields\": [\n    {\n      \"name\": \"entity_name\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"file_path\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"description\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"record_count\",\n      \"type\": \"integer\"\n    },\n    {\n      \"name\": \"schema_version\",\n      \"type\": \"string\"\n    },\n    {\n      \"name\": \"primary_key\",\n      \"type\": \"string\"\n    }\n  ],\n  \"Values\": []\n}",
+      "Skeleton for a new 105a.mfdb.bejson manifest: fixed Fields (entity_name/file_path/description/record_count/schema_version/primary_key), empty Values to be populated as entities are registered."
     ]
   ]
 }

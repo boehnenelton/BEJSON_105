@@ -1,0 +1,113 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "MFDB_Version": "1.40",
+  "DB_Name": "Libraries",
+  "DB_Description": "Official database for the BEJSON library ecosystem.",
+  "Schema_Version": "2.6.1",
+  "Author": "Elton Boehnen",
+  "Created_At": "2026-07-18T06:45:04Z",
+  "Modified_At": "2026-12-06T15:08:00Z",
+  "Network_Role": "Master",
+  "Records_Type": [
+    "mfdb"
+  ],
+  "Fields": [
+    {
+      "name": "entity_name",
+      "type": "string",
+      "field_uuid": "aabb3700-51e2-4d55-b698-85df4f7af915"
+    },
+    {
+      "name": "file_path",
+      "type": "string",
+      "field_uuid": "9a4f3744-8746-49b2-8203-8cddbfedb8a1"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "field_uuid": "73183823-6f1e-44f0-85c0-19395d5ca248"
+    },
+    {
+      "name": "record_count",
+      "type": "integer",
+      "field_uuid": "cc426358-7c85-4a79-bba8-fbbc9cb76b5c"
+    },
+    {
+      "name": "schema_version",
+      "type": "string",
+      "field_uuid": "c12a1e6d-0d59-415d-84df-8eef9cbbda5a"
+    },
+    {
+      "name": "primary_key",
+      "type": "string",
+      "field_uuid": "19977190-91b4-4f0e-a32e-f679928c9034"
+    }
+  ],
+  "Values": [
+    [
+      "333e839d-7851-4ec1-b7d7-53a96baa4ce6",
+      "Errors",
+      "data/errors.bejson",
+      "Global cross-family error code map (read-only aggregate; each family's own errors file is the source of truth)",
+      633,
+      "2.2",
+      null
+    ],
+    [
+      "7104827c-320f-42b8-85f9-060cc56b9427",
+      "Metadata",
+      "data/metadata.bejson",
+      "Library versioning AND governance rules hub (EAV-style: RECORD_TYPE is VERSION or RULE), keyed by LIBRARY_FAMILY + LANGUAGE + KEY. Includes the Core-parity, MFDB-is-part-of-Core, BEJSON acronym, and PMS-deprecation rules.",
+      16,
+      "3.3",
+      null
+    ],
+    [
+      "3a5772f3-c923-42db-bd07-ea4344d58866",
+      "Library_Changes",
+      "data/library_changes.bejson",
+      "Library change log, keyed by LIBRARY_FAMILY + LANGUAGE + LIBRARY_FILE",
+      179,
+      "2.2",
+      null
+    ],
+    [
+      "2729d539-b39c-4640-9b86-0d8717ef643c",
+      "Families",
+      "data/families.bejson",
+      "Registry of every family x language combo and whether it has an owned error registry file \u2014 feeds the Reports dropdown and future CLI tooling",
+      29,
+      "1.1",
+      null
+    ],
+    [
+      "951a373e-de5d-422e-a04c-bcdc950c96c6",
+      "Dependencies",
+      "data/dependencies.bejson",
+      "Import/require/source edges between library files across all four languages, so an AI or tool can check for breakage before deleting, moving, or renaming a file",
+      65,
+      "1.1",
+      null
+    ],
+    [
+      "7c293190-03f7-495c-bbf1-20ca95ec1e89",
+      "Templates",
+      "data/templates.bejson",
+      "Canonical file-header formats per language and skeleton templates for new-family/MFDB scaffolding",
+      6,
+      "1.0",
+      null
+    ],
+    [
+      "31530815-57c2-479d-aae9-caec84925c32",
+      "Schemas",
+      "data/schemas.bejson",
+      "Centralized SCHEMA_* constants from across the PY libraries, migration-tracked via SOURCE_FILE; reference/audit mirror.",
+      3,
+      "1.0",
+      null
+    ]
+  ]
+}

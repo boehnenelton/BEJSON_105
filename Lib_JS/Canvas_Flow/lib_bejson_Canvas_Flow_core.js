@@ -64,7 +64,7 @@ const DEFAULT_STAGE_WIDTH = 1280;
 const DEFAULT_STAGE_HEIGHT = 720;
 const DEFAULT_LOOPBACK_OFFSET_Y = -96;
 
-// BEJSON 104a schema for flow persistence
+// BEJSON 105a schema for flow persistence
 const FLOW_NODE_FIELDS = FlowSchemas ? FlowSchemas.FLOW_NODE_FIELDS : [
   { name: 'node_id',            type: 'integer' },
   { name: 'node_uuid',          type: 'string'  },
@@ -1376,7 +1376,7 @@ function createFlowStore(options = {}) {
   }
 
   /**
-   * Export flow model to canonical BEJSON 104a document
+   * Export flow model to canonical BEJSON 105a document
    * Includes preset_fields, custom_fields, stop_condition, and loopback anchor points in the diagram entry.
    */
   function exportBejson() {
@@ -1385,6 +1385,7 @@ function createFlowStore(options = {}) {
         ? (n.stopCondition || { type: 'always', variableName: '', targetValue: '', maxTimeMs: 0 })
         : null;
       return [
+        n.uuid || generateUuidV4(),
         n.id,
         n.uuid,
         n.type,
@@ -1420,7 +1421,7 @@ function createFlowStore(options = {}) {
 
     return {
       Format: 'BEJSON',
-      Format_Version: '104a',
+      Format_Version: '105a',
       Format_Creator: 'Elton Boehnen',
       Flow_Name: state.name,
       Stage_Width: state.stageWidth,
@@ -1437,7 +1438,7 @@ function createFlowStore(options = {}) {
   }
 
   /**
-   * Import a BEJSON 104a Flow document (or legacy MFDB-132 Canvas package) back into the store.
+   * Import a BEJSON 105a Flow document (or legacy mfdb140 Canvas package) back into the store.
    * Validates structure before mutating state so corrupt payloads never wipe active sessions.
    */
   function importBejson(doc) {
@@ -1445,7 +1446,7 @@ function createFlowStore(options = {}) {
       throw new Error('Invalid BEJSON Flow document: missing Format="BEJSON" header.');
     }
 
-    // Support importing an MFDB-132 Canvas package if user loads one via File -> Import MFDB-132
+    // Support importing an mfdb140 Canvas package if user loads one via File -> Import mfdb140
     if (
       Array.isArray(doc.Records_Type) &&
       doc.Records_Type[0] === 'MFDB_132_Package' &&
@@ -1455,7 +1456,7 @@ function createFlowStore(options = {}) {
     ) {
       const mfdbRes = canvasStore.importMfdb132(doc);
       if (!mfdbRes || !mfdbRes.ok) {
-        throw new Error(`Invalid MFDB-132 package: ${((mfdbRes && mfdbRes.errors) || []).join('; ')}`);
+        throw new Error(`Invalid mfdb140 package: ${((mfdbRes && mfdbRes.errors) || []).join('; ')}`);
       }
       snapshot();
       state.name = canvasStore.state.dbName || state.name;
@@ -1484,7 +1485,10 @@ function createFlowStore(options = {}) {
     const connFields = Array.isArray(doc.Connector_Fields) ? doc.Connector_Fields : FLOW_CONNECTOR_FIELDS;
     const connValues = Array.isArray(doc.Connector_Values) ? doc.Connector_Values : [];
 
-    const nMap = FlowSchemas ? FlowSchemas.buildFieldMap(nodeFields) : {};
+    const rawNMap = FlowSchemas ? FlowSchemas.buildFieldMap(nodeFields) : {};
+    const nOffset = (Array.isArray(nodeValues[0]) && nodeValues[0].length === nodeFields.length + 1) ? 1 : 0;
+    const nMap = {};
+    Object.keys(rawNMap).forEach(function (k) { nMap[k] = rawNMap[k] + nOffset; });
     const cMap = FlowSchemas ? FlowSchemas.buildFieldMap(connFields) : {};
 
     if (nMap.node_id === undefined || nMap.node_type === undefined) {
@@ -1732,7 +1736,7 @@ function createFlowStore(options = {}) {
   }
 
   /**
-   * Export a node's structural options schema (BEJSON 104a) stripped of all personal identifiers,
+   * Export a node's structural options schema (BEJSON 105a) stripped of all personal identifiers,
    * UUIDs, session/node IDs, coordinates, and values.
    */
   function exportNodeOptionsSchema(nodeId) {
@@ -1747,7 +1751,7 @@ function createFlowStore(options = {}) {
   }
 
   /**
-   * Import a sanitized BEJSON 104a Node Options Schema onto a target node.
+   * Import a sanitized BEJSON 105a Node Options Schema onto a target node.
    * Applies structural preset fields, custom fields (with blank/type-default values),
    * and stop_condition type (if End node) without importing any personal identifiers, UUIDs, or values.
    */

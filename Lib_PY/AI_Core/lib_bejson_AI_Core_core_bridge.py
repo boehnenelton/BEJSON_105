@@ -212,8 +212,8 @@ def core_chunk_create(
     exclude_dirs: Optional[List[str]] = None,
     package_version: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Generate a Chunked-104a document via Core chunking."""
-    return _chunking.bejson_core_chunking_create_chunked_104(
+    """Generate a Chunked-105a document via Core chunking."""
+    return _chunking.bejson_core_chunking_create_chunked_105a(
         str(target_dir),
         version=version,
         extensions=extensions,

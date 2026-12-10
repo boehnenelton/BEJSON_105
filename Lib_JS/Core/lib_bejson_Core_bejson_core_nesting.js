@@ -3,11 +3,11 @@
  * Library:         lib_bejson_Core_bejson_core_nesting.js
  * Family:          Core
  * Module Purpose:  Nested-104 detection, validation, field-map cache and safe mutation (append-only schema, null-padding).
- * Architecture:    Nested BEJSON 104: a cell of a parent 104 document holds a complete embedded 104 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
- * Format_Scope:    Nested 104 (NOT 104db, NOT MFDB)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+ * Architecture:    Nested BEJSON 105: a cell of a parent 105 document holds a complete embedded 105 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
+ * Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
+ * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         0.6.0
  * Release_Version: 310
  * Date:            2026-10-16
@@ -41,7 +41,7 @@ const { bejson_validator_validate_object } = (typeof require !== 'undefined') ? 
 
 const VERSION          = "0.6.0";
 const NESTING_MAX_DEPTH = 16;
-const _VALID_VERSION   = "104";
+const _VALID_VERSION   = "105";
 
 const _MANDATORY_KEYS = new Set(
   ["Format", "Format_Version", "Format_Creator", "Records_Type", "Fields", "Values"]
@@ -191,10 +191,10 @@ function _fieldsSignature(doc) {
 }
 
 /**
- * Strict check that an embedded document is BEJSON 104 (nested cells must be 104 -- not 104a, not 104db, not an MFDB manifest).
+ * Strict check that an embedded document is BEJSON 105 (nested cells must be 104 -- not 104a, not 104db, not an MFDB manifest).
  */
 /**
- * Validate doc as BEJSON 104 only.
+ * Validate doc as BEJSON 105 only.
  * @param {*} doc @returns {{ isValid: boolean, errors: string[] }}
  */
 function _quickValidate104(doc) {
@@ -206,7 +206,7 @@ function _quickValidate104(doc) {
   if (doc["Format"] !== "BEJSON")         return { isValid: false, errors: [] };
   if (doc["Format_Version"] !== _VALID_VERSION) return { isValid: false, errors: [] };
 
-  // It IS a BEJSON 104 doc: Core's validator is the single source of the rules.
+  // It IS a BEJSON 105 doc: Core's validator is the single source of the rules.
   const coreResult = bejson_validator_validate_object(doc);
   const validationErrors = coreResult.errors.map(message => `E${E.E_NESTING_VALIDATION_FAILED}: ${message}`);
   return { isValid: validationErrors.length === 0, errors: validationErrors };
@@ -586,8 +586,8 @@ function _queryWalk(doc, segments, segmentIndex, fullPath, fieldChain, rowChain,
  * Finds values in a nested 104 document by dotted path (selectors [*], [n]; optional matchValue filter). Returns QueryMatch objects.
  */
 /**
- * Resolve a dotted path through doc and its nested BEJSON 104 cells.
- * @param {object} doc          Root or already-nested BEJSON 104 document.
+ * Resolve a dotted path through doc and its nested BEJSON 105 cells.
+ * @param {object} doc          Root or already-nested BEJSON 105 document.
  * @param {string} path         Dotted path, e.g. "player_inventory[*].item_id".
  * @param {*} [matchValue]      If provided, only cells === this value are
  *                              returned. If omitted, every cell reached by

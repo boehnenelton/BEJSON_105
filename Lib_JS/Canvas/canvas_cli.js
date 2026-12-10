@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Script Name:    canvas_cli.js
- * Description:    CLI tool for Universal Canvas shape placement, movement, and MFDB-132 lifecycle.
+ * Description:    CLI tool for Universal Canvas shape placement, movement, and mfdb140 lifecycle.
  * Version:        1.0.0
  * Date Created:   2026-11-21
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
@@ -24,7 +24,7 @@ const Core = require('../Core/lib_bejson_Core_bejson_core.js');
 // JS Validator: Structural integrity, positional types, mandatory keys
 const Validator = require('../Core/lib_bejson_Core_bejson_validator.js');
 
-// Canvas Core: Reactive store, MTV collision engine, 8-lane/Ry=32 spatial math, MFDB-132 packaging
+// Canvas Core: Reactive store, MTV collision engine, 8-lane/Ry=32 spatial math, mfdb140 packaging
 const CanvasCore = require('./lib_bejson_canvas_core.js');
 
 // Canvas Schemas & Validator: 105a canvas configs and capture schemas
@@ -118,7 +118,7 @@ function loadStoreFromFile(filePath) {
   const store = CanvasCore.createCanvasStore();
   const importResult = store.importMfdb132(doc);
   if (!importResult.ok) {
-    throw new Error(`Failed to import MFDB-132: ${(importResult.errors || []).join('; ')}`);
+    throw new Error(`Failed to import mfdb140: ${(importResult.errors || []).join('; ')}`);
   }
   return { store, doc, importResult };
 }
@@ -189,7 +189,7 @@ function handleInit(filePath, options) {
   // Validate package with Canvas Store validator
   const canvasCheck = store.validateMfdb132(pkg);
   if (!canvasCheck.valid) {
-    printFeedback(false, `MFDB-132 validation failed: ${(canvasCheck.errors || []).join('; ')}`);
+    printFeedback(false, `mfdb140 validation failed: ${(canvasCheck.errors || []).join('; ')}`);
     return EXIT_OP_ERROR;
   }
 
@@ -199,7 +199,7 @@ function handleInit(filePath, options) {
     console.log(JSON.stringify({ status: 'ok', file: filePath, dbName, width, height }, null, 2));
   } else {
     printHeader('CANVAS INITIALIZED');
-    printFeedback(true, 'CANVAS MFDB-132 CREATED SUCCESSFULLY');
+    printFeedback(true, 'CANVAS mfdb140 CREATED SUCCESSFULLY');
     console.log(`  File   : ${filePath}`);
     console.log(`  Name   : ${dbName}`);
     console.log(`  Stage  : ${width}x${height} px`);
@@ -541,7 +541,7 @@ function handleValidate(filePath, options) {
   // 1. BEJSON JS Core structural validation
   const bejsonResult = Validator.validate_bejson(doc);
 
-  // 2. Canvas Core MFDB-132 container validation
+  // 2. Canvas Core mfdb140 container validation
   const store = CanvasCore.createCanvasStore();
   const canvasResult = store.validateMfdb132(doc);
 
@@ -560,7 +560,7 @@ function handleValidate(filePath, options) {
   if (isValid) {
     printFeedback(true, 'VALIDATION PASSED: 100% CONFORMANT');
     console.log(`  BEJSON Core Check : PASS (Format: ${doc.Format_Version})`);
-    console.log(`  MFDB-132 Package  : PASS (Manifest & Entities verified)`);
+    console.log(`  mfdb140 Package  : PASS (Manifest & Entities verified)`);
     console.log(`  Shapes In Store   : ${doc.Values ? doc.Values.length - 2 : 0}`);
   } else {
     printFeedback(false, 'VALIDATION FAILED: CONFORMANCE ERRORS');
@@ -571,7 +571,7 @@ function handleValidate(filePath, options) {
       });
     }
     if (!canvasResult.valid) {
-      console.log('  MFDB-132 Errors:');
+      console.log('  mfdb140 Errors:');
       (canvasResult.errors || []).forEach(function (e) {
         console.log(`    - ${e}`);
       });
@@ -656,14 +656,14 @@ function handleHelp() {
   printHeader('CANVAS CLI · SHAPE & MOVEMENT ENGINE');
   console.log(' Usage: node canvas_cli.js <command> [options]\n');
   console.log(' Commands:');
-  console.log('   init <file>     Initialize canvas MFDB-132');
+  console.log('   init <file>     Initialize canvas mfdb140');
   console.log('   add <file>      Add shape with MTV collision');
   console.log('   move <file>     Move shape to new (cx, cy)');
   console.log('   modify <file>   Modify shape attributes');
   console.log('   list <file>     List shapes on canvas');
   console.log('   get <file>      Inspect single shape');
   console.log('   delete <file>   Remove shape by id');
-  console.log('   validate <file> Validate BEJSON & MFDB-132');
+  console.log('   validate <file> Validate BEJSON & mfdb140');
   console.log('   info <file>     Canvas metrics & status');
   console.log('   export <file>   Export live position schema\n');
   console.log(' Options:');

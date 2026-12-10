@@ -34,12 +34,12 @@ export * from "./Core/lib_bejson_Core_bejson_field_map";
 // Core/index.ts has had this since v2.0.4, root lagged behind it.
 export * from "./Core/lib_bejson_Core_bejson_core_105";
 
-// BEJSON validators (104, 104a, 104db, 105, 105a, 105db)
+// BEJSON validators (105, 105a, 105SF)
 export {
   validateDocument,
   validate104,
-  validate104a,
-  validate104db,
+  validate105a,
+  validate105SF,
   assertValid,
   isValid,
   check105StrictIntegrity,

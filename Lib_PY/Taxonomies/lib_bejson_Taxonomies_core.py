@@ -29,7 +29,7 @@ for _fam in ('Core', 'Taxonomies', 'Tax_Scaffolds'):
 from lib_bejson_Core_bejson_core import (  # noqa: E402
     ResilientPIDLock,
     bejson_core_atomic_write,
-    bejson_core_create_104a,
+    bejson_core_create_105a,
     bejson_core_get_field_map,
     bejson_core_load_file,
 )
@@ -595,7 +595,7 @@ def bejson_taxonomies_build_registry_database(
     and the 'reserved' Z-space row for LatticeDeployment's trailing slot."""
     if network_role not in ("Master", "Slave"):
         raise TaxonomyError(f"network_role must be Master or Slave, got {network_role!r}", "E_NETWORK_ROLE")
-    if os.path.exists(os.path.join(root_dir, "104a.mfdb.bejson")):
+    if os.path.exists(os.path.join(root_dir, "105a.mfdb.bejson")):
         raise TaxonomyError(f"a database already exists in {root_dir}", "E_DB_EXISTS")
     entities = [{"name": n, "description": d, "primary_key": pk, "fields": fields,
                  "format_version": "105", "file_path": f"data/{n.lower()}.bejson"}
@@ -698,7 +698,7 @@ def bejson_taxonomies_core_set_state(manifest_path: str, set_uuid: str, state: s
         raise TaxonomyError(f"state must be one of {FIELDSET_STATES}", "E_FIELDSET_STATE")
     mfdb_core_update_entity_record_105(manifest_path, E_FIELDSET, set_uuid, FS_STATE, state)
 # ---------------------------------------------------------------------------
-# Definition files (BEJSON 104a)
+# Definition files (BEJSON 105a)
 # ---------------------------------------------------------------------------
 def bejson_taxonomies_core_build_definition_doc(
     set_key: str, display_name: str, version: int, members: List[Dict[str, Any]],
@@ -706,7 +706,7 @@ def bejson_taxonomies_core_build_definition_doc(
     fields = [{"name": n, "type": t} for n, t in _val().DEFINITION_FIELDS]
     values = [[set_key, display_name or set_key, version, m["descriptor"], m["suffix"], m["field_type"], i]
               for i, m in enumerate(members, start=1)]
-    return bejson_core_create_104a(_val().DEFINITION_RECORDS_TYPE, fields, values)
+    return bejson_core_create_105a(_val().DEFINITION_RECORDS_TYPE, fields, values)
 def bejson_taxonomies_core_write_definition(path: str, doc: Dict[str, Any], overwrite: bool = False) -> str:
     """Validate and atomically write a definition file. Refuses to replace an existing file unless asked."""
     problems = _val().bejson_taxonomies_validator_check_definition_doc(doc)

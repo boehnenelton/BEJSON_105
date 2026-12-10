@@ -3,11 +3,11 @@
  * Library:         lib_bejson_Core_bejson_bejson.js
  * Family:          Core
  * Module Purpose:  Browser facade (window.BEJSON_Switch.BEJSON) with create104 / create104a / create104db factories and a Format_Creator check.
- * Architecture:    Format-level BEJSON layer that works on any BEJSON document (104, 104a, 104db) through positional Fields/Values and the field-map cache. It does not orchestrate MFDB and is not specific to 104db.
- * Format_Scope:    104 | 104a | 104db (generic)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+ * Architecture:    Format-level BEJSON layer that works on any BEJSON document (105, 105a, 105SF) through positional Fields/Values and the field-map cache. It does not orchestrate MFDB and is not specific to 104db.
+ * Format_Scope:    105 | 105a | 105SF (generic)
+ * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         2.0.7
  * Release_Version: 310
  * Date:            2026-10-02
@@ -34,7 +34,7 @@ let BEJSON;
         create104(recordType, fields, values) {
             return {
                 Format: "BEJSON",
-                Format_Version: "104",
+                Format_Version: "105",
                 Format_Creator: "Elton Boehnen",
                 Records_Type: [recordType],
                 Fields: fields,
@@ -48,24 +48,10 @@ let BEJSON;
         create104a(recordType, fields, values, metadata = {}) {
             return {
                 Format: "BEJSON",
-                Format_Version: "104a",
+                Format_Version: "105a",
                 Format_Creator: "Elton Boehnen",
                 Records_Type: [recordType],
                 ...metadata,
-                Fields: fields,
-                Values: values
-            };
-        },
-
-        /**
-         * Factory: new BEJSON 104db document -- ONE file holding 2+ record types, Record_Type_Parent first, per-field Record_Type_Parent ownership, null-padding. Single-file format; not MFDB.
-         */
-        create104db(recordTypes, fields, values) {
-            return {
-                Format: "BEJSON",
-                Format_Version: "104db",
-                Format_Creator: "Elton Boehnen",
-                Records_Type: recordTypes,
                 Fields: fields,
                 Values: values
             };
@@ -91,7 +77,7 @@ let BEJSON;
          * Quick structural check: Format is BEJSON, Format_Version is 104, 104a or 104db, and Fields/Values exist. Not full validation.
          */
         isValid(doc) {
-            return !!(doc && doc.Format === "BEJSON" && ["104", "104a", "104db"].includes(doc.Format_Version) && doc.Format_Creator === "Elton Boehnen");
+            return !!(doc && doc.Format === "BEJSON" && ["105", "105a", "105SF"].includes(doc.Format_Version) && doc.Format_Creator === "Elton Boehnen");
         }
     };
 

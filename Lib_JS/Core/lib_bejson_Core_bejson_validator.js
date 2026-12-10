@@ -52,11 +52,11 @@ const {
   E_ATOMIC_WRITE_FAILED
 } = BEJSON_ERRORS;
 
-const VALID_VERSIONS    = new Set(['104', '104a', '104db', '105', '105a', '105db']);
-const VERSIONS_105      = new Set(['105', '105a', '105db']);
+const VALID_VERSIONS = new Set(['105', '105a', '105SF']);
+const VERSIONS_105      = new Set(['105', '105a']);
 const MANDATORY_KEYS    = ['Format', 'Format_Version', 'Format_Creator', 'Records_Type', 'Fields', 'Values'];
 const VALID_FIELD_TYPES = new Set(['string', 'integer', 'number', 'boolean', 'array', 'object']);
-const _BASE_VERSION     = { '104': '104', '104a': '104a', '104db': '104db', '105': '104', '105a': '104a', '105db': '104db' };
+// Pure 105 Era: only '105', '105a', '105SF' are valid.
 const _UUID_V4_RE       = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const _MAX_SHAPE_ERRORS = 100;
 
@@ -262,7 +262,7 @@ function bejson_validator_check_mandatory_keys(doc) {
 
   if (!VALID_VERSIONS.has(version)) {
     _state.addError(
-      `Invalid 'Format_Version': Expected '104', '104a', '104db', '105', '105a' or '105db', got '${version}'`,
+      `Invalid 'Format_Version': Expected '105', '105a', or '105SF', got '${version}'`,
       'Top-Level Keys/Format_Version',
     );
     throw new BEJSONValidationError(`Invalid version: ${version}`, E_INVALID_VERSION);
@@ -300,9 +300,7 @@ function bejson_validator_check_records_type(doc, version) {
     throw new BEJSONValidationError('Records_Type not an array', E_INVALID_RECORDS_TYPE);
   }
   const count = rt.length;
-  const base = _BASE_VERSION[version] || version;
-
-  if (base === '104' || base === '104a') {
+  if (version === '105' || version === '105a') {
     if (count !== 1 || typeof rt[0] !== 'string') {
       _state.addError(
         `For BEJSON ${version}, 'Records_Type' must contain exactly one string. Found ${count} entries.`,
@@ -310,14 +308,7 @@ function bejson_validator_check_records_type(doc, version) {
       );
       throw new BEJSONValidationError(`BEJSON ${version} must have exactly 1 record type. Found ${count}.`, E_INVALID_RECORDS_TYPE);
     }
-  } else if (base === '104db') {
-    if (count < 2) {
-      _state.addError(
-        `For BEJSON ${version}, 'Records_Type' must contain two or more unique strings. Found ${count} entries.`,
-        'Records_Type',
-      );
-      throw new BEJSONValidationError(`${version} requires 2+ types`, E_INVALID_RECORDS_TYPE);
-    }
+  } else {
     const seen = new Set();
     for (let i = 0; i < rt.length; i++) {
       if (typeof rt[i] !== 'string') {
@@ -377,21 +368,12 @@ function bejson_validator_check_fields_structure(doc, version) {
       throw new BEJSONValidationError(`Field '${name}' (index ${i}) has invalid type '${ftype}'. Must be exactly one of ${JSON.stringify([...VALID_FIELD_TYPES].sort())} (lowercase).`, E_INVALID_FIELDS);
     }
 
-    const base = _BASE_VERSION[version] || version;
-    if (base === '104a' && (ftype === 'array' || ftype === 'object')) {
+    if (version === '105a' && (ftype === 'array' || ftype === 'object')) {
       _state.addError(
         `[${E_INVALID_FIELDS}] ${version} forbids complex type: ${ftype} (Field '${name}' index ${i})`,
         `Fields[${i}]`,
       );
       throw new BEJSONValidationError(`${version} forbids complex type: ${ftype}`, E_INVALID_FIELDS);
-    }
-
-    if (base === '104db' && name !== 'Record_Type_Parent' && !fieldDef['Record_Type_Parent']) {
-      _state.addError(
-        `Field '${name}' missing Record_Type_Parent in ${version}`,
-        `Fields[${i}]`,
-      );
-      throw new BEJSONValidationError(`Field '${name}' missing Record_Type_Parent in ${version}`, E_INVALID_RECORD_TYPE_PARENT);
     }
   }
 
@@ -404,8 +386,7 @@ function bejson_validator_check_fields_structure(doc, version) {
 // ---------------------------------------------------------------------------
 
 function bejson_validator_check_record_type_parent(doc, version) {
-  const base = _BASE_VERSION[version] || version;
-  if (base !== '104db') return;
+  return; // Pure 105 Era: 104db/105db removed (use 105SF)
   const fields = doc['Fields'];
   const first  = fields[0] ?? {};
   if (!fields.length || first['name'] !== 'Record_Type_Parent' || first['type'] !== 'string') {
@@ -482,9 +463,7 @@ function _bejson_validator_type_problem(val, ftype) {
 }
 
 function bejson_validator_row_col(version, fieldIdx) {
-  if (version === '105db') {
-    return fieldIdx === 0 ? 0 : fieldIdx + 1;
-  }
+
   return fieldIdx + (VERSIONS_105.has(version) ? 1 : 0);
 }
 
@@ -511,7 +490,7 @@ function bejson_validator_check_values(doc, version, fieldsCount) {
       throw new BEJSONValidationError(`Length mismatch at row ${i}`, E_RECORD_LENGTH_MISMATCH);
     }
 
-    const recordType = (version === '104db' && record.length > 0) ? record[0] : null;
+    const recordType = null;
 
     for (let c = 0; c < record.length; c++) {
       const fieldDef  = fields[c];
@@ -520,7 +499,7 @@ function bejson_validator_check_values(doc, version, fieldsCount) {
       const fieldParent = fieldDef['Record_Type_Parent'] ?? '';
 
       // 104db applicability: field not for this record type → must be null
-      if (version === '104db' && fieldParent && c > 0) {
+      if (false && fieldParent && c > 0) {
         if (fieldParent !== recordType) {
           if (record[c] !== null) {
             _state.addError(
@@ -576,7 +555,7 @@ function bejson_validator_check_105_strict_integrity(doc) {
   }
 
   const version = doc['Format_Version'];
-  const uuidCol = version === '105db' ? 1 : 0;
+  const uuidCol = 0;
   const seenR = new Set();
   const values = doc['Values'] || [];
 
@@ -647,7 +626,7 @@ function bejson_validator_check_105_uuid_format(doc) {
       }
     }
   }
-  const uuidCol = doc['Format_Version'] === '105db' ? 1 : 0;
+  const uuidCol = 0;
   const values = doc['Values'] || [];
   for (let i = 0; i < values.length; i++) {
     const row = values[i];
@@ -679,7 +658,7 @@ function bejson_validator_check_custom_headers(doc, version, persisted = true) {
       }
       continue;
     }
-    if (version === '104' || version === '104db' || version === '105' || version === '105db') {
+    if (version === '105') {
       _state.addError(
         `For BEJSON ${version}, custom top-level key '${key}' is not permitted.`,
         `Top-Level Keys/${key}`,
@@ -723,7 +702,7 @@ function bejson_validator_validate_string(jsonString) {
   bejson_validator_reset_state();
   const doc          = bejson_validator_check_json_syntax(jsonString, false);
   const persisted    = typeof jsonString === 'string';
-  if (doc && typeof doc === 'object' && (doc.Format_Version === '104SF' || doc.Format_Version === '105SF')) {
+  if (doc && typeof doc === 'object' && doc.Format_Version === '105SF') {
     const sfVal = (typeof validate_sf_document === 'function')
       ? validate_sf_document
       : require('./lib_bejson_Core_sf_validator').validate_sf_document;

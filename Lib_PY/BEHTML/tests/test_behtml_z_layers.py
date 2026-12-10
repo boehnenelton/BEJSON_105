@@ -143,7 +143,7 @@ class Documents(unittest.TestCase):
             val.behtml_validator_validate_document(doc)
         self.assertEqual(ctx.exception.code, E_BEHTML_PARENT_NOT_FOUND)
         with self.assertRaises(core.BEHTMLError) as ctx:
-            val.behtml_validator_validate_document({"Format_Version": "104"})
+            val.behtml_validator_validate_document({"Format_Version": "105"})
         self.assertEqual(ctx.exception.code, E_BEHTML_SCHEMA_MISMATCH)
 
     def test_invalid_depth_in_file_is_hard_and_skips_other_z_rules(self):

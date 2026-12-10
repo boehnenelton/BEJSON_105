@@ -10,7 +10,7 @@ Architecture:   Flat-suffix Fields_<ENTITY> / Values_<ENTITY> topology (exact 4 
                 - 104SF (Foundational Era): 0-offset rows (len == len(Fields_<ENTITY>)), no UUIDs.
                 - 105SF (Integrity Era): uniform +1 offset (row[0] = record_uuid),
                   document-wide unique field_uuid and record_uuid, plus cross-entity FK checks.
-Format_Scope:   104SF | 105SF
+Format_Scope:   105SF
 Version:        1.2.0
 Date:           2026-12-06
 Author:         Elton Boehnen
@@ -56,7 +56,7 @@ HEADER_KEYS = frozenset({"Format", "Format_Version", "Format_Creator", "Records_
 IN_MEMORY_SF_KEYS = frozenset({"_bejson_field_map", "_bejson_field_map_fp", "_bejson_txn_active", "_bejson_txn_dirty"})
 ALLOWED_TYPES = frozenset({"string", "integer", "number", "boolean", "array", "object"})
 ALLOWED_FK_ACTIONS = frozenset({"restrict", "cascade", "null"})
-SUPPORTED_SF_VERSIONS = frozenset({"104SF", "105SF"})
+SUPPORTED_SF_VERSIONS = frozenset({"105SF"})
 ENTITY_NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 
 
@@ -246,25 +246,7 @@ def validate_sf_document(doc: Any, *, persisted: bool = False, strict_fk: bool =
                 )
 
             fk_target: str | None = None
-            if not is_105sf:
-                if "field_uuid" in f_def and f_def.get("field_uuid") is not None:
-                    errors.append(
-                        SFValidationError(
-                            E_INVALID_FIELDS,
-                            f"104SF field '{ent}.{f_name}' forbids 105SF-only 'field_uuid'.",
-                            entity=ent,
-                            field_name=f_name,
-                        )
-                    )
-                if f_def.get("fk_target_entity") is not None or f_def.get("fk_on_delete") is not None:
-                    errors.append(
-                        SFValidationError(
-                            E_MFDB_FK_INVALID_ON_DELETE,
-                            f"104SF field '{ent}.{f_name}' forbids 105SF-only FK metadata.",
-                            entity=ent,
-                            field_name=f_name,
-                        )
-                    )
+            # Pure 105SF only
             if is_105sf:
                 f_uuid = f_def.get("field_uuid")
                 if not _is_valid_uuid4(f_uuid):

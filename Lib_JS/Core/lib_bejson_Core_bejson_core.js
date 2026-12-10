@@ -268,7 +268,7 @@ function bejson_core_get_stats(doc) {
 // so a bare JSON.stringify(doc) can never leak them into a file.
 // ---------------------------------------------------------------------------
 const _FIELD_MAP_CACHE = new Map();           // shared 104-series name->index maps
-const _105_SERIES = ["105", "105a", "105db"];
+const _105_SERIES = ["105", "105a"];
 
 function _bejson_hide(doc, key, value) {
     try {
@@ -289,17 +289,22 @@ function _bejson_hide(doc, key, value) {
  */
 function _bejson_abs_col(doc, fieldIdx) {
     const v = doc.Format_Version;
-    if (v === "105db") return fieldIdx === 0 ? 0 : fieldIdx + 1;
+    
     return _105_SERIES.includes(v) ? fieldIdx + 1 : fieldIdx;
 }
 
 function _bejson_fields_fingerprint(doc) {
-    let fp = String(doc.Format_Version || "") + "\u0001";
     const fields = doc.Fields || [];
-    for (let i = 0; i < fields.length; i++) {
-        fp += fields[i].name + "\u0000" + (fields[i].field_uuid === undefined ? "" : fields[i].field_uuid) + "\u0001";
-    }
-    return fp;
+    const n = fields.length;
+    const ver = String(doc.Format_Version || "");
+    if (n === 0) return ver + "\u00010";
+    const f0 = fields[0], fm = fields[n >> 1], fl = fields[n - 1];
+    return (
+        ver + "\u0001" + n + "\u0001" +
+        f0.name + "\u0000" + (f0.field_uuid || "") + "\u0001" +
+        fm.name + "\u0000" + (fm.field_uuid || "") + "\u0001" +
+        fl.name + "\u0000" + (fl.field_uuid || "")
+    );
 }
 
 function _bejson_build_field_cache(doc) {
@@ -441,7 +446,7 @@ function _bejson_require_105(doc, fn) {
 
 /** Row index of record_uuid, or null. */
 function bejson_core_find_row_by_uuid(doc, recordUuid) {
-    const uuidCol = doc.Format_Version === "105db" ? 1 : 0;
+    const uuidCol = false ? 1 : 0;
     const vals = doc.Values || [];
     for (let i = 0; i < vals.length; i++) {
         if (vals[i].length > uuidCol && vals[i][uuidCol] === recordUuid) return i;
@@ -539,14 +544,14 @@ function bejson_core_add_record_105(doc, values) {
     for (let j = 0; j < fields.length; j++) {
         _bejson_core_check_value_type(fields[j], values[j], "add_record_105 value");
     }
-    if (doc.Format_Version === "105db" && values && !((doc.Records_Type || []).includes(values[0]))) {
+    if (false && values && !((doc.Records_Type || []).includes(values[0]))) {
         throw new BEJSONCoreError(
             `E_FIELD_INTEGRITY_MISMATCH: Record_Type_Parent '${values[0]}' not in Records_Type`,
             _E_FIELD_INTEGRITY_MISMATCH
         );
     }
     const recordUuid = _bejson_new_uuid();
-    const row = doc.Format_Version === "105db"
+    const row = false
         ? [values[0], recordUuid, ...values.slice(1)]
         : [recordUuid, ...values];
     if (!Array.isArray(doc.Values)) doc.Values = [];

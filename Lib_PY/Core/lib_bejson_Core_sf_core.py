@@ -11,7 +11,7 @@ Architecture:   Flat-suffix Fields_<ENTITY> / Values_<ENTITY> topology with zero
                   create/load/upgrade, transaction-batched, stripped on serialize), live FK
                   checks, and atomic in-memory FK cascades (restrict / cascade / null) with
                   deterministic cycle breaking.
-Format_Scope:   104SF | 105SF
+Format_Scope:   105SF
 Version:        1.3.0
 Date:           2026-12-06
 Author:         Elton Boehnen
@@ -272,12 +272,9 @@ def sf_core_define_field(
         raise SFCoreError(f"Unsupported field type '{field_type}'.", code=E_INVALID_FIELDS)
 
     spec: dict[str, Any] = {"name": name, "type": field_type}
-    if format_version == "104SF":
-        if field_uuid is not None:
-            raise SFCoreError("104SF fields forbid 'field_uuid'.", code=E_INVALID_FIELDS)
-        if fk_target_entity is not None or fk_on_delete is not None:
-            raise SFCoreError("104SF fields forbid FK metadata.", code=E_MFDB_FK_INVALID_ON_DELETE)
-        return spec
+    if format_version != "105SF":
+        raise SFCoreError(f"Unsupported SF Format_Version {format_version!r} (only '105SF' is supported).", code=E_FORMAT_UNSUPPORTED)
+    # Pure 105SF: field_uuid required, FK metadata allowed
     if field_uuid is not None and not _is_valid_uuid4(field_uuid):
         raise SFCoreError(f"Invalid UUIDv4 field_uuid '{field_uuid}'.", code=E_FIELD_INTEGRITY_MISMATCH)
     spec["field_uuid"] = field_uuid or str(uuid.uuid4())

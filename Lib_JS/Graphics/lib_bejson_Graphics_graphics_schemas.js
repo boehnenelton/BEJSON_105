@@ -403,7 +403,7 @@ function createBrandingSlideDeck105a(options) {
 function validateGraphic105aDoc(doc) {
   const errors = [];
   if (!doc || doc.Format !== 'BEJSON') errors.push("Format must be 'BEJSON'");
-  if (!doc || !['105', '105a', '105db'].includes(doc.Format_Version)) errors.push("Format_Version must be 105-series");
+  if (!doc || !['105', '105a'].includes(doc.Format_Version)) errors.push("Format_Version must be 105 or 105a");
   if (!doc || !Array.isArray(doc.Fields) || doc.Fields.length === 0) errors.push('Fields array is missing or empty');
   if (!doc || !Array.isArray(doc.Values)) errors.push('Values is not an array');
   return { valid: errors.length === 0, errors };

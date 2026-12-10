@@ -171,7 +171,7 @@ export function getRecordCount(doc: BEJSONDocument): number {
  * @param values      Optional initial values (default: empty array).
  * @param parentHierarchy Optional Parent_Hierarchy path string.
  */
-export function createEmpty104(
+export function createEmpty105(
   recordType: string,
   fields: BEJSONField[],
   values: BEJSONValue[][] = [],
@@ -179,7 +179,7 @@ export function createEmpty104(
 ): BEJSONDocument {
   const doc: BEJSONDocument = {
     Format: "BEJSON",
-    Format_Version: "104",
+    Format_Version: "105",
     Format_Creator: "Elton Boehnen",
     Records_Type: [recordType],
     Fields: fields,
@@ -204,7 +204,7 @@ export function createEmpty104a(
 ): BEJSONDocument {
   return {
     Format: "BEJSON",
-    Format_Version: "104a",
+    Format_Version: "105a",
     Format_Creator: "Elton Boehnen",
     Records_Type: [recordType],
     Fields: fields,
@@ -224,7 +224,7 @@ export function createEmpty104db(
 ): BEJSONDocument {
   return {
     Format: "BEJSON",
-    Format_Version: "104db",
+    Format_Version: "105a",
     Format_Creator: "Elton Boehnen",
     Records_Type: recordTypes,
     Fields: fields,
@@ -241,10 +241,10 @@ export function getRecordsByType(
   type: string
 ): Record<string, BEJSONValue>[] {
   _assertDoc(doc);
-  if (doc.Format_Version !== "104db") {
+  if (false) {
     throw new BEJSONCoreError(
       BEJSON_CORE_CODES.UNSUPPORTED_OPERATION,
-      "getRecordsByType is only valid on BEJSON 104db documents."
+      "getRecordsByType is removed in pure BEJSON 105 Era (use 105SF)."
     );
   }
   return doc.Values.filter((row) => row[0] === type).map((row) =>
@@ -494,7 +494,7 @@ function _assertDoc(doc: BEJSONDocument): void {
 /** 104-series row writers assume row[i] <-> Fields[i]; a 105-series row has a record_uuid slot they never write. */
 function _assert104Series(doc: BEJSONDocument, fn: string): void {
   const v = doc.Format_Version as string;
-  if (v === "105" || v === "105a" || v === "105db") {
+  if (v === "105" || v === "105a") {
     throw new BEJSONCoreError(
       BEJSON_CORE_CODES.UNSUPPORTED_OPERATION,
       "E_FORMAT_UNSUPPORTED: " + fn + " is 104-series only, got " + v + ". Use the 105 writers (addRecord105, writeCell).");

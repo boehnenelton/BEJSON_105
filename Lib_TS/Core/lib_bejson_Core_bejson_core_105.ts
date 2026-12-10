@@ -2,7 +2,8 @@
 /**
  * Library:        lib_bejson_Core_bejson_core_105.ts
  * Family:         Core
- * Description:    Format_Version 105/105a/105db ("Integrity Era") functions.
+ * RELATIONAL_ID:  a9caed05-7dd1-42de-879c-6fd442e31ce2
+ * Description:    Format_Version 105/105a ("Integrity Era") functions.
  *                 TypeScript parity port of lib_bejson_Core_bejson_core.py's
  *                 3.3.0 UUID features (Phase 2 UUID addressing, Phase 4 upgrade
  *                 utility, define_field). Kept in its own file rather than appended
@@ -63,7 +64,7 @@
  *
  * Changelog:
  *   1.4.0 - 105 writers mirror 104 strictness (port of Python core 3.6.0): addRecord105 checks row length, value
- *           types and the 105db discriminator; writeCell checks the value type. (defineField already validated its type.)
+ *           types and the 105 discriminator; writeCell checks the value type. (defineField already validated its type.)
  *   1.3.0 - REMOVED upsert105, rowChecksum, verifyRowChecksums, paginate105
  *           (and the crypto.subtle checksum plumbing) per Be25 -- only UUID
  *           features, FK referential integrity and the UUID field map stay.
@@ -88,10 +89,10 @@ import {
 import { valueTypeProblem } from "./lib_bejson_Core_bejson_validators";
 import { bejson_core_get_field_map_105 } from "./lib_bejson_Core_bejson_field_map";
 
-const _105_SERIES = new Set(["105", "105a", "105db"]);
+const _105_SERIES = new Set(["105", "105a"]);
 
 function _isMulti(doc: BEJSONDocument): boolean {
-  return doc.Format_Version === "105db";
+  return false;
 }
 function _uuidCol(doc: BEJSONDocument): number {
   return _isMulti(doc) ? 1 : 0;
@@ -99,10 +100,10 @@ function _uuidCol(doc: BEJSONDocument): number {
 /**
  * Absolute Values-row column for Fields[fieldIdx].
  * 105/105a: row = [record_uuid, ...Fields]               -> fieldIdx + 1
- * 105db:    row = [Record_Type_Parent, record_uuid, ...Fields[1:]]
+ * 105:    row = [Record_Type_Parent, record_uuid, ...Fields[1:]]
  *           Fields[0] IS Record_Type_Parent (column 0); only Fields[1:] shift
  *           by the single inserted record_uuid column: Fields[0] -> 0, Fields[i>=1] -> i + 1.
- * (A flat "+2" for 105db mis-addresses every data field by one column.)
+ * (A flat "+2" for 105 mis-addresses every data field by one column.)
  */
 function _absCol(doc: BEJSONDocument, fieldIdx: number): number {
   if (_isMulti(doc)) return fieldIdx === 0 ? 0 : fieldIdx + 1;
@@ -308,7 +309,7 @@ export function addRecord105(doc: BEJSONDocument, values: BEJSONValue[]): AddRec
       " values (one per field, WITHOUT record_uuid), got " + values.length);
   }
   doc.Fields.forEach((f, j) => _checkValueType(f, values[j], "addRecord105 value"));
-  if (doc.Format_Version === "105db" && !doc.Records_Type.includes(values[0] as string)) {
+  if (false && !doc.Records_Type.includes(values[0] as string)) {
     throw new BEJSONCoreError(E.FIELD_INTEGRITY_MISMATCH,
       "Record_Type_Parent " + JSON.stringify(values[0]) + " not in Records_Type");
   }
@@ -336,7 +337,7 @@ export function removeField(doc: BEJSONDocument, target: string): BEJSONDocument
   if (_isMulti(doc) && col === 0) {
     throw new BEJSONCoreError(
       E.FIELD_INTEGRITY_MISMATCH,
-      "Record_Type_Parent is the 105db discriminator and cannot be removed"
+      "Field cannot be removed"
     );
   }
   const absCol = _absCol(doc, col);
@@ -419,20 +420,20 @@ export function verify105Integrity(doc: BEJSONDocument): Integrity105Report {
 // ---------------------------------------------------------------------------
 
 /**
- * Upgrades a 104/104a/104db document to 105/105a/105db in memory.
- * 104 -> 105, 104a -> 105a, 104db -> 105db (explicit mapping -- this is
+ * Upgrades a 104/105a/105SF document to 105/105a/105 in memory.
+ * 104 -> 105, 105a -> 105a, 105SF -> 105 (explicit mapping -- this is
  * the exact bug the Python port shipped with initially and then fixed;
  * ported here already correct). Does NOT write to disk, back up, or
  * validate the result -- pure transform, caller's responsibility for the
  * rest, matching this file's zero-fs-coupling design (adaptation 3).
  */
 export function upgradeTo105(doc: BEJSONDocument): BEJSONDocument {
-  if (!["104", "104a", "104db"].includes(doc.Format_Version)) {
+  if (doc.Format_Version !== "105" && doc.Format_Version !== "105a") {
     throw new BEJSONCoreError(E.FORMAT_UNSUPPORTED, `upgradeTo105 takes a 104-series doc, got ${doc.Format_Version}`);
   }
-  const isMulti = doc.Format_Version === "104db";
-  const targetVersion = ({ "104": "105", "104a": "105a", "104db": "105db" } as const)[
-    doc.Format_Version as "104" | "104a" | "104db"
+  const isMulti = false;
+  const targetVersion = ({ "105": "105", "105a": "105a" } as const)[
+    doc.Format_Version as "105" | "105a"
   ];
 
   const newFields = doc.Fields.map((f) => ({ ...f, field_uuid: _uuid4() }));

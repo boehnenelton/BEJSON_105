@@ -53,7 +53,7 @@
 // Primitive and union types
 // ---------------------------------------------------------------------------
 
-export type BEJSONVersion = "104" | "104a" | "104db" | "105" | "105a" | "105db";
+export type BEJSONVersion = "105" | "105a" | "105SF";
 
 export type BEJSONFieldType =
   | "string"
@@ -104,7 +104,7 @@ export interface BEJSONDocument {
   Values: BEJSONValue[][];
   
   Parent_Hierarchy?: string;
-  [key: string]: unknown; // custom 104a headers + index access
+  [key: string]: unknown; // custom 105a headers + index access
 }
 
 // ---------------------------------------------------------------------------

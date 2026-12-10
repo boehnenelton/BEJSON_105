@@ -2,7 +2,7 @@
   "Format": "BEJSON",
   "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
-  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
   "Records_Type": [
     "Families"
   ],
@@ -80,7 +80,7 @@
       "PY",
       "true",
       "Lib_PY/Standards",
-      "Standardized BEJSON 104a logging sink (batched, PID-locked, row-capped, secure routing). Error block 250-269 in lib_bejson_Standards_errors.py. Python only; TS/Bash parity deferred."
+      "Standardized BEJSON 105a logging sink (batched, PID-locked, row-capped, secure routing). Error block 250-269 in lib_bejson_Standards_errors.py. Python only; TS/Bash parity deferred."
     ],
     [
       "92115539-bc33-4c32-ae65-311ab4014626",
@@ -112,7 +112,7 @@
       "JS",
       "true",
       "Lib_JS/Canvas",
-      "Universal Canvas Core (reactive store, MTV collision engine, 8-lane/Ry=32 spatial math, MFDB-132 packaging, CLI) and Format 105a SVG canvas studio schemas. Error registry 630-649 in lib_bejson_Canvas_errors.js."
+      "Universal Canvas Core (reactive store, MTV collision engine, 8-lane/Ry=32 spatial math, mfdb140 packaging, CLI) and Format 105a SVG canvas studio schemas. Error registry 630-649 in lib_bejson_Canvas_errors.js."
     ],
     [
       "62b9e1eb-9fad-4a6c-84b8-933610419eb2",
@@ -224,7 +224,7 @@
       "PY",
       "true",
       "Lib_PY/Job",
-      "JobMaker Format 104a/105 workflow job validator and lifecycle manager. Error block 390-419 in lib_bejson_Job_bejson_errors.py."
+      "JobMaker Format 105a/105 workflow job validator and lifecycle manager. Error block 390-419 in lib_bejson_Job_bejson_errors.py."
     ],
     [
       "5e88bf3d-de6a-44dc-806e-fd6ba6528e70",
@@ -232,7 +232,7 @@
       "PY",
       "true",
       "Lib_PY/Metrics",
-      "Format 105a benchmark telemetry collector, validator, and stacked-bar SVG/Canvas renderer. Error block 580-599 in lib_bejson_Metrics_metrics_errors.py."
+      "Format 105a benchmark telemetry collector, validator, and stacked-bar SVG/Canvas renderer. Error block 580-599 in lib_bejson_Metrics_errors.py."
     ],
     [
       "4e98de81-eb48-42e8-b61f-627f51dc38cd",
@@ -240,7 +240,7 @@
       "JS",
       "true",
       "Lib_JS/Canvas_Flow",
-      "Flowchart extension family built on Lib_JS/Canvas with Start/End invariants, midpoint anchor connectors, variable counters, 104a schemas, and templates. Error registry 650-669 in lib_bejson_Canvas_Flow_errors.js."
+      "Flowchart extension family built on Lib_JS/Canvas with Start/End invariants, midpoint anchor connectors, variable counters, 105a schemas, and templates. Error registry 650-669 in lib_bejson_Canvas_Flow_errors.js."
     ],
     [
       "7e1bb13e-9cb7-4858-a880-c8db24ccc9af",
@@ -257,6 +257,14 @@
       "true",
       "Lib_PY/Playwright",
       "Playwright browser automation family. Error codes in lib_bejson_Playwright_playwright_errors.py."
+    ],
+    [
+      "c6262fd4-3ffd-42c4-aa93-cf1a83b0478b",
+      "BEHTML",
+      "JS",
+      "true",
+      "Lib_JS/BEHTML",
+      "8-lane deterministic spatial layout compiler, validator, and bootstrap. Error block 300-329 in lib_bejson_BEHTML_bejson_errors.py."
     ]
   ]
 }

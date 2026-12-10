@@ -2,9 +2,9 @@
 # Library:        lib_bejson_Core_mfdb_validator.sh
 # Family:         Core
 # Description:    Bidirectional path and manifest-entity relationship validator.
-#                 Also owns MFDB-132-package validation
-#                 (mfdb_validator_is_mfdb132_package,
-#                 mfdb_validator_validate_mfdb132_package,
+#                 Also owns mfdb140-package validation
+#                 (mfdb_validator_is_mfdb140_package,
+#                 mfdb_validator_validate_mfdb140_package,
 #                 mfdb_validator_detect_mfdb_in_chunk) — relocated here from
 #                 lib_bejson_Core_bejson_chunking.sh, which should only own
 #                 packaging/IO, not validation logic. See changelog note
@@ -12,7 +12,7 @@
 # Version:        2.5.0
 # Date:           2026-10-30
 # Changelog:
-#   2.5.0 - 2026-10-30: Network_Role validation (code 30); manifest errors carry codes; entity Format_Version 104|105 in the JSON summary; explicit fk_on_delete:null is invalid (parity with PY/JS).  Two-phase flow like the reference: manifest-level errors (null/duplicate/escape/missing file) end validation before entity checks; exact root-escape test; [33] on escape.
+#   2.5.0 - 2026-10-30: Network_Role validation (code 30); manifest errors carry codes; entity Format_Version 105 in the JSON summary; explicit fk_on_delete:null is invalid (parity with PY/JS).  Two-phase flow like the reference: manifest-level errors (null/duplicate/escape/missing file) end validation before entity checks; exact root-escape test; [33] on escape.
 # Author:         Elton Boehnen
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
@@ -37,8 +37,8 @@
 # AUDIT FIX (H1, 2026-09-13): added mfdb_validator_validate_entity_file and
 # mfdb_validator_validate_database, ported from the PY reference
 # implementation. lib_bejson_Core_bejson_chunking.sh calls
-# mfdb_validator_validate_database unguarded from both mfdb132_archive_mount
-# (sticky path) and mfdb132_archive_commit (validation gate) -- neither
+# mfdb_validator_validate_database unguarded from both mfdb140_archive_mount
+# (sticky path) and mfdb140_archive_commit (validation gate) -- neither
 # function existed in SH before this change, so both call sites would hit
 # "command not found" at runtime. Verified against a real fixture manifest +
 # entity file (pass and two failure paths: missing entity file, and a
@@ -121,8 +121,8 @@ mfdb_validator_validate_archive() {
         return $E_MFDB_MANIFEST_NOT_FOUND
     fi
 
-    if ! unzip -l "$archive_path" | grep -q "104a.mfdb.bejson"; then
-        __mfdb_add_error "Missing 104a.mfdb.bejson manifest inside archive" "Zip Structure"
+    if ! unzip -l "$archive_path" | grep -q "105a.mfdb.bejson"; then
+        __mfdb_add_error "Missing 105a.mfdb.bejson manifest inside archive" "Zip Structure"
         return $E_MFDB_INVALID_ARCHIVE
     fi
     return 0
@@ -147,8 +147,8 @@ mfdb_validator_validate_manifest() {
     local fmt rt
     fmt=$(jq -r '.Format_Version // empty' "$manifest_path" 2>/dev/null)
     rt=$(jq -r '.Records_Type | @json' "$manifest_path" 2>/dev/null)
-    if [[ "$fmt" != "104a" || "$rt" != '["mfdb"]' ]]; then
-        __mfdb_add_error "[$E_MFDB_MANIFEST_RECORDS_TYPE] Invalid manifest format or records type (must be 104a with Records_Type [\"mfdb\"])" "Manifest"
+    if [[ "$fmt" != "105a" || "$rt" != '["mfdb"]' ]]; then
+        __mfdb_add_error "[$E_MFDB_MANIFEST_RECORDS_TYPE] Invalid manifest format or records type (must be 105a with Records_Type [\"mfdb\"])" "Manifest"
         return $E_MFDB_MANIFEST_RECORDS_TYPE
     fi
 
@@ -172,8 +172,8 @@ mfdb_validator_validate_manifest() {
 # Ported from lib_bejson_Core_mfdb_validator.py's validate_mfdb_entity_file /
 # validate_mfdb_database (PY/JS/TS all have these; SH did not). Added because
 # lib_bejson_Core_bejson_chunking.sh calls mfdb_validator_validate_database
-# unguarded from both mfdb132_archive_mount (sticky path) and
-# mfdb132_archive_commit (validation gate) -- without this function defined,
+# unguarded from both mfdb140_archive_mount (sticky path) and
+# mfdb140_archive_commit (validation gate) -- without this function defined,
 # both hit "command not found" at runtime.
 
 # __mfdb_escapes_root <relative_path>
@@ -229,7 +229,7 @@ mfdb_validator_validate_entity_file() {
     local fmt_version
     fmt_version=$(jq -r '.Format_Version // empty' "$entity_path" 2>/dev/null)
     case "$fmt_version" in
-        104|105) ;;
+        105) ;;
         *)
             __mfdb_add_error "[$E_MFDB_NOT_ENTITY_FILE] Entity file must be Format_Version 104 or 105: $entity_path" "Format_Version"
             return 1
@@ -272,13 +272,13 @@ mfdb_validator_validate_entity_file() {
 
     # Bidirectional: the manifest named by Parent_Hierarchy must be a real MFDB
     # manifest with a row whose file_path resolves to THIS file.
-    if ! jq -e '.Format_Version == "104a" and (.Records_Type == ["mfdb"])' "$manifest_check_path" >/dev/null 2>&1; then
+    if ! jq -e '.Format_Version == "105a" and (.Records_Type == ["mfdb"])' "$manifest_check_path" >/dev/null 2>&1; then
         __mfdb_add_error "[$E_MFDB_NOT_MANIFEST] Parent_Hierarchy target is not an MFDB manifest" "Parent_Hierarchy"
         return 1
     fi
     local en_idx fp_idx listed=0 listed_names="" lrow lfp lres
-    en_idx=$(jq -r '[.Fields[].name] | index("entity_name") // -1' "$manifest_check_path")
-    fp_idx=$(jq -r '[.Fields[].name] | index("file_path") // -1' "$manifest_check_path")
+    en_idx=$(jq -r '([.Fields[].name] | index("entity_name")) as $i | if $i == null then -1 else $i + 1 end' "$manifest_check_path")
+    fp_idx=$(jq -r '([.Fields[].name] | index("file_path")) as $i | if $i == null then -1 else $i + 1 end' "$manifest_check_path")
     if [[ "$en_idx" -ge 0 && "$fp_idx" -ge 0 ]]; then
         while IFS=$'\t' read -r lname lfp; do
             [[ -z "$lfp" || "$lfp" == "null" ]] && continue
@@ -333,11 +333,11 @@ mfdb_validator_validate_database() {
     local overall_rc=0
     local fields_json en_idx fp_idx
     fields_json=$(jq -c '.Fields | map(.name)' "$manifest_path" 2>/dev/null)
-    en_idx=$(printf '%s' "$fields_json" | jq -r 'index("entity_name") // -1')
-    fp_idx=$(printf '%s' "$fields_json" | jq -r 'index("file_path") // -1')
+    en_idx=$(printf '%s' "$fields_json" | jq -r 'index("entity_name") as $i | if $i == null then -1 else $i + 1 end')
+    fp_idx=$(printf '%s' "$fields_json" | jq -r 'index("file_path") as $i | if $i == null then -1 else $i + 1 end')
     local rc_idx seen_names="" seen_paths=""
     local -a pass2_names=() pass2_paths=() pass2_rows=()
-    rc_idx=$(printf '%s' "$fields_json" | jq -r 'index("record_count") // -1')
+    rc_idx=$(printf '%s' "$fields_json" | jq -r 'index("record_count") as $i | if $i == null then -1 else $i + 1 end')
     if [[ "$en_idx" -lt 0 || "$fp_idx" -lt 0 ]]; then
         __mfdb_add_error "Manifest Fields must include entity_name and file_path" "Structure"
         return 1
@@ -427,46 +427,46 @@ mfdb_validator_check_dependencies() {
 # MFDB 1.32 chunked-package validation
 #-------------------------------------------------------------------------------
 # Relocated from lib_bejson_Core_bejson_chunking.sh (2026-07-13). The chunking
-# library still owns bejson_core_chunking_create_mfdb132_package /
-# bejson_core_chunking_unchunk_mfdb132_package (packaging and IO), but calls
+# library still owns bejson_core_chunking_create_mfdb140_package /
+# bejson_core_chunking_unchunk_mfdb140_package (packaging and IO), but calls
 # back into these functions for the actual validation — validation logic
 # belongs in the validator family, not the chunker.
 
-MFDB_VALIDATOR_MANIFEST_FILENAME="104a.mfdb.bejson"
+MFDB_VALIDATOR_MANIFEST_FILENAME="105a.mfdb.bejson"
 
-# mfdb_validator_is_mfdb132_package <doc_json>
+# mfdb_validator_is_mfdb140_package <doc_json>
 # Echoes "true" or "false".
-mfdb_validator_is_mfdb132_package() {
+mfdb_validator_is_mfdb140_package() {
     local doc_json="$1"
     printf '%s' "$doc_json" | jq -r '
-        if (.Format_Version == "104a")
-           and (.Schema_Name == "MFDB-132")
-           and (.Package_Format == "MFDB-Chunked-104a")
+        if (.Format_Version == "105a")
+           and (.Schema_Name == "mfdb140")
+           and (.Package_Format == "MFDB-Chunked-105a")
            and (.MFDB_Version != null and .MFDB_Version != "")
            and (.DB_Name != null and .DB_Name != "")
         then "true" else "false" end'
 }
 
-# mfdb_validator_validate_mfdb132_package <doc_json>
+# mfdb_validator_validate_mfdb140_package <doc_json>
 # Prints {"valid":bool,"errors":[...],"warnings":[...]} as JSON.
-mfdb_validator_validate_mfdb132_package() {
+mfdb_validator_validate_mfdb140_package() {
     local doc_json="$1"
     local is_pkg
-    is_pkg=$(mfdb_validator_is_mfdb132_package "$doc_json")
+    is_pkg=$(mfdb_validator_is_mfdb140_package "$doc_json")
 
     if [[ "$is_pkg" != "true" ]]; then
-        jq -n '{"valid": false, "errors": ["Document is not a recognized MFDB-132 package (missing/incorrect Schema_Name/Package_Format/MFDB_Version/DB_Name)."], "warnings": []}'
+        jq -n '{"valid": false, "errors": ["Document is not a recognized mfdb140 package (missing/incorrect Schema_Name/Package_Format/MFDB_Version/DB_Name)."], "warnings": []}'
         return
     fi
 
     printf '%s' "$doc_json" | jq \
         --arg manifest "$MFDB_VALIDATOR_MANIFEST_FILENAME" '
-        def records_type_ok: (.Records_Type == ["MFDB-132"]);
+        def records_type_ok: (.Records_Type == ["mfdb140"]);
         def manifest_found: ([.Values[] | select(.[5] == $manifest)] | length) > 0;
         {
           "valid": (records_type_ok and manifest_found),
           "errors": (
-            (if records_type_ok then [] else ["Records_Type must be exactly [\"MFDB-132\"] for an MFDB-132 package."] end)
+            (if records_type_ok then [] else ["Records_Type must be exactly [\"mfdb140\"] for an mfdb140 package."] end)
             +
             (if manifest_found then [] else ["Chunked package does not contain the MFDB manifest (\($manifest)) — not a complete MFDB package."] end)
           ),
@@ -519,7 +519,7 @@ mfdb_validator_detect_mfdb_in_chunk() {
         --arg m "$manifest_name" '
         def find_row($rel): ([$doc.Values[] | select(.[5] == $rel)] | if length > 0 then .[0] else null end);
 
-        ($manifest.Format_Version == "104a") as $fmt_ok |
+        ($manifest.Format_Version == "105a") as $fmt_ok |
         ($manifest.Records_Type == ["mfdb"]) as $rt_ok |
         (if ($manifest | has("Network_Role")) and ($manifest.Network_Role != null) then ($manifest.Network_Role | IN("Master", "Slave", "Standalone")) else true end) as $nr_ok |
         ($manifest.Fields // [] | map(.name)) as $mfields |
@@ -534,7 +534,7 @@ mfdb_validator_detect_mfdb_in_chunk() {
             "network_role": ($manifest.Network_Role // null),
             "entities": [],
             "errors": (
-              (if $fmt_ok then [] else ["Manifest Format_Version must be \"104a\"."] end)
+              (if $fmt_ok then [] else ["Manifest Format_Version must be \"105a\"."] end)
               + (if $rt_ok then [] else ["Manifest Records_Type must be exactly [\"mfdb\"]."] end)
               + (if $nr_ok then [] else ["[30] Manifest Network_Role must be Master, Slave, or Standalone."] end)
               + ["Manifest Fields must include \"entity_name\" and \"file_path\"."]
@@ -564,7 +564,7 @@ mfdb_validator_detect_mfdb_in_chunk() {
                      ["Entity row is flagged Is_Binary — content was never stored, cannot validate."]
                    else
                      ($chunk_row[2] | try (fromjson) as $edoc | (
-                        (if ($edoc.Format_Version == "104" or $edoc.Format_Version == "105") then [] else ["Entity Format_Version must be \"104\" or \"105\"."] end)
+                        (if ($edoc.Format_Version == "105" or $edoc.Format_Version == "105a") then [] else ["Entity Format_Version must be \"105\" or \"105a\"."] end)
                         + (if $edoc.Records_Type == [$entity_name] then [] else ["Entity Records_Type must be exactly [\"\($entity_name)\"]."] end)
                         + (if ($edoc | has("Parent_Hierarchy")) then [] else ["Entity is missing mandatory \"Parent_Hierarchy\" key."] end)
                      ) catch ["Entity file content is not valid JSON."])
@@ -574,7 +574,7 @@ mfdb_validator_detect_mfdb_in_chunk() {
             | . + {"valid": (.errors | length == 0)}
           ],
           "errors": (
-            (if $fmt_ok then [] else ["Manifest Format_Version must be \"104a\"."] end)
+            (if $fmt_ok then [] else ["Manifest Format_Version must be \"105a\"."] end)
             + (if $rt_ok then [] else ["Manifest Records_Type must be exactly [\"mfdb\"]."] end)
             + (if $nr_ok then [] else ["[30] Manifest Network_Role must be Master, Slave, or Standalone."] end)
           ),
@@ -593,8 +593,8 @@ export -f mfdb_validator_reset_state
 export -f mfdb_validator_has_errors
 export -f mfdb_validator_get_errors
 export -f mfdb_validator_check_dependencies
-export -f mfdb_validator_is_mfdb132_package
-export -f mfdb_validator_validate_mfdb132_package
+export -f mfdb_validator_is_mfdb140_package
+export -f mfdb_validator_validate_mfdb140_package
 export -f mfdb_validator_detect_mfdb_in_chunk
 
 #-------------------------------------------------------------------------------
@@ -614,8 +614,8 @@ mfdb_validator_check_referential_integrity() {
         return $E_MFDB_MANIFEST_NOT_FOUND
     fi
     local rc=0 en_idx fp_idx
-    en_idx=$(jq -r '.Fields | map(.name) | index("entity_name") // -1' "$manifest_path" 2>/dev/null)
-    fp_idx=$(jq -r '.Fields | map(.name) | index("file_path") // -1' "$manifest_path" 2>/dev/null)
+    en_idx=$(jq -r '(.Format_Version // "") as $v | (.Fields | map(.name) | index("entity_name")) as $i | if $i == null then -1 elif ($v == "105" or $v == "105a") then ($i + 1) else $i end' "$manifest_path" 2>/dev/null)
+    fp_idx=$(jq -r '(.Format_Version // "") as $v | (.Fields | map(.name) | index("file_path")) as $i | if $i == null then -1 elif ($v == "105" or $v == "105a") then ($i + 1) else $i end' "$manifest_path" 2>/dev/null)
     if [[ -z "$en_idx" || "$en_idx" -lt 0 || -z "$fp_idx" || "$fp_idx" -lt 0 ]]; then
         echo "ERROR: Manifest Fields must include entity_name and file_path" >&2
         return 1
@@ -640,9 +640,9 @@ mfdb_validator_check_referential_integrity() {
         [[ -z "$ename" ]] && continue
         epath="${ri_path[$ename]}"
         ever=$(jq -r '.Format_Version' "$epath")
-        case "$ever" in 105|105a|105db) ;; *) continue ;; esac
+        case "$ever" in 105|105a) ;; *) continue ;; esac
         local uuid_col=0
-        [[ "$ever" == "105db" ]] && uuid_col=1
+        : # pure 105: record_uuid always at col 0
 
         local fk_name fk_target fk_on_delete fk_idx
         while IFS=$'\t' read -r fk_name fk_target fk_on_delete fk_idx; do
@@ -662,21 +662,21 @@ mfdb_validator_check_referential_integrity() {
             local tpath="${ri_path[$fk_target]:-}" tver=""
             [[ -n "$tpath" ]] && tver=$(jq -r '.Format_Version' "$tpath")
             case "$tver" in
-                105|105a|105db) ;;
+                105|105a|105) ;;
                 *)
                     printf 'E_MFDB_FK_TARGET_ENTITY_UNKNOWN\t%s\t%s.%s: target entity %s is not a 105-series entity\n' \
                         "$ename" "$ename" "$fk_name" "$fk_target"
                     rc=1; continue ;;
             esac
             local tcol=0
-            [[ "$tver" == "105db" ]] && tcol=1
+            : # pure 105: col 0
             local tuuids
             tuuids=$(jq -c --argjson c "$tcol" '[.Values[] | select(length > $c) | .[$c]]' "$tpath")
 
-            # Row column of the FK field: idx+1 everywhere except 105db Fields[0]
+            # Row column of the FK field: idx+1 everywhere except 105 Fields[0]
             # (Record_Type_Parent) which sits at column 0.
             local fk_col=$((fk_idx + 1))
-            [[ "$ever" == "105db" && "$fk_idx" -eq 0 ]] && fk_col=0
+            [[ "$ever" == "105" && "$fk_idx" -eq 0 ]] && fk_col=0
 
             local ref_uuid fk_val
             while IFS=$'\t' read -r ref_uuid fk_val; do

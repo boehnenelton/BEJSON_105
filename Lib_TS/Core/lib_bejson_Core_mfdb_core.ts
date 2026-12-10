@@ -68,8 +68,8 @@ import {
   deleteRecord,
   getFieldIndex,
   setFieldValue,
-  createEmpty104a,
-  createEmpty104,
+  createEmpty105a,
+  createEmpty105,
 } from "./lib_bejson_Core_bejson_core";
 import { deleteRecord105 as _deleteRecord105, writeCell as _writeCell } from "./lib_bejson_Core_bejson_core_105";
 
@@ -125,7 +125,7 @@ export function createManifest(opts: CreateManifestOptions): BEJSONDocument {
   }
 
   const customHeaders: Record<string, string> = {
-    MFDB_Version:  opts.mfdb_version ?? "1.31",
+    MFDB_Version:  opts.mfdb_version ?? "1.40",
     Network_Role:  networkRole,
     DB_Name:       opts.db_name,
   };
@@ -134,7 +134,7 @@ export function createManifest(opts: CreateManifestOptions): BEJSONDocument {
   if (opts.author)         customHeaders["Author"]         = opts.author;
   if (opts.created_at)     customHeaders["Created_At"]     = opts.created_at;
 
-  return createEmpty104a("mfdb", fields, customHeaders);
+  return createEmpty105a("mfdb", fields, customHeaders);
 }
 
 // ---------------------------------------------------------------------------
@@ -372,7 +372,7 @@ export function federationDistillLogs(
   const dest = path.join(masterPollDir, `distilled_${entityName}_${ts}.bejson`);
 
   const summaryDoc = {
-    Format: "BEJSON", Format_Version: "104a", Format_Creator: "Elton Boehnen",
+    Format: "BEJSON", Format_Version: "105a", Format_Creator: "Elton Boehnen",
     Distill_Source: entityName,
     Distill_Timestamp: new Date().toISOString(),
     Records_Type: ["DistilledLog"],
@@ -577,7 +577,7 @@ export function enableDebug(
   if (!fs.existsSync(metaAbs)) {
     fs.mkdirSync(path.dirname(metaAbs), { recursive: true });
     const metaDoc = {
-      Format: "BEJSON", Format_Version: "104", Format_Creator: "Elton Boehnen",
+      Format: "BEJSON", Format_Version: "105", Format_Creator: "Elton Boehnen",
       Parent_Hierarchy: path.relative(path.dirname(metaAbs), manifestPath),
       Records_Type: [metaName],
       Fields: META_DEBUG_FIELDS, Values: [],
@@ -725,10 +725,10 @@ export function isRefIntegrityEnabled(manifest: BEJSONDocument): boolean {
 }
 
 function _is105SeriesEntity(doc: BEJSONDocument): boolean {
-  return doc.Format_Version === "105" || doc.Format_Version === "105a" || doc.Format_Version === "105db";
+  return doc.Format_Version === "105" || doc.Format_Version === "105a";
 }
 function _entityUuidCol(doc: BEJSONDocument): number {
-  return doc.Format_Version === "105db" ? 1 : 0;
+  return 0;
 }
 
 /**
@@ -822,7 +822,7 @@ export function resolveDeleteDependents(
     if (fkFields.length === 0) continue;
 
     const uuidCol = _entityUuidCol(refDoc);
-    const isMultiRef = refDoc.Format_Version === "105db";
+    const isMultiRef = false;
 
     for (const fkField of fkFields) {
       const onDelete = fkField.fk_on_delete === undefined ? "restrict" : fkField.fk_on_delete;

@@ -224,7 +224,7 @@ class TestMetricsV2Foundation(unittest.TestCase):
             out_dir = Path(tmp) / "metrics_out"
             summary = run_tier1_baseline_suite(
                 output_dir=out_dir,
-                formats=["bejson_104a", "bejson_105a", "json", "jsonl", "csv", "sqlite"],
+                formats=["bejson_105a", "json", "jsonl", "csv", "sqlite"],
                 row_scales=(50,),
                 warmup_runs=1,
                 trial_runs=3,
@@ -258,7 +258,7 @@ class TestMetricsV2Foundation(unittest.TestCase):
             out_dir = Path(tmp) / "t2_out"
             summary = run_tier2_production_suite(
                 output_dir=out_dir,
-                formats=["bejson_104a", "bejson_105a", "json", "jsonl", "csv", "sqlite"],
+                formats=["bejson_105a", "json", "jsonl", "csv", "sqlite"],
                 row_scales=(40,),
                 warmup_runs=1,
                 trial_runs=3,
@@ -295,7 +295,7 @@ class TestMetricsV2Foundation(unittest.TestCase):
             rc = cli_main([
                 "--tier", "2",
                 "--scales", "30",
-                "--formats", "bejson_104a,bejson_105a,json",
+                "--formats", "bejson_105a,json",
                 "--warmup", "1",
                 "--trials", "3",
                 "--output-dir", str(out_dir),
@@ -315,7 +315,7 @@ class TestMetricsV2Foundation(unittest.TestCase):
             out_dir = Path(tmp) / "t3_out"
             summary = run_tier3_stress_suite(
                 output_dir=out_dir,
-                formats=["bejson_104a", "bejson_105a", "json", "jsonl", "csv", "sqlite"],
+                formats=["bejson_105a", "json", "jsonl", "csv", "sqlite"],
                 row_scales=(30,),
                 warmup_runs=1,
                 trial_runs=3,
@@ -347,7 +347,7 @@ class TestMetricsV2Foundation(unittest.TestCase):
             out_dir = Path(tmp) / "tok_test"
             summary = run_token_efficiency_suite(
                 output_dir=out_dir,
-                formats=["bejson_104a", "bejson_105a", "json", "csv"],
+                formats=["bejson_105a", "json", "csv"],
                 profiles=("flat", "wide_50"),
                 row_scales=(50,),
                 seed=DEFAULT_RANDOM_SEED,
@@ -361,13 +361,12 @@ class TestMetricsV2Foundation(unittest.TestCase):
             test_ids = {row[fmap["test_id"]] for row in res_doc["Values"]}
             self.assertEqual(test_ids, {"TOK-01", "TOK-02", "TOK-03"})
 
-            # On wide_50, BEJSON 104a and 105a must use strictly fewer tokens than JSON
+            # On wide_50, BEJSON 105a must use strictly fewer tokens than JSON
             wide_tokens = {
                 row[fmap["format_name"]]: row[fmap["p50"]]
                 for row in res_doc["Values"]
                 if row[fmap["dataset_profile"]] == "wide_50" and row[fmap["metric_name"]] == "total_tokens"
             }
-            self.assertLess(wide_tokens["bejson_104a"], wide_tokens["json"])
             self.assertLess(wide_tokens["bejson_105a"], wide_tokens["json"])
 
 

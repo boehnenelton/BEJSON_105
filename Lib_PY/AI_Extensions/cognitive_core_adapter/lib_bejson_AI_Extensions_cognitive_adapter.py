@@ -51,7 +51,7 @@ _SECRET_RE = re.compile(r"AIza[0-9A-Za-z_\-]{20,}")
 
 COGNITIVE_GATE_FILENAMES: Tuple[str, ...] = (
     "cognitive_core_gate.105a.bejson",
-    "cognitive_core_gate.104a.bejson",
+    "cognitive_core_gate.105a.bejson",
 )
 
 ENTITY_ALIAS_FIELDS: Dict[str, str] = {
@@ -69,7 +69,7 @@ ENTITY_ALIAS_FIELDS: Dict[str, str] = {
 
 COGNITIVE_GATE_DEFAULTS: Dict[str, Any] = {
     "enabled": False,
-    "manifest_path": "data/cognitive/104a.mfdb.bejson",
+    "manifest_path": "data/cognitive/105a.mfdb.bejson",
     "active_agent_id": "AGT-001",
     "strict_fk_writes": True,
     "strict_object_schema": True,

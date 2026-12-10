@@ -36,7 +36,7 @@
  */
 
 import { BEJSONDocument, MFDBCoreError } from "../lib_bejson_Core_bejson_types";
-import { createEmpty104 } from "../lib_bejson_Core_bejson_core";
+import { createEmpty105 } from "../lib_bejson_Core_bejson_core";
 import { upgradeTo105, defineField, addRecord105 } from "../lib_bejson_Core_bejson_core_105";
 import {
   createManifest,
@@ -93,12 +93,12 @@ function assertThrows(fn: () => void, label: string, expectedCode?: number) {
 function buildFixture() {
   let manifest = createManifest({ mfdb_version: "1.0", db_name: "test_db" });
 
-  let authors: BEJSONDocument = upgradeTo105(createEmpty104("authors", [{ name: "author_name", type: "string" }], []));
-  let books: BEJSONDocument = upgradeTo105(createEmpty104("books", [{ name: "title", type: "string" }], []));
+  let authors: BEJSONDocument = upgradeTo105(createEmpty105("authors", [{ name: "author_name", type: "string" }], []));
+  let books: BEJSONDocument = upgradeTo105(createEmpty105("books", [{ name: "title", type: "string" }], []));
   const bDef = defineField(books, "author_fk", "string", { fk_target_entity: "authors", fk_on_delete: "restrict" });
   books = bDef.doc;
 
-  let reviews: BEJSONDocument = upgradeTo105(createEmpty104("reviews", [{ name: "review_text", type: "string" }], []));
+  let reviews: BEJSONDocument = upgradeTo105(createEmpty105("reviews", [{ name: "review_text", type: "string" }], []));
   const rDef = defineField(reviews, "book_fk", "string", { fk_target_entity: "books", fk_on_delete: "cascade" });
   reviews = rDef.doc;
 
@@ -151,7 +151,7 @@ function main() {
 
     assertThrows(() => checkFKWrite(fkField, authorUuid, undefined), "missing target doc throws", 43 /* FK_TARGET_ENTITY_UNKNOWN */);
 
-    const doc104 = createEmpty104("x", [{ name: "y", type: "string" }], []);
+    const doc104 = createEmpty105("x", [{ name: "y", type: "string" }], []);
     assertThrows(() => checkFKWrite(fkField, authorUuid, doc104), "104-series target doc throws", 43);
   }
 
@@ -163,7 +163,7 @@ function main() {
     const b = addRecord105(books, ["Some Book", a.recordUuid]);
     books = b.doc;
 
-    const entityDocs = byName(authors, books, upgradeTo105(createEmpty104("reviews", [{ name: "x", type: "string" }], [])));
+    const entityDocs = byName(authors, books, upgradeTo105(createEmpty105("reviews", [{ name: "x", type: "string" }], [])));
     const refs = checkEntityDroppable(entityDocs, "authors");
     assert(refs.length === 1, "reports the one referencing row");
     assert(refs[0].entity === "books" && refs[0].recordUuid === b.recordUuid, "correct referencing record");
@@ -180,7 +180,7 @@ function main() {
     const b = addRecord105(books, ["Book", a.recordUuid]);
     books = b.doc;
 
-    const entityDocs = byName(authors, books, upgradeTo105(createEmpty104("reviews", [{ name: "x", type: "string" }], [])));
+    const entityDocs = byName(authors, books, upgradeTo105(createEmpty105("reviews", [{ name: "x", type: "string" }], [])));
     assertThrows(
       () => resolveDeleteDependents(entityDocs, "authors", a.recordUuid),
       "restrict blocks delete of referenced author",
@@ -206,8 +206,8 @@ function main() {
 
   console.log("\n=== Section 6: resolveDeleteDependents -- null ===");
   {
-    let authorsN: BEJSONDocument = upgradeTo105(createEmpty104("authors", [{ name: "author_name", type: "string" }], []));
-    let booksN: BEJSONDocument = upgradeTo105(createEmpty104("books", [{ name: "title", type: "string" }], []));
+    let authorsN: BEJSONDocument = upgradeTo105(createEmpty105("authors", [{ name: "author_name", type: "string" }], []));
+    let booksN: BEJSONDocument = upgradeTo105(createEmpty105("books", [{ name: "title", type: "string" }], []));
     const bDef = defineField(booksN, "author_fk", "string", { fk_target_entity: "authors", fk_on_delete: "null" });
     booksN = bDef.doc;
 
@@ -224,8 +224,8 @@ function main() {
 
   console.log("\n=== Section 7: cascade cycle detection ===");
   {
-    let a: BEJSONDocument = upgradeTo105(createEmpty104("entity_a", [{ name: "label", type: "string" }], []));
-    let b: BEJSONDocument = upgradeTo105(createEmpty104("entity_b", [{ name: "label", type: "string" }], []));
+    let a: BEJSONDocument = upgradeTo105(createEmpty105("entity_a", [{ name: "label", type: "string" }], []));
+    let b: BEJSONDocument = upgradeTo105(createEmpty105("entity_b", [{ name: "label", type: "string" }], []));
     a = defineField(a, "b_fk", "string", { fk_target_entity: "entity_b", fk_on_delete: "cascade" }).doc;
     b = defineField(b, "a_fk", "string", { fk_target_entity: "entity_a", fk_on_delete: "cascade" }).doc;
 
@@ -258,7 +258,7 @@ function main() {
     assert(withOrphan.length === 1 && withOrphan[0].code === 39, "orphaned FK detected (FK_UNRESOLVED)");
 
     // 104-series entity never inspected
-    const doc104 = createEmpty104("legacy", [{ name: "x", type: "string" }], [["y"]]);
+    const doc104 = createEmpty105("legacy", [{ name: "x", type: "string" }], [["y"]]);
     let m2 = registerEntity(createManifest({ mfdb_version: "1.0", db_name: "d2" }), { entity_name: "legacy", file_path: "data/legacy.bejson", record_count: 0 });
     const legacyResult = checkReferentialIntegrity(m2, new Map([["data/legacy.bejson", doc104]]));
     assert(legacyResult.length === 0, "104-series entity never inspected");

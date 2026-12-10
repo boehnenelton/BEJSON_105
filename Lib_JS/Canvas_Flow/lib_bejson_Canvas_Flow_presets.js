@@ -522,7 +522,7 @@
 
     return {
       Format: 'BEJSON',
-      Format_Version: '104a',
+      Format_Version: '105a',
       Format_Creator: 'Elton Boehnen',
       Node_Type: nodeType,
       Records_Type: ['flow_node_options_schema'],

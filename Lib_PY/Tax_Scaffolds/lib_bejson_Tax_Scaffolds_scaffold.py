@@ -28,7 +28,7 @@ import lib_bejson_Taxonomies_registry as txr
 import lib_bejson_Tax_Scaffolds_core as tcore
 import lib_bejson_Tax_Scaffolds_validator as tval
 from lib_bejson_Core_bejson_core import (  # noqa: E402
-    bejson_core_create_104a,
+    bejson_core_create_105a,
     bejson_core_define_field,
     bejson_core_get_field_map,
     bejson_core_load_file,
@@ -247,7 +247,7 @@ def bejson_tax_scaffolds_set_network_role(manifest_path: str, network_role: str)
         doc["Network_Role"] = network_role
         txc.write_doc(doc, manifest_path)
 
-# Transport config document (104a). Field names follow the lattice taxonomy.
+# Transport config document (105a). Field names follow the lattice taxonomy.
 CFG_KEY = "lattice_config_entry_key"
 CFG_VALUE = "lattice_config_entry_name"
 
@@ -326,7 +326,7 @@ def bejson_tax_scaffolds_teardown_federation_link(manifest_path: str, link_ref: 
     mfdb_core_delete_entity_record_105(manifest_path, txc.E_LINK, link["link_uuid"])
 
 def bejson_tax_scaffolds_build_link_config(manifest_path: str, link_ref: str) -> Dict[str, Any]:
-    """A 104a document describing a link (both nodes, their taxonomies and suffix rules) for the slave side."""
+    """A 105a document describing a link (both nodes, their taxonomies and suffix rules) for the slave side."""
     link = bejson_tax_scaffolds_get_federation_link(manifest_path, link_ref)
     nodes = {k: bejson_tax_scaffolds_get_deployment(manifest_path, link[f"{k}_deployment_uuid"]) for k in ("master", "slave")}
     items = [("link_uuid", link["link_uuid"]), ("link_key", link["link_key"]), ("match_kind", link["match_kind"]),
@@ -337,7 +337,7 @@ def bejson_tax_scaffolds_build_link_config(manifest_path: str, link_ref: str) ->
                   (f"{side}_taxonomy_uuid", tx["taxonomy_uuid"]), (f"{side}_taxonomy_prefix", tx["prefix_key"]),
                   (f"{side}_taxonomy_suffix_rules",
                    json.dumps({t: r["field_type"] for t, r in sorted(tx["suffix_rules"].items())}, sort_keys=True))]
-    return bejson_core_create_104a(
+    return bejson_core_create_105a(
         "FederationLinkConfig",
         [{"name": CFG_KEY, "type": "string"}, {"name": CFG_VALUE, "type": "string"}],
         [[k, v] for k, v in items],
@@ -354,7 +354,7 @@ def bejson_tax_scaffolds_read_link_config(config_doc: Dict[str, Any]) -> Dict[st
     if config_doc.get("Records_Type") != ["FederationLinkConfig"]:
         raise txc.TaxonomyError("not a FederationLinkConfig document", "E_LINK_CONFIG")
     names = [f["name"] for f in config_doc["Fields"]]
-    k, v = names.index(CFG_KEY), names.index(CFG_VALUE)
+    k, v = names.index(CFG_KEY) + 1, names.index(CFG_VALUE) + 1
     return {row[k]: row[v] for row in config_doc["Values"]}
 
 
@@ -526,7 +526,7 @@ def bejson_tax_scaffolds_scaffold_entities(
         manifest_path, s.get("taxonomy", default_taxonomy_ref), s["name"], s["fields"], s.get("field_sets"),
         s.get("description", ""), s.get("primary_key", "")) for s in specs]
 
-MANIFEST_NAME = "104a.mfdb.bejson"
+MANIFEST_NAME = "105a.mfdb.bejson"
 _IGNORE = shutil.ignore_patterns("*.lock", "*.tmp", "__pycache__", ".git")
 INSTANCE_ENTITIES = (txc.E_LINK, txc.E_DEPLOYMENT, "ConnectedSlave")  # link first: it references deployments; field sets and grafts stay
 

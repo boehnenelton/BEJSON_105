@@ -83,15 +83,15 @@ def bejson_taxonomies_validator_check_definition(defn: Any) -> List[str]:
         problems.append(f"version {v!r} must be an integer >= 1")
     return problems + bejson_taxonomies_validator_check_members(defn.get("members"))
 def bejson_taxonomies_validator_check_definition_doc(doc: Any) -> List[str]:
-    """Problems with a field-set definition FILE (BEJSON 104a): BEJSON validity first, then shape and content."""
+    """Problems with a field-set definition FILE (BEJSON 105a): BEJSON validity first, then shape and content."""
     if not isinstance(doc, dict):
         return ["definition file: not a JSON object"]
     res = validate_bejson(doc)
     if not res.valid:
         return [f"BEJSON: {e}" for e in res.errors]
     problems: List[str] = []
-    if doc.get("Format_Version") != "104a":
-        problems.append(f"definition file: Format_Version must be 104a, got {doc.get('Format_Version')!r}")
+    if doc.get("Format_Version") != "105a":
+        problems.append(f"definition file: Format_Version must be 105a, got {doc.get('Format_Version')!r}")
     if doc.get("Records_Type") != [DEFINITION_RECORDS_TYPE]:
         problems.append(f"definition file: Records_Type must be [{DEFINITION_RECORDS_TYPE!r}]")
     fields = [(f.get("name"), f.get("type")) for f in doc.get("Fields", [])]
@@ -101,13 +101,13 @@ def bejson_taxonomies_validator_check_definition_doc(doc: Any) -> List[str]:
     rows = doc.get("Values", [])
     if not rows:
         return problems + ["definition file: no member rows"]
-    heads = {(r[0], r[1], r[2]) for r in rows}
+    heads = {(r[1], r[2], r[3]) for r in rows}
     if len(heads) != 1:
         problems.append("definition file: rows disagree on set_key / display_name / version")
-    orders = [r[6] for r in rows]
+    orders = [r[7] for r in rows]
     if orders != list(range(1, len(rows) + 1)):
         problems.append("definition file: order_metric must run 1..n in row order")
-    members = [{"descriptor": r[3], "suffix": r[4], "field_type": r[5]} for r in rows]
+    members = [{"descriptor": r[4], "suffix": r[5], "field_type": r[6]} for r in rows]
     problems += bejson_taxonomies_validator_check_members(members)
     if len(heads) == 1:
         set_key, _name, version = next(iter(heads))

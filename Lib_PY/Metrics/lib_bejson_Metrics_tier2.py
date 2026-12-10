@@ -57,7 +57,6 @@ from lib_bejson_Metrics_datasets import (
     verify_canonical_roundtrip,
 )
 from lib_bejson_Metrics_drivers import (
-    BEJSON104aDriver,
     BEJSON105aDriver,
     BaseFormatDriver,
     CSVDriver,
@@ -161,7 +160,7 @@ def _selective_project_3_cols(
         finally:
             conn.close()
 
-    if isinstance(drv, (BEJSON104aDriver, BEJSON105aDriver)):
+    if isinstance(drv, BEJSON105aDriver):
         doc = bejson_core_load_file(str(file_path))
         if doc is None:
             return 0, "positional_o1_projection"
@@ -269,7 +268,7 @@ def _evaluate_int01_integrity_and_diff(
         native_caught += 1
 
     # Fault (b): Wrong primitive type injection (string in integer column)
-    if isinstance(drv, (BEJSON104aDriver, BEJSON105aDriver)):
+    if isinstance(drv, BEJSON105aDriver):
         doc = bejson_core_load_file(str(base_path))
         if doc is not None:
             col_idx = bejson_core_get_field_index(doc, "event_count")
@@ -283,7 +282,7 @@ def _evaluate_int01_integrity_and_diff(
         native_caught += 1
 
     # Fault (c): Missing column / structural drift
-    if isinstance(drv, (BEJSON104aDriver, BEJSON105aDriver)):
+    if isinstance(drv, BEJSON105aDriver):
         doc = bejson_core_load_file(str(base_path))
         if doc is not None:
             doc["Values"][0].pop()
@@ -317,7 +316,7 @@ def _evaluate_int01_integrity_and_diff(
         rows=tuple(tuple(r) for r in mut_rows),
     )
 
-    if isinstance(drv, (BEJSON104aDriver, BEJSON105aDriver, JSONDriver)):
+    if isinstance(drv, (BEJSON105aDriver, JSONDriver)):
         p1 = work_dir / f"diff1_{drv.capabilities.format_name}.txt"
         p2 = work_dir / f"diff2_{drv.capabilities.format_name}.txt"
         drv.write_mode_a(dataset, p1)

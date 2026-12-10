@@ -6,7 +6,7 @@ VERSION   : 3.0.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID : c23a2c11-3480-4fe7-87e0-c424926ba67f
 
-Range claim: 250-269. Checked against libraries_104 + libraries_105: Core 1-99 (MD 90-99), Core_Nesting
+Range claim: 250-269. Checked against libraries_105 + libraries_105: Core 1-99 (MD 90-99), Core_Nesting
 130-159, Core_Extension 160-189, AI 200-235, Cognition 270-289, BEHTML 300-329, BEHTML_IDE 330-359,
 Terminal_Menus 360-389, Diagrams 420-435, Bookmaker 450-479, Lists 480-499: no overlap. (An earlier
 draft used 180-199, which overlaps Core_Extension's 160-189; re-check this table when claiming new blocks.)

@@ -209,8 +209,7 @@ __bejson_fm_build() {
     # idx>=1 (a flat +2 would mis-address every data field by one column).
     local prog='(.Format_Version // "") as $v
         | (.Fields // []) | to_entries[]
-        | (if $v == "105db" then (if .key == 0 then 0 else .key + 1 end)
-           elif ($v == "105" or $v == "105a") then .key + 1 else .key end) as $r
+        | (if ($v == "105" or $v == "105a") then .key + 1 else .key end) as $r
         | [.value.name, .key, $r, (.value.field_uuid // "")] | @tsv'
     {
         printf '#bejson_fm_v1\n'
@@ -314,7 +313,7 @@ bejson_core_add_record() {
     local doc="$1"
     local values_json="$2"
     case "$(echo "$doc" | jq -r '.Format_Version // empty')" in
-        105|105a|105db)
+        105|105a)
             echo "ERROR: bejson_core_add_record is 104-series only (a 105 row needs a record_uuid slot)" >&2
             return $E_FORMAT_UNSUPPORTED ;;
     esac

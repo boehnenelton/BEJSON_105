@@ -9,7 +9,7 @@ Description:   Generates an automated Playwright action playbook line-by-line,
 Version:       1.0.0
 Date:          2026-11-25
 Author:        Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID: 8d1f2a3c-4b5e-4912-8871-3c2d1e0f9a8b
+RELATIONAL_ID: bb208fbc-6695-4a6c-85c2-6f3d7430472e
 License:       PolyForm-Noncommercial-1.0.0
 Runtime:       Python >= 3.10
 """

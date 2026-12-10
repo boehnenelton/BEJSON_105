@@ -1,6 +1,6 @@
 """
 Name:          lib_bejson_Index/__init__.py
-Description:   Package entrypoint for the Index library family in libraries_104.
+Description:   Package entrypoint for the Index library family in libraries_105.
 Version:       1.0.0
 Date Created:  2026-11-18
 Author Credit: Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton

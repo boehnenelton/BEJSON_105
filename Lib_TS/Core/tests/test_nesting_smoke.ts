@@ -3,10 +3,10 @@
  * Family:          Core
  * Module Purpose:  Smoke/behavior tests for the nesting modules (scan, mutate, query, error codes 130-139); written to prove the Core_Nesting -> Core move changed no behavior.
  * Architecture:    Standalone script; resolves the nesting modules relative to this file (no absolute paths).
- * Format_Scope:    Nested 104 (NOT 104db, NOT MFDB)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
- *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ * Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
+ * Glossary:        BEJSON 104, 105a and 105SF are the three file formats (Format_Version). 105SF = ONE file holding 2+ entity types
+ *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 105SF: it is a layer made of one 105a manifest
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         1.1.0
  * Release_Version: 310
  * Date:            2026-10-16
@@ -24,9 +24,9 @@ import { CORE_NESTING_ERRORS } from "../lib_bejson_Core_bejson_types";
 
 let n = 0;
 const t = (name: string, fn: () => void): void => { fn(); n++; console.log("  ok - " + name); };
-const INNER = { Format: "BEJSON", Format_Version: "104", Format_Creator: "Elton Boehnen", Records_Type: ["Items"],
+const INNER = { Format: "BEJSON", Format_Version: "105", Format_Creator: "Elton Boehnen", Records_Type: ["Items"],
   Fields: [{ name: "sku", type: "string" }, { name: "qty", type: "integer" }], Values: [["a", 1], ["b", 2]] };
-const outer = (): any => ({ Format: "BEJSON", Format_Version: "104", Format_Creator: "Elton Boehnen", Records_Type: ["Order"],
+const outer = (): any => ({ Format: "BEJSON", Format_Version: "105", Format_Creator: "Elton Boehnen", Records_Type: ["Order"],
   Fields: [{ name: "id", type: "string" }, { name: "items", type: "string" }], Values: [["o1", JSON.stringify(INNER)], ["o2", null]] });
 
 t("scan", () => {

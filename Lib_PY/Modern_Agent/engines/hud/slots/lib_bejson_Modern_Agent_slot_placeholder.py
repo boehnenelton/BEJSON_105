@@ -64,8 +64,8 @@ class PlaceholderSlotEngine(HudPanelSlotInterface):
             return lines
 
         if self._slot_id == "slot.mfdb_logs":
-            db_mfdb = PROJECT_ROOT_PATH / "db" / "104a.mfdb.bejson"
-            cog_mfdb = PROJECT_ROOT_PATH / "data" / "cognitive" / "104a.mfdb.bejson"
+            db_mfdb = PROJECT_ROOT_PATH / "db" / "105a.mfdb.bejson"
+            cog_mfdb = PROJECT_ROOT_PATH / "data" / "cognitive" / "105a.mfdb.bejson"
             cog_gate = PROJECT_ROOT_PATH / "config" / "cognitive_core_gate.105a.bejson"
             tq_path = PROJECT_ROOT_PATH / "data" / "cognitive" / "data" / "task_queue.bejson"
             tq_summary = "absent"

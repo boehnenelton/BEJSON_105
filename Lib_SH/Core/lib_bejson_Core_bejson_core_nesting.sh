@@ -3,11 +3,11 @@
 # Library:         lib_bejson_Core_bejson_core_nesting.sh
 # Family:          Core
 # Module Purpose:  Nested-104 detection, validation, field-map cache, safe mutation (append-only schema, null-padding) and dotted-path queries.
-# Architecture:    Nested BEJSON 104: a cell of a parent 104 document holds a complete embedded 104 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
-# Format_Scope:    Nested 104 (NOT 104db, NOT MFDB)
-# Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+# Architecture:    Nested BEJSON 105: a cell of a parent 105 document holds a complete embedded 105 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
+# Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
+# Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-#                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+#                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
 # Version:         0.6.0
 # Release_Version: 310
 # Date:            2026-10-16
@@ -40,7 +40,7 @@ fi
 source "$_NESTING_SH_DIR/lib_bejson_Core_bejson_errors.sh"
 
 readonly NESTING_MAX_DEPTH=16
-readonly _NESTING_VALID_VERSION="104"
+readonly _NESTING_VALID_VERSION="105"
 
 # ===========================================================================
 # NEST MAP CACHE
@@ -130,7 +130,7 @@ _nesting_fields_signature() {
     echo "$1" | jq -c '.Fields // []' 2>/dev/null
 }
 
-# Prints 'valid' or 'invalid|<reason>': nested cells must be BEJSON 104 (not 104a, 104db or an MFDB manifest). Empty reason = not 104, skip silently.
+# Prints 'valid' or 'invalid|<reason>': nested cells must be BEJSON 105 (not 104a, 104db or an MFDB manifest). Empty reason = not 104, skip silently.
 # Returns "valid" or "invalid|<reason>". Empty reason = not 104, skip silently.
 _nesting_quick_validate_104() {
     local doc_json="$1"
@@ -167,9 +167,10 @@ _nesting_quick_validate_104() {
     local field_count
     field_count=$(echo "$doc_json" | jq '.Fields | length')
     local bad_rows
-    bad_rows=$(echo "$doc_json" | jq -r --argjson fc "$field_count" '
+    local expected_len=$((field_count + 1))
+    bad_rows=$(echo "$doc_json" | jq -r --argjson fc "$expected_len" '
         .Values | to_entries[] | select(.value | length != $fc) |
-        "E'$validation_error_code': row \(.key) has \(.value|length) values, Fields has \($fc)"')
+        "E'$validation_error_code': row \(.key) has \(.value|length) values, expected \($fc)"')
     [[ -n "$bad_rows" ]] && validation_errors+="${bad_rows};"
 
     if [[ -z "$validation_errors" ]]; then echo "valid"; else echo "invalid|${validation_errors%;}"; fi

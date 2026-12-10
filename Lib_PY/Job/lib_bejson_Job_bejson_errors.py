@@ -2,7 +2,7 @@
 Library:         lib_bejson_Job_bejson_errors.py
 Family:          Job
 Module Purpose:  Job family ERRORS: numeric error codes 390-419, named constants, and the JobError exception. Source of truth for this family.
-Architecture:    BEJSON 105 library tier. Operates on the BEJSON 104a Job Schema (JobMaker, 11-field JobTask). No dependency on any other family.
+Architecture:    BEJSON 105 library tier. Operates on the BEJSON 105 Job Schema (JobMaker, 11-field JobTask). No dependency on any other family.
 Version:         1.0.0
 Release_Version: 311
 Date:            2026-11-14

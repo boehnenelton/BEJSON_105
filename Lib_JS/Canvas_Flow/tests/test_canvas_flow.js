@@ -225,7 +225,7 @@ console.log('✓ Phase 5: Interactive Flow Runtime (Play, Pause, Resume, Stop) v
 // 11. BEJSON 104a Export & Import Round-Trip Verification
 const bejsonDoc = store.exportBejson();
 assert.strictEqual(bejsonDoc.Format, 'BEJSON');
-assert.strictEqual(bejsonDoc.Format_Version, '104a');
+assert.strictEqual(bejsonDoc.Format_Version, '105a');
 assert.strictEqual(bejsonDoc.Node_Values.length, 4);
 const roundTripStore = flow.createFlowStore({ name: 'reimported' });
 const importRes = roundTripStore.importBejson(bejsonDoc);
@@ -239,7 +239,7 @@ const startNodeForSchema = store.getNodeById(1);
 const exportedOptsSchema = store.exportNodeOptionsSchema(1);
 const exportedSchemaStr = JSON.stringify(exportedOptsSchema);
 assert.strictEqual(exportedOptsSchema.Format, 'BEJSON');
-assert.strictEqual(exportedOptsSchema.Format_Version, '104a');
+assert.strictEqual(exportedOptsSchema.Format_Version, '105a');
 assert.deepStrictEqual(exportedOptsSchema.Records_Type, ['flow_node_options_schema']);
 assert.strictEqual(exportedSchemaStr.includes(startNodeForSchema.uuid), false, 'Exported node options schema must NOT contain node UUID');
 assert.strictEqual(exportedSchemaStr.includes('seed_alpha'), false, 'Exported node options schema must NOT contain preset field values');
@@ -324,7 +324,7 @@ assert.throws(
 // 15b. Corrupt importBejson payload must throw without wiping existing store state
 const preImportNodeCount = store.getNodes().length;
 assert.throws(
-  () => store.importBejson({ Format: 'BEJSON', Format_Version: '104a', Node_Fields: [], Node_Values: [] }),
+  () => store.importBejson({ Format: 'BEJSON', Format_Version: '105a', Node_Fields: [], Node_Values: [] }),
   /Invalid BEJSON Flow document/,
   'Corrupt empty flow import must throw'
 );

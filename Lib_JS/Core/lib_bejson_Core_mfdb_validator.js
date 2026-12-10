@@ -3,11 +3,11 @@
  * Library:         lib_bejson_Core_mfdb_validator.js
  * Family:          Core
  * Module Purpose:  MFDB validator: manifest (Level 1), entity files (Level 2) and database-level checks (Level 3, e.g. record_count accuracy).
- * Architecture:    MFDB (a database architecture layered on BEJSON, not a BEJSON format version): one BEJSON 104a manifest (104a.mfdb.bejson, Records_Type ["mfdb"]) registers many BEJSON 104 entity files, one entity per file, dense records, each with Parent_Hierarchy pointing back to the manifest. It is not 104db and uses no null-padding.
- * Format_Scope:    MFDB only (104a manifest + 104 entity files; NOT 104db)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+ * Architecture:    MFDB (a database architecture layered on BEJSON, not a BEJSON format version): one BEJSON 104a manifest (105a.mfdb.bejson, Records_Type ["mfdb"]) registers many BEJSON 104 entity files, one entity per file, dense records, each with Parent_Hierarchy pointing back to the manifest. It is not 104db and uses no null-padding.
+ * Format_Scope:    MFDB 1.40 (105a manifest + 105 entity files; NOT 105SF)
+ * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         2.2.0
  * Release_Version: 310
  * Date:            2026-10-30
@@ -126,8 +126,8 @@ function _loadJson(filePath) {
 function _rowsAsDicts(doc) {
   const names = (doc.Fields || []).map(f => f.name);
   const fmt = doc.Format_Version;
-  if (['105', '105a', '105db'].includes(fmt)) {
-    const isMulti = fmt === '105db';
+  if (['105', '105a'].includes(fmt)) {
+    const isMulti = false;
     const offset = isMulti ? 2 : 1;
     const dataNames = isMulti ? names.slice(1) : names;
     return (doc.Values || []).map(row => {
@@ -204,9 +204,9 @@ function mfdb_validator_validate_archive(archivePath) {
   try {
     const zip = new AdmZip(archivePath);
     const zipEntries = zip.getEntries();
-    const hasManifest = zipEntries.some(e => e.entryName === '104a.mfdb.bejson');
+    const hasManifest = zipEntries.some(e => e.entryName === '105a.mfdb.bejson');
     if (!hasManifest) {
-      _mAddError("Archive missing 104a.mfdb.bejson at root", "Zip Structure");
+      _mAddError("Archive missing 105a.mfdb.bejson at root", "Zip Structure");
       throw new MFDBValidationError("Missing manifest inside archive", E_MFDB_INVALID_ARCHIVE);
     }
   } catch (exc) {
@@ -239,15 +239,15 @@ function mfdb_validator_validate_manifest(manifestPath) {
   try {
     bejson_validator_validate_file(manifestPath);
   } catch (exc) {
-    _mAddError(`BEJSON 104a validation failed: ${exc.message}`, 'BEJSON Validation');
+    _mAddError(`BEJSON 105a validation failed: ${exc.message}`, 'BEJSON Validation');
     throw new MFDBValidationError(exc.message, E_MFDB_NOT_MANIFEST);
   }
 
   const doc = _loadJson(manifestPath);
 
-  if (doc.Format_Version !== '104a') {
-    _mAddError("Manifest must be Format_Version '104a'", 'Format_Version');
-    throw new MFDBValidationError('Manifest must be 104a', E_MFDB_NOT_MANIFEST);
+  if (doc.Format_Version !== '105a') {
+    _mAddError("Manifest must be Format_Version '105a'", 'Format_Version');
+    throw new MFDBValidationError('Manifest must be 105a', E_MFDB_NOT_MANIFEST);
   }
 
   const rt = doc.Records_Type || [];
@@ -338,9 +338,9 @@ function mfdb_validator_validate_entity_file(entityPath, checkBidirectional = tr
 
   const doc = _loadJson(entityPath);
 
-  if (doc.Format_Version !== '104' && doc.Format_Version !== '105') {
-    _mAddError(`[${E_MFDB_NOT_ENTITY_FILE}] Entity file must be Format_Version 104 or 105`, 'Format_Version');
-    throw new MFDBValidationError('Entity file must be 104 or 105', E_MFDB_NOT_ENTITY_FILE);
+  if (doc.Format_Version !== '105' && doc.Format_Version !== '105') {
+    _mAddError(`[${E_MFDB_NOT_ENTITY_FILE}] Entity file must be Format_Version 105`, 'Format_Version');
+    throw new MFDBValidationError('Entity file must be 105', E_MFDB_NOT_ENTITY_FILE);
   }
 
   const parentHierarchy = doc.Parent_Hierarchy;
@@ -362,7 +362,7 @@ function mfdb_validator_validate_entity_file(entityPath, checkBidirectional = tr
 
   if (!path.basename(manifestPath).endsWith('.mfdb.bejson')) {
     _mAddWarning(
-      `Parent_Hierarchy target '${manifestPath}' does not end in '.mfdb.bejson'. Expected: 104a.mfdb.bejson`,
+      `Parent_Hierarchy target '${manifestPath}' does not end in '.mfdb.bejson'. Expected: 105a.mfdb.bejson`,
       'Parent_Hierarchy',
     );
   }
@@ -399,7 +399,7 @@ function mfdb_validator_validate_entity_file(entityPath, checkBidirectional = tr
     let manifestDoc, entries;
     try {
       manifestDoc = _loadJson(manifestPath);
-      if (manifestDoc.Format_Version !== '104a' || JSON.stringify(manifestDoc.Records_Type) !== JSON.stringify(['mfdb'])) {
+      if (manifestDoc.Format_Version !== '105a' || JSON.stringify(manifestDoc.Records_Type) !== JSON.stringify(['mfdb'])) {
         _mAddError(`[${E_MFDB_NOT_MANIFEST}] Parent_Hierarchy target is not an MFDB manifest`, 'Parent_Hierarchy');
         throw new MFDBValidationError('Parent_Hierarchy target is not an MFDB manifest', E_MFDB_NOT_MANIFEST);
       }
@@ -526,14 +526,14 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
   }
 
   for (const [entityName, edoc] of Object.entries(entityDocs)) {
-    if (!['105', '105a', '105db'].includes(edoc.Format_Version)) {
+    if (!['105', '105a'].includes(edoc.Format_Version)) {
       continue; // legacy entity: no FK schema possible, nothing to check
     }
 
     const fkFields = (edoc.Fields || []).filter(f => f.fk_target_entity);
     if (fkFields.length === 0) continue;
 
-    const uuidCol = edoc.Format_Version === '105db' ? 1 : 0;
+    const uuidCol = false ? 1 : 0;
     const fieldNames = (edoc.Fields || []).map(f => f.name);
 
     for (const fkField of fkFields) {
@@ -561,7 +561,7 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
       }
 
       const targetDoc = entityDocs[target];
-      if (!targetDoc || !['105', '105a', '105db'].includes(targetDoc.Format_Version)) {
+      if (!targetDoc || !['105', '105a'].includes(targetDoc.Format_Version)) {
         errors.push({
           code: 'E_MFDB_FK_TARGET_ENTITY_UNKNOWN',
           numeric_code: E_MFDB_FK_TARGET_ENTITY_UNKNOWN,
@@ -571,7 +571,7 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
         continue;
       }
 
-      const targetUuidCol = targetDoc.Format_Version === '105db' ? 1 : 0;
+      const targetUuidCol = false ? 1 : 0;
       const targetUuids = new Set(
         (targetDoc.Values || []).filter(row => row.length > targetUuidCol).map(row => row[targetUuidCol])
       );
@@ -579,7 +579,7 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
       const col = fieldNames.indexOf(fkField.name);
       if (col === -1) continue;
       // 105db: Fields[0] is Record_Type_Parent at row col 0; Fields[i>=1] at i+1.
-      const absCol = edoc.Format_Version === '105db' ? (col === 0 ? 0 : col + 1) : col + 1;
+      const absCol = false ? (col === 0 ? 0 : col + 1) : col + 1;
 
       for (const row of edoc.Values || []) {
         if (row.length <= absCol) continue;
@@ -707,38 +707,38 @@ function mfdb_validator_get_report(manifestPath, strictFk = false) {
 // The chunking library owns bejsonCoreChunkingCreateMfdb132Package/bejsonCoreChunkingUnchunkMfdb132Package
 // (packaging and IO) and calls these functions for validation; validation logic lives in the validator family.
 
-const MFDB_MANIFEST_FILENAME = "104a.mfdb.bejson";
+const MFDB_MANIFEST_FILENAME = "105a.mfdb.bejson";
 
 /**
- * True if a Chunked-104a document is a packaged MFDB-132 (an MFDB stored in one chunk document).
+ * True if a Chunked-105a document is a packaged mfdb140 (an MFDB stored in one chunk document).
  */
-function mfdb_validator_is_mfdb132_package(doc) {
+function mfdb_validator_is_mfdb140_package(doc) {
   return (
-    doc.Format_Version === "104a" &&
-    doc.Schema_Name === "MFDB-132" &&
-    doc.Package_Format === "MFDB-Chunked-104a" &&
+    doc.Format_Version === "105a" &&
+    doc.Schema_Name === "mfdb140" &&
+    doc.Package_Format === "MFDB-Chunked-105a" &&
     !!doc.MFDB_Version &&
     !!doc.DB_Name
   );
 }
 
 /**
- * Level-1 check of an MFDB-132 package document (manifest row and entity rows present, paths consistent). Returns {valid, errors, warnings}.
+ * Level-1 check of an mfdb140 package document (manifest row and entity rows present, paths consistent). Returns {valid, errors, warnings}.
  */
-function mfdb_validator_validate_mfdb132_package(doc) {
+function mfdb_validator_validate_mfdb140_package(doc) {
   const errors = [];
   const warnings = [];
 
-  if (!mfdb_validator_is_mfdb132_package(doc)) {
+  if (!mfdb_validator_is_mfdb140_package(doc)) {
     errors.push(
-      "Document is not a recognized MFDB-132 package (missing/incorrect " +
+      "Document is not a recognized mfdb140 package (missing/incorrect " +
         "Schema_Name/Package_Format/MFDB_Version/DB_Name)."
     );
     return { valid: false, errors, warnings };
   }
 
-  if (JSON.stringify(doc.Records_Type) !== JSON.stringify(["MFDB-132"])) {
-    errors.push("Records_Type must be exactly ['MFDB-132'] for an MFDB-132 package.");
+  if (JSON.stringify(doc.Records_Type) !== JSON.stringify(["mfdb140"])) {
+    errors.push("Records_Type must be exactly ['mfdb140'] for an mfdb140 package.");
   }
 
   const fields = doc.Fields || [];
@@ -779,7 +779,7 @@ function _mfdbValidatorFindRowByRelPath(doc, relPath) {
 }
 
 /**
- * Finds and validates an MFDB embedded in any Chunked-104a document; returns a report object.
+ * Finds and validates an MFDB embedded in any Chunked-105a document; returns a report object.
  */
 function mfdb_validator_detect_mfdb_in_chunk(doc) {
   const result = {
@@ -797,7 +797,7 @@ function mfdb_validator_detect_mfdb_in_chunk(doc) {
   fields.forEach((f, i) => (fm[f.name] = i));
   const required = ["Relative_Path", "File_Content", "Is_Binary"];
   if (required.some((k) => fm[k] === undefined)) {
-    result.errors.push("Chunk document is missing required Chunked-104 fields.");
+    result.errors.push("Chunk document is missing required Chunked-105a fields.");
     return result;
   }
 
@@ -824,8 +824,8 @@ function mfdb_validator_detect_mfdb_in_chunk(doc) {
   result.db_name = manifestDoc.DB_Name ?? null;
   result.mfdb_version = manifestDoc.MFDB_Version ?? null;
 
-  if (manifestDoc.Format_Version !== "104a") {
-    result.errors.push("Manifest Format_Version must be '104a'.");
+  if (manifestDoc.Format_Version !== "105a") {
+    result.errors.push("Manifest Format_Version must be '105a'.");
   }
   if (JSON.stringify(manifestDoc.Records_Type) !== JSON.stringify(["mfdb"])) {
     result.errors.push("Manifest Records_Type must be exactly ['mfdb'].");
@@ -895,8 +895,8 @@ function mfdb_validator_detect_mfdb_in_chunk(doc) {
       continue;
     }
 
-    if (entityDoc.Format_Version !== "104" && entityDoc.Format_Version !== "105") {
-      entityResult.errors.push("Entity Format_Version must be '104' or '105'.");
+    if (entityDoc.Format_Version !== "105" && entityDoc.Format_Version !== "105") {
+      entityResult.errors.push("Entity Format_Version must be '105'.");
     }
     if (JSON.stringify(entityDoc.Records_Type) !== JSON.stringify([entityName])) {
       entityResult.errors.push(`Entity Records_Type must be exactly ['${entityName}'].`);
@@ -990,8 +990,8 @@ const exports_ = {
   mfdb_validator_check_referential_integrity,
   mfdb_validator_get_report,
   // MFDB 1.32 chunked-package validation (relocated from bejson_chunking.js)
-  mfdb_validator_is_mfdb132_package,
-  mfdb_validator_validate_mfdb132_package,
+  mfdb_validator_is_mfdb140_package,
+  mfdb_validator_validate_mfdb140_package,
   mfdb_validator_detect_mfdb_in_chunk,
   // State accessors
   mfdb_validator_reset_state,

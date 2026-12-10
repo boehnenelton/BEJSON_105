@@ -45,7 +45,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import lib_bejson_Core_bejson_core as Core
 import lib_bejson_Core_bejson_validator as Validator
-import lib_bejson_Core_bejson_upgrade as Upgrade
 
 
 def make_104_doc():
@@ -71,8 +70,11 @@ class FileBackedTestCase(unittest.TestCase):
         self.assertFalse(os.path.exists(self.tmpdir))
 
     def upgrade(self):
-        doc = json.load(open(self.path))
-        return Upgrade.bejson_core_upgrade_to_105(doc, self.path)
+        return Core.bejson_core_create_105(
+            "Test",
+            [{"name": "full_name", "type": "string"}, {"name": "age", "type": "integer"}],
+            [["Elton", 40], ["Bob", 30]],
+        )
 
 
 # ---------------------------------------------------------------------------

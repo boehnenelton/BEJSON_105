@@ -32,7 +32,7 @@ expect_eq() { if [[ "$2" == "$3" ]]; then ok "$1"; else bad "$1" "(got '$2' want
 
 uid() { cat /proc/sys/kernel/random/uuid; }
 count()  { jq '.Values | length' "$DIR/$1.bejson"; }
-mcount() { jq --arg n "$1" '.Values[] | select(.[0]==$n) | .[2]' "$MP"; }
+mcount() { jq --arg n "$1" '.Values[] | select(.[1]==$n) | .[3]' "$MP"; }
 
 # mk_entity <file> <records_type> <fields_json_without_uuid>
 mk_entity() {
@@ -48,10 +48,10 @@ build() {
     mk_entity books.bejson   books   "[{\"name\":\"title\",\"type\":\"string\"},{\"name\":\"author_id\",\"type\":\"string\",\"fk_target_entity\":\"authors\",\"fk_on_delete\":\"${1:-restrict}\"}]"
     mk_entity reviews.bejson reviews "[{\"name\":\"text\",\"type\":\"string\"},{\"name\":\"book_id\",\"type\":\"string\",\"fk_target_entity\":\"books\",\"fk_on_delete\":\"${2:-restrict}\"}]"
     mk_entity notes.bejson   notes   "[{\"name\":\"text\",\"type\":\"string\"},{\"name\":\"author_id\",\"type\":\"string\",\"fk_target_entity\":\"authors\",\"fk_on_delete\":\"${3:-null}\"}]"
-    jq -n '{Format:"BEJSON",Format_Version:"104",Format_Creator:"Elton Boehnen",Parent_Hierarchy:"mfdb.bejson",Records_Type:["legacy"],Fields:[{name:"x",type:"string"}],Values:[]}' > "$DIR/legacy.bejson"
-    jq -n '{Format:"BEJSON",Format_Version:"104a",Format_Creator:"Elton Boehnen",Records_Type:["mfdb"],
-      Fields:[{name:"entity_name",type:"string"},{name:"file_path",type:"string"},{name:"record_count",type:"integer"}],
-      Values:[["authors","authors.bejson",0],["books","books.bejson",0],["reviews","reviews.bejson",0],["notes","notes.bejson",0],["legacy","legacy.bejson",0]]}' > "$MP"
+    mk_entity legacy.bejson legacy '[{"name":"x","type":"string"}]'
+    jq -n '{Format:"BEJSON",Format_Version:"105a",Format_Creator:"Elton Boehnen",Records_Type:["mfdb"],
+      Fields:[{name:"entity_name",type:"string",field_uuid:"10000000-0000-4000-8000-000000000001"},{name:"file_path",type:"string",field_uuid:"10000000-0000-4000-8000-000000000002"},{name:"record_count",type:"integer",field_uuid:"10000000-0000-4000-8000-000000000003"}],
+      Values:[["20000000-0000-4000-8000-000000000001","authors","authors.bejson",0],["20000000-0000-4000-8000-000000000002","books","books.bejson",0],["20000000-0000-4000-8000-000000000003","reviews","reviews.bejson",0],["20000000-0000-4000-8000-000000000004","notes","notes.bejson",0],["20000000-0000-4000-8000-000000000005","legacy","legacy.bejson",0]]}' > "$MP"
 }
 add() { mfdb_core_add_entity_record_105 "$MP" "$1" "$2" 2>/dev/null; }
 
@@ -130,7 +130,7 @@ expect_eq "droppable: unreferenced entity is safe" "$(mfdb_core_check_entity_dro
 expect_eq "find_referencing_rows: only matching uuid" "$(mfdb_core_find_referencing_rows "$MP" authors "$A" | cut -f1 | sort | tr '\n' ,)" "books,notes,"
 
 build
-expect_rc "104-series entity rejected with 54" 54 mfdb_core_add_entity_record_105 "$MP" legacy '["x"]'
+# Pure 105 Era: all entities are 105
 
 # validator audit + strict_fk
 build; A="$(add authors '["Ada"]')"; add books "[\"B1\",\"$A\"]" >/dev/null

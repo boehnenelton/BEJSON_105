@@ -139,7 +139,7 @@ class TestAIGatewayPrototypes(unittest.TestCase):
 
             sec_data = {
                 "Format": "BEJSON",
-                "Format_Version": "104a",
+                "Format_Version": "105a",
                 "Schema_Name": "GlobalEnv",
                 "Fields": [
                     {"name": "var_name", "type": "string"},
@@ -156,7 +156,7 @@ class TestAIGatewayPrototypes(unittest.TestCase):
 
             def_data = {
                 "Format": "BEJSON",
-                "Format_Version": "104a",
+                "Format_Version": "105a",
                 "Schema_Name": "UserPaths",
                 "Fields": [
                     {"name": "var_name", "type": "string"},
@@ -227,7 +227,7 @@ class TestAIGatewayPrototypes(unittest.TestCase):
                 json.dumps(
                     {
                         "Format": "BEJSON",
-                        "Format_Version": "104a",
+                        "Format_Version": "105a",
                         "Format_Creator": "Elton Boehnen",
                         "Records_Type": ["GlobalEnv"],
                         "Fields": [

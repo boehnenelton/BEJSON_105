@@ -2,12 +2,12 @@
 /**
  * Library:         lib_bejson_Core_bejson_chunking.ts
  * Family:          Core
- * Module Purpose:  Chunked-104a project packaging (directory <-> one 104a document).
- * Architecture:    Chunked-104a packaging: a directory tree stored as one BEJSON 104a document, and MFDB-132, which packs an entire MFDB (manifest + entity files) into one Chunked-104a document. Neither is BEJSON 104db.
- * Format_Scope:    Chunked-104a and MFDB-132 packaging (NOT 104db)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+ * Module Purpose:  Chunked-105a project packaging (directory <-> one 104a document).
+ * Architecture:    Chunked-105a packaging: a directory tree stored as one BEJSON 104a document, and mfdb140, which packs an entire MFDB (manifest + entity files) into one Chunked-105a document. Neither is BEJSON 104db.
+ * Format_Scope:    Chunked-105a and mfdb140 packaging (NOT 105SF)
+ * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         1.8.4
  * Release_Version: 310
  * Date:            2026-10-02
@@ -20,7 +20,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as crypto from "crypto";
 import {
-  isMfdb132Package,
+  isMfdb140Package,
   validateMfdb132Package,
   detectMfdbInChunk,
   MfdbPackageValidationResult,
@@ -42,7 +42,7 @@ export interface BejsonField {
   type: string;
 }
 
-export const CHUNKED_104_FIELDS: BejsonField[] = [
+export const CHUNKED_105A_FIELDS: BejsonField[] = [
   { name: "File_Name", type: "string" },
   { name: "File_Extension", type: "string" },
   { name: "File_Content", type: "string" },
@@ -53,12 +53,12 @@ export const CHUNKED_104_FIELDS: BejsonField[] = [
   { name: "Is_Mounted", type: "boolean" },
 ];
 
-export const MFDB_MANIFEST_FILENAME = "104a.mfdb.bejson";
-// Fixed packaging-format identifier for the MFDB-132 spec itself — NOT the
+export const MFDB_MANIFEST_FILENAME = "105a.mfdb.bejson";
+// Fixed packaging-format identifier for the mfdb140 spec itself — NOT the
 // database's own MFDB_Version (which lives inside the wrapped manifest and
-// increments normally). This constant intentionally never changes; "1.32" is
-// what makes it "MFDB-132." Do not bump this to track DB schema changes.
-export const MFDB_CHUNK_SCHEMA_VERSION = "1.32";
+// increments normally). This constant intentionally never changes; "1.40" is
+// what makes it "mfdb140." Do not bump this to track DB schema changes.
+export const MFDB_CHUNK_SCHEMA_VERSION = "1.40";
 
 export interface ChunkedDocument {
   Format: string;
@@ -159,7 +159,7 @@ export function bejsonCoreChunkingBumpPackageVersion(
 }
 
 /**
- * Packs a directory into one Chunked-104a document (one row per file: name, extension, relative path, content, hash, binary flag). Chunked-104a = a directory stored in ONE BEJSON 104a document (one row per file). Not 104db, not MFDB.
+ * Packs a directory into one Chunked-105a document (one row per file: name, extension, relative path, content, hash, binary flag). Chunked-105a = a directory stored in ONE BEJSON 104a document (one row per file). Not 104db, not MFDB.
  */
 export function bejsonCoreChunkingCreateChunked104(
   targetDir: string,
@@ -202,29 +202,29 @@ export function bejsonCoreChunkingCreateChunked104(
 
   return {
     Format: "BEJSON",
-    Format_Version: "104a",
+    Format_Version: "105a",
     Format_Creator: "Elton Boehnen",
-    Schema_Name: "Chunked-104a",
-    Schema_Version: "1.0.1",
+    Schema_Name: "Chunked-105a",
+    Schema_Version: "1.0.5",
     Schema_Description: "Standard schema for chunking single projects.",
     "Chunk_Date": bejsonCoreChunkingGetTimestamp().slice(0, 10),
     Session_Is_Mounted: false,
     Mount_Path: "",
     Package_Version: packageVersion || "1",
-    Records_Type: ["Chunked"],
-    Fields: CHUNKED_104_FIELDS,
+    Records_Type: ["105_Chunk"],
+    Fields: CHUNKED_105A_FIELDS,
     Values: values,
   };
 }
 
 /**
- * Restores a Chunked-104a document's files into outputDir with a boundary check on every relative path. Returns the file count.
+ * Restores a Chunked-105a document's files into outputDir with a boundary check on every relative path. Returns the file count.
  */
 export function bejsonCoreChunkingUnchunkChunked104(
   doc: ChunkedDocument,
   outputDir: string
 ): number {
-  const fields = doc.Fields || CHUNKED_104_FIELDS;
+  const fields = doc.Fields || CHUNKED_105A_FIELDS;
   const fm: Record<string, number> = {};
   fields.forEach((f, i) => (fm[f.name] = i));
 
@@ -253,12 +253,12 @@ export function bejsonCoreChunkingUnchunkChunked104(
 // ── MFDB 1.32 packaging extension ──────────────────────────────────────────
 // 1.31 stays fully valid and unchanged (manifest + entity files, optionally
 // zipped). 1.32 adds a second, optional container: the entire MFDB directory
-// (manifest + every entity file) chunked into ONE Chunked-104a document. This
+// (manifest + every entity file) chunked into ONE Chunked-105a document. This
 // is purely additive — nothing about the 1.31 disk layout or validation rules
 // changes.
 
 /**
- * MFDB-132 packaging: reads an MFDB directory (104a manifest 104a.mfdb.bejson + 104 entity files) and stores all of it in ONE Chunked-104a document. A packaging wrapper around an ordinary MFDB; not a new format and not 104db.
+ * mfdb140 packaging: reads an MFDB directory (104a manifest 105a.mfdb.bejson + 104 entity files) and stores all of it in ONE Chunked-105a document. A packaging wrapper around an ordinary MFDB; not a new format and not 104db.
  */
 export function bejsonCoreChunkingCreateMfdb132Package(
   mfdbRootDir: string,
@@ -288,27 +288,27 @@ export function bejsonCoreChunkingCreateMfdb132Package(
     resolvedPackageVersion
   );
 
-  // Overwrite the inherited Chunked-104a schema identity — see the PY
+  // Overwrite the inherited Chunked-105a schema identity — see the PY
   // counterpart for rationale (Package_Format alone isn't authoritative for
-  // discovery; Schema_Name/Records_Type must say MFDB-132 too).
-  doc.Schema_Name = "MFDB-132";
-  doc.Records_Type = ["MFDB-132"];
+  // discovery; Schema_Name/Records_Type must say mfdb140 too).
+  doc.Schema_Name = "mfdb140";
+  doc.Records_Type = ["mfdb140"];
   doc.MFDB_Version = MFDB_CHUNK_SCHEMA_VERSION;
   doc.DB_Name = dbName;
-  doc.Package_Format = "MFDB-Chunked-104a";
+  doc.Package_Format = "MFDB-Chunked-105a";
   return doc;
 }
 
 /**
- * True if a Chunked-104a document is a packaged MFDB-132.
+ * True if a Chunked-105a document is a packaged mfdb140.
  */
 export function bejsonCoreChunkingIsMfdb132Package(doc: ChunkedDocument): boolean {
-  // Thin wrapper — validation logic lives in lib_bejson_Core_mfdb_validators.isMfdb132Package().
-  return isMfdb132Package(doc);
+  // Thin wrapper — validation logic lives in lib_bejson_Core_mfdb_validators.isMfdb140Package().
+  return isMfdb140Package(doc);
 }
 
 /**
- * Level-1 validation of an MFDB-132 package (delegates to mfdb_validator).
+ * Level-1 validation of an mfdb140 package (delegates to mfdb_validator).
  */
 export function bejsonCoreChunkingValidateMfdb132Package(
   doc: ChunkedDocument
@@ -318,7 +318,7 @@ export function bejsonCoreChunkingValidateMfdb132Package(
 }
 
 /**
- * Unpacks an MFDB-132 package into a normal MFDB directory (104a manifest + 104 entity files).
+ * Unpacks an mfdb140 package into a normal MFDB directory (104a manifest + 104 entity files).
  */
 export function bejsonCoreChunkingUnchunkMfdb132Package(
   doc: ChunkedDocument,
@@ -346,7 +346,7 @@ export function bejsonCoreChunkingUnchunkMfdb132Package(
 export type { MfdbEntityCheck, MfdbInChunkDetection } from "./lib_bejson_Core_mfdb_validators";
 
 /**
- * Scans any Chunked-104a document for an embedded valid MFDB (delegates to mfdb_validator).
+ * Scans any Chunked-105a document for an embedded valid MFDB (delegates to mfdb_validator).
  */
 export function bejsonCoreChunkingDetectMfdbInChunk(doc: ChunkedDocument): MfdbInChunkDetection {
   // Thin wrapper — validation logic lives in
@@ -356,10 +356,10 @@ export function bejsonCoreChunkingDetectMfdbInChunk(doc: ChunkedDocument): MfdbI
 
 // ── MFDB 1.32 session-based mount ─────────────────────────────────────────────
 // Mirrors MFDBArchive (131) exactly, substituting unchunk/rechunk for
-// unzip/rezip. Lock file is .mfdb132_lock. Is_Mounted and Mount_Path
+// unzip/rezip. Lock file is .mfdb140_lock. Is_Mounted and Mount_Path
 // top-level headers on the chunk doc are live mount-state markers.
 
-export const LOCK_FILE_132 = ".mfdb132_lock";
+export const LOCK_FILE_140 = ".mfdb140_lock";
 
 export interface LockData132 {
   pid: number;
@@ -388,18 +388,18 @@ function _setChunkDocHeaders(chunkDocPath: string, isMounted: boolean, mountPath
     doc["Mount_Path"] = mountPath;
     fs.writeFileSync(chunkDocPath, JSON.stringify(doc, null, 2), "utf8");
   } catch (e: any) {
-    console.warn(`[MFDB132] Could not update chunk doc headers: ${e.message}`);
+    console.warn(`[MFDB140] Could not update chunk doc headers: ${e.message}`);
   }
 }
 
 export interface MountOptions { force?: boolean; sticky?: boolean; }
 
-export class MFDB132Archive {
+export class MFDB140Archive {
   /**
    * Extracts a chunk document into a workspace, takes a '132' session lock and sets Session_Is_Mounted / Mount_Path. sticky reuses valid extracted files. A packaged MFDB becomes an ordinary MFDB directory.
    */
   /**
-   * mount — unchunk an MFDB132 package to a workspace and write a session lock.
+   * mount — unchunk an MFDB140 package to a workspace and write a session lock.
    * sticky=true reuses an existing valid workspace when the chunk doc hash matches.
    * Returns the absolute path to the restored manifest.
    */
@@ -408,7 +408,7 @@ export class MFDB132Archive {
     const chunkAbs = path.resolve(chunkDocPath);
     if (!fs.existsSync(chunkAbs)) throw new Error(`Chunk doc not found: ${chunkDocPath}`);
 
-    const lockFile    = path.join(targetDir, LOCK_FILE_132);
+    const lockFile    = path.join(targetDir, LOCK_FILE_140);
     const manifestOut = path.join(targetDir, MFDB_MANIFEST_FILENAME);
     const currentHash = _calculateChunkHash(chunkAbs);
 
@@ -445,7 +445,7 @@ export class MFDB132Archive {
     }
     if (!fs.existsSync(manifestOut)) {
       fs.rmSync(targetDir, { recursive: true, force: true });
-      throw new Error("Invalid MFDB132 package: 104a.mfdb.bejson missing after unchunk.");
+      throw new Error("Invalid MFDB140 package: 105a.mfdb.bejson missing after unchunk.");
     }
 
     // Write session lock
@@ -465,12 +465,12 @@ export class MFDB132Archive {
    * Re-chunks the mounted workspace into the chunk document (atomic); validate refuses to write on failure.
    */
   /**
-   * commit — re-chunk the workspace back into an MFDB132 package atomically.
+   * commit — re-chunk the workspace back into an MFDB140 package atomically.
    * Runs full MFDB validation as a pre-write gate before touching disk.
    */
   static commit(mountDir: string, outputPath: string | null = null,
                 validate = true): string {
-    const lockFile    = path.join(mountDir, LOCK_FILE_132);
+    const lockFile    = path.join(mountDir, LOCK_FILE_140);
     const manifestOut = path.join(mountDir, MFDB_MANIFEST_FILENAME);
 
     if (!fs.existsSync(lockFile)) throw new Error(`No active 132 mount session in ${mountDir}`);
@@ -514,7 +514,7 @@ export class MFDB132Archive {
    * resurrect_file — re-unchunk a single file from the chunk doc into the workspace.
    */
   static resurrect_file(mountDir: string, relativePath: string): boolean {
-    const lockFile = path.join(mountDir, LOCK_FILE_132);
+    const lockFile = path.join(mountDir, LOCK_FILE_140);
     if (!fs.existsSync(lockFile)) return false;
 
     const lockData     = JSON.parse(fs.readFileSync(lockFile, "utf8")) as LockData132;
@@ -523,7 +523,7 @@ export class MFDB132Archive {
 
     try {
       const doc    = JSON.parse(fs.readFileSync(chunkDocPath, "utf8")) as ChunkedDocument;
-      const fields = doc.Fields || CHUNKED_104_FIELDS;
+      const fields = doc.Fields || CHUNKED_105A_FIELDS;
       const fm: Record<string, number> = {};
       fields.forEach((f, i) => (fm[f.name] = i));
       const targetRel = path.normalize(relativePath);
@@ -543,7 +543,7 @@ export class MFDB132Archive {
         }
       }
     } catch (e: any) {
-      console.warn(`[MFDB132] resurrect_file failed for ${relativePath}: ${e.message}`);
+      console.warn(`[MFDB140] resurrect_file failed for ${relativePath}: ${e.message}`);
     }
     return false;
   }
@@ -556,7 +556,7 @@ export class MFDB132Archive {
    * headers on the chunk doc. Optionally deletes the workspace directory.
    */
   static unmount(mountDir: string, cleanup = true): void {
-    const lockFile = path.join(mountDir, LOCK_FILE_132);
+    const lockFile = path.join(mountDir, LOCK_FILE_140);
     if (fs.existsSync(lockFile)) {
       try {
         const lockData = JSON.parse(fs.readFileSync(lockFile, "utf8")) as LockData132;
@@ -572,7 +572,7 @@ export class MFDB132Archive {
 }
 
 // ── MFDB rolling multi-version schema (unify layer) ─────────────────────────
-// Everything above (bejsonCoreChunking*) is the Chunked-104a / MFDB-132 flat
+// Everything above (bejsonCoreChunking*) is the Chunked-105a / mfdb140 flat
 // one-shot schema. Everything below (bejsonCoreChunkingMfdb*) is a distinct
 // function set, same file/family, for mfdb_chunker.py's rolling
 // multi-version layout (manifest + entity split, one entity file holds ALL
@@ -582,7 +582,7 @@ export class MFDB132Archive {
 export const BEJSON_CORE_CHUNKING_MFDB_SCHEMA_MANIFEST = "mfdb_manifest";
 export const BEJSON_CORE_CHUNKING_MFDB_SCHEMA_ENTITY = "mfdb_entity";
 export const BEJSON_CORE_CHUNKING_MFDB_SCHEMA_ENTITY_LEGACY = "mfdb_entity_legacy";
-export const BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_104A = "chunked_104a";
+export const BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A = "chunked_105a";
 export const BEJSON_CORE_CHUNKING_MFDB_SCHEMA_UNKNOWN = "unknown";
 
 const _MFDB_ENTITY_FIELD_NAMES = new Set([
@@ -592,7 +592,7 @@ const _MFDB_ENTITY_FIELD_NAMES = new Set([
 const _MFDB_ENTITY_LEGACY_FIELD_NAMES = new Set([
   "version", "file_path", "file_name", "content", "is_binary", "is_base64",
 ]);
-const _CHUNKED_104A_FIELD_NAMES = new Set(CHUNKED_104_FIELDS.map((f) => f.name));
+const _CHUNKED_105A_FIELD_NAMES = new Set(CHUNKED_105A_FIELDS.map((f) => f.name));
 
 /**
  * True when two Sets contain the same members.
@@ -623,19 +623,19 @@ export function bejsonCoreChunkingMfdbGetFieldMap(doc: ChunkedDocument): Record<
 }
 
 /**
- * Classifies a chunk document's field layout (Chunked-104a file rows, MFDB entity rows, MFDB manifest rows, lowercase variants). Pure structure check.
+ * Classifies a chunk document's field layout (Chunked-105a file rows, MFDB entity rows, MFDB manifest rows, lowercase variants). Pure structure check.
  */
 export function bejsonCoreChunkingMfdbDetectSchema(doc: ChunkedDocument): string {
   const recordsType = doc.Records_Type;
   const fieldNames = new Set((doc.Fields || []).map((f) => f.name));
 
-  if ((Array.isArray(recordsType) && recordsType.length === 1 && recordsType[0] === "MFDB-132") ||
-      doc.Schema_Name === "MFDB-132") {
-    return BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_104A;
+  if ((Array.isArray(recordsType) && recordsType.length === 1 && recordsType[0] === "mfdb140") ||
+      doc.Schema_Name === "mfdb140") {
+    return BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A;
   }
   if (Array.isArray(recordsType) && recordsType.length === 1 && recordsType[0] === "Chunked" &&
-      _setsEqual(fieldNames, _CHUNKED_104A_FIELD_NAMES)) {
-    return BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_104A;
+      _setsEqual(fieldNames, _CHUNKED_105A_FIELD_NAMES)) {
+    return BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A;
   }
   if (_setsEqual(fieldNames, _MFDB_ENTITY_FIELD_NAMES)) {
     return BEJSON_CORE_CHUNKING_MFDB_SCHEMA_ENTITY;
@@ -655,7 +655,7 @@ export function bejsonCoreChunkingMfdbDetectSchema(doc: ChunkedDocument): string
  */
 export function bejsonCoreChunkingMfdbCheckVersion(
   doc: ChunkedDocument,
-  knownVersions: string[] = ["1.31", "1.32", "1.38"]
+  knownVersions: string[] = ["1.40", "1.40", "1.38"]
 ): string | null {
   const mfdbVersion = (doc as any).MFDB_Version;
   if (mfdbVersion === undefined || mfdbVersion === null) return null;
@@ -679,9 +679,9 @@ export function bejsonCoreChunkingMfdbUnchunk(
   const warning = bejsonCoreChunkingMfdbCheckVersion(doc);
   const outRoot = path.resolve(outputDir);
 
-  if (schema === BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_104A) {
+  if (schema === BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A) {
     const count = bejsonCoreChunkingUnchunkChunked104(doc, outputDir);
-    return { ok: true, message: `Restored ${count} file(s) from Chunked-104a/MFDB-132 bundle.`,
+    return { ok: true, message: `Restored ${count} file(s) from Chunked-105a/mfdb140 bundle.`,
       schema, warning, out_dir: outRoot, file_count: count };
   }
 

@@ -10,7 +10,7 @@
 The legacy `Lib_PY/Metrics` v1.0.0 implementation ingested pre-computed static JSON summaries (`test_series_1..3`) into a flat ledger (`primary_value`, `baseline_value`, `reduction_pct`, `speedup_factor`). While adequate for early smoke checks, that design introduced six structural blind spots that can produce misleading or indefensible benchmark claims:
 
 1. **Uncalibrated Capability Comparisons (Apples-to-Oranges):**
-   BEJSON `104a` and `105a` (`libraries_105` Release 310) carry embedded schema headers, positional type checking, `field_uuid` / `record_uuid` identity columns (`105a`), and `fsync`-backed atomic replacement (`bejson_core_atomic_write`). Timing raw `json.dump()` (no validation, no `fsync`) against validated atomic BEJSON writes penalizes BEJSON for doing strictly more work—just as timing an in-memory dictionary lookup against an unindexed disk scan unfairly penalizes disk formats.
+   BEJSON `105a` (`libraries_105` Release 310) carry embedded schema headers, positional type checking, `field_uuid` / `record_uuid` identity columns (`105a`), and `fsync`-backed atomic replacement (`bejson_core_atomic_write`). Timing raw `json.dump()` (no validation, no `fsync`) against validated atomic BEJSON writes penalizes BEJSON for doing strictly more work—just as timing an in-memory dictionary lookup against an unindexed disk scan unfairly penalizes disk formats.
    - **Methodology Solution:** Every format driver must execute two isolated tracks: **Mode A (Raw I/O)** and **Mode B (Validated & Durable with atomic `fsync`)**, and formats are partitioned into four explicit parity tracks (`T1` Text/Tabular, `T2` Schema-Enforced Text, `T3` Binary/Columnar, `T4` Embedded Transactional Store).
 
 2. **Parser Implementation Misattributed to Format Design:**
@@ -27,7 +27,7 @@ The legacy `Lib_PY/Metrics` v1.0.0 implementation ingested pre-computed static J
 
 5. **Single-Shape & Uncompressed Storage Bias:**
    Testing only narrow flat tables hides JSON/YAML key-repetition bloat; testing only wide flat tables favors BEJSON/CSV over hierarchical formats; omitting `gzip`/`zstd` hides how much text overhead disappears under transport compression.
-   - **Methodology Solution:** Canonical deterministic generators cover `flat`, `wide_50` (50+ columns), `sparse_40` (40% nulls), and `adversarial` payloads, and `STR-01` always measures uncompressed + `gzip -6` (+ `zstd -3` when available). Under `libraries_105` Policy POL-002, `104a`/`105a` forbid `array`/`object` columns; nested and multi-table relational tests are explicitly separated into labeled sub-tracks rather than silently omitted or approximated.
+   - **Methodology Solution:** Canonical deterministic generators cover `flat`, `wide_50` (50+ columns), `sparse_40` (40% nulls), and `adversarial` payloads, and `STR-01` always measures uncompressed + `gzip -6` (+ `zstd -3` when available). Under `libraries_105` Policy POL-002, `105a` forbid `array`/`object` columns; nested and multi-table relational tests are explicitly separated into labeled sub-tracks rather than silently omitted or approximated.
 
 6. **Silent Round-Trip Coercion & Unvalidated Runs:**
    CSV coerces all values to strings; TOML lacks native `null`; YAML 1.1 can coerce bare tokens. Without automated pre-timing verification and post-run validity gates, lossy or throttled runs enter published reports undetected.
@@ -37,7 +37,7 @@ The legacy `Lib_PY/Metrics` v1.0.0 implementation ingested pre-computed static J
 
 - **Allocated Error Range (§7.5):** `Lib_PY/Metrics` owns codes `580 - 584` strictly (`lib_bejson_Metrics_errors.py`). Never emit raw integer error codes or borrow codes from other families.
 - **Header & Release Discipline:** Every Python module carries the canonical metadata header with `Release_Version: 310` and a unique UUIDv4 `RELATIONAL_ID`. Never define `RELEASE_VERSION = 310` as a runtime executable variable outside `Lib_PY/Core/lib_bejson_Core_bejson_core.py`.
-- **Zero Hard Third-Party Dependencies:** Core harness, stats, schemas, validators, and stdlib drivers (`bejson_104a`, `bejson_105a`, `json`, `jsonl`, `csv`, `sqlite`, `toml`) must run on stock Python 3.10+ + `Lib_PY/Core` with zero pip installs. Third-party drivers (`msgpack`, `parquet`, `yaml`, `zstandard`) are optional and auto-detected.
+- **Zero Hard Third-Party Dependencies:** Core harness, stats, schemas, validators, and stdlib drivers (`bejson_105a`, `json`, `jsonl`, `csv`, `sqlite`, `toml`) must run on stock Python 3.10+ + `Lib_PY/Core` with zero pip installs. Third-party drivers (`msgpack`, `parquet`, `yaml`, `zstandard`) are optional and auto-detected.
 - **No Fabricated Metrics:** Never hardcode or estimate benchmark figures in docs, tests, or fallback paths. Every recorded row in `benchmark_results.105a.bejson` must come from an executed measurement.
 - **Logging Hygiene:** Use `logging.getLogger("lib_bejson_Metrics.<module>")`; no `print()` in library modules (CLI entrypoints only).
 - **Atomic 105a Persistence:** All persisted ledgers (`run_metadata.105a.bejson`, `benchmark_results.105a.bejson`) must be Format `105a`, validated via `validate_bejson()` before commit, and written via `ResilientPIDLock` + `bejson_core_atomic_write()`.

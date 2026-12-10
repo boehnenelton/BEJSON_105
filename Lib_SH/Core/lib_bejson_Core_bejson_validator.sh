@@ -90,7 +90,7 @@ bejson_validator_validate_file() {
     # 1b. Dispatch 104SF / 105SF to SF validator
     local _sf_ver
     _sf_ver="$(jq -r '.Format_Version // ""' "$file_path" 2>/dev/null || true)"
-    if [[ "$_sf_ver" == "104SF" || "$_sf_ver" == "105SF" ]]; then
+    if [[ "$_sf_ver" == "105SF" ]]; then
         if ! declare -F validate_sf_file >/dev/null 2>&1; then
             local _sf_vdir
             _sf_vdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -129,7 +129,7 @@ bejson_validator_validate_file() {
     local field_count bad_records
     field_count=$(jq '.Fields | length' "$file_path")
     local row_offset
-    row_offset=$(jq -r '.Format_Version | if . == "105" or . == "105a" or . == "105db" then 1 else 0 end' "$file_path")
+    row_offset=$(jq -r '.Format_Version | if . == "105" or . == "105a" then 1 else 0 end' "$file_path")
     bad_records=$(jq --argjson fc "$field_count" --argjson off "$row_offset" '.Values | map(select(length != ($fc + $off))) | length' "$file_path")
     if [[ "$bad_records" -gt 0 ]]; then
         return $E_RECORD_LENGTH_MISMATCH
@@ -171,22 +171,17 @@ __bejson_validator_check_version_rules() {
         elif $t == "object"  then ($x|type) == "object"
         else true end;
       . as $d | .Format_Version as $v
-      | if ($v | IN("104","104a","104db","105","105a","105db") | not) then ""
+      | if ($v | IN("105","105a") | not) then "E_INVALID_VERSION\tUnsupported Format_Version: " + ($v|tostring)
         else
           ($d.Fields) as $F | ($d.Records_Type) as $rt
-          | (if $v == "105db" then 1 else 0 end) as $uc
-          | ({"104":"104","104a":"104a","104db":"104db","105":"104","105a":"104a","105db":"104db"}[$v]) as $b
-          | (if $v | IN("105","105a") then 1 else 0 end) as $off
-          | def col($i): if $v == "105db" then (if $i == 0 then 0 else $i + 1 end) else $i + $off end;
-          if ($b | IN("104","104db")) and ([$d | keys[] | select(IN("Format","Format_Version","Format_Creator","Records_Type","Fields","Values","Parent_Hierarchy") | not)] | length > 0) then
+          | 0 as $uc
+          | 1 as $off
+          | def col($i): $i + 1;
+          if ($v == "105") and ([$d | keys[] | select(IN("Format","Format_Version","Format_Creator","Records_Type","Fields","Values","Parent_Hierarchy") | not)] | length > 0) then
             "E_RESERVED_KEY_COLLISION\tcustom header forbidden in " + $v
           elif ($rt | type) != "array" then "E_INVALID_RECORDS_TYPE\tRecords_Type must be a list"
-          elif ($b | IN("104","104a")) and ($rt | length) != 1 then "E_INVALID_RECORDS_TYPE\t" + $v + " must have exactly 1 record type, found " + ($rt|length|tostring)
-          elif $b == "104db" and ($rt | length) < 2 then "E_INVALID_RECORDS_TYPE\t" + $v + " requires 2+ types"
-          elif $b == "104db" and (($F[0].name // "") != "Record_Type_Parent") then "E_INVALID_RECORD_TYPE_PARENT\t" + $v + " first field must be Record_Type_Parent"
-          elif $b == "104db" and ([$d.Values[] | select(length > 0) | select((.[0]) as $x | ($rt | index($x)) == null)] | length > 0) then "E_INVALID_RECORD_TYPE_PARENT\t" + $v + " row discriminator not in Records_Type"
-          elif $b == "104a" and ([$F[] | select(.type | IN("array","object"))] | length > 0) then "E_INVALID_FIELDS\t" + $v + " forbids complex types"
-          elif $b == "104db" and ([$F[1:][] | select(has("Record_Type_Parent") | not)] | length > 0) then "E_INVALID_RECORD_TYPE_PARENT\t" + $v + " field missing Record_Type_Parent owner"
+          elif ($rt | length) != 1 then "E_INVALID_RECORDS_TYPE\t" + $v + " must have exactly 1 record type, found " + ($rt|length|tostring)
+          elif $v == "105a" and ([$F[] | select(.type | IN("array","object"))] | length > 0) then "E_INVALID_FIELDS\t" + $v + " forbids complex types"
           elif ($v|startswith("105")) and (($F | length) == 0 or ([$F[] | select(has("field_uuid") | not)] | length > 0)) then "E_INVALID_FIELDS\tFormat_Version claims 105-series but Fields lack field_uuid (Fail-on-Switch)"
           elif ($v|startswith("105")) and ([$F[] | .field_uuid | select((type != "string") or (. == ""))] | length > 0) then "E_INVALID_FIELDS\tfield_uuid must be a non-empty string"
           elif ($v|startswith("105")) and (([$F[] | .field_uuid] | length) != ([$F[] | .field_uuid] | unique | length)) then "E_INVALID_FIELDS\tduplicate field_uuid"
@@ -202,6 +197,7 @@ __bejson_validator_check_version_rules() {
     BEJSON_VALIDATOR_LAST_ERROR="$detail"
     echo "$detail" >&2
     case "$code" in
+        E_INVALID_VERSION)             return $E_INVALID_VERSION ;;
         E_RESERVED_KEY_COLLISION)      return $E_RESERVED_KEY_COLLISION ;;
         E_INVALID_RECORDS_TYPE)        return $E_INVALID_RECORDS_TYPE ;;
         E_INVALID_RECORD_TYPE_PARENT)  return $E_INVALID_RECORD_TYPE_PARENT ;;

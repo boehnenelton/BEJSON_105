@@ -4,7 +4,7 @@
  * Family:         Canvas_Diagrammer
  * Description:    49-Column Loaded-Chamber CLI tool for Canvas_Diagrammer.
  *                 Persists active_file, selected_shape_id, and selected_line_id
- *                 in .canvas_chamber.json. All BEJSON/MFDB-132 file reads and
+ *                 in .canvas_chamber.json. All BEJSON/mfdb140 file reads and
  *                 writes execute exclusively via lib_bejson_Canvas_Diagrammer_core
  *                 (which delegates to Core BEJSON, MFDB, and Chunking libraries).
  * Version:        1.0.1
@@ -656,7 +656,7 @@ function main() {
         process.stderr.write(clamp49(`[X] validation failed: ${res.errors[0]}`) + '\n');
         process.exit(EXIT_OP_ERROR);
       }
-      process.stdout.write(clamp49(`[✓] VALID MFDB-132 DIAGRAM: ${path.basename(target)}`) + '\n');
+      process.stdout.write(clamp49(`[✓] VALID mfdb140 DIAGRAM: ${path.basename(target)}`) + '\n');
       return;
     }
 

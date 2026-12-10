@@ -12,6 +12,7 @@ Release_Version: 311
 from __future__ import annotations
 
 import json
+import uuid
 import os
 import threading
 from datetime import datetime, timezone
@@ -67,7 +68,7 @@ def bejson_standards_load_state(custom_state_file_path: Optional[str] = None) ->
             with open(state_file_target_path, "r", encoding="utf-8") as state_file_handle:
                 loaded_state_document: Dict[str, Any] = json.load(state_file_handle)
 
-            # Extract fields from top-level or BEJSON 104a values
+            # Extract fields from top-level or BEJSON 105a values
             for context_key_name in _ACTIVE_CONTEXT_CACHE.keys():
                 if context_key_name in loaded_state_document:
                     _ACTIVE_CONTEXT_CACHE[context_key_name] = loaded_state_document[context_key_name]
@@ -93,7 +94,7 @@ def bejson_standards_persist_state(custom_state_file_path: Optional[str] = None)
 
         bejson_state_document: Dict[str, Any] = {
             "Format": "BEJSON",
-            "Format_Version": "104a",
+            "Format_Version": "105a",
             "Format_Creator": "Elton Boehnen",
             "Records_Type": ["LoggingContextState"],
             "active_subsystem": _ACTIVE_CONTEXT_CACHE.get("active_subsystem"),
@@ -107,20 +108,20 @@ def bejson_standards_persist_state(custom_state_file_path: Optional[str] = None)
             "is_locked": _ACTIVE_CONTEXT_CACHE.get("is_locked", False),
             "updated_at": current_iso_timestamp,
             "Fields": [
-                {"name": "context_key", "type": "string"},
-                {"name": "context_value", "type": "any"},
-                {"name": "last_modified", "type": "string"}
+                {"name": "context_key", "type": "string", "field_uuid": str(uuid.uuid4())},
+                {"name": "context_value", "type": "string", "field_uuid": str(uuid.uuid4())},
+                {"name": "last_modified", "type": "string", "field_uuid": str(uuid.uuid4())}
             ],
             "Values": [
-                ["active_subsystem", _ACTIVE_CONTEXT_CACHE.get("active_subsystem"), current_iso_timestamp],
-                ["active_category", _ACTIVE_CONTEXT_CACHE.get("active_category"), current_iso_timestamp],
-                ["active_actor", _ACTIVE_CONTEXT_CACHE.get("active_actor"), current_iso_timestamp],
-                ["active_session", _ACTIVE_CONTEXT_CACHE.get("active_session"), current_iso_timestamp],
-                ["active_key_prefix", _ACTIVE_CONTEXT_CACHE.get("active_key_prefix"), current_iso_timestamp],
-                ["active_default_flags", _ACTIVE_CONTEXT_CACHE.get("active_default_flags") or [], current_iso_timestamp],
-                ["active_default_priority", _ACTIVE_CONTEXT_CACHE.get("active_default_priority"), current_iso_timestamp],
-                ["active_target_uuid", _ACTIVE_CONTEXT_CACHE.get("active_target_uuid"), current_iso_timestamp],
-                ["is_locked", _ACTIVE_CONTEXT_CACHE.get("is_locked", False), current_iso_timestamp]
+                [str(uuid.uuid4()), "active_subsystem", json.dumps(_ACTIVE_CONTEXT_CACHE.get("active_subsystem")), current_iso_timestamp],
+                [str(uuid.uuid4()), "active_category", json.dumps(_ACTIVE_CONTEXT_CACHE.get("active_category")), current_iso_timestamp],
+                [str(uuid.uuid4()), "active_actor", json.dumps(_ACTIVE_CONTEXT_CACHE.get("active_actor")), current_iso_timestamp],
+                [str(uuid.uuid4()), "active_session", json.dumps(_ACTIVE_CONTEXT_CACHE.get("active_session")), current_iso_timestamp],
+                [str(uuid.uuid4()), "active_key_prefix", json.dumps(_ACTIVE_CONTEXT_CACHE.get("active_key_prefix")), current_iso_timestamp],
+                [str(uuid.uuid4()), "active_default_flags", json.dumps(_ACTIVE_CONTEXT_CACHE.get("active_default_flags") or []), current_iso_timestamp],
+                [str(uuid.uuid4()), "active_default_priority", json.dumps(_ACTIVE_CONTEXT_CACHE.get("active_default_priority")), current_iso_timestamp],
+                [str(uuid.uuid4()), "active_target_uuid", json.dumps(_ACTIVE_CONTEXT_CACHE.get("active_target_uuid")), current_iso_timestamp],
+                [str(uuid.uuid4()), "is_locked", json.dumps(_ACTIVE_CONTEXT_CACHE.get("is_locked", False)), current_iso_timestamp]
             ]
         }
 

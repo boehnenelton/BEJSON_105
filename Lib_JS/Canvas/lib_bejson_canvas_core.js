@@ -4,8 +4,8 @@
  * Module Purpose:  Backend engine for BEHTML Experimental Flow.
  *                  - Separates canvas state, collision geometry, and persistence from DOM UI.
  *                  - Maps every canvas object to its own dense BEJSON 104 MFDB entity.
- *                  - Maintains a live BEJSON schema (MFDB-132 package, 104a manifest, and live position map).
- *                  - Supports single-file MFDB-132 import/export validated via Core JS libraries.
+ *                  - Maintains a live BEJSON schema (mfdb140 package, 104a manifest, and live position map).
+ *                  - Supports single-file mfdb140 import/export validated via Core JS libraries.
  * Version:         1.2.0
  * Release_Version: 300
  * Date:            2026-11-30
@@ -35,8 +35,8 @@
   const BEHTML_LANES = 8;
   const BEHTML_RY = 32;
   const EPS = 0.001;
-  const MFDB_MANIFEST_FILENAME = '104a.mfdb.bejson';
-  const MFDB_CHUNK_SCHEMA_VERSION = '1.32';
+  const MFDB_MANIFEST_FILENAME = '105a.mfdb.bejson';
+  const MFDB_CHUNK_SCHEMA_VERSION = '1.40';
   const FORMAT_CREATOR = 'Elton Boehnen';
   const DEFAULT_OBJECT_SIZE = 64;
   const DEFAULT_WORLD_WIDTH = 2560;
@@ -53,61 +53,61 @@
   /* ---------------------------------------------------------------------------
      Canonical BEJSON Field Definitions (POL-002 Primitive-Only, snake_case)
      --------------------------------------------------------------------------- */
-  const CHUNKED_104_FIELDS = [
-    { name: 'File_Name', type: 'string' },
-    { name: 'File_Extension', type: 'string' },
-    { name: 'File_Content', type: 'string' },
-    { name: 'File_Version', type: 'string' },
-    { name: 'File_Hash', type: 'string' },
-    { name: 'Relative_Path', type: 'string' },
-    { name: 'Is_Binary', type: 'boolean' },
-    { name: 'Is_Mounted', type: 'boolean' }
+  const CHUNKED_105A_FIELDS = [
+    { name: 'File_Name', type: 'string', field_uuid: 'a2aa6c79-fed9-4dd1-a722-40cac8c24767' },
+    { name: 'File_Extension', type: 'string', field_uuid: '371676eb-af0c-48b8-abec-6d73f34cd6a6' },
+    { name: 'File_Content', type: 'string', field_uuid: 'c3338b93-abb4-465d-ab04-0d40200917ce' },
+    { name: 'File_Version', type: 'string', field_uuid: '502165b5-9e4c-434b-a379-5549edc899b0' },
+    { name: 'File_Hash', type: 'string', field_uuid: '87266edd-7797-4a43-a3b6-e902df098389' },
+    { name: 'Relative_Path', type: 'string', field_uuid: '0b3c12de-aec0-43c7-a643-1f6cf015afd3' },
+    { name: 'Is_Binary', type: 'boolean', field_uuid: '11909882-78a4-453a-adf9-28dcfec545be' },
+    { name: 'Is_Mounted', type: 'boolean', field_uuid: '95733a78-7f5d-4d69-a27a-38213ea32e5b' }
   ];
 
   const MFDB_MANIFEST_FIELDS = [
-    { name: 'entity_name', type: 'string' },
-    { name: 'file_path', type: 'string' },
-    { name: 'record_count', type: 'integer' },
-    { name: 'schema_version', type: 'string' }
+    { name: 'entity_name', type: 'string', field_uuid: '319c2e66-9ba5-46fe-add8-cf7a6c1e7a4e' },
+    { name: 'file_path', type: 'string', field_uuid: '1b95a10e-e187-4022-a32e-5118265a29fd' },
+    { name: 'record_count', type: 'integer', field_uuid: '50ab0134-284d-4c2a-a418-e1f53e7a61bb' },
+    { name: 'schema_version', type: 'string', field_uuid: 'bfbdc21f-450b-4d73-ab7d-0177993e5c07' }
   ];
 
   const CANVAS_META_FIELDS = [
-    { name: 'db_name', type: 'string' },
-    { name: 'behtml_lanes', type: 'integer' },
-    { name: 'behtml_ry', type: 'integer' },
-    { name: 'stage_width', type: 'integer' },
-    { name: 'stage_height', type: 'integer' },
-    { name: 'show_grid', type: 'boolean' },
-    { name: 'next_id', type: 'integer' },
-    { name: 'updated_at', type: 'string' }
+    { name: 'db_name', type: 'string', field_uuid: '8399e729-7fb6-416d-ae69-9ca241626ef7' },
+    { name: 'behtml_lanes', type: 'integer', field_uuid: '619bedcb-5e02-43bf-a9b1-8742bf75c349' },
+    { name: 'behtml_ry', type: 'integer', field_uuid: '8f67d67d-b570-4f2e-aec1-c170c0054207' },
+    { name: 'stage_width', type: 'integer', field_uuid: '56ea2ea9-0f40-4555-a948-59f6a5badf47' },
+    { name: 'stage_height', type: 'integer', field_uuid: 'd39e3e17-5bdd-455a-ac9c-823ef6b93e66' },
+    { name: 'show_grid', type: 'boolean', field_uuid: '5405d572-ffba-4652-a575-3d737de6af71' },
+    { name: 'next_id', type: 'integer', field_uuid: '47f83bba-6dad-43bb-ac59-97be8747e601' },
+    { name: 'updated_at', type: 'string', field_uuid: 'ea6e5100-8766-449c-af9b-db28afcca635' }
   ];
 
   // Append-only extension of CANVAS_META_FIELDS; emitted only when canvas_mode >= 1.
   const CANVAS_META_FIELDS_V2 = CANVAS_META_FIELDS.concat([
-    { name: 'canvas_mode', type: 'integer' },
-    { name: 'world_width', type: 'integer' },
-    { name: 'world_height', type: 'integer' },
-    { name: 'page_cols', type: 'integer' },
-    { name: 'page_rows', type: 'integer' }
+    { name: 'canvas_mode', type: 'integer', field_uuid: 'f922446d-2ec4-4ffd-a459-957674e21e02' },
+    { name: 'world_width', type: 'integer', field_uuid: '79452ded-9d0f-4f8f-abe4-754a8e97d9bd' },
+    { name: 'world_height', type: 'integer', field_uuid: 'f73c528e-1714-476f-af5b-f37bcee5886f' },
+    { name: 'page_cols', type: 'integer', field_uuid: 'af28d6c4-b66b-40cf-a26a-22ce0610547e' },
+    { name: 'page_rows', type: 'integer', field_uuid: 'bee3735a-68d8-4ef9-acdc-4889dbe05057' }
   ]);
 
   const OBJECT_ENTITY_FIELDS = [
-    { name: 'obj_uuid', type: 'string' },
-    { name: 'obj_id', type: 'integer' },
-    { name: 'obj_entity_name', type: 'string' },
-    { name: 'obj_type', type: 'string' },
-    { name: 'obj_label', type: 'string' },
-    { name: 'pos_cx', type: 'number' },
-    { name: 'pos_cy', type: 'number' },
-    { name: 'pos_x', type: 'number' },
-    { name: 'pos_y', type: 'number' },
-    { name: 'dim_size', type: 'number' },
-    { name: 'dim_width', type: 'number' },
-    { name: 'dim_height', type: 'number' },
-    { name: 'grid_lane', type: 'integer' },
-    { name: 'grid_row', type: 'integer' },
-    { name: 'z_index', type: 'integer' },
-    { name: 'obj_updated_at', type: 'string' }
+    { name: 'obj_uuid', type: 'string', field_uuid: 'e7397e64-ab6d-4e22-a2a7-7316dddc919d' },
+    { name: 'obj_id', type: 'integer', field_uuid: '296f452b-b57a-4d56-a09c-7af8666e89c7' },
+    { name: 'obj_entity_name', type: 'string', field_uuid: '9341b6b9-c2f6-47a7-a1f0-6aecfbc29cd7' },
+    { name: 'obj_type', type: 'string', field_uuid: '1ba60277-4adc-4693-aece-a9abe6ff2017' },
+    { name: 'obj_label', type: 'string', field_uuid: '80ca59d2-5d46-4071-a79d-df16ccae088c' },
+    { name: 'pos_cx', type: 'number', field_uuid: 'b6c3f65e-8d90-4771-a36e-b0b66ab2fc3e' },
+    { name: 'pos_cy', type: 'number', field_uuid: '630345f5-f36f-4f48-a502-98027b6f8541' },
+    { name: 'pos_x', type: 'number', field_uuid: '1dd0acb5-d9de-4a6d-a64f-63088a98b62a' },
+    { name: 'pos_y', type: 'number', field_uuid: 'f68cc2f7-3a60-445b-a2b9-380aeeff97d1' },
+    { name: 'dim_size', type: 'number', field_uuid: '9f7ec5c0-a879-4bc1-af60-3d23fe3a9139' },
+    { name: 'dim_width', type: 'number', field_uuid: '1b2aa46c-06ae-45b6-adfa-c14ee1a5c84e' },
+    { name: 'dim_height', type: 'number', field_uuid: '06f49f58-a552-406e-a2ae-8ab67e6c2ff5' },
+    { name: 'grid_lane', type: 'integer', field_uuid: '8b3b79a4-7024-4206-aa7d-3e3b80c4b781' },
+    { name: 'grid_row', type: 'integer', field_uuid: '3d2532f3-b6d9-46f6-af68-631371bcac70' },
+    { name: 'z_index', type: 'integer', field_uuid: 'b03136ca-5e3a-4059-a29a-2275116bb299' },
+    { name: 'obj_updated_at', type: 'string', field_uuid: '9e5b042d-977c-419c-a39a-da8f2919d0a7' }
   ];
 
   /* ---------------------------------------------------------------------------
@@ -158,9 +158,10 @@
     const fields = (doc && Array.isArray(doc.Fields)) ? doc.Fields : [];
     // Field Map Cache (non-enumerable so it never serializes); invalidated if Fields array identity changes.
     if (doc && doc._field_map_cache && doc._field_map_fields === fields) return doc._field_map_cache;
+    const offset = (doc && (doc.Format_Version === '105' || doc.Format_Version === '105a')) ? 1 : 0;
     const fm = {};
     fields.forEach(function (f, i) {
-      if (f && f.name) fm[f.name] = i;
+      if (f && f.name) fm[f.name] = i + offset;
     });
     if (doc && typeof doc === 'object' && Object.isExtensible(doc)) {
       Object.defineProperty(doc, '_field_map_cache', { value: fm, writable: true, configurable: true, enumerable: false });
@@ -421,7 +422,7 @@
   }
 
   /* ---------------------------------------------------------------------------
-     CanvasCoreStore — Reactive Backend & Live MFDB-132 Engine
+     CanvasCoreStore — Reactive Backend & Live mfdb140 Engine
      --------------------------------------------------------------------------- */
   function createCanvasStore(storeOptions) {
     const injectedValidators = (storeOptions && storeOptions.validator) || {};
@@ -516,6 +517,7 @@
         row = Math.max(0, Math.floor((y - originY) / BEHTML_RY));
       }
       return [
+        generateUuidV4(),
         obj.uuid,
         obj.id,
         obj.entityName,
@@ -537,6 +539,7 @@
 
     function buildCanvasMetaEntityDoc() {
       const metaRow = [
+        generateUuidV4(),
         state.dbName,
         BEHTML_LANES,
         BEHTML_RY,
@@ -551,7 +554,7 @@
       }
       return {
         Format: 'BEJSON',
-        Format_Version: '104a',
+        Format_Version: '105a',
         Format_Creator: FORMAT_CREATOR,
         Parent_Hierarchy: '../' + MFDB_MANIFEST_FILENAME,
         Records_Type: ['canvas_meta'],
@@ -563,7 +566,7 @@
     function buildObjectEntityDoc(obj) {
       return {
         Format: 'BEJSON',
-        Format_Version: '104a',
+        Format_Version: '105a',
         Format_Creator: FORMAT_CREATOR,
         Parent_Hierarchy: '../' + MFDB_MANIFEST_FILENAME,
         Records_Type: [obj.entityName],
@@ -574,10 +577,11 @@
 
     function buildMfdbManifest() {
       const values = [
-        ['canvas_meta', 'data/canvas_meta.bejson', 1, '1.0.0']
+        [generateUuidV4(), 'canvas_meta', 'data/canvas_meta.bejson', 1, '1.0.0']
       ];
       state.shapes.forEach(function (obj) {
         values.push([
+          generateUuidV4(),
           obj.entityName,
           'data/' + obj.entityName + '.bejson',
           1,
@@ -587,9 +591,9 @@
 
       return {
         Format: 'BEJSON',
-        Format_Version: '104a',
+        Format_Version: '105a',
         Format_Creator: FORMAT_CREATOR,
-        MFDB_Version: canvasMode >= CANVAS_MODE_SCALED ? MFDB_CHUNK_SCHEMA_VERSION : '1.31',
+        MFDB_Version: MFDB_CHUNK_SCHEMA_VERSION,
         DB_Name: state.dbName,
         Network_Role: 'Master',
         Records_Type: ['mfdb'],
@@ -601,7 +605,7 @@
     function buildLivePositionSchema() {
       return {
         Format: 'BEJSON',
-        Format_Version: '104a',
+        Format_Version: '105a',
         Format_Creator: FORMAT_CREATOR,
         Schema_Name: 'CanvasObjectPositionMap',
         Schema_Version: '1.0.0',
@@ -619,6 +623,7 @@
       const dotIdx = fileName.lastIndexOf('.');
       const ext = dotIdx >= 0 ? fileName.slice(dotIdx) : '';
       return [
+        generateUuidV4(),
         fileName,
         ext,
         contentStr,
@@ -652,20 +657,20 @@
 
       return {
         Format: 'BEJSON',
-        Format_Version: '104a',
+        Format_Version: '105a',
         Format_Creator: FORMAT_CREATOR,
-        Schema_Name: 'MFDB-132',
+        Schema_Name: 'mfdb140',
         Schema_Version: '1.0.1',
-        Schema_Description: 'MFDB-132 single-file package mapping each BEHTML canvas object to an MFDB entity.',
+        Schema_Description: 'mfdb140 single-file package mapping each BEHTML canvas object to an MFDB entity.',
         Chunk_Date: state.updatedAt.slice(0, 10),
         Session_Is_Mounted: false,
         Mount_Path: '',
         Package_Version: String(state.packageVersion),
         MFDB_Version: MFDB_CHUNK_SCHEMA_VERSION,
         DB_Name: state.dbName,
-        Package_Format: 'MFDB-Chunked-104a',
-        Records_Type: ['MFDB-132'],
-        Fields: CHUNKED_104_FIELDS,
+        Package_Format: 'MFDB-Chunked-105a',
+        Records_Type: ['mfdb140'],
+        Fields: CHUNKED_105A_FIELDS,
         Values: chunkRows
       };
     }
@@ -677,13 +682,13 @@
       const mfdbVal = injectedValidators.mfdb || ((typeof window !== 'undefined' && window.MFDB_VALIDATOR) ? window.MFDB_VALIDATOR : null);
       const bejsonVal = injectedValidators.bejson || ((typeof window !== 'undefined' && window.BEJSON_VALIDATOR) ? window.BEJSON_VALIDATOR : null);
 
-      if (mfdbVal && typeof mfdbVal.mfdb_validator_validate_mfdb132_package === 'function') {
-        const res = mfdbVal.mfdb_validator_validate_mfdb132_package(doc);
+      if (mfdbVal && typeof mfdbVal.mfdb_validator_validate_mfdb140_package === 'function') {
+        const res = mfdbVal.mfdb_validator_validate_mfdb140_package(doc);
         if (res && Array.isArray(res.errors)) errors.push.apply(errors, res.errors);
         if (res && Array.isArray(res.warnings)) warnings.push.apply(warnings, res.warnings);
       } else {
-        if (!doc || doc.Format_Version !== '104a' || doc.Schema_Name !== 'MFDB-132' || doc.Package_Format !== 'MFDB-Chunked-104a') {
-          errors.push('Document is not a valid MFDB-132 package.');
+        if (!doc || doc.Format_Version !== '105a' || doc.Schema_Name !== 'mfdb140' || doc.Package_Format !== 'MFDB-Chunked-105a') {
+          errors.push('Document is not a valid mfdb140 package.');
         } else {
           warnings.push('No MFDB validator available (inject via createCanvasStore({validator:{mfdb,bejson}})); only header checked.');
         }
@@ -744,7 +749,7 @@
       const relIdx = pkgFm['Relative_Path'];
       const contentIdx = pkgFm['File_Content'];
       if (relIdx === undefined || contentIdx === undefined) {
-        return { ok: false, errors: ['MFDB-132 package missing Relative_Path or File_Content fields.'] };
+        return { ok: false, errors: ['mfdb140 package missing Relative_Path or File_Content fields.'] };
       }
 
       const fileMap = Object.create(null);
@@ -765,7 +770,7 @@
 
       const manifestRaw = fileMap[MFDB_MANIFEST_FILENAME];
       if (!manifestRaw) {
-        return { ok: false, errors: ['Missing ' + MFDB_MANIFEST_FILENAME + ' inside MFDB-132 package.'] };
+        return { ok: false, errors: ['Missing ' + MFDB_MANIFEST_FILENAME + ' inside mfdb140 package.'] };
       }
 
       let manifest;
@@ -1130,7 +1135,7 @@
     BEHTML_RY: BEHTML_RY,
     MFDB_MANIFEST_FILENAME: MFDB_MANIFEST_FILENAME,
     MFDB_CHUNK_SCHEMA_VERSION: MFDB_CHUNK_SCHEMA_VERSION,
-    CHUNKED_104_FIELDS: CHUNKED_104_FIELDS,
+    CHUNKED_105A_FIELDS: CHUNKED_105A_FIELDS,
     MFDB_MANIFEST_FIELDS: MFDB_MANIFEST_FIELDS,
     CANVAS_META_FIELDS: CANVAS_META_FIELDS,
     CANVAS_META_FIELDS_V2: CANVAS_META_FIELDS_V2,

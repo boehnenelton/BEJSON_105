@@ -1,0 +1,30 @@
+/**
+ * Library:         lib_bejson_BEHTML_bejson_errors.js
+ * Family:          BEHTML
+ * Module Purpose:  BEHTML family error registry (300-329), identical to the Python registry. Hard codes E_, soft codes W_.
+ * Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access by field name (field map), never by position.
+ * Version:         1.0.1
+ * Release_Version: 311
+ * Date:            2026-12-07
+ * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+ * Format_Creator:  Elton Boehnen
+ * RELATIONAL_ID:   11126edb-2f4c-4ed3-ba67-abf1d21d0b68
+ */
+"use strict";
+
+const BEHTML_ERRORS = Object.freeze({
+  E_BEHTML_NOT_BEJSON: 300, E_BEHTML_SCHEMA_MISMATCH: 301, E_BEHTML_MISSING_ELEMENT_ID: 302,
+  E_BEHTML_DUPLICATE_ELEMENT_ID: 303, E_BEHTML_INVALID_Y_INDEX: 304, E_BEHTML_INVALID_X_ADDRESS: 305,
+  E_BEHTML_X_SPAN_OVERFLOW: 306, E_BEHTML_INVALID_Y_SPAN: 307, E_BEHTML_MATRIX_SHATTERED: 308,
+  E_BEHTML_INVALID_ELEMENT_TYPE: 309, E_BEHTML_PARENT_NOT_FOUND: 310, E_BEHTML_INVALID_BEM_MODIFIER: 311,
+  E_BEHTML_PALETTE_VIOLATION: 312, E_BEHTML_ELEMENT_NOT_FOUND: 313, E_BEHTML_INVALID_CONTENT_KIND: 314,
+  E_BEHTML_INVALID_URL: 315, E_BEHTML_MISSING_FIELD_BINDING: 316, E_BEHTML_OVERLAP_DETECTED: 317,
+  E_BEHTML_RENDER_FAILED: 318,
+  E_BEHTML_Z_INVALID_DEPTH: 319, E_BEHTML_Z_LAYER_COLLISION: 320,
+  W_BEHTML_Z_NESTING_NOT_ABOVE: 321, W_BEHTML_Z_SEMANTIC_MISMATCH: 322, W_BEHTML_Z_SKIPPED_LAYER: 323,
+  W_BEHTML_Z_MISSING_SCRIM: 324, W_BEHTML_Z_LAYER_CROWDED: 325, W_BEHTML_Z_HALF_CONTENT_MISMATCH: 326,
+  W_BEHTML_Z_CHROME_SCROLLS: 327, E_BEHTML_PARENT_CYCLE: 328
+});
+const BEHTML_ERROR_NAMES = Object.freeze(Object.fromEntries(Object.entries(BEHTML_ERRORS).map(([k, v]) => [v, k])));
+function behtml_errors_name_of(code) { return BEHTML_ERROR_NAMES[code] || "UNKNOWN"; }
+module.exports = { BEHTML_ERRORS, BEHTML_ERROR_NAMES, behtml_errors_name_of };

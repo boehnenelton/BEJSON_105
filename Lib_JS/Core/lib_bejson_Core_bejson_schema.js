@@ -3,11 +3,11 @@
  * Library:         lib_bejson_Core_bejson_schema.js
  * Family:          Core
  * Module Purpose:  Schema extraction and validate-against helpers for BEJSON documents.
- * Architecture:    Format-level BEJSON layer that works on any BEJSON document (104, 104a, 104db) through positional Fields/Values and the field-map cache. It does not orchestrate MFDB and is not specific to 104db.
- * Format_Scope:    104 | 104a | 104db (generic)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+ * Architecture:    Format-level BEJSON layer that works on any BEJSON document (105, 105a, 105SF) through positional Fields/Values and the field-map cache. It does not orchestrate MFDB and is not specific to 104db.
+ * Format_Scope:    105 | 105a | 105SF (generic)
+ * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         2.0.4
  * Release_Version: 310
  * Date:            2026-10-02
@@ -92,7 +92,7 @@ const BEJSONSchema = {
      * Creates an empty schema document (no rows) for the given Records_Type and Fields. version defaults to '104a';
      * pass '104db' only with a 2+ type Records_Type and Record_Type_Parent fields.
      */
-    inferFromData: function(recordsType, fields, version = "104a") {
+    inferFromData: function(recordsType, fields, version = "105a") {
         return {
             Format: "BEJSON",
             Format_Version: version,

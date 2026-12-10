@@ -16,7 +16,7 @@ License:        PolyForm-Noncommercial-1.0.0
 RELATIONAL_ID:  b3936522-cb07-49d8-a39c-c3281fddeb3d
 Release_Version: 311
 
-Range claim: 520-539. Checked against libraries_104 + libraries_105:
+Range claim: 520-539. Checked against libraries_105 + libraries_105:
 Core 1-99 (MD 90-99), Core_Nesting 130-159, Core_Extension 160-189, AI 200-235,
 Standards 250-269, Cognition 270-289, BEHTML 300-329, BEHTML_IDE 330-359,
 Terminal_Menus 360-389, Job 390-419, Diagrams 420-449, Bookmaker 450-479,

@@ -6,7 +6,7 @@
  *                 All BEJSON/MFDB file mutations and 1.32 chunking operations
  *                 delegate directly to lib_bejson_Core_bejson_core,
  *                 lib_bejson_Core_mfdb_core, and lib_bejson_Core_bejson_chunking
- *                 (MFDB132Archive session lock & atomic commit).
+ *                 (MFDB140Archive session lock & atomic commit).
  * Version:        1.0.2
  * Date Created:   2026-11-27
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
@@ -67,9 +67,9 @@
   function buildEntityDocViaCore(entityName, fields, rows, parentRel) {
     const doc = {
       Format: 'BEJSON',
-      Format_Version: '104',
+      Format_Version: '105',
       Format_Creator: Schemas.FORMAT_CREATOR,
-      Parent_Hierarchy: parentRel || '../104a.mfdb.bejson',
+      Parent_Hierarchy: parentRel || '../105a.mfdb.bejson',
       Records_Type: [entityName],
       Fields: fields.map(function (f) { return { name: f.name, type: f.type }; }),
       Values: []
@@ -131,7 +131,7 @@
   }
 
   /* -------------------------------------------------------------------------
-     Node File I/O — Strictly via MfdbCore & Chunking (MFDB132Archive)
+     Node File I/O — Strictly via MfdbCore & Chunking (MFDB140Archive)
      ------------------------------------------------------------------------- */
   let tempSeq = 0;
 
@@ -160,7 +160,7 @@
           description: 'Diagram metadata and canvas properties',
           primary_key: 'diagram_uuid',
           fields: Schemas.DIAGRAM_META_FIELDS,
-          format_version: '104'
+          format_version: '105'
         }
       ];
 
@@ -173,7 +173,7 @@
           description: `Shape entity ${s.id}`,
           primary_key: 'shape_id',
           fields: Schemas.DIAGRAM_SHAPE_FIELDS,
-          format_version: '104'
+          format_version: '105'
         });
       }
 
@@ -186,7 +186,7 @@
           description: `Line entity ${l.id}`,
           primary_key: 'line_id',
           fields: Schemas.DIAGRAM_LINE_FIELDS,
-          format_version: '104'
+          format_version: '105'
         });
       }
 
@@ -242,14 +242,14 @@
         ], true);
       }
 
-      // 3. Commit & package into single-file MFDB-132 via Chunking.MFDB132Archive (with PID lock & pre-write validation)
+      // 3. Commit & package into single-file mfdb140 via Chunking.MFDB140Archive (with PID lock & pre-write validation)
       const seedPkg = Chunking.bejsonCoreChunkingCreateMfdb132Package(wsDir, state.dbName);
       const pkgCheck = DiagrammerValidator.validateDiagramPackage(seedPkg);
       if (!pkgCheck.valid) {
-        throw new Error(`MFDB-132 package validation failed: ${pkgCheck.errors.join(' | ')}`);
+        throw new Error(`mfdb140 package validation failed: ${pkgCheck.errors.join(' | ')}`);
       }
 
-      // Mount / lock & commit via Core Chunking MFDB132Archive
+      // Mount / lock & commit via Core Chunking MFDB140Archive
       const lockFile = path.join(wsDir, Chunking.LOCK_FILE_132);
       fs.writeFileSync(lockFile, Core.bejson_core_serialize({
         pid: process.pid,
@@ -259,8 +259,8 @@
         workspace_dir: wsDir
       }), 'utf8');
 
-      Chunking.MFDB132Archive.commit(wsDir, resolvedDest, true);
-      Chunking.MFDB132Archive.unmount(wsDir, true);
+      Chunking.MFDB140Archive.commit(wsDir, resolvedDest, true);
+      Chunking.MFDB140Archive.unmount(wsDir, true);
       return resolvedDest;
     } finally {
       if (fs.existsSync(wsDir)) {
@@ -279,11 +279,11 @@
     }
     const wsDir = path.join(os.tmpdir(), `cdiag_mount_${process.pid}_${Date.now()}_${++tempSeq}`);
     try {
-      // Mount via Core MFDB132Archive (enforces PID lock & unchunks)
-      const manifestPath = Chunking.MFDB132Archive.mount(resolvedSrc, wsDir, { force: false, sticky: false });
+      // Mount via Core MFDB140Archive (enforces PID lock & unchunks)
+      const manifestPath = Chunking.MFDB140Archive.mount(resolvedSrc, wsDir, { force: false, sticky: false });
       const rawPkg = JSON.parse(fs.readFileSync(resolvedSrc, 'utf8'));
       const res = store.importMfdb132(rawPkg);
-      Chunking.MFDB132Archive.unmount(wsDir, true);
+      Chunking.MFDB140Archive.unmount(wsDir, true);
       if (!res.ok) {
         throw new Error(`Import validation failed: ${res.errors.join(' | ')}`);
       }
@@ -1075,7 +1075,7 @@
       ];
       const doc = {
         Format: 'BEJSON',
-        Format_Version: '104a',
+        Format_Version: '105a',
         Format_Creator: Schemas.FORMAT_CREATOR,
         Schema_Name: 'DiagramObjectEntities',
         DB_Name: state.dbName,
@@ -1129,16 +1129,16 @@
         state.nextShapeId,
         state.nextLineId,
         state.updatedAt
-      ]], '../104a.mfdb.bejson');
+      ]], '../105a.mfdb.bejson');
 
       const files = [{ name: 'diagram_meta.bejson', ext: 'bejson', rel: 'data/diagram_meta.bejson', doc: metaDoc }];
       const manifestDoc = (MfdbCore && typeof MfdbCore.mfdb_core_create_manifest === 'function')
         ? MfdbCore.mfdb_core_create_manifest(state.dbName, { mfdbVersion: '1.31', author: Schemas.FORMAT_CREATOR })
         : {
             Format: 'BEJSON',
-            Format_Version: '104a',
+            Format_Version: '105a',
             Format_Creator: Schemas.FORMAT_CREATOR,
-            MFDB_Version: '1.31',
+            MFDB_Version: '1.40',
             Network_Role: 'Standalone',
             DB_Name: state.dbName,
             Records_Type: ['mfdb'],
@@ -1164,7 +1164,7 @@
         const sDoc = buildEntityDocViaCore(eName, Schemas.DIAGRAM_SHAPE_FIELDS, [[
           s.id, s.uuid, s.type, s.label, s.context, s.cx, s.cy, s.width, s.height,
           s.color, s.fontColor, s.zIndex, JSON.stringify(s.customFields || [])
-        ]], '../104a.mfdb.bejson');
+        ]], '../105a.mfdb.bejson');
         files.push({ name: fname, ext: 'bejson', rel: `data/${fname}`, doc: sDoc });
         Core.bejson_core_add_record(manifestDoc, [
           eName, `data/${fname}`, `Shape entity ${s.id}`, 1, '1.0', 'shape_id'
@@ -1186,14 +1186,14 @@
           ep.dstX, ep.dstY,
           l.flowMode,
           l.zIndex
-        ]], '../104a.mfdb.bejson');
+        ]], '../105a.mfdb.bejson');
         files.push({ name: fname, ext: 'bejson', rel: `data/${fname}`, doc: lDoc });
         Core.bejson_core_add_record(manifestDoc, [
           eName, `data/${fname}`, `Line entity ${l.id}`, 1, '1.0', 'line_id'
         ]);
       }
 
-      const chunkFields = (Chunking && Chunking.CHUNKED_104_FIELDS) ? Chunking.CHUNKED_104_FIELDS : [
+      const chunkFields = (Chunking && Chunking.CHUNKED_105A_FIELDS) ? Chunking.CHUNKED_105A_FIELDS : [
         { name: 'File_Name', type: 'string' },
         { name: 'File_Extension', type: 'string' },
         { name: 'File_Content', type: 'string' },
@@ -1206,20 +1206,20 @@
 
       const pkg = {
         Format: 'BEJSON',
-        Format_Version: '104a',
+        Format_Version: '105a',
         Format_Creator: Schemas.FORMAT_CREATOR,
-        Schema_Name: 'MFDB-132',
+        Schema_Name: 'mfdb140',
         MFDB_Version: '1.32',
         DB_Name: state.dbName,
-        Package_Format: 'MFDB-Chunked-104a',
-        Records_Type: ['MFDB-132'],
+        Package_Format: 'MFDB-Chunked-105a',
+        Records_Type: ['mfdb140'],
         Fields: chunkFields.map(function (f) { return { name: f.name, type: f.type }; }),
         Values: []
       };
 
       const manifestContent = serializeBejsonViaCore(manifestDoc);
       Core.bejson_core_add_record(pkg, [
-        '104a.mfdb.bejson', 'bejson', manifestContent, '1', sha256(manifestContent), '104a.mfdb.bejson', false, true
+        '105a.mfdb.bejson', 'bejson', manifestContent, '1', sha256(manifestContent), '105a.mfdb.bejson', false, true
       ]);
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
@@ -1252,7 +1252,7 @@
       for (let i = 0; i < rows.length; i++) {
         const entry = rows[i];
         if (!entry.File_Name || !entry.File_Name.endsWith('.bejson')) continue;
-        if (entry.File_Name === '104a.mfdb.bejson') continue;
+        if (entry.File_Name === '105a.mfdb.bejson') continue;
         const innerDoc = JSON.parse(entry.File_Content);
         const innerRows = readRowsByFieldMap(innerDoc);
         if (entry.File_Name === 'diagram_meta.bejson' && innerRows[0]) {

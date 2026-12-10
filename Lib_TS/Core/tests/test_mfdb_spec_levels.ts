@@ -3,7 +3,7 @@
  * Family:          Core
  * Module Purpose:  Pins the MFDB spec Level 1/2/3 rules for TS: entity Records_Type == manifest entity_name (34, case-sensitive), exactly one entry, bidirectional Parent_Hierarchy <-> manifest as a HARD error (38), missing Parent_Hierarchy (36), record_count drift = warning only, manifest dup/null/missing file errors.
  * Architecture:    Standalone script (pure in-memory validators); imports libraries relative to this file.
- * Format_Scope:    MFDB only (104a manifest + 104/105 entity files; NOT 104db)
+ * Format_Scope:    MFDB only (105a manifest + 105/105 entity files; NOT 105SF)
  * Version:         1.0.0
  * Release_Version: 310
  * Date:            2026-10-28
@@ -14,16 +14,16 @@
  */
 import { createManifest, registerEntity } from "../lib_bejson_Core_mfdb_core";
 import { validateDatabase, validateEntityFile } from "../lib_bejson_Core_mfdb_validators";
-import { createEmpty104 } from "../lib_bejson_Core_bejson_core";
+import { createEmpty105 } from "../lib_bejson_Core_bejson_core";
 
 const FIELDS = [{ name: "id", type: "integer" as const }, { name: "name", type: "string" as const }];
 function check(cond: boolean, msg: string): void { if (!cond) throw new Error(msg); }
-const MANIFEST = "104a.mfdb.bejson";
+const MANIFEST = "105a.mfdb.bejson";
 
 function build(count = 1): { manifest: any; entities: Map<string, any> } {
   let manifest: any = createManifest({ db_name: "T" } as any);
   manifest = registerEntity(manifest, { entity_name: "Order", file_path: "data/order.bejson", record_count: count });
-  const entity = createEmpty104("Order", FIELDS as any, [[1, "a"]], "../" + MANIFEST);
+  const entity = createEmpty105("Order", FIELDS as any, [[1, "a"]], "../" + MANIFEST);
   return { manifest, entities: new Map<string, any>([["data/order.bejson", entity]]) };
 }
 const run = (m: any, e: Map<string, any>) => validateDatabase(m, e as any, { manifestRelativePath: MANIFEST });
@@ -51,8 +51,8 @@ const tests: Record<string, () => void> = {
     e.Values = [["00000003-0000-4000-8000-000000000003", 1, "a"]];
     const r = run(b.manifest, b.entities); check(r.valid, "105 entity must pass: " + JSON.stringify(r.errors));
   },
-  entity_104db_rejected() { const b = build(); b.entities.get("data/order.bejson").Format_Version = "104db"; check(!run(b.manifest, b.entities).valid, "104db entity must fail"); },
-  entity_must_be_104_or_105() { const b = build(); b.entities.get("data/order.bejson").Format_Version = "104a"; check(!run(b.manifest, b.entities).valid, "104a entity must fail"); },
+  entity_105SF_rejected() { const b = build(); b.entities.get("data/order.bejson").Format_Version = "105"; check(!run(b.manifest, b.entities).valid, "105SF entity must fail"); },
+  entity_must_be_104_or_105() { const b = build(); b.entities.get("data/order.bejson").Format_Version = "105a"; check(!run(b.manifest, b.entities).valid, "105a entity must fail"); },
   missing_entity_doc_fails() { const b = build(); check(!run(b.manifest, new Map()).valid, "missing entity must fail"); },
   network_role_valid_values() { for (const role of ["Master", "Slave", "Standalone"]) { const b = build(); b.manifest.Network_Role = role; const r = run(b.manifest, b.entities); check(r.valid, role + ": " + JSON.stringify(r.errors)); } },
   network_role_invalid_is_30() { const b = build(); b.manifest.Network_Role = "RogueNode"; const r = run(b.manifest, b.entities); check(!r.valid && codes(r).includes(30), "30 expected, got " + codes(r)); },

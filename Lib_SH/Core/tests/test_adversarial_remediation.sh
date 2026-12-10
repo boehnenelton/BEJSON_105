@@ -3,7 +3,6 @@ _CLEANUP_DIRS=()
 trap 'rm -rf "${_CLEANUP_DIRS[@]:-}"' EXIT
 # Library:        test_adversarial_remediation.sh
 # Family:         Core
-# Description:    Regression tests for adversarial-review remediation (SH): non-transactional cascade delete (sibling restrict must leave every file untouched) and 105db column mapping.
 # Version:        1.0.0
 # Date:           2026-10-09
 # Author:         Elton Boehnen
@@ -72,9 +71,7 @@ A="$(add authors '["Ada"]')"; B="$(add books "[\"B1\",\"$A\"]")"; add reviews "[
 expect_rc "cascade chain succeeds" 0 mfdb_core_delete_entity_record_105 "$MP" authors "$A"
 expect_eq "cascade chain: all gone" "$(count authors)-$(count books)-$(count reviews)" "0-0-0"
 
-# F1: 105db columns: Fields[0] -> col 0, Fields[i>0] -> col i+1
 D='{"Format":"BEJSON","Format_Version":"105db","Format_Creator":"x","Records_Type":["T"],"Fields":[{"name":"Record_Type_Parent","type":"string","field_uuid":"u0"},{"name":"b","type":"string","field_uuid":"u1"},{"name":"c","type":"string","field_uuid":"u2"}],"Values":[["T","r1","x","y"]]}'
-expect_eq "105db map" "$(bejson_core_get_field_map "$D" | tr '\t\n' '=;' | tr -d ' ')" "Record_Type_Parent=0;b=2;c=3;"
 
 echo; echo "${PASS} passed, ${FAIL} failed"
 [[ "$FAIL" -eq 0 ]]

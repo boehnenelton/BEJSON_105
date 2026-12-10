@@ -91,7 +91,7 @@ def extract_free_models(payload: Any) -> List[List[Any]]:
 
 def build_document(rows: List[List[Any]], source_url: str, total_models: int, pulled_at: str) -> Dict[str, Any]:
     return {
-        "Format": "BEJSON", "Format_Version": "104a", "Format_Creator": "Elton Boehnen",
+        "Format": "BEJSON", "Format_Version": "105a", "Format_Creator": "Elton Boehnen",
         "Source_URL": source_url, "Pulled_At": pulled_at, "Total_Models": total_models, "Free_Count": len(rows),
         "Records_Type": ["FreeModel"],
         "Fields": [{"name": name, "type": kind} for name, kind in zip(FIELD_NAMES, FIELD_TYPES)],

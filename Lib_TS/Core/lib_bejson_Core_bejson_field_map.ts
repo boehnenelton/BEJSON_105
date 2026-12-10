@@ -51,7 +51,7 @@ export type FieldMap105 = {
     byNameRow: Map<string, number>;
 };
 
-const _105_SERIES = ['105', '105a', '105db'];
+const _105_SERIES = ['105', '105a'];
 
 type _Entry = { fp: string; map: FieldMap105; plain: FieldMap };
 
@@ -66,7 +66,7 @@ let _CACHE: WeakMap<object, _Entry> = new WeakMap();
  */
 function _absCol(doc: BEJSONDocument, i: number): number {
     const v = doc.Format_Version;
-    if (v === '105db') return i === 0 ? 0 : i + 1;
+    
     return _105_SERIES.indexOf(v as string) !== -1 ? i + 1 : i;
 }
 

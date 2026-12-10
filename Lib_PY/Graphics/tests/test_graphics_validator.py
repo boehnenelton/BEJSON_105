@@ -130,14 +130,14 @@ class TestGraphicsBarrierValidator(unittest.TestCase):
 
     def test_mfdb_manifest_barrier(self):
         """Graphics MFDB manifest and entity tables with Parent_Hierarchy pass barrier."""
-        manifest_path = Path(self.tmp_dir) / "104a.mfdb.bejson"
+        manifest_path = Path(self.tmp_dir) / "105a.mfdb.bejson"
         data_dir = Path(self.tmp_dir) / "data"
         data_dir.mkdir(parents=True, exist_ok=True)
 
         entity_file = data_dir / "stage.105.bejson"
         stage_doc = create_graphic_stage_config_105a(
             canvas_id="mfdb_stage",
-            parent_hierarchy="../104a.mfdb.bejson",
+            parent_hierarchy="../105a.mfdb.bejson",
             remove_frame_source=True
         )
         stage_doc["Format_Version"] = "105"  # MFDB entities must be 104 or 105 per MFDB Level 2 spec

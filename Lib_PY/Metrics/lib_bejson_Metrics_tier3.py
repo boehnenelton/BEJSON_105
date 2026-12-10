@@ -202,11 +202,11 @@ def _run_shp04_nested_subtrack(
 ) -> None:
     """
     SHP-04 Nested / Hierarchical Sub-Track:
-    Evaluates JSON, JSONL, and BEJSON 105 (object/array columns; 104a/105a excluded per POL-002).
+    Evaluates JSON, JSONL, and BEJSON 105 (object/array columns; 105a excluded per POL-002).
     """
     nested = _generate_nested_records(scale, seed)
 
-    # 1. BEJSON 105 (object/array fields allowed; NOT 104a/105a)
+    # 1. BEJSON 105 (object/array fields allowed; NOT 105a)
     b105_path = work_dir / f"shp04_{scale}_bejson105.105.bejson"
     b105_doc: Dict[str, Any] = {
         "Format": "BEJSON",
@@ -256,7 +256,7 @@ def _run_shp04_nested_subtrack(
             stats=compute_distribution_stats([bpr]),
             roundtrip_verified=True,
             validity_status="PASS",
-            notes="subtrack_nested; 104a/105a_excluded_per_POL-002",
+            notes="subtrack_nested; 105a_excluded_per_POL-002",
         )
         samples: List[float] = []
         f_s = read_cpu_freq_mhz()

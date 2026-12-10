@@ -36,7 +36,7 @@
 
 ## 4. Architectural Role
 - `Canvas_Flow` is an extension family built strictly on top of `Lib_JS/Canvas` (`lib_bejson_canvas_core.js`).
-- It consumes the universal spatial coordinate store, 8-lane/Ry=32 quantization, and MFDB-132 container packaging from Canvas Core.
+- It consumes the universal spatial coordinate store, 8-lane/Ry=32 quantization, and mfdb140 container packaging from Canvas Core.
 - It must NEVER modify `lib_bejson_canvas_core.js` internals directly.
 
 ## 5. Negative Constraints (Strict Absolutes)

@@ -22,33 +22,33 @@
   // 1. Authoritative Schema Field Arrays
   // ---------------------------------------------------------------------------
   const FLOW_NODE_FIELDS = [
-    { name: 'node_id',            type: 'integer' },
-    { name: 'node_uuid',          type: 'string'  },
-    { name: 'node_type',          type: 'string'  },
-    { name: 'node_label',         type: 'string'  },
-    { name: 'pos_cx',             type: 'number'  },
-    { name: 'pos_cy',             type: 'number'  },
-    { name: 'size',               type: 'number'  },
-    { name: 'z_index',            type: 'integer' },
-    { name: 'variable_name',      type: 'string'  },
-    { name: 'variable_mode',      type: 'string'  },
-    { name: 'redirect_key',       type: 'string'  },
-    { name: 'stop_condition',     type: 'string'  },
-    { name: 'preset_fields',      type: 'string'  },
-    { name: 'custom_fields',      type: 'string'  },
-    { name: 'loopback_target_id', type: 'integer' }
+    { name: 'node_id',            type: 'integer', field_uuid: '2725b3e5-850f-44d3-a4f3-05e95b722cda' },
+    { name: 'node_uuid',          type: 'string', field_uuid: '13feaa70-4b90-437f-a5e8-7dc4092693d6' },
+    { name: 'node_type',          type: 'string', field_uuid: 'c02dbf0e-c5f6-41cc-ae29-ab8ee3c89261' },
+    { name: 'node_label',         type: 'string', field_uuid: 'b5296a4b-0996-44c2-a65a-175533b836c8' },
+    { name: 'pos_cx',             type: 'number', field_uuid: '4749963b-fb72-4f0a-a84b-a6dc760bcfa8' },
+    { name: 'pos_cy',             type: 'number', field_uuid: '72077369-444e-4c2d-aa9c-7edf95c86f04' },
+    { name: 'size',               type: 'number', field_uuid: '453660ac-3953-4a13-a4e0-0e622476b470' },
+    { name: 'z_index',            type: 'integer', field_uuid: '0d45d449-9bc5-425c-ab11-8b8f75b14b54' },
+    { name: 'variable_name',      type: 'string', field_uuid: '7d1649bb-356e-461f-afdd-5aef972e71b9' },
+    { name: 'variable_mode',      type: 'string', field_uuid: 'd0c5bbdf-5d30-4ec0-a4ae-d31d1fb0ec66' },
+    { name: 'redirect_key',       type: 'string', field_uuid: '250461c8-7f29-43f6-a808-cd7b7a663380' },
+    { name: 'stop_condition',     type: 'string', field_uuid: '0cc35705-505c-422e-a3bf-0eb410a41f79' },
+    { name: 'preset_fields',      type: 'string', field_uuid: '2d75ff38-166d-43aa-ada2-7545241d128c' },
+    { name: 'custom_fields',      type: 'string', field_uuid: '45ec5c3e-23f7-4246-a5d3-911d840ece28' },
+    { name: 'loopback_target_id', type: 'integer', field_uuid: '0fc22a1d-29f5-43b1-abcd-5047ff221333' }
   ];
 
   const FLOW_CONNECTOR_FIELDS = [
-    { name: 'connector_id',     type: 'integer' },
-    { name: 'source_id',        type: 'integer' },
-    { name: 'target_id',        type: 'integer' },
-    { name: 'z_index',          type: 'integer' },
-    { name: 'anchor_cx',        type: 'number'  },
-    { name: 'anchor_cy',        type: 'number'  },
-    { name: 'branch_condition', type: 'string'  },
-    { name: 'is_loopback',      type: 'boolean' },
-    { name: 'anchor_points',    type: 'string'  }
+    { name: 'connector_id',     type: 'integer', field_uuid: '40fe2416-01d0-423a-a6ee-e0e1ab336a3a' },
+    { name: 'source_id',        type: 'integer', field_uuid: '70debfd7-eecf-44dc-a0f1-677d95b343c7' },
+    { name: 'target_id',        type: 'integer', field_uuid: '8155c83f-c382-43cb-a4f1-af40df0f68b5' },
+    { name: 'z_index',          type: 'integer', field_uuid: '75e704da-5d2c-4014-ab87-cc84948d18d4' },
+    { name: 'anchor_cx',        type: 'number', field_uuid: 'bba8d4d7-4090-4be9-a9e8-c8b83c423e99' },
+    { name: 'anchor_cy',        type: 'number', field_uuid: '0535f4df-0923-4ac4-a77a-e0aaf4a88cbd' },
+    { name: 'branch_condition', type: 'string', field_uuid: '1247001c-328c-4356-ad7e-1a0ff5152e64' },
+    { name: 'is_loopback',      type: 'boolean', field_uuid: '86de9bca-cb57-4cbd-a9cf-64614dfd836c' },
+    { name: 'anchor_points',    type: 'string', field_uuid: 'a22ff2ad-362e-4e79-a8ad-92e87e937093' }
   ];
 
   const FLOW_TRACE_STEP_FIELDS = [
@@ -146,7 +146,7 @@
     const now = new Date().toISOString();
     return {
       Format: 'BEJSON',
-      Format_Version: '104a',
+      Format_Version: '105a',
       Format_Creator: 'Elton Boehnen',
       Records_Type: ['flow_meta'],
       Fields: FLOW_META_FIELDS,

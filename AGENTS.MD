@@ -10,7 +10,7 @@
 ---
 
 ## What this repo is
-Four-language BEJSON Integrity Era runtime: `Lib_PY` (Python ≥ 3.10), `Lib_JS` (Node ≥ 18), `Lib_TS` (TS ≥ 5), `Lib_SH` (Bash ≥ 4.4 + `jq`). Zero third-party runtime dependencies. Formats: BEJSON `104`, `104a`, `104db`, `105`, `105a`, `105db`; MFDB v1.40 (one `104a.mfdb.bejson` manifest + entity files).
+Four-language BEJSON Integrity Era runtime: `Lib_PY` (Python ≥ 3.10), `Lib_JS` (Node ≥ 18), `Lib_TS` (TS ≥ 5), `Lib_SH` (Bash ≥ 4.4 + `jq`). Zero third-party runtime dependencies. Formats: BEJSON `104`, `105a`, `105SF`, `105`, `105a`, `105SF`; MFDB v1.40 (one `105a.mfdb.bejson` manifest + entity files).
 
 ## Two audiences — pick yours
 1. **You are consuming the libraries** (building an app on them): read §3 onward. Never modify this repo.
@@ -22,7 +22,7 @@ Four-language BEJSON Integrity Era runtime: `Lib_PY` (Python ≥ 3.10), `Lib_JS`
 ## 2. Known-wrong docs — do not copy
 - `README.md` Python quickstart imports `lib_bejson_Core_bejson_core_105` and `bejson_core_105_*` functions: **they do not exist in Python.**
 - `README.md` JS quickstart calls `bejson_core_parse_bejson`: **does not exist.** Use `JSON.parse(fs.readFileSync(...))`.
-- "E90–E95" structural errors and `105a.mfdb.bejson`: **wrong.** Codes 90–114 were removed; the manifest is always `104a.mfdb.bejson`.
+- "E90–E95" structural errors and `105a.mfdb.bejson`: **wrong.** Codes 90–114 were removed; the manifest is always `105a.mfdb.bejson`.
 - "Exact parity across all four languages": **false.** See §5.
 
 ## 3. Setup
@@ -66,7 +66,7 @@ If a task lands on `—`/`none`, tell the user and state the fallback. Do not fa
 3. Never hand-write `field_uuid`.
 4. No raw `open(..., "w")` on BEJSON files. Lock, then read-modify-write, then atomic write, all inside the lock.
 5. Do not wrap `mfdb_core_*` calls in your own lock on the same entity file (they lock internally).
-6. Manifest is `104a.mfdb.bejson`; entities are Format `105`; pass `mfdb_version="1.40"` (default is `"1.31"`).
+6. Manifest is `105a.mfdb.bejson`; entities are Format `105`; pass `mfdb_version="1.40"` (default is `"1.31"`).
 7. Enable FK enforcement explicitly: `mfdb_core_enable_ref_integrity`. FK fields declare `fk_target_entity` and `fk_on_delete` (`restrict|cascade|null`).
 8. Python logging via `logging` + Standards handler; no `print()`.
 9. Pick error codes from free ranges only: **free = 190–199, 670+** (540–579 reserved for Agent Core). Owned ranges: Core 1–129 (90–109 retired; 110–114 Format 105 schema constraints), Nesting 130–159, Extension 160–189, AI_Core 200–249 (`ERR_AI_*`), Standards 250–269, Cognition 270–289, BEHTML 300–329 (BEHTML_IDE 330–359), Terminal_Menus 360–389, Job 390–419, Diagrams 420–449, Bookmaker 450–479, EBook 480–489, Lists 490–499, Graphics 500–519, Gaming_Editors 520–539, Metrics 580–599, Browser 600–629, Canvas 630–649, Canvas_Flow 650–669.
@@ -101,13 +101,13 @@ Run the relevant suite before reporting a change complete. Last full run (2026-1
 - `mfdb_core_load_entity` returns dicts; document-level functions use lists. Don't mix indexing styles.
 - Validators return different shapes: result objects (`validate_*`, `.valid`), lists (`*_deep_verify`, `*_check_referential_integrity`, `*_check_105_*`; `[]` = clean), dict (`detect_schema_drift`; `{}` = none).
 - `_bejson_field_map` is an in-memory cache; never persist or trust one from disk.
-- Custom headers are allowed in `104a`/`105a`; `_`-prefixed header keys are reserved.
+- Custom headers are allowed in `105a`/`105a`; `_`-prefixed header keys are reserved.
 
 ## 10. Before you finish
 Run the checklist in `Libraries_105_Agent_Directive-V10101-PKG101.md` §11. Report any language gap or doc discrepancy you hit.
 
 ## 11. Governance & Self-Tracking Ledger Invariants (Added 2026-11-17)
-- **Self-Tracking MFDB Ledger Synchronization:** Every package bump, new family registration, error code addition, or version anchor update MUST atomically update the `BEJSON/` self-tracking MFDB (`104a.mfdb.bejson`, `data/errors.bejson`, `data/families.bejson`, `data/metadata.bejson`, `data/library_changes.bejson`) and verify `validate_mfdb_database('BEJSON/104a.mfdb.bejson').valid == True`. Never ship a package with a stale `BEJSON/` ledger or duplicate EAV keys in `metadata.bejson`.
+- **Self-Tracking MFDB Ledger Synchronization:** Every package bump, new family registration, error code addition, or version anchor update MUST atomically update the `BEJSON/` self-tracking MFDB (`105a.mfdb.bejson`, `data/errors.bejson`, `data/families.bejson`, `data/metadata.bejson`, `data/library_changes.bejson`) and verify `validate_mfdb_database('BEJSON/105a.mfdb.bejson').valid == True`. Never ship a package with a stale `BEJSON/` ledger or duplicate EAV keys in `metadata.bejson`.
 - **Cross-Language Core Error & Null Parity:** Core error codes (1–139) and CRUD exception numbers (such as `57 E_MFDB_CORE_DUPLICATE_ENTITY_NAME`) must remain identical across PY, JS, TS, and SH. Null values in typed cells must pass through `_coerceValue` as `null` without throwing `NaN` / `WRITE_TYPE_MISMATCH`.
 - **Graphics SVG Palette Enforcement:** `svg_markup` cells in Graphics 105/105a documents must be scanned for embedded hex colors against `AUTHORIZED_PALETTE_HEX` (Policy §8.1 Tri-Color palette).
 

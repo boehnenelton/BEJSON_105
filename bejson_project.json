@@ -1,16 +1,16 @@
 {
   "Format": "BEJSON",
-  "Format_Version": "104a",
+  "Format_Version": "105a",
   "Format_Creator": "Elton Boehnen",
   "Session_Id": "5fbbd997-46a7-410d-b500-b3929dbcfcc3",
   "Project_Name": "libraries_105",
-  "Project_Modified_Date": "2026-12-09",
+  "Project_Modified_Date": "2026-12-08",
   "Project_Description": "BEJSON 104/105 multi-language library ecosystem (Lib_PY, Lib_JS, Lib_TS, Lib_SH).",
   "Schema_Version": "1.7.0",
   "Project_Version": "5.9.25",
-  "Package_Version": "148",
+  "Package_Version": "149",
   "Project_GUID": "GUID_PLACEHOLDER",
-  "Versioned_UUID": "875b6cc9-756e-4562-b106-11adc6113236",
+  "Versioned_UUID": "ac3a3fec-45f2-4a5b-9038-dcbda42b3bbe",
   "Is_Registered": false,
   "Project_Type": "Library_Ecosystem",
   "Records_Type": [
@@ -19,145 +19,174 @@
   "Fields": [
     {
       "name": "Project_Name",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "96fc1a56-fb20-4f6d-9d19-a17184dcd271"
     },
     {
       "name": "Project_Version",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "d4e4910b-7eb5-4a4e-962e-e6fa8d7cd8e9"
     },
     {
       "name": "Package_Version",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "5eb88a30-12d0-415e-8b5c-f2a9b4ee6e69"
     },
     {
       "name": "Project_Root_Path",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "a84ef85f-06eb-47c9-99c8-8607e4c8c011"
     },
     {
       "name": "Project_GUID",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "2d7d5abe-cdf7-4e45-b840-2d2ec947efa3"
     },
     {
       "name": "Versioned_UUID",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "7fc4a9cf-4b1e-458a-832c-49f2576de891"
     },
     {
       "name": "Session_Id",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "8b2cfad9-fe89-46d4-9518-b36a148bada8"
     },
     {
       "name": "Author",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "13987343-051e-4581-bc71-765bd1d5c894"
     },
     {
       "name": "Description",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "56068b14-6f7f-4add-80d3-340cc3abf28a"
     },
     {
       "name": "Project_Modified_Date",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "7938c869-a786-4b00-b8aa-56761b3fda9b"
     },
     {
       "name": "Package_Date",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "805a6da4-1b39-41d1-9a22-cd43eec2e5af"
     },
     {
       "name": "Remote_Repo_URL",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "55e9de2f-273f-493a-8013-56169dd459c9"
     },
     {
       "name": "Git_Branch",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "aae4f887-37f2-494d-81fa-50f316f68842"
     },
     {
       "name": "Git_Commit_Hash",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "cb0801b0-42b6-4ac2-ac63-78071eca091f"
     },
     {
       "name": "Main_Executable",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "5a1a4b91-f2e0-4d8f-957b-ef2742bf9858"
     },
     {
       "name": "Runtime_Type",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "8744dc25-ac6d-4deb-9ebe-e5ea981b93a1"
     },
     {
       "name": "BEJSON_Lib_Version",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "ff778218-b9b1-47ba-b31e-40b80c1ba4b3"
     },
     {
       "name": "Archive_Filename",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "e65cf061-7be9-486a-a937-d8500d08821b"
     },
     {
       "name": "Package_Checksum_SHA256",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "704dd3a5-2923-4089-9b57-284b9abcb6a6"
     },
     {
       "name": "Marker_File_Path",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "c5909ee9-d550-40f8-a9ef-5956f63195c9"
     },
     {
       "name": "Drive_Path",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "31081956-14e9-4f86-a54b-acda7947047e"
     },
     {
       "name": "First_Detected_Date",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "752cfa7e-263a-4eac-ae34-a54051ab50a1"
     },
     {
       "name": "Last_Seen_Date",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "c742b8b8-74ff-47b9-9329-80225b495848"
     },
     {
       "name": "Detected_By_Index_Type",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "99a3bff1-4bf6-4918-8a2e-a2f1c9251795"
     },
     {
       "name": "Raw_JSON",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "d7535e61-2293-4d0f-9feb-983efc6af277"
     },
     {
       "name": "Change_Log",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "bb2c67f0-1943-48cd-a713-4069e482dfe5"
     },
     {
       "name": "Known_Issues",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "1b496a69-17c1-4f1b-9b41-55a585d69239"
     },
     {
       "name": "User_Feedback",
-      "type": "string"
+      "type": "string",
+      "field_uuid": "9831f6a0-d84a-49cb-91e7-4ec53f1a54c6"
     }
   ],
   "Values": [
     [
+      "c22c7201-f19e-4c9c-9276-f94b2e4f635e",
       "libraries_105",
       "5.9.25",
-      "148",
+      "151",
       "",
       "GUID_PLACEHOLDER",
-      "875b6cc9-756e-4562-b106-11adc6113236",
+      "ac3a3fec-45f2-4a5b-9038-dcbda42b3bbe",
       "5fbbd997-46a7-410d-b500-b3929dbcfcc3",
       "Elton Boehnen",
-      "BEJSON 104/105 multi-language library ecosystem (Lib_PY, Lib_JS, Lib_TS, Lib_SH).",
-      "2026-12-09",
-      "2026-12-09",
-      "https://github.com/boehnenelton/BEJSON_105",
+      "Pure BEJSON 105 Integrity Era multi-language library ecosystem (105, 105a, 105SF, Nested 105, MFDB 1.40, mfdb140) across Lib_PY, Lib_JS, Lib_TS, and Lib_SH.",
+      "2026-12-10",
+      "2026-12-10",
+      "",
       "main",
       "",
       "run_tests.sh",
       "bash",
       "310",
-      "libraries_105-V5.9.25-PKG148.zip",
+      "libraries_105-V5_9_25-PKG151.zip",
       "",
       "",
       "/storage/emulated/0",
       "2026-12-02",
-      "2026-12-09",
+      "2026-12-10",
       "Template_Initialization",
       "{}",
-      "5.9.25 | 2026-12-09 | PKG148: Synced canonical libraries_105 (PKG147: Playwright Termux ARM64 & Site Recon 105SF, EBook md2html/renderer, Metrics v2, Modern_Agent updates, Core SF/path_guard/upgrade parity across PY/JS/TS/SH) to BEJSON_105 repo and enforced PolyForm-Noncommercial-1.0.0 license. || 5.9.25 | 2026-12-08 | PKG147: Synced Termux ARM64 termux_playwright support (launch_sync/sync_playwright_termux), ERR_PLAYWRIGHT_LAUNCH_FAILED wrapping, and PlaywrightLibraryError 607-610 description resolution into Lib_PY/Playwright. || 5.9.25 | 2026-12-08 | PKG146: Added reusable BEJSON 105SF Playwright Site Recon modules to Lib_PY/Playwright (recon_schemas, recon_validator, recon_core, errors 607-610, tests) on top of latest EBook/Metrics updates. || 5.9.25 | 2026-12-06 | PKG145: Test Coverage & Quality Audit remediation - fixed hidden Lib_JS/Canvas test_canvas_core.js v1.2.0 assertion failure, added dedicated path_guard & upgrade test suites across PY/JS/SH, sealed /tmp leaks via EXIT traps in 3 Bash Core test suites, upgraded run_tests.sh to surface JS/SH failure output and run JS families, and archived dev/Test_Coverage_and_Quality_Audit_Report.md. || 5.9.25 | 2026-12-06 | PKG144: Full Core parity, error registration, and cohesion remediation - achieved 81/81 4-way E_* error constant parity in Lib_TS/Core/lib_bejson_Core_bejson_errors.ts (fixing TS SF/legacy compile imports), fixed 104db->105db col-1 record_uuid bug and added bejson_upgrade_to_105sf across JS/TS/SH, aligned @bejson:mod sf_validator dependency graphs across PY/JS/TS/SH, and exported bejson_upgrade in Lib_TS/Core/index.ts. || 5.9.25 | 2026-12-06 | PKG143: Red-team security audit & hardening across PY/JS/TS/SH - eliminated JS/TS prototype-key confusion via Object.create(null) maps, blocked NaN/Infinity and corrupt UTF-8 in PY SF, converted recursive FK cascade DFS to O(V+E) iterative stack with two-pass diamond-safe restrict enforcement, replaced predictable temp filenames with crypto-random/mktemp, isolated field-def aliasing, added 1500-deep cascade & adversarial tests. || 5.9.25 | 2026-12-06 | PKG142: Hardened 104SF/105SF across PY/JS/TS/SH - added write-time cell type and UUIDv4 checks, O(1) row-count-stamped UUID index for bulk inserts, 104SF forbidden-metadata enforcement, validate_bejson 104SF/105SF dispatch in JS/TS/SH, Bash SF validator 6-point parity remediation, TS sf_core CRUD parity, replaced V3 with authoritative Crash Course 105-V4, removed stray nested 2.2MB zip. || 5.9.25 | 2026-12-02 | PKG139: re-pinned all 5 AI_Extensions plugin SHA-256 manifests after the PKG138 Release_Version header re-stamp, regenerated ai_core_freeze_manifest (35 stale entries), restored .gitignore/.github/tools/compile_core.py, converted bejson_project.json to the standard v1.7.0 root-package schema. || 5.9.25 | 2026-11-30 | Restored authentic libraries_105 manifest (reset borrowed BEJSON_Core GUID to GUID_PLACEHOLDER); completed Rev 4.1 Phase 0/1 (recursive POSIX freeze keys in AI_Core_validator, crash-safe per-series run_tests.sh logging with 4 language logs and --families flag). || 5.9.24 | 2026-11-29 | Registered Playwright family in BEJSON/data/families.bejson, added AI_Core 2.2.0 (interfaces, config_manager, router, BUBBLE_MAX_ALLOTMENTS=12, errors 245/249), re-pinned AI_Extensions SHA-256 manifests, and synced Release 310 @bejson:mod Core tags. || 5.9.21 | 2026-11-23 | Canvas_Flow 1.1.0 sync (PKG133).",
+      "5.9.25 | 2026-12-10 | PKG151: Completed pure BEJSON 105 Integrity Era migration across PY/JS/SH/TS (zero live 104/104a/104db/105db/104SF/MFDB-132 code), published CRASH_COURSE_25_OFFICIAL, synced BEJSON/ MFDB ledger (0 errors, 0 warnings), deduplicated RELATIONAL_IDs, refined Format_Scope & metadata governance. || 5.9.25 | 2026-12-08 | PKG147: Synced Termux ARM64 termux_playwright support (launch_sync/sync_playwright_termux), ERR_PLAYWRIGHT_LAUNCH_FAILED wrapping, and PlaywrightLibraryError 607-610 description resolution into Lib_PY/Playwright. || 5.9.25 | 2026-12-08 | PKG146: Added reusable BEJSON 105SF Playwright Site Recon modules to Lib_PY/Playwright (recon_schemas, recon_validator, recon_core, errors 607-610, tests) on top of latest EBook/Metrics updates. || 5.9.25 | 2026-12-06 | PKG145: Test Coverage & Quality Audit remediation - fixed hidden Lib_JS/Canvas test_canvas_core.js v1.2.0 assertion failure, added dedicated path_guard & upgrade test suites across PY/JS/SH, sealed /tmp leaks via EXIT traps in 3 Bash Core test suites, upgraded run_tests.sh to surface JS/SH failure output and run JS families, and archived dev/Test_Coverage_and_Quality_Audit_Report.md. || 5.9.25 | 2026-12-06 | PKG144: Full Core parity, error registration, and cohesion remediation - achieved 81/81 4-way E_* error constant parity in Lib_TS/Core/lib_bejson_Core_bejson_errors.ts (fixing TS SF/legacy compile imports), fixed 104db->105db col-1 record_uuid bug and added bejson_upgrade_to_105sf across JS/TS/SH, aligned @bejson:mod sf_validator dependency graphs across PY/JS/TS/SH, and exported bejson_upgrade in Lib_TS/Core/index.ts. || 5.9.25 | 2026-12-06 | PKG143: Red-team security audit & hardening across PY/JS/TS/SH - eliminated JS/TS prototype-key confusion via Object.create(null) maps, blocked NaN/Infinity and corrupt UTF-8 in PY SF, converted recursive FK cascade DFS to O(V+E) iterative stack with two-pass diamond-safe restrict enforcement, replaced predictable temp filenames with crypto-random/mktemp, isolated field-def aliasing, added 1500-deep cascade & adversarial tests. || 5.9.25 | 2026-12-06 | PKG142: Hardened 104SF/105SF across PY/JS/TS/SH - added write-time cell type and UUIDv4 checks, O(1) row-count-stamped UUID index for bulk inserts, 104SF forbidden-metadata enforcement, validate_bejson 104SF/105SF dispatch in JS/TS/SH, Bash SF validator 6-point parity remediation, TS sf_core CRUD parity, replaced V3 with authoritative Crash Course 105-V4, removed stray nested 2.2MB zip. || 5.9.25 | 2026-12-02 | PKG139: re-pinned all 5 AI_Extensions plugin SHA-256 manifests after the PKG138 Release_Version header re-stamp, regenerated ai_core_freeze_manifest (35 stale entries), restored .gitignore/.github/tools/compile_core.py, converted bejson_project.json to the standard v1.7.0 root-package schema. || 5.9.25 | 2026-11-30 | Restored authentic libraries_105 manifest (reset borrowed BEJSON_Core GUID to GUID_PLACEHOLDER); completed Rev 4.1 Phase 0/1 (recursive POSIX freeze keys in AI_Core_validator, crash-safe per-series run_tests.sh logging with 4 language logs and --families flag). || 5.9.24 | 2026-11-29 | Registered Playwright family in BEJSON/data/families.bejson, added AI_Core 2.2.0 (interfaces, config_manager, router, BUBBLE_MAX_ALLOTMENTS=12, errors 245/249), re-pinned AI_Extensions SHA-256 manifests, and synced Release 310 @bejson:mod Core tags. || 5.9.21 | 2026-11-23 | Canvas_Flow 1.1.0 sync (PKG133).",
       "None reported.",
       "None recorded."
     ]

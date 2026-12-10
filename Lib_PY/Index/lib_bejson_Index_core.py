@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("lib_bejson_Index.core")
 
-SCHEMA_STANDARD_ID = "BEJSON-IMG-INDEX-104A-V1"
+SCHEMA_STANDARD_ID = "BEJSON-IMG-INDEX-105A-V1"
 FORMAT_CREATOR = "Elton Boehnen"
 _PATH_LOCKS: Dict[str, threading.Lock] = {}
 _PATH_LOCKS_GUARD = threading.Lock()
@@ -97,7 +97,7 @@ def bejson_index_create_doc(
     """Construct a canonical Foundational Era BEJSON 104a envelope with field map cache."""
     doc: Dict[str, Any] = {
         "Format": "BEJSON",
-        "Format_Version": "104a",
+        "Format_Version": "105a",
         "Format_Creator": FORMAT_CREATOR,
         "Records_Type": list(records_type),
         "Schema_Name": schema_name,
@@ -171,7 +171,7 @@ def bejson_index_load(target_path: Path) -> Dict[str, Any]:
     return doc
 
 
-def _resolve_libraries_104_core() -> Optional[Path]:
+def _resolve_libraries_105_core() -> Optional[Path]:
     """Locate canonical Lib_PY/Core dynamically via sibling directory or environment."""
     sibling = Path(__file__).resolve().parent.parent / "Core"
     if sibling.is_dir():
@@ -186,10 +186,10 @@ def _resolve_libraries_104_core() -> Optional[Path]:
 
 
 def bejson_index_validate_file(target_path: Path) -> Tuple[bool, List[str], List[str]]:
-    """Validate a BEJSON 104a file using the canonical libraries_104 validator."""
-    core_dir = _resolve_libraries_104_core()
+    """Validate a BEJSON 104a file using the canonical libraries_105 validator."""
+    core_dir = _resolve_libraries_105_core()
     if core_dir is None:
-        logger.warning("Canonical libraries_104 validator not found; running fallback check.")
+        logger.warning("Canonical libraries_105 validator not found; running fallback check.")
         doc = bejson_index_load(target_path)
         has_keys = all(k in doc for k in ("Format", "Format_Version", "Format_Creator", "Records_Type", "Fields", "Values"))
         return has_keys, ([] if has_keys else ["Missing mandatory BEJSON keys"]), []

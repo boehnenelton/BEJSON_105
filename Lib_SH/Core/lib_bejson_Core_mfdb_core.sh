@@ -2,12 +2,12 @@
 # -----------------------------------------------------------------------------
 # Library:         lib_bejson_Core_mfdb_core.sh
 # Family:          Core
-# Module Purpose:  MFDB orchestrator: discovery, entity access, and MFDB-132 archive mount/commit/unmount.
-# Architecture:    MFDB (a database architecture layered on BEJSON, not a BEJSON format version): one BEJSON 104a manifest (104a.mfdb.bejson) registers many dense BEJSON 104 entity files linked by Parent_Hierarchy. MFDB-132 packs a whole MFDB into one Chunked-104a document and is handled here as a wrapper around the same manifest + entity structure. It is not 104db and uses no null-padding.
-# Format_Scope:    MFDB only (104a manifest + 104 entity files; NOT 104db)
-# Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
-#                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-#                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+# Module Purpose:  MFDB orchestrator: discovery, entity access, and mfdb140 archive mount/commit/unmount.
+# Architecture:    MFDB (a database architecture layered on BEJSON, not a BEJSON format version): one BEJSON 105a manifest (105a.mfdb.bejson) registers many dense BEJSON 104 entity files linked by Parent_Hierarchy. mfdb140 packs a whole MFDB into one Chunked-105a document and is handled here as a wrapper around the same manifest + entity structure. It is not 104db and uses no null-padding.
+# Format_Scope:    MFDB only (105a manifest + 105 entity files; NOT 105SF)
+# Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
+#                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 105a manifest
+#                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
 # Version:         2.3.1
 # Release_Version: 310
 # Date:            2026-10-30
@@ -16,7 +16,7 @@
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # Format_Creator:  Elton Boehnen
 # RELATIONAL_ID:   f7b1b64e-9d1f-449b-90c1-dd1c232d6d78
-# Changelog 2.3.0 (2026-10-27): mfdb_core_discover recognises 105/105a/105db entity files (Parent_Hierarchy) as 'entity'; mfdb_core_add_entity_record refuses 105-series entities (E_MFDB_CORE_INVALID_OPERATION=54, nothing written). SH has no deep_verify/self_heal.
+# Changelog 2.3.0 (2026-10-27): mfdb_core_discover recognises 105/105a/105 entity files (Parent_Hierarchy) as 'entity'; mfdb_core_add_entity_record refuses 105-series entities (E_MFDB_CORE_INVALID_OPERATION=54, nothing written). SH has no deep_verify/self_heal.
 # -----------------------------------------------------------------------------
 
 set -o pipefail
@@ -54,7 +54,7 @@ fi
 # MFDBArchive (v1.2 Feature)
 #-------------------------------------------------------------------------------
 
-# MFDB archive step: extracts a .mfdb.zip (a whole MFDB -- 104a manifest + 104 entity files -- in one archive) into a workspace and creates a session lock (.mfdb_lock). The archive is only a container.
+# MFDB archive step: extracts a .mfdb.zip (a whole MFDB -- 105a manifest + 104 entity files -- in one archive) into a workspace and creates a session lock (.mfdb_lock). The archive is only a container.
 # mfdb_archive_mount <archive_path> <target_dir> [force]
 # Extracts archive to workspace and creates session lock.
 mfdb_archive_mount() {
@@ -83,7 +83,7 @@ mfdb_archive_mount() {
         return $E_MFDB_CORE_ARCHIVE_ERROR
     }
 
-    if [[ ! -f "$target_dir/104a.mfdb.bejson" ]]; then
+    if [[ ! -f "$target_dir/105a.mfdb.bejson" ]]; then
         echo "ERROR: Invalid MFDB Archive: manifest missing" >&2
         rm -rf "$target_dir"
         return $E_MFDB_CORE_ARCHIVE_ERROR
@@ -100,7 +100,7 @@ mfdb_archive_mount() {
         '{pid: $pid|tonumber, archive_path: $path, original_hash: $hash, mounted_at: $time}' \
         > "$lock_file"
 
-    echo "$(realpath "$target_dir/104a.mfdb.bejson")"
+    echo "$(realpath "$target_dir/105a.mfdb.bejson")"
 }
 
 # Repacks the workspace into the .mfdb.zip atomically (optionally validating first).
@@ -163,7 +163,7 @@ mfdb_archive_unmount() {
 # Discovery
 #-------------------------------------------------------------------------------
 
-# Prints the MFDB role of a file: manifest (104a named *.mfdb.bejson), entity (104 with Parent_Hierarchy), archive (.mfdb.zip) or standalone (anything else, including a 104db file).
+# Prints the MFDB role of a file: manifest (105a named *.mfdb.bejson), entity (104 with Parent_Hierarchy), archive (.mfdb.zip) or standalone (anything else, including a 104db file).
 # mfdb_core_discover <file_path>
 # Prints: 'manifest', 'entity', 'archive', or 'standalone'
 mfdb_core_discover() {
@@ -183,9 +183,9 @@ mfdb_core_discover() {
     version="$(jq -r '.Format_Version // empty' "$file_path" 2>/dev/null)"
     filename="$(basename "$file_path")"
 
-    if [[ "$version" == "104a" && "$filename" == *".mfdb.bejson" ]]; then
+    if [[ "$version" == "105a" && "$filename" == *".mfdb.bejson" ]]; then
         echo "manifest"
-    elif [[ "$version" == "104" || "$version" == "105" || "$version" == "105a" || "$version" == "105db" ]]; then
+    elif [[ "$version" == "105" || "$version" == "105a" ]]; then
         local ph
         ph="$(jq -r '.Parent_Hierarchy // empty' "$file_path" 2>/dev/null)"
         if [[ -n "$ph" ]]; then
@@ -215,7 +215,7 @@ __mfdb_core_resolve() {
 __mfdb_field_index() {
     local file_path="$1"
     local field_name="$2"
-    bejson_core_get_field_index_file "$file_path" "$field_name"
+    jq -r --arg fn "$field_name" '(.Format_Version // "") as $v | ([.Fields[].name] | index($fn)) as $i | if $i == null then -1 elif ($v == "105" or $v == "105a") then ($i + 1) else $i end' "$file_path" 2>/dev/null
 }
 
 # Echoes the column index of entity_name in the manifest.
@@ -264,7 +264,7 @@ mfdb_core_check_dependencies() {
 # Read operations
 #-------------------------------------------------------------------------------
 
-# Validates the manifest, then prints it (a 104a document named *.mfdb.bejson).
+# Validates the manifest, then prints it (a 105a document named *.mfdb.bejson).
 mfdb_core_load_manifest() {
     local manifest_path="$1"
     if ! mfdb_validator_validate_manifest "$manifest_path"; then
@@ -371,14 +371,11 @@ mfdb_core_add_entity_record() {
         echo "ERROR: json_values_array must be a JSON array string" >&2
         return $E_MFDB_CORE_INVALID_OPERATION
     fi
-    case "$(jq -r '.Format_Version // empty' "$resolved" 2>/dev/null)" in
-        105|105a|105db)
-            echo "ERROR: $entity_name is a 105-series entity; mfdb_core_add_entity_record is 104-only (it would write a row without a record_uuid)" >&2
-            return $E_MFDB_CORE_INVALID_OPERATION ;;
-    esac
+    local ruuid
+    ruuid="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || python3 -c 'import uuid; print(uuid.uuid4())')"
     local tmp_file
     tmp_file="$(mktemp "${resolved}.tmp.XXXXXX")"
-    if ! jq --argjson row "$json_values_array" '.Values += [$row]' "$resolved" > "$tmp_file" 2>/dev/null; then
+    if ! jq --arg u "$ruuid" --argjson row "$json_values_array" '.Values += [if ($row | length) == (.Fields | length) then ([$u] + $row) else $row end]' "$resolved" > "$tmp_file" 2>/dev/null; then
         rm -f "$tmp_file"
         echo "ERROR: Failed to append record to $resolved" >&2
         return $E_MFDB_CORE_WRITE_FAILED
@@ -500,11 +497,11 @@ mfdb_core_create_entity_file() {
         --argjson fields "$fields_json" \
         '{
             "Format":           "BEJSON",
-            "Format_Version":   "104",
+            "Format_Version":   "105",
             "Format_Creator":   "Elton Boehnen",
             "Parent_Hierarchy": $ph,
             "Records_Type":     [$en],
-            "Fields":           $fields,
+            "Fields":           ($fields | to_entries | map(.value + (if (.value | has("field_uuid")) then {} else {"field_uuid": ("30000000-0000-4000-8000-" + ((100000000000 + .key) | tostring))} end))),
             "Values":           []
         }' > "$tmp_entity" 2>/dev/null && mv "$tmp_entity" "$resolved"
     local en_idx fp_idx
@@ -517,7 +514,7 @@ mfdb_core_create_entity_file() {
         --arg desc "${description:-null}" \
         --arg pk "${primary_key:-null}" \
         --arg sv "$schema_version" \
-        '[.Fields[].name] | map(
+        '["40000000-0000-4000-8000-" + ((100000000000 + (.Values | length)) | tostring)] + ([.Fields[].name] | map(
             if . == "entity_name"    then $en
             elif . == "file_path"    then $fp
             elif . == "description"  then (if $desc == "null" then null else $desc end)
@@ -526,14 +523,14 @@ mfdb_core_create_entity_file() {
             elif . == "primary_key"  then (if $pk == "null" then null else $pk end)
             else null
             end
-        )' "$manifest_path" 2>/dev/null)"
+        ))' "$manifest_path" 2>/dev/null)"
     local tmp_manifest
     tmp_manifest="$(mktemp "${manifest_path}.tmp.XXXXXX")"
     jq --argjson row "$new_row_json" '.Values += [$row]' "$manifest_path" > "$tmp_manifest" && mv "$tmp_manifest" "$manifest_path"
     echo "$resolved"
 }
 
-# Creates a new MFDB on disk: the 104a manifest (104a.mfdb.bejson) plus one 104 entity file per entity. Result is ordinary 104a + 104 files; no new Format_Version, not 104db.
+# Creates a new MFDB on disk: the 105a manifest (105a.mfdb.bejson) plus one 104 entity file per entity. Result is ordinary 105a + 104 files; no new Format_Version, not 104db.
 mfdb_core_create_database() {
     local root_dir="$1"
     local db_name="$2"
@@ -543,19 +540,20 @@ mfdb_core_create_database() {
     local author="${6:-Elton Boehnen}"
     local network_role="${7:-Standalone}"   # "Master" | "Slave" | "Standalone"
     mkdir -p "$root_dir"
-    local manifest_path="$root_dir/104a.mfdb.bejson"
+    local manifest_path="$root_dir/105a.mfdb.bejson"
     local created_at
     created_at="$(date -u +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date +"%Y-%m-%dT%H:%M:%SZ")"
     # Build manifest Values from entities_json.
     local manifest_values_json
     manifest_values_json="$(echo "$entities_json" | jq -c \
-        '[.[] | [
-            .name,
-            (.file_path // ("data/" + (.name | ascii_downcase) + ".bejson")),
-            (.description // null),
+        '[to_entries[] | [
+            ("20000000-0000-4000-8000-" + ((100000000000 + .key) | tostring)),
+            .value.name,
+            (.value.file_path // ("data/" + (.value.name | ascii_downcase) + ".bejson")),
+            (.value.description // null),
             0,
-            (.schema_version // "1.0"),
-            (.primary_key // null)
+            (.value.schema_version // "1.0"),
+            (.value.primary_key // null)
         ]]')"
 
     local tmp_manifest
@@ -571,9 +569,9 @@ mfdb_core_create_database() {
         --argjson values "$manifest_values_json" \
         '{
             "Format":          "BEJSON",
-            "Format_Version":  "104a",
+            "Format_Version":  "105a",
             "Format_Creator":  "Elton Boehnen",
-            "MFDB_Version":    "1.31",
+            "MFDB_Version":    "1.40",
             "Network_Role":    $network_role,
             "DB_Name":         $db_name,
             "DB_Description":  $db_desc,
@@ -582,12 +580,12 @@ mfdb_core_create_database() {
             "Created_At":      $created_at,
             "Records_Type":    ["mfdb"],
             "Fields": [
-                {"name":"entity_name",    "type":"string"},
-                {"name":"file_path",      "type":"string"},
-                {"name":"description",    "type":"string"},
-                {"name":"record_count",   "type":"integer"},
-                {"name":"schema_version", "type":"string"},
-                {"name":"primary_key",    "type":"string"}
+                {"name":"entity_name",    "type":"string",  "field_uuid":"10000001-0000-4000-8000-000000000001"},
+                {"name":"file_path",      "type":"string",  "field_uuid":"10000001-0000-4000-8000-000000000002"},
+                {"name":"description",    "type":"string",  "field_uuid":"10000001-0000-4000-8000-000000000003"},
+                {"name":"record_count",   "type":"integer", "field_uuid":"10000001-0000-4000-8000-000000000004"},
+                {"name":"schema_version", "type":"string",  "field_uuid":"10000001-0000-4000-8000-000000000005"},
+                {"name":"primary_key",    "type":"string",  "field_uuid":"10000001-0000-4000-8000-000000000006"}
             ],
             "Values": $values
         }' > "$tmp_manifest"; then
@@ -618,11 +616,11 @@ mfdb_core_create_database() {
             --argjson fields "$efields" \
             '{
                 "Format":           "BEJSON",
-                "Format_Version":   "104",
+                "Format_Version":   "105",
                 "Format_Creator":   "Elton Boehnen",
                 "Parent_Hierarchy": $ph,
                 "Records_Type":     [$en],
-                "Fields":           $fields,
+                "Fields":           ($fields | to_entries | map(.value + (if (.value | has("field_uuid")) then {} else {"field_uuid": ("30000000-0000-4000-8000-" + ((100000000000 + .key) | tostring))} end))),
                 "Values":           []
             }' > "$tmp_entity" 2>/dev/null && mv "$tmp_entity" "$resolved"
     done
@@ -680,7 +678,7 @@ mfdb_core_create_connected_slave_entity() {
 }
 export -f mfdb_core_create_connected_slave_entity
 
-# Federation: Master -> Slave config push; atomically drops a BEJSON 104a config document into the slave's drop-zone. Returns 0 on success.
+# Federation: Master -> Slave config push; atomically drops a BEJSON 105a config document into the slave's drop-zone. Returns 0 on success.
 # mfdb_federation_push_config <config_json_string> <slave_target_path>
 # Master → Slave atomic drop-zone push. Writes config via same-dir temp + mv.
 # Returns 0 on success, 1 on error.
@@ -773,7 +771,7 @@ mfdb_federation_distill_logs() {
         --argjson fields "$fields_json" \
         --argjson values "$overflow_json" \
         '{
-            "Format":"BEJSON","Format_Version":"104a","Format_Creator":"Elton Boehnen",
+            "Format":"BEJSON","Format_Version":"105a","Format_Creator":"Elton Boehnen",
             "Distill_Source":$src,"Distill_Timestamp":$ts,
             "Records_Type":["DistilledLog"],"Fields":$fields,"Values":$values
         }')
@@ -825,8 +823,9 @@ _mfdb_debug_get_entity_path() {
     local entity_name="$2"
     local rel_path
     rel_path=$(jq -r --arg e "$entity_name" \
-        '[.Fields | to_entries | .[] | select(.value.name=="entity_name") | .key][0] as $ei |
-         [.Fields | to_entries | .[] | select(.value.name=="file_path") | .key][0] as $fi |
+        '(.Format_Version | if . == "105" or . == "105a" then 1 else 0 end) as $off |
+         ([.Fields | to_entries | .[] | select(.value.name=="entity_name") | .key][0] + $off) as $ei |
+         ([.Fields | to_entries | .[] | select(.value.name=="file_path") | .key][0] + $off) as $fi |
          .Values[] | select(.[$ei]==$e) | .[$fi]' \
         "$manifest_path" 2>/dev/null | head -1)
     [[ -z "$rel_path" ]] && return 1
@@ -882,7 +881,7 @@ _mfdb_meta_log() {
        --argjson dm "$duration_ms" \
        --argjson pid "$$" \
        --argjson nt "\"$notes\"" \
-       '.Values += [[$ts,$op,$te,$fn,$fe,$ri,$sc,$dm,$pid,$nt]]' \
+       --arg ru "$(cat /proc/sys/kernel/random/uuid 2>/dev/null || echo 55555555-5555-4555-8555-555555555555)" '.Values += [[$ru,$ts,$op,$te,$fn,$fe,$ri,$sc,$dm,$pid,$nt]]' \
        "$meta_path" > "$tmp" && mv "$tmp" "$meta_path" || rm -f "$tmp"
 
     # Auto-trim
@@ -964,19 +963,19 @@ mfdb_core_enable_debug() {
             --arg ph "$rel_to_manifest" \
             --arg rt "$meta_name" \
             '{
-                "Format":"BEJSON","Format_Version":"104","Format_Creator":"Elton Boehnen",
+                "Format":"BEJSON","Format_Version":"105","Format_Creator":"Elton Boehnen",
                 "Parent_Hierarchy":$ph,"Records_Type":[$rt],
                 "Fields":[
-                    {"name":"timestamp","type":"string"},
-                    {"name":"operation","type":"string"},
-                    {"name":"target_entity","type":"string"},
-                    {"name":"field_name","type":"string"},
-                    {"name":"field_exists","type":"boolean"},
-                    {"name":"row_index","type":"integer"},
-                    {"name":"success","type":"boolean"},
-                    {"name":"duration_ms","type":"integer"},
-                    {"name":"pid","type":"integer"},
-                    {"name":"notes","type":"string"}
+                    {"name":"timestamp","type":"string","field_uuid":"60000001-0000-4000-8000-000000000001"},
+                    {"name":"operation","type":"string","field_uuid":"60000001-0000-4000-8000-000000000002"},
+                    {"name":"target_entity","type":"string","field_uuid":"60000001-0000-4000-8000-000000000003"},
+                    {"name":"field_name","type":"string","field_uuid":"60000001-0000-4000-8000-000000000004"},
+                    {"name":"field_exists","type":"boolean","field_uuid":"60000001-0000-4000-8000-000000000005"},
+                    {"name":"row_index","type":"integer","field_uuid":"60000001-0000-4000-8000-000000000006"},
+                    {"name":"success","type":"boolean","field_uuid":"60000001-0000-4000-8000-000000000007"},
+                    {"name":"duration_ms","type":"integer","field_uuid":"60000001-0000-4000-8000-000000000008"},
+                    {"name":"pid","type":"integer","field_uuid":"60000001-0000-4000-8000-000000000009"},
+                    {"name":"notes","type":"string","field_uuid":"60000001-0000-4000-8000-000000000010"}
                 ],
                 "Values":[]
             }' > "$meta_abs"
@@ -991,7 +990,7 @@ mfdb_core_enable_debug() {
             local tmp2
             tmp2=$(mktemp "${manifest_path}.tmp.XXXXXX")
             jq --arg mn "$meta_name" --arg fp "$meta_fp_rel" \
-                '.Values += [[$mn,$fp,"Debug audit log (auto-generated)",0,"1.0",null]]' \
+                '.Values += [["60000002-0000-4000-8000-000000000001",$mn,$fp,"Debug audit log (auto-generated)",0,"1.0",null]]' \
                 "$manifest_path" > "$tmp2" && mv "$tmp2" "$manifest_path" || rm -f "$tmp2"
         fi
     fi
@@ -1025,7 +1024,7 @@ mfdb_core_get_debug_log() {
     jq '[.Fields as $f | .Values[] |
          . as $row |
          reduce range($f | length) as $i ({};
-           . + {($f[$i].name): $row[$i]})]' "$meta_path" 2>/dev/null || echo "[]"
+           . + {($f[$i].name): $row[$i + (if ($row | length) == (($f | length) + 1) then 1 else 0 end)]})]' "$meta_path" 2>/dev/null || echo "[]"
 }
 export -f mfdb_core_get_debug_log
 
@@ -1137,7 +1136,7 @@ export -f mfdb_core_detect_schema_drift
 
 #-------------------------------------------------------------------------------
 # Phase 6 -- 105-series MFDB Referential Integrity (2026-10-03)
-# Additive only: gated on Format_Version 105/105a/105db. The 104-series CRUD
+# Additive only: gated on Format_Version 105/105a. The 104-series CRUD
 # above is untouched.
 #-------------------------------------------------------------------------------
 [[ -v E_MFDB_FK_UNRESOLVED             ]] || readonly E_MFDB_FK_UNRESOLVED=39
@@ -1150,7 +1149,7 @@ export -f mfdb_core_detect_schema_drift
 
 __MFDB_RI_INPATH=""; __MFDB_RI_DELETED=""
 
-__mfdb_ri_is105() { case "$1" in 105|105a|105db) return 0 ;; esac; return 1; }
+__mfdb_ri_is105() { case "$1" in 105|105a) return 0 ;; esac; return 1; }
 
 __mfdb_ri_new_uuid() {
     if [[ -r /proc/sys/kernel/random/uuid ]]; then
@@ -1218,7 +1217,7 @@ mfdb_core_check_fk_write() {
         echo "ERROR: $from_entity.$fk_name: fk_target_entity '$target' is not a 105-series entity" >&2
         return $E_MFDB_FK_TARGET_ENTITY_UNKNOWN
     fi
-    [[ "$tver" == "105db" ]] && tcol=1
+    : # pure 105: col 0
     found="$(jq -r --arg v "$value" --argjson c "$tcol" '[.Values[] | select(length > $c and .[$c] == $v)] | length' "$tpath")"
     if [[ "${found:-0}" -lt 1 ]]; then
         echo "ERROR: $from_entity.$fk_name: '$value' does not exist in $target" >&2
@@ -1236,7 +1235,7 @@ __mfdb_ri_check_row() {
         mfdb_core_check_fk_write "$manifest" "$entity" "$fk_name" "$fk_val" || return $?
     done < <(jq -r --argjson vals "$vals" '
         . as $d
-        | $vals as $fv   # ordered like Fields (105db: vals[0] = Record_Type_Parent = Fields[0])
+        | $vals as $fv   # ordered like Fields (105: vals[0] = Record_Type_Parent = Fields[0])
         | $d.Fields | to_entries[]
         | select(.value.fk_target_entity)
         | select(.key < ($fv | length))
@@ -1256,12 +1255,12 @@ mfdb_core_find_referencing_rows() {
         path="$(__mfdb_core_resolve "$manifest" "$rel")"
         [[ -f "$path" ]] || continue
         jq -r --arg te "$target_entity" --arg tu "$target_uuid" --arg en "$name" '
-            select(.Format_Version | IN("105","105a","105db"))
-            | (if .Format_Version == "105db" then 1 else 0 end) as $uc
+            select(.Format_Version | IN("105","105a"))
+            | 0 as $uc
             | . as $d
             | ([$d.Fields | to_entries[] | select(.value.fk_target_entity == $te)
                 | {n: .value.name,
-                   c: (if $d.Format_Version == "105db" then (if .key == 0 then 0 else .key + 1 end) else .key + 1 end)}][]) as $f
+                   c: (.key + 1)}][]) as $f
             | $d.Values[] | select(length > $f.c and .[$f.c] == $tu)
             | [$en, $f.n, .[$uc]] | @tsv' "$path" 2>/dev/null
     done < <(jq -r --argjson ei "$en_idx" --argjson fi "$fp_idx" '.Values[] | [.[$ei], .[$fi]] | @tsv' "$manifest")
@@ -1279,7 +1278,7 @@ mfdb_core_check_entity_droppable() {
         path="$(__mfdb_core_resolve "$manifest" "$rel")"
         [[ -f "$path" ]] || continue
         jq -r --arg te "$entity_name" --arg en "$name" '
-            (if .Format_Version == "105db" then 1 else 0 end) as $uc
+            0 as $uc
             | . as $d
             | ([$d.Fields[] | select(.fk_target_entity == $te) | .name][]) as $fname
             | $d.Values[] | select(length > $uc) | [$en, $fname, .[$uc]] | @tsv' "$path" 2>/dev/null
@@ -1290,7 +1289,7 @@ mfdb_core_check_entity_droppable() {
 # __mfdb_ri_record_exists <entity_path> <record_uuid>
 __mfdb_ri_record_exists() {
     local epath="$1" ru="$2" n
-    n="$(jq -r --arg u "$ru" '(if .Format_Version == "105db" then 1 else 0 end) as $uc
+    n="$(jq -r --arg u "$ru" '0 as $uc
         | [.Values[] | select(length > $uc and .[$uc] == $u)] | length' "$epath")"
     [[ "${n:-0}" -ge 1 ]]
 }
@@ -1303,7 +1302,7 @@ __mfdb_ri_delete_raw() {
         return $E_RECORD_NOT_FOUND
     fi
     __mfdb_ri_jq_write "$epath" --arg u "$ru" '
-        (if .Format_Version == "105db" then 1 else 0 end) as $uc
+        0 as $uc
         | .Values |= map(select((length > $uc and .[$uc] == $u) | not))' || return $?
     mfdb_core_sync_manifest_count "$manifest" "$entity" >/dev/null
 }
@@ -1317,9 +1316,9 @@ __mfdb_ri_write_cell() {
         return $E_RECORD_NOT_FOUND
     fi
     __mfdb_ri_jq_write "$epath" --arg u "$ru" --arg fn "$fname" --argjson v "$jval" '
-        (if .Format_Version == "105db" then 1 else 0 end) as $uc
+        0 as $uc
         | ([.Fields[].name] | index($fn)) as $i
-        | (if .Format_Version == "105db" then (if $i == 0 then 0 else $i + 1 end) else $i + 1 end) as $c
+        | ($i + 1) as $c
         | (.Values | to_entries | map(select(.value | (length > $uc and .[$uc] == $u))) | .[0].key) as $r
         | .Values[$r][$c] = $v'
 }
@@ -1444,7 +1443,7 @@ __mfdb_ri_require105() {
 }
 
 # mfdb_core_add_entity_record_105 <manifest> <entity> <json_values_array>
-# Prints the new record_uuid. values exclude the record_uuid (105db: values[0]
+# Prints the new record_uuid. values exclude the record_uuid (105: values[0]
 # is the discriminator). FK values are checked first when Ref_Integrity is on.
 mfdb_core_add_entity_record_105() {
     local manifest="$1" entity="$2" vals="$3" epath ru
@@ -1458,8 +1457,7 @@ mfdb_core_add_entity_record_105() {
     fi
     ru="$(__mfdb_ri_new_uuid)" || return $?
     __mfdb_ri_jq_write "$epath" --argjson row "$vals" --arg u "$ru" '
-        if .Format_Version == "105db" then .Values += [[$row[0], $u] + $row[1:]]
-        else .Values += [[$u] + $row] end' || return $?
+        .Values += [[$u] + $row]' || return $?
     mfdb_core_sync_manifest_count "$manifest" "$entity" >/dev/null
     printf '%s\n' "$ru"
 }

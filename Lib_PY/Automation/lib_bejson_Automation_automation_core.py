@@ -595,7 +595,7 @@ if __name__ == "__main__":
     # 2. Pipeline Config
     config_doc = {
         "Format": "BEJSON",
-        "Format_Version": "104a",
+        "Format_Version": "105a",
         "Format_Creator": "Elton Boehnen",
         "Records_Type": ["PipelineConfig"],
         "Fields": [{"name": "key", "type": "string"}, {"name": "val", "type": "string"}],

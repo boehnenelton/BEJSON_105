@@ -67,7 +67,6 @@ LOGGER_INSTANCE = logging.getLogger("lib_bejson_Metrics.tokens")
 
 DEFAULT_CONTEXT_WINDOW_TOKENS: Final[int] = 128_000
 TEXT_TOKEN_FORMATS: Final[Tuple[str, ...]] = (
-    "bejson_104a",
     "bejson_105a",
     "json",
     "jsonl",

@@ -39,12 +39,12 @@ export * from "./lib_bejson_Core_bejson_field_map";
 // Format 105 ("Integrity Era") -- Phase 2.7 TS parity port
 export * from "./lib_bejson_Core_bejson_core_105";
 
-// BEJSON validators (104, 104a, 104db, 105, 105a, 105db)
+// BEJSON validators (105, 105a, 105SF)
 export {
   validateDocument,
   validate104,
-  validate104a,
-  validate104db,
+  validate105a,
+  validate105SF,
   assertValid,
   isValid,
   check105StrictIntegrity,
@@ -77,9 +77,6 @@ export * from "./lib_bejson_Core_bejson_schema";
 // Nested BEJSON 104
 export * from "./lib_bejson_Core_bejson_core_nesting";
 
-// BEJSON SF (104SF / 105SF) & Isolated Legacy 104db/105db
+// BEJSON SF (104SF / 105SF) & Isolated Legacy 105SF/105
 export * from "./lib_bejson_Core_sf_validator";
 export * from "./lib_bejson_Core_sf_core";
-export * from "./lib_bejson_Core_legacy_104db_validator";
-export * from "./lib_bejson_Core_legacy_104db_core";
-export * from "./lib_bejson_Core_bejson_upgrade";

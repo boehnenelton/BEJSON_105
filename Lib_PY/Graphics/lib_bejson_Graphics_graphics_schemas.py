@@ -628,6 +628,7 @@ def create_graphics_mfdb_manifest_105a(
     values_rows: List[List[Any]] = []
     for ent in entities:
         values_rows.append([
+            str(uuid.uuid4()),
             ent.get("entity_name", ""),
             ent.get("file_path", ""),
             ent.get("description", ""),
@@ -641,7 +642,7 @@ def create_graphics_mfdb_manifest_105a(
 
     return {
         "Format": "BEJSON",
-        "Format_Version": "104a",
+        "Format_Version": "105a",
         "Format_Creator": "Elton Boehnen",
         "MFDB_Version": "1.40",
         "DB_Name": db_name,
@@ -654,12 +655,12 @@ def create_graphics_mfdb_manifest_105a(
         "Remove_Frame_Source": bool(remove_frame_source),
         "Records_Type": ["mfdb"],
         "Fields": [
-            {"name": "entity_name",    "type": "string"},
-            {"name": "file_path",      "type": "string"},
-            {"name": "description",    "type": "string"},
-            {"name": "record_count",   "type": "integer"},
-            {"name": "schema_version", "type": "string"},
-            {"name": "primary_key",    "type": "string"}
+            {"name": "entity_name",    "type": "string",  "field_uuid": str(uuid.uuid4())},
+            {"name": "file_path",      "type": "string",  "field_uuid": str(uuid.uuid4())},
+            {"name": "description",    "type": "string",  "field_uuid": str(uuid.uuid4())},
+            {"name": "record_count",   "type": "integer", "field_uuid": str(uuid.uuid4())},
+            {"name": "schema_version", "type": "string",  "field_uuid": str(uuid.uuid4())},
+            {"name": "primary_key",    "type": "string",  "field_uuid": str(uuid.uuid4())}
         ],
         "Values": values_rows
     }
@@ -674,7 +675,7 @@ def validate_graphic_105a_doc(doc: Dict[str, Any]) -> Tuple[bool, List[str]]:
     if doc.get("Format") != "BEJSON":
         errors.append(f"Format mismatch: expected 'BEJSON', got '{doc.get('Format')}'")
 
-    if doc.get("Format_Version") not in ("105", "105a", "105db"):
+    if doc.get("Format_Version") not in ("105", "105a"):
         errors.append(f"Version mismatch: expected 105-series, got '{doc.get('Format_Version')}'")
 
     fields = doc.get("Fields", [])

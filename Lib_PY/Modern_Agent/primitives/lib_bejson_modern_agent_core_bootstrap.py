@@ -26,4 +26,4 @@ core_add_record_105 = core_module.bejson_core_add_record_105
 core_verify_105_integrity = core_module.bejson_core_verify_105_integrity
 core_serialize = core_module.bejson_core_serialize
 core_load_file = core_module.bejson_core_load_file
-core_create_104a = core_module.bejson_core_create_104a
+core_create_105a = core_module.bejson_core_create_105a

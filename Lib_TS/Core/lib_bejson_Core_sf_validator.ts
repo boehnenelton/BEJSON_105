@@ -2,9 +2,9 @@
 /**
  * Library:        lib_bejson_Core_sf_validator.ts
  * Family:         Core
- * Description:    Single-File Multi-Entity (BEJSON 104SF / 105SF) structural, UUIDv4,
+ * Description:    Single-File Multi-Entity (BEJSON 105SF / 105SF) structural, UUIDv4,
  *                 and cross-entity FK referential integrity validator (4-way parity with PY/JS/SH).
- * Format_Scope:   104SF | 105SF
+ * Format_Scope:   105SF | 105SF
  * Version:        1.2.0
  * Release_Version: 310
  * Date:           2026-12-06
@@ -55,7 +55,7 @@ export const SF_HEADER_KEYS = new Set(["Format", "Format_Version", "Format_Creat
 export const SF_IN_MEMORY_KEYS = new Set(["_bejson_field_map", "_bejson_field_map_fp", "_bejson_txn_active", "_bejson_txn_dirty"]);
 export const SF_ALLOWED_TYPES = new Set(["string", "integer", "number", "boolean", "array", "object"]);
 export const SF_ALLOWED_FK_ACTIONS = new Set(["restrict", "cascade", "null"]);
-export const SUPPORTED_SF_VERSIONS = new Set(["104SF", "105SF"]);
+export const SUPPORTED_SF_VERSIONS = new Set(["105SF"]);
 export const SF_ENTITY_NAME_RE = /^[A-Za-z][A-Za-z0-9_]*$/;
 const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -94,7 +94,7 @@ export function validateSFDocument(
 
   const version = typeof obj.Format_Version === "string" ? obj.Format_Version : null;
   if (!version || !SUPPORTED_SF_VERSIONS.has(version)) {
-    addErr(E_INVALID_VERSION, `SF validator requires Format_Version 104SF or 105SF, got '${String(obj.Format_Version)}'.`);
+    addErr(E_INVALID_VERSION, `SF validator requires Format_Version 105SF, got '${String(obj.Format_Version)}'.`);
     return { valid: false, is_valid: false, format_version: version, errors };
   }
   const is105 = version === "105SF";
@@ -168,10 +168,10 @@ export function validateSFDocument(
       let fkTarget: string | null = null;
       if (!is105) {
         if (fDef.field_uuid !== undefined && fDef.field_uuid !== null) {
-          addErr(E_INVALID_FIELDS, `104SF field '${ent}.${fName}' forbids 105SF-only 'field_uuid'.`, { entity: ent, field_name: fName });
+          addErr(E_INVALID_FIELDS, `105SF field '${ent}.${fName}' forbids 105SF-only 'field_uuid'.`, { entity: ent, field_name: fName });
         }
         if ((fDef.fk_target_entity !== undefined && fDef.fk_target_entity !== null) || (fDef.fk_on_delete !== undefined && fDef.fk_on_delete !== null)) {
-          addErr(E_MFDB_FK_INVALID_ON_DELETE, `104SF field '${ent}.${fName}' forbids 105SF-only FK metadata.`, { entity: ent, field_name: fName });
+          addErr(E_MFDB_FK_INVALID_ON_DELETE, `105SF field '${ent}.${fName}' forbids 105SF-only FK metadata.`, { entity: ent, field_name: fName });
         }
       }
       if (is105) {

@@ -155,7 +155,7 @@ python3 tools/compile_core.py --lang ts --only bejson_core,bejson_validators -o 
 
 ## Documentation
 
-- [`docs/BEJSON_Crash_Course_105-V4.md`](docs/BEJSON_Crash_Course_105-V4.md) - Authoritative BEJSON 105, 104SF/105SF, and MFDB 1.40 crash course
+- [`docs/BEJSON_Crash_Course_105-V5.md`](docs/BEJSON_Crash_Course_105-V5.md) - Authoritative BEJSON 105, 105SF, and MFDB 1.40 crash course
 - [`docs/FORMAT_VS_ARCHITECTURE.md`](docs/FORMAT_VS_ARCHITECTURE.md) — File formats vs. MFDB orchestration layer
 - [`dev/conformance/README.md`](dev/conformance/README.md) — Cross-language validator and foreign-key conformance harness
 

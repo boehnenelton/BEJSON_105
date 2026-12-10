@@ -4,10 +4,10 @@
 # Family:          Core
 # Module Purpose:  Regression tests for the field-map cache: forged or persisted maps, stale caches, shared-map isolation, comma/duplicate field names, validator rules, lookup cost. Needs jq.
 # Architecture:    Standalone script; resolves the library modules relative to this file (no absolute paths).
-# Format_Scope:    104 | 104a | 104db (generic)
-# Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+# Format_Scope:    105 | 105a | 105SF (generic)
+# Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-#                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+#                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-104a document.
 # Version:         1.0.0
 # Release_Version: 310
 # Date:            2026-10-15
@@ -22,7 +22,7 @@ source "$HERE/lib_bejson_Core_bejson_validator.sh"
 command -v jq >/dev/null 2>&1 || { echo "SKIP: jq not installed" >&2; exit 2; }
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-BASE='{"Format":"BEJSON","Format_Version":"104a","Format_Creator":"Elton Boehnen","Records_Type":["T"],"Fields":[{"name":"a","type":"string"},{"name":"b","type":"string"}],"Values":[["x","y"]]}'
+BASE='{"Format":"BEJSON","Format_Version":"105a","Format_Creator":"Elton Boehnen","Records_Type":["T"],"Fields":[{"name":"a","type":"string","field_uuid":"11111111-1111-4111-8111-111111111111"},{"name":"b","type":"string","field_uuid":"22222222-2222-4222-8222-222222222222"}],"Values":[["33333333-3333-4333-8333-333333333333","x","y"]]}'
 echo "$BASE" > "$TMP/ok.json"
 echo "$BASE" | jq -c '.Fields[1].name="a"' > "$TMP/dup.json"
 echo "$BASE" | jq -c '. + {"_bejson_field_map":{"a":1,"b":0}}' > "$TMP/poison.json"

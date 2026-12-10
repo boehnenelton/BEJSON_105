@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEJSON 105 + SF + MFDB 1.40 Official Crash Course (Edition 25)</title>
+<style>
+  :root {
+    --brand-black: #000000;
+    --brand-white: #FFFFFF;
+    --brand-red: #DE2626;
+    --bg-light: #FAFAFA;
+    --border-light: #E5E5E5;
+  }
+  * { box-sizing: border-box; border-radius: 0 !important; }
+  body {
+    background-color: var(--brand-white);
+    color: var(--brand-black);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 36px 20px 64px;
+  }
+  .def-notice {
+    background-color: var(--brand-black);
+    color: var(--brand-white);
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+  .def-notice span { color: var(--brand-red); }
+  h1 {
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    border-bottom: 6px solid var(--brand-black);
+    padding-bottom: 14px;
+    margin: 0 0 18px 0;
+  }
+  .header-meta {
+    font-size: 0.92rem;
+    padding: 14px 16px;
+    background: var(--bg-light);
+    border: 2px solid var(--brand-black);
+    border-left: 6px solid var(--brand-red);
+    margin-bottom: 28px;
+  }
+  .header-meta strong { color: var(--brand-black); }
+  .header-meta a { color: var(--brand-red); font-weight: 700; text-decoration: none; }
+  .header-meta a:hover { text-decoration: underline; }
+  .cube-section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 2.4rem;
+    margin-bottom: 1rem;
+    border-bottom: 3px solid var(--brand-black);
+    padding-bottom: 10px;
+  }
+  .cube-icon {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--brand-black);
+    background: var(--brand-white);
+  }
+  .cube-icon.red-box { border-color: var(--brand-red); background: var(--brand-black); }
+  .cube-icon svg { width: 44px; height: 44px; }
+  .cube-section-header h2 {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--brand-red);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    margin: 1.4rem 0 0.5rem;
+  }
+  p { margin: 0.5rem 0 0.85rem; font-size: 0.98rem; }
+  ul, ol { margin: 0.4rem 0 1rem; padding-left: 1.35rem; }
+  li { margin-bottom: 0.35rem; font-size: 0.96rem; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+    background: #F2F2F2;
+    padding: 1px 5px;
+    border: 1px solid #DCDCDC;
+  }
+  pre {
+    background: var(--brand-black);
+    color: var(--brand-white);
+    padding: 16px 18px;
+    overflow-x: auto;
+    border-left: 5px solid var(--brand-red);
+    margin: 0.75rem 0 1.25rem;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0 1.25rem;
+    font-size: 0.9rem;
+  }
+  th {
+    background: var(--brand-black);
+    color: var(--brand-white);
+    text-align: left;
+    padding: 9px 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    border: 2px solid var(--brand-black);
+  }
+  td {
+    padding: 8px 10px;
+    border: 1px solid var(--brand-black);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--bg-light); }
+  .rule-box {
+    border: 2px solid var(--brand-black);
+    border-left: 6px solid var(--brand-red);
+    padding: 12px 16px;
+    background: var(--brand-white);
+    margin: 0.75rem 0 1.1rem;
+  }
+  .badge-red {
+    display: inline-block;
+    background: var(--brand-red);
+    color: var(--brand-white);
+    font-weight: 800;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  footer {
+    margin-top: 3rem;
+    padding-top: 16px;
+    border-top: 4px solid var(--brand-black);
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="def-notice">OFFICIAL FORMAT RULEBOOK &middot; <span>PURE 105 INTEGRITY ERA</span></div>
+  <h1>BEJSON 105 + SF + MFDB 1.40 Crash Course</h1>
+  <div class="header-meta">
+    <strong>Edition:</strong> 25 (105-V5) &nbsp;|&nbsp;
+    <strong>Formats:</strong> <code>105</code> &middot; <code>105a</code> &middot; <code>105SF</code> &middot; <code>Nested 105</code> &nbsp;|&nbsp;
+    <strong>MFDB:</strong> <code>1.40</code> &nbsp;|&nbsp;
+    <strong>Chunking:</strong> <code>Chunked-105a</code> &middot; <code>mfdb140</code><br>
+    <strong>Format Creator:</strong> Elton Boehnen &middot; <a href="https://boehnenelton2024.pages.dev">boehnenelton2024.pages.dev</a> &nbsp;|&nbsp;
+    <strong>Date:</strong> 2026-12-09<br>
+    Zero legacy <code>104</code>, <code>104a</code>, <code>104db</code>, <code>105db</code>, <code>104SF</code>, or <code>MFDB-132</code> formats.
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="cube-section-header">
+    <div class="cube-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="32,6 56,19 32,32 8,19" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>
+        <polygon points="8,19 32,32 32,58 8,45" fill="#000000" stroke="#000000" stroke-width="2.5"/>
+        <polygon points="56,19 32,32 32,58 56,45" fill="#DE2626" stroke="#000000" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <h2>1. Universal Rules (All 105 Formats)</h2>
+  </div>
+  <p>BEJSON is a positional tabular JSON format. Schema columns live in <code>Fields</code>; row data lives in <code>Values</code> in identical order.</p>
+  <h3>Mandatory Top-Level Envelope</h3>
+  <ul>
+    <li><code>Format</code>: Must equal <code>"BEJSON"</code> (<code>E3</code>).</li>
+    <li><code>Format_Version</code>: Must be <code>"105"</code>, <code>"105a"</code>, or <code>"105SF"</code> (<code>E4</code>).</li>
+    <li><code>Format_Creator</code>: Must equal <code>"Elton Boehnen"</code> (<code>E16</code>).</li>
+    <li><code>Records_Type</code>: Non-empty array of unique entity names matching <code>^[A-Za-z][A-Za-z0-9_]*$</code> (<code>E5</code>, <code>E87</code>).</li>
+    <li>Persisted <code>_</code>-prefixed top-level keys (such as <code>_bejson_field_map</code>) are <strong>forbidden on disk</strong> (<code>E10</code>, <code>E86</code>).</li>
+  </ul>
+
+  <h3>Six Data Types</h3>
+  <table>
+    <thead><tr><th>Type</th><th>Valid JSON Values</th><th>Restrictions</th></tr></thead>
+    <tbody>
+      <tr><td><code>string</code></td><td><code>"text"</code>, <code>null</code></td><td>UUIDv4 strings and ISO-8601 UTC timestamps (<code>YYYY-MM-DDTHH:MM:SSZ</code>).</td></tr>
+      <tr><td><code>integer</code></td><td><code>42</code>, <code>-7</code>, <code>null</code></td><td>Booleans and floats are rejected (<code>E8</code>).</td></tr>
+      <tr><td><code>number</code></td><td><code>42</code>, <code>3.14</code>, <code>null</code></td><td>Booleans, <code>NaN</code>, and <code>Infinity</code> are rejected (<code>E8</code>).</td></tr>
+      <tr><td><code>boolean</code></td><td><code>true</code>, <code>false</code>, <code>null</code></td><td>Strict JSON boolean only (<code>E8</code>).</td></tr>
+      <tr><td><code>array</code></td><td><code>[...]</code>, <code>null</code></td><td>Allowed in <code>105</code> and <code>105SF</code>. <strong>Forbidden in <code>105a</code></strong> (<code>E6</code>, <code>E8</code>).</td></tr>
+      <tr><td><code>object</code></td><td><code>{...}</code>, <code>null</code></td><td>Allowed in <code>105</code> and <code>105SF</code>. <strong>Forbidden in <code>105a</code></strong> (<code>E6</code>, <code>E8</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <div class="rule-box">
+    <span class="badge-red">Identity &amp; Row Offset Law</span>
+    <ul>
+      <li>Every field object <strong>must</strong> declare <code>"name"</code>, <code>"type"</code>, and a valid UUIDv4 <code>"field_uuid"</code> (<code>E6</code>, <code>E80</code>).</li>
+      <li>Field names must be non-empty, unique per entity (<code>E84</code>), never start with <code>_</code>, and never equal <code>"record_uuid"</code> (<code>E10</code>).</li>
+      <li><code>field_uuid</code> must be unique per entity (and document-wide in <code>105SF</code>) (<code>E85</code>).</li>
+      <li>Every row in <code>Values</code> <strong>must</strong> carry a valid, unique UUIDv4 <code>record_uuid</code> at <code>row[0]</code>. <code>record_uuid</code> is never declared in <code>Fields</code>.</li>
+      <li>Row width is strictly <code>len(Fields) + 1</code> (<code>E9</code>). <code>Fields[i]</code> maps to <code>row[i + 1]</code>.</li>
+      <li><code>null</code> is valid in any data cell (<code>row[1..]</code>); <code>row[0]</code> can never be <code>null</code> (<code>E82</code>).</li>
+      <li>Schema evolution: append new fields at the end of <code>Fields</code> and pad existing rows with <code>null</code>. Never reorder, retype, or drop columns in place on live data.</li>
+    </ul>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="cube-section-header">
+    <div class="cube-icon red-box">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="32,6 56,19 32,32 8,19" fill="#DE2626" stroke="#FFFFFF" stroke-width="2.5"/>
+        <polygon points="8,19 32,32 32,58 8,45" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2.5"/>
+        <polygon points="56,19 32,32 32,58 56,45" fill="#000000" stroke="#FFFFFF" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <h2>2. Single-Entity Formats (105 &amp; 105a)</h2>
+  </div>
+
+  <h3>BEJSON 105 (Single-Entity Data)</h3>
+  <ul>
+    <li><code>Records_Type</code>: Exactly 1 entity name (<code>E5</code>).</li>
+    <li>Top-level keys: <code>Format</code>, <code>Format_Version</code> (<code>"105"</code>), <code>Format_Creator</code>, <code>Records_Type</code>, <code>Fields</code>, <code>Values</code>, plus optional <code>Parent_Hierarchy</code> (MFDB entity files only). Custom headers are <strong>forbidden</strong>.</li>
+    <li>Allowed field types: All 6.</li>
+  </ul>
+<pre><code>{
+  "Format": "BEJSON",
+  "Format_Version": "105",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": ["SensorReading"],
+  "Fields": [
+    {"name": "sensor_id", "type": "string", "field_uuid": "a1b2c3d4-0001-4000-8000-000000000001"},
+    {"name": "reading_c", "type": "number", "field_uuid": "a1b2c3d4-0002-4000-8000-000000000002"},
+    {"name": "tags",      "type": "array",  "field_uuid": "a1b2c3d4-0003-4000-8000-000000000003"}
+  ],
+  "Values": [
+    ["9f8e7d6c-0001-4000-8000-000000000001", "S001", 23.5, ["indoor"]]
+  ]
+}</code></pre>
+
+  <h3>BEJSON 105a (Config, Metadata, Manifests &amp; Chunks)</h3>
+  <ul>
+    <li><code>Records_Type</code>: Exactly 1 entity name (<code>E5</code>).</li>
+    <li>Custom <code>PascalCase</code> top-level headers: <strong>Allowed</strong>.</li>
+    <li>Allowed field types: <strong>Primitives only</strong> (<code>string</code>, <code>integer</code>, <code>number</code>, <code>boolean</code>). <code>array</code> and <code>object</code> are <strong>forbidden</strong> (<code>E6</code>, <code>E8</code>).</li>
+  </ul>
+<pre><code>{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Schema_Name": "AppConfig",
+  "Schema_Version": "1.0.0",
+  "Records_Type": ["Setting"],
+  "Fields": [
+    {"name": "key",     "type": "string",  "field_uuid": "b1b2c3d4-0001-4000-8000-000000000001"},
+    {"name": "value",   "type": "string",  "field_uuid": "b1b2c3d4-0002-4000-8000-000000000002"},
+    {"name": "enabled", "type": "boolean", "field_uuid": "b1b2c3d4-0003-4000-8000-000000000003"}
+  ],
+  "Values": [
+    ["c1c2c3d4-0001-4000-8000-000000000001", "mode", "production", true]
+  ]
+}</code></pre>
+
+  <!-- SECTION 3 -->
+  <div class="cube-section-header">
+    <div class="cube-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="32,6 56,19 32,32 8,19" fill="#000000" stroke="#000000" stroke-width="2.5"/>
+        <polygon points="8,19 32,32 32,58 8,45" fill="#DE2626" stroke="#000000" stroke-width="2.5"/>
+        <polygon points="56,19 32,32 32,58 56,45" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <h2>3. Single-File Multi-Entity (105SF)</h2>
+  </div>
+  <p><code>105SF</code> is the sole single-file multi-entity format (replaces deprecated <code>104db</code>/<code>105db</code>). Flat-suffix topology (<code>Fields_&lt;E&gt;</code> / <code>Values_&lt;E&gt;</code>) with zero null-padding and no <code>Record_Type_Parent</code> column.</p>
+  <h3>4 + 2N Top-Level Key Law</h3>
+  <ul>
+    <li>Exact keys on disk for <code>N &gt;= 2</code> entities in <code>Records_Type</code> (<code>E5</code>, <code>E87</code>): <code>Format</code>, <code>Format_Version</code> (<code>"105SF"</code>), <code>Format_Creator</code>, <code>Records_Type</code>, plus <code>Fields_&lt;E&gt;</code> and <code>Values_&lt;E&gt;</code> for every <code>&lt;E&gt;</code>.</li>
+    <li>Total persisted keys must equal <code>4 + 2N</code>. Bare <code>Fields</code>/<code>Values</code>, custom headers, orphaned pairs, or <code>_</code>-prefixed keys are rejected (<code>E86</code>).</li>
+    <li>All 6 field types allowed. <code>field_uuid</code> (<code>E85</code>) and <code>record_uuid</code> at <code>row[0]</code> (<code>E88</code>) must be unique <strong>document-wide</strong>.</li>
+  </ul>
+  <h3>Cross-Entity Foreign Keys</h3>
+  <ol>
+    <li>FK field <code>"type"</code> must be <code>"string"</code> (<code>E47</code>).</li>
+    <li><code>"fk_target_entity"</code> must name an entity in <code>Records_Type</code> (<code>E43</code>; self-reference allowed).</li>
+    <li><code>"fk_on_delete"</code> is mandatory with <code>"fk_target_entity"</code> and forbidden without it (<code>E47</code>): <code>"restrict"</code> | <code>"cascade"</code> | <code>"null"</code>.</li>
+    <li>Non-null FK cells must match an existing <code>record_uuid</code> in <code>Values_&lt;fk_target_entity&gt;</code> (<code>E39</code>).</li>
+    <li>Atomic deletes: <code>"restrict"</code> aborts (<code>E44</code>); <code>"cascade"</code> deletes dependents recursively and aborts on cycles (<code>E45</code>); <code>"null"</code> sets child FK cells to <code>null</code>.</li>
+  </ol>
+<pre><code>{
+  "Format": "BEJSON",
+  "Format_Version": "105SF",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": ["Department", "Employee"],
+  "Fields_Department": [
+    {"name": "dept_name", "type": "string", "field_uuid": "11111111-0001-4000-8000-000000000001"}
+  ],
+  "Values_Department": [
+    ["aaaaaaaa-0001-4000-8000-000000000001", "Engineering"]
+  ],
+  "Fields_Employee": [
+    {"name": "emp_name", "type": "string", "field_uuid": "22222222-0001-4000-8000-000000000001"},
+    {
+      "name": "dept_uuid_fk",
+      "type": "string",
+      "field_uuid": "22222222-0002-4000-8000-000000000002",
+      "fk_target_entity": "Department",
+      "fk_on_delete": "cascade"
+    }
+  ],
+  "Values_Employee": [
+    ["bbbbbbbb-0001-4000-8000-000000000001", "Alice Vance", "aaaaaaaa-0001-4000-8000-000000000001"]
+  ]
+}</code></pre>
+
+  <!-- SECTION 4 -->
+  <div class="cube-section-header">
+    <div class="cube-icon red-box">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="32,6 56,19 32,32 8,19" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2.5"/>
+        <polygon points="8,19 32,32 32,58 8,45" fill="#DE2626" stroke="#FFFFFF" stroke-width="2.5"/>
+        <polygon points="56,19 32,32 32,58 56,45" fill="#000000" stroke="#FFFFFF" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <h2>4. Nested 105 &amp; MFDB 1.40</h2>
+  </div>
+
+  <h3>Nested 105</h3>
+  <ul>
+    <li>A <code>string</code> cell in a <code>105</code> document may contain a JSON-serialized <code>105</code> document (<code>E136</code>).</li>
+    <li>Max recursion depth: <code>16</code> (<code>E132</code>). Uniform nested schema per column (<code>E134</code>). Cycles forbidden (<code>E135</code>).</li>
+  </ul>
+
+  <h3>MFDB 1.40 Directory &amp; Manifest (<code>105a.mfdb.bejson</code>)</h3>
+<pre><code>mydb/
+  105a.mfdb.bejson        &lt;- Root manifest (strictly 105a)
+  data/
+    department.bejson     &lt;- Entity file (strictly 105)
+    employee.bejson       &lt;- Entity file (strictly 105)</code></pre>
+  <ul>
+    <li>Manifest: <code>Format_Version: "105a"</code> (<code>E30</code>), <code>Records_Type: ["mfdb"]</code> (<code>E32</code>), <code>MFDB_Version: "1.40"</code>. Optional: <code>DB_Name</code>, <code>Schema_Version</code>, <code>Network_Role</code> (<code>"Master"</code> | <code>"Slave"</code> | <code>"Standalone"</code>, <code>E30</code>), <code>Ref_Integrity</code> (<code>"true"</code> | <code>"false"</code>).</li>
+    <li>Required manifest fields: <code>entity_name</code> (<code>string</code>) and <code>file_path</code> (<code>string</code>, unique, relative, confined inside DB root; absolute paths and <code>..</code> escapes fail with <code>E33</code>). Optional: <code>record_count</code> (<code>integer</code>), <code>description</code> (<code>string</code>).</li>
+    <li>Entity files: Strictly <code>Format_Version: "105"</code> (<code>E31</code>), required <code>Parent_Hierarchy</code> relative path back to <code>105a.mfdb.bejson</code> (<code>E36</code>, <code>E37</code>), <code>Records_Type</code> matching manifest <code>entity_name</code> (<code>E34</code>), bidirectional link required (<code>E38</code>).</li>
+    <li>When <code>Ref_Integrity == "true"</code>, <code>105</code> entity FK fields enforce <code>E39</code> and <code>E43</code>&ndash;<code>E47</code>.</li>
+  </ul>
+<pre><code>{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "MFDB_Version": "1.40",
+  "DB_Name": "OrgDB",
+  "Schema_Version": "1.0.0",
+  "Network_Role": "Master",
+  "Ref_Integrity": "true",
+  "Records_Type": ["mfdb"],
+  "Fields": [
+    {"name": "entity_name",  "type": "string",  "field_uuid": "33333333-0001-4000-8000-000000000001"},
+    {"name": "file_path",    "type": "string",  "field_uuid": "33333333-0002-4000-8000-000000000002"},
+    {"name": "record_count", "type": "integer", "field_uuid": "33333333-0003-4000-8000-000000000003"}
+  ],
+  "Values": [
+    ["dddddddd-0001-4000-8000-000000000001", "Department", "data/department.bejson", 1],
+    ["dddddddd-0002-4000-8000-000000000002", "Employee",   "data/employee.bejson",   1]
+  ]
+}</code></pre>
+
+  <!-- SECTION 5 -->
+  <div class="cube-section-header">
+    <div class="cube-icon">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="32,6 56,19 32,32 8,19" fill="#DE2626" stroke="#000000" stroke-width="2.5"/>
+        <polygon points="8,19 32,32 32,58 8,45" fill="#000000" stroke="#000000" stroke-width="2.5"/>
+        <polygon points="56,19 32,32 32,58 56,45" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <h2>5. Chunking Containers (Chunked-105a &amp; mfdb140)</h2>
+  </div>
+  <p>Both are <code>105a</code> containers using the exact 8 <code>field_uuid</code>-stamped columns plus <code>row[0]</code> <code>record_uuid</code>:</p>
+  <table>
+    <thead><tr><th>Col</th><th>Field Name</th><th>Type</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td><em>implicit <code>record_uuid</code></em></td><td>UUIDv4</td><td>Row identity (not declared in <code>Fields</code>).</td></tr>
+      <tr><td>1</td><td><code>File_Name</code></td><td><code>string</code></td><td>Basename of packed file.</td></tr>
+      <tr><td>2</td><td><code>File_Extension</code></td><td><code>string</code></td><td>Dot-prefixed extension (e.g. <code>".bejson"</code>).</td></tr>
+      <tr><td>3</td><td><code>File_Content</code></td><td><code>string</code></td><td>UTF-8 text (<code>Is_Binary: false</code>) or Base64 (<code>Is_Binary: true</code>).</td></tr>
+      <tr><td>4</td><td><code>File_Version</code></td><td><code>string</code></td><td>File version string.</td></tr>
+      <tr><td>5</td><td><code>File_Hash</code></td><td><code>string</code></td><td>Lowercase SHA-256 hex digest of raw bytes.</td></tr>
+      <tr><td>6</td><td><code>Relative_Path</code></td><td><code>string</code></td><td>POSIX relative path (no leading <code>/</code>, no <code>..</code>).</td></tr>
+      <tr><td>7</td><td><code>Is_Binary</code></td><td><code>boolean</code></td><td><code>true</code> if <code>File_Content</code> is Base64.</td></tr>
+      <tr><td>8</td><td><code>Is_Mounted</code></td><td><code>boolean</code></td><td><code>true</code> while extracted to a mount path.</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <thead><tr><th>Header</th><th><code>Chunked-105a</code> (General Files)</th><th><code>mfdb140</code> (Official MFDB 1.40 Archive)</th></tr></thead>
+    <tbody>
+      <tr><td><code>Format_Version</code></td><td><code>"105a"</code></td><td><code>"105a"</code></td></tr>
+      <tr><td><code>Schema_Name</code></td><td><code>"Chunked-105a"</code></td><td><code>"mfdb140"</code></td></tr>
+      <tr><td><code>Schema_Version</code></td><td><code>"1.0.5"</code></td><td><code>"1.40"</code></td></tr>
+      <tr><td><code>Records_Type</code></td><td><code>["105_Chunk"]</code></td><td><code>["mfdb140"]</code></td></tr>
+      <tr><td><code>MFDB_Version</code> / <code>Package_Format</code></td><td>&mdash;</td><td><code>"1.40"</code> / <code>"MFDB-Chunked-105a"</code></td></tr>
+      <tr><td><code>DB_Name</code></td><td>&mdash;</td><td>Database name string</td></tr>
+      <tr><td>Session Headers</td><td><code>Chunk_Date</code>, <code>Session_Is_Mounted</code>, <code>Mount_Path</code>, <code>Package_Version</code></td><td><code>Chunk_Date</code>, <code>Session_Is_Mounted</code>, <code>Mount_Path</code>, <code>Package_Version</code></td></tr>
+      <tr><td>Extension / Lock</td><td><code>.105a.bejson</code></td><td><code>.mfdb140.bejson</code> / <code>.mfdb140_lock</code></td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 6 -->
+  <div class="cube-section-header">
+    <div class="cube-icon red-box">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="32,6 56,19 32,32 8,19" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2.5"/>
+        <polygon points="8,19 32,32 32,58 8,45" fill="#000000" stroke="#FFFFFF" stroke-width="2.5"/>
+        <polygon points="56,19 32,32 32,58 56,45" fill="#DE2626" stroke="#FFFFFF" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <h2>6. Format Matrix &amp; Canonical Error Codes</h2>
+  </div>
+
+  <table>
+    <thead><tr><th>Rule</th><th><code>105</code></th><th><code>105a</code></th><th><code>105SF</code></th><th><code>105a.mfdb</code></th><th><code>Chunked-105a</code> / <code>mfdb140</code></th></tr></thead>
+    <tbody>
+      <tr><td>Entities</td><td>1</td><td>1</td><td>2+</td><td>1 (<code>["mfdb"]</code>)</td><td>1 (<code>["105_Chunk"]</code> / <code>["mfdb140"]</code>)</td></tr>
+      <tr><td>Data keys</td><td><code>Fields</code>/<code>Values</code></td><td><code>Fields</code>/<code>Values</code></td><td><code>Fields_&lt;E&gt;</code>/<code>Values_&lt;E&gt;</code></td><td><code>Fields</code>/<code>Values</code></td><td><code>Fields</code>/<code>Values</code></td></tr>
+      <tr><td>Custom headers</td><td><code>Parent_Hierarchy</code> only</td><td>Yes</td><td>No (<code>4+2N</code>)</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td><code>array</code> / <code>object</code></td><td>Yes</td><td>No</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td><code>field_uuid</code> &amp; <code>record_uuid</code></td><td>Required</td><td>Required</td><td>Doc-wide unique</td><td>Required</td><td>Required</td></tr>
+      <tr><td>Row length</td><td><code>len(Fields)+1</code></td><td><code>len(Fields)+1</code></td><td><code>len(Fields_&lt;E&gt;)+1</code></td><td><code>len(Fields)+1</code></td><td><code>9</code> (<code>8+1</code>)</td></tr>
+      <tr><td>Declarative FKs</td><td>MFDB entities</td><td>No</td><td>Built-in</td><td>No</td><td>No</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <thead><tr><th>Code</th><th>Constant</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>1&ndash;7</code></td><td><code>E_INVALID_JSON</code> .. <code>E_INVALID_VALUES</code></td><td>Syntax, missing key, bad <code>Format</code>/<code>Format_Version</code>/<code>Records_Type</code>/<code>Fields</code>/<code>Values</code></td></tr>
+      <tr><td><code>8</code></td><td><code>E_TYPE_MISMATCH</code></td><td>Cell value violates declared field type or uses <code>array</code>/<code>object</code> in <code>105a</code></td></tr>
+      <tr><td><code>9</code></td><td><code>E_RECORD_LENGTH_MISMATCH</code></td><td>Row length != <code>len(Fields) + 1</code></td></tr>
+      <tr><td><code>10</code></td><td><code>E_RESERVED_KEY_COLLISION</code></td><td>Persisted <code>_</code>-prefixed key, <code>_</code>-prefixed field name, or explicit <code>record_uuid</code> field</td></tr>
+      <tr><td><code>12&ndash;16</code></td><td><code>E_NULL_VIOLATION</code> .. <code>E_INVALID_FORMAT_CREATOR</code></td><td>Null violation (<code>12</code>), file/IO errors (<code>13&ndash;15</code>), invalid <code>Format_Creator</code> (<code>16</code>)</td></tr>
+      <tr><td><code>17&ndash;29</code></td><td><code>E_CORE_*</code></td><td>Parse/serialize, invalid version/op, bounds, field, type, IO, crypto</td></tr>
+      <tr><td><code>30&ndash;38</code></td><td><code>E_MFDB_*</code></td><td>Manifest/entity contract, path confinement (<code>33</code>), name match (<code>34</code>), duplicate (<code>35</code>), <code>Parent_Hierarchy</code> (<code>36&ndash;37</code>), bidirectional link (<code>38</code>)</td></tr>
+      <tr><td><code>39</code></td><td><code>E_MFDB_FK_UNRESOLVED</code></td><td>Non-null FK cell does not match any target <code>record_uuid</code></td></tr>
+      <tr><td><code>40&ndash;42</code></td><td><code>E_MFDB_MISSING_REQUIRED_FIELD</code> .. <code>E_MFDB_INVALID_ARCHIVE</code></td><td>Missing/null manifest field (<code>40&ndash;41</code>), invalid <code>mfdb140</code> archive (<code>42</code>)</td></tr>
+      <tr><td><code>43&ndash;47</code></td><td><code>E_MFDB_FK_*</code></td><td>Unknown target (<code>43</code>), restrict violation (<code>44</code>), cascade cycle (<code>45</code>), referenced drop (<code>46</code>), invalid <code>fk_on_delete</code> / non-string FK (<code>47</code>)</td></tr>
+      <tr><td><code>50&ndash;72</code></td><td><code>E_MFDB_CORE_*</code></td><td>MFDB runtime, lock, join, sync, archive, mount errors</td></tr>
+      <tr><td><code>80&ndash;85</code></td><td><code>E_FIELD_INTEGRITY_MISMATCH</code> .. <code>E_DUPLICATE_FIELD_UUID</code></td><td>Bad <code>field_uuid</code> (<code>80</code>), unsupported format (<code>81</code>), bad/missing <code>record_uuid</code> (<code>82</code>), duplicate field name (<code>84</code>) / <code>field_uuid</code> (<code>85</code>)</td></tr>
+      <tr><td><code>86&ndash;88</code></td><td><code>E_SF_*</code></td><td><code>4 + 2N</code> key mismatch (<code>86</code>), invalid/duplicate entity name (<code>87</code>), duplicate doc-wide <code>record_uuid</code> (<code>88</code>)</td></tr>
+      <tr><td><code>130&ndash;139</code></td><td><code>E_NESTING_*</code></td><td>Nested <code>105</code> bounds, depth &gt; 16 (<code>132</code>), schema mismatch (<code>134</code>), cycle (<code>135</code>), inner validation (<code>136</code>), path</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <span><strong>BEJSON 105 Official Crash Course</strong> &mdash; Edition 25 (105-V5)</span>
+    <span>Format Creator: <strong>Elton Boehnen</strong></span>
+  </footer>
+</div>
+</body>
+</html>

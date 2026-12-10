@@ -111,7 +111,7 @@ SCHEMA_MFDB_MANIFEST_v5 = [
 # to eliminate collision with SCHEMA_MODEL_REGISTRY_OPENROUTER in openrouter.py.
 SCHEMA_MODEL_REGISTRY_GEMINI = {
     "Format": "BEJSON",
-    "Format_Version": "104a",
+    "Format_Version": "105a",
     "Format_Creator": "Elton Boehnen",
     "Records_Type": ["AI_Model"],
     "Fields": [
@@ -206,7 +206,7 @@ def bejson_schema_get_field_map(schema: Dict[str, Any]) -> Dict[str, Dict[str, A
 def bejson_schema_infer_from_data(
     records_type: Union[str, List[str]],
     fields: List[Dict[str, Any]],
-    version: str = "104a",
+    version: str = "105a",
 ) -> Dict[str, Any]:
     """Build an empty schema document from scratch."""
     return {

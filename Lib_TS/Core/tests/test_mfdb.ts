@@ -3,10 +3,10 @@
  * Family:          Core
  * Module Purpose:  Tests for the MFDB core and validators: manifest/entity creation, validator catches broken databases, debug logging on disk (regression for the missing fs/path imports).
  * Architecture:    Standalone script; imports the libraries relative to this file; needs @types/node to compile; temp dir per debug test.
- * Format_Scope:    MFDB only (104a manifest + 104 entity files; NOT 104db)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
- *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ * Format_Scope:    MFDB only (105a manifest + 105 entity files; NOT 105SF)
+ * Glossary:        BEJSON 104, 105a and 105SF are the three file formats (Format_Version). 105SF = ONE file holding 2+ entity types
+ *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 105SF: it is a layer made of one 105a manifest
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         1.0.0
  * Release_Version: 310
  * Date:            2026-10-16
@@ -20,7 +20,7 @@ import * as os from "os";
 import * as path from "path";
 import { createManifest, registerEntity, enableDebug, disableDebug, getDebugLog } from "../lib_bejson_Core_mfdb_core";
 import { validateDatabase } from "../lib_bejson_Core_mfdb_validators";
-import { createEmpty104 } from "../lib_bejson_Core_bejson_core";
+import { createEmpty105 } from "../lib_bejson_Core_bejson_core";
 
 const FIELDS = [{ name: "id", type: "integer" as const }, { name: "name", type: "string" as const }];
 function check(cond: boolean, msg: string): void { if (!cond) throw new Error(msg); }
@@ -28,7 +28,7 @@ function check(cond: boolean, msg: string): void { if (!cond) throw new Error(ms
 function build(): { manifest: any; entities: Map<string, unknown> } {
   let manifest: any = createManifest({ db_name: "T" } as any);
   manifest = registerEntity(manifest, { entity_name: "User", file_path: "data/user.bejson", record_count: 1 });
-  const entity = createEmpty104("User", FIELDS as any, [[1, "a"]], "../104a.mfdb.bejson");
+  const entity = createEmpty105("User", FIELDS as any, [[1, "a"]], "../105a.mfdb.bejson");
   return { manifest, entities: new Map<string, unknown>([["data/user.bejson", entity]]) };
 }
 const valid = (m: any, e: Map<string, unknown>): boolean => validateDatabase(m, e).valid;
@@ -62,7 +62,7 @@ const tests: Record<string, () => void> = {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mfdb-ts-"));
     try {
       const b = build();
-      const manifestPath = path.join(dir, "104a.mfdb.bejson");
+      const manifestPath = path.join(dir, "105a.mfdb.bejson");
       fs.writeFileSync(manifestPath, JSON.stringify(b.manifest));
       fs.mkdirSync(path.join(dir, "data"));
       fs.writeFileSync(path.join(dir, "data", "user.bejson"), JSON.stringify(b.entities.get("data/user.bejson")));

@@ -21,7 +21,7 @@ console.log('✓ Invalid canvasMode values fall back to legacy mode 0.');
 // Mode 0 unchanged: legacy export uses 8 meta fields and 1.31 manifest
 const s0 = core.createCanvasStore(); s0.createNewFile('m0', 1000, 600);
 assert.strictEqual(s0.buildCanvasMetaEntityDoc().Fields.length, 8);
-assert.strictEqual(s0.buildMfdbManifest().MFDB_Version, '1.31');
+assert.strictEqual(s0.buildMfdbManifest().MFDB_Version, '1.40');
 console.log('✓ Mode 0 meta/manifest unchanged.');
 
 // D1: lanes device-independent in modes 1 and 2
@@ -56,7 +56,7 @@ assert(nb.cx - 32 >= wide.cx + 100 - 0.001 || Math.abs(nb.cy - wide.cy) >= 48 - 
 const mv = sr.moveObject(nb.id, 390, 300);
 assert(!core.hasOverlap([wide], mv.cx, mv.cy, { w: 64, h: 64 }, null));
 const row = sr.buildLivePositionSchema().Values[0];
-assert.strictEqual(row[10], 200); assert.strictEqual(row[11], 32);
+assert.strictEqual(row[11], 200); assert.strictEqual(row[12], 32);
 console.log('✓ D3: rectangle-aware collision and export.');
 
 // Legacy mode ignores extra rect (parity)
@@ -65,9 +65,9 @@ assert.strictEqual(sl.addObject('w', 300, 300, 64, 1000, 600, { width: 200, heig
 
 // Round trip + D5/D6/D7 + strict import (mode 1)
 const exp = sr.buildMfdb132Package();
-assert.strictEqual(exp.MFDB_Version, '1.32');
-const manifestRow = JSON.parse(exp.Values[0][exp.Fields.findIndex(f => f.name === 'File_Content')]);
-assert.strictEqual(manifestRow.MFDB_Version, '1.32');
+assert.strictEqual(exp.MFDB_Version, '1.40');
+const manifestRow = JSON.parse(exp.Values[0][exp.Fields.findIndex(f => f.name === 'File_Content') + 1]);
+assert.strictEqual(manifestRow.MFDB_Version, '1.40');
 const imp = core.createCanvasStore({ canvasMode: 1 });
 const ir = imp.importMfdb132(exp);
 assert(ir.ok, JSON.stringify(ir));
@@ -75,7 +75,7 @@ assert.strictEqual(imp.state.shapes.length, 2);
 assert.strictEqual(imp.state.shapes.find(s => s.type === 'wide').width, 200);
 assert.strictEqual(imp.state.worldWidth, 2560);
 
-const hi = exp.Fields.findIndex(f => f.name === 'File_Hash');
+const hi = exp.Fields.findIndex(f => f.name === 'File_Hash') + 1;
 const tam = JSON.parse(JSON.stringify(exp)); tam.Values[1][hi] = '0'.repeat(64);
 const tr = imp.importMfdb132(tam);
 assert.strictEqual(tr.ok, false); assert(/SHA-256 mismatch/.test(tr.errors[0]));
@@ -106,11 +106,11 @@ const n0 = s2.addObject('sq', 200, 200); // page (0,0)
 const n1 = s2.addObject('sq', 1480, 200); // page (1,0), same local x as n0
 const l0 = laneRow(s2);
 const rows = s2.buildLivePositionSchema().Values;
-assert.deepStrictEqual(rows[0].slice(12, 14), rows[1].slice(12, 14)); // identical per-page lane/row
-assert.strictEqual(rows[0][12], 1); // 200 / 160 = lane 1
+assert.deepStrictEqual(rows[0].slice(13, 15), rows[1].slice(13, 15)); // identical per-page lane/row
+assert.strictEqual(rows[0][13], 1); // 200 / 160 = lane 1
 const meta = s2.buildCanvasMetaEntityDoc();
 assert.strictEqual(meta.Fields.length, 13);
-assert.deepStrictEqual(meta.Values[0].slice(8), [2, 2560, 1440, 2, 2]);
+assert.deepStrictEqual(meta.Values[0].slice(9), [2, 2560, 1440, 2, 2]);
 // Cross-seam move keeps continuous coordinates
 const moved = s2.moveObject(n0.id, 1000, 200);
 assert.strictEqual(moved.cx, 1000);

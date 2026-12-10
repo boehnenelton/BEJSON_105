@@ -1496,14 +1496,14 @@ def main():
         # Generate 3 sample slides
         slides = [
             {
-                "svg_markup": create_isometric_cube_svg(viewbox_size=args.width, cube_style="104"),
+                "svg_markup": create_isometric_cube_svg(viewbox_size=args.width, cube_style="105"),
                 "duration_sec": 2.0,
-                "caption": "Slide 1: BEJSON 104 Standard Cube"
+                "caption": "Slide 1: BEJSON 105 Integrity Cube"
             },
             {
-                "svg_markup": create_isometric_cube_svg(viewbox_size=args.width, cube_style="104a_floating"),
+                "svg_markup": create_isometric_cube_svg(viewbox_size=args.width, cube_style="105a_floating"),
                 "duration_sec": 2.0,
-                "caption": "Slide 2: BEJSON 104a Floating Cube"
+                "caption": "Slide 2: BEJSON 105a Floating Cube"
             },
             {
                 "svg_markup": create_isometric_cube_svg(viewbox_size=args.width, cube_style="104a_floating", pulse_intensity=1.4),

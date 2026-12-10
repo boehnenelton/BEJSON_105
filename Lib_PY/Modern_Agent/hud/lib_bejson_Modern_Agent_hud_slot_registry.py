@@ -18,7 +18,7 @@ from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_hud_interfaces import (
 )
 
 VERSION = 10109
-DEFAULT_SLOTS_MANIFEST = PROJECT_ROOT_PATH / "config" / "hud_slots.104a.bejson"
+DEFAULT_SLOTS_MANIFEST = PROJECT_ROOT_PATH / "config" / "hud_slots.105a.bejson"
 
 
 @dataclass(frozen=True)
@@ -36,7 +36,7 @@ class SlotDescriptor:
 
 
 class HudSlotRegistry:
-    """Loads config/hud_slots.104a.bejson, validates uniqueness, resolves slots via ComponentRouter."""
+    """Loads config/hud_slots.105a.bejson, validates uniqueness, resolves slots via ComponentRouter."""
 
     def __init__(
         self,

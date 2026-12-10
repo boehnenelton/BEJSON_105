@@ -659,8 +659,8 @@ compiled_bejson_self_test() {{
     trap 'rm -f "$tmp_file"' RETURN
 
     local doc
-    doc='{{"Format":"BEJSON","Format_Version":"104","Format_Creator":"Elton Boehnen","Records_Type":["AppItem"],"Fields":[{{"name":"item_name","type":"string"}},{{"name":"qty","type":"integer"}}],"Values":[["starter_widget",1]]}}'
-    doc="$(bejson_core_add_record "$doc" '["compiled_item",42]')"
+    doc='{{"Format":"BEJSON","Format_Version":"105a","Format_Creator":"Elton Boehnen","Records_Type":["AppItem"],"Fields":[{{"name":"item_name","type":"string","field_uuid":"11111111-1111-4111-8111-111111111111"}},{{"name":"qty","type":"integer","field_uuid":"22222222-2222-4222-8222-222222222222"}}],"Values":[["33333333-3333-4333-8333-333333333333","starter_widget",1]]}}'
+    doc="$(bejson_core_add_record_105 "$doc" '["compiled_item",42]')"
     local count
     count="$(bejson_core_get_record_count "$doc")"
     if [[ "$count" -ne 2 ]]; then

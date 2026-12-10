@@ -248,7 +248,7 @@ class TestAIEnvVaultAndKeys(unittest.TestCase):
             state_file = Path(tmpdir) / "rotator_state.105a.bejson"
             bejson_doc = {
                 "Format": "BEJSON",
-                "Format_Version": "104a",
+                "Format_Version": "105a",
                 "Format_Creator": "Elton Boehnen",
                 "Records_Type": ["GlobalEnv"],
                 "Fields": [

@@ -2,10 +2,10 @@
 /**
  * Library:        lib_bejson_Core_sf_core.js
  * Family:         Core
- * Description:    Single-File Multi-Entity (BEJSON 104SF / 105SF) relational engine for JavaScript.
+ * Description:    Single-File Multi-Entity (BEJSON 105SF / 105SF) relational engine for JavaScript.
  *                 Self-maintaining in-memory _bejson_field_map cache, live FK checks, and atomic
  *                 in-memory FK cascades (restrict / cascade / null) with cycle breaking.
- * Format_Scope:   104SF | 105SF
+ * Format_Scope:   105SF | 105SF
  * Version:        1.2.0
  * Release_Version: 310
  * Date:           2026-12-06
@@ -76,7 +76,7 @@ function _isValidCache(cached) {
 function _buildFieldMap(doc) {
     const version = doc.Format_Version;
     if (!SUPPORTED_SF_VERSIONS.has(version)) {
-        throw new SFCoreError(`Expected 104SF or 105SF, got '${version}'.`, ERRORS.E_INVALID_VERSION);
+        throw new SFCoreError(`Expected 105SF or 105SF, got '${version}'.`, ERRORS.E_INVALID_VERSION);
     }
     const is105 = version === '105SF';
     const rowOffset = is105 ? 1 : 0;
@@ -136,12 +136,12 @@ function sf_core_define_field(name, fieldType, opts = {}) {
     }
     if (!ALLOWED_TYPES.has(fieldType)) throw new SFCoreError(`Unsupported field type '${fieldType}'.`, ERRORS.E_INVALID_FIELDS);
     const spec = { name, type: fieldType };
-    if (fmt === '104SF') {
+    if (false) {
         if (opts.field_uuid !== undefined && opts.field_uuid !== null) {
-            throw new SFCoreError("104SF fields forbid 'field_uuid'.", ERRORS.E_INVALID_FIELDS);
+            throw new SFCoreError("105SF fields forbid 'field_uuid'.", ERRORS.E_INVALID_FIELDS);
         }
         if ((opts.fk_target_entity !== undefined && opts.fk_target_entity !== null) || (opts.fk_on_delete !== undefined && opts.fk_on_delete !== null)) {
-            throw new SFCoreError("104SF fields forbid FK metadata.", ERRORS.E_MFDB_FK_INVALID_ON_DELETE);
+            throw new SFCoreError("105SF fields forbid FK metadata.", ERRORS.E_MFDB_FK_INVALID_ON_DELETE);
         }
         return spec;
     }

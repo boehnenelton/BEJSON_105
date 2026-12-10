@@ -9,6 +9,7 @@ Run       : python3 Lib_PY/Standards/tests/test_standards.py
 """
 import io
 import json
+import uuid
 import logging
 import os
 import shutil
@@ -220,7 +221,7 @@ class TestCore(Base):
 
     def test_foreign_file_refused_not_overwritten(self):
         os.makedirs(os.path.dirname(self.path))
-        foreign = {"Format": "BEJSON", "Format_Version": "104a", "Format_Creator": "Elton Boehnen",
+        foreign = {"Format": "BEJSON", "Format_Version": "105a", "Format_Creator": "Elton Boehnen",
                    "Records_Type": ["Other"], "Fields": [{"name": "a", "type": "string"}], "Values": [["x"]]}
         self.jdump(foreign)
         with self.assertRaises(err.StandardsLogError) as cm:
@@ -404,7 +405,7 @@ class TestSchemaV2(Base):
 
     def test_required_only_row_has_nulls_everywhere_else(self):
         r = core.bejson_standards_core_build_row("INFO", "s", "k", "m")
-        d = dict(zip([n for n, _ in val.LOG_FIELDS], r))
+        d = dict(zip([n for n, _ in val.LOG_FIELDS], r[1:]))
         for name in val.OPTIONAL_FIELDS:
             self.assertIsNone(d[name], name)
         self.assertEqual(val.bejson_standards_validator_check_row(r), [])
@@ -413,7 +414,7 @@ class TestSchemaV2(Base):
         r = core.bejson_standards_core_build_row(
             "WARN", "s", "k", "m", error_code=3, target_uuid=UUID4, context={"a": 1}, priority=2,
             category=" Net ", subject="/tmp/x", flags=["Audit", "audit", "retry"], actor="bob", session="s-1")
-        d = dict(zip([n for n, _ in val.LOG_FIELDS], r))
+        d = dict(zip([n for n, _ in val.LOG_FIELDS], r[1:]))
         self.assertEqual(d[val.F_EVENT_CATEGORY], "net")
         self.assertEqual(json.loads(d[val.F_EVENT_FLAGS]), ["audit", "retry"])
         self.assertIsNone(d[val.F_EVENT_SECURE])
@@ -477,7 +478,7 @@ class TestSchemaV2(Base):
                     "log_event_priority_metric": 1, "log_subsystem_name": "db", "log_event_key": "ev",
                     "log_error_code_metric": 7, "log_event_message_text": "boom", "log_actor_name": "bob",
                     "log_session_key": "s1", "log_process_id_metric": 99, "log_event_flags_payload": '["a"]'})
-        doc = {"Format": "BEJSON", "Format_Version": "104a", "Format_Creator": "Elton Boehnen",
+        doc = {"Format": "BEJSON", "Format_Version": "105a", "Format_Creator": "Elton Boehnen",
                "Records_Type": [val.RECORDS_TYPE], "Log_Row_Cap": 77, "Log_Min_Level": "INFO",
                "Log_Schema_Version": "2.0.0", "Log_Is_Secure": False,
                "Fields": [{"name": n, "type": t} for n, t in val.LOG_FIELDS_V2], "Values": [[row[n] for n in names]]}
@@ -496,7 +497,7 @@ class TestSchemaV2(Base):
 
     def test_v1_file_migrates_on_first_write(self):
         v1_rows = [["2026-10-20T00:00:00.000Z", "INFO", "old", "ev", 5, "hello", '{"a": 1}', 42, UUID4, None]]
-        doc = {"Format": "BEJSON", "Format_Version": "104a", "Format_Creator": "Elton Boehnen",
+        doc = {"Format": "BEJSON", "Format_Version": "105a", "Format_Creator": "Elton Boehnen",
                "Records_Type": [val.RECORDS_TYPE], "Log_Row_Cap": 50, "Log_Min_Level": "INFO",
                "Fields": [{"name": n, "type": t} for n, t in val.LOG_FIELDS_V1], "Values": v1_rows}
         self.jdump(doc)
@@ -621,7 +622,7 @@ class TestSecure(Base):
         self.assertEqual(reg.bejson_standards_audit_log_file(self.path, secure=True), {"passed": True, "problems": []})
         # tamper: a secure row appears in the main log
         main = self.jload()
-        idx = [n for n, _ in val.LOG_FIELDS].index(val.F_EVENT_SECURE)
+        idx = [n for n, _ in val.LOG_FIELDS].index(val.F_EVENT_SECURE) + 1
         main["Values"][0][idx] = True
         self.jdump(main)
         self.assertTrue(any("E_STANDARDS_LOG_SECURE_VIOLATION" in p
@@ -641,7 +642,7 @@ class TestSecure(Base):
         reg.bejson_standards_flush(self.path)
         main = self.jload()
         row = list(main["Values"][0])
-        row[[n for n, _ in val.LOG_FIELDS].index(val.F_EVENT_SECURE)] = True
+        row[[n for n, _ in val.LOG_FIELDS].index(val.F_EVENT_SECURE) + 1] = True
         main["Values"].append(row)
         self.jdump(main)
         reg._SINKS.clear()
@@ -705,7 +706,7 @@ def mkrow(ts, msg="m", level="INFO", **kw):
 
 
 def mkdict(*a, **kw):
-    return dict(zip([n for n, _ in val.LOG_FIELDS], mkrow(*a, **kw)))
+    return dict(zip([n for n, _ in val.LOG_FIELDS], mkrow(*a, **kw)[1:]))
 
 
 class ClockBase(Base):
@@ -1031,7 +1032,7 @@ class TestArchiveCore(ClockBase):
         self.assertEqual(doc[val.HDR_ARCHIVE_PERIOD_KEY], "2026-10-01")
         self.assertNotIn(val.HDR_ROW_CAP, doc)
         doc[val.HDR_ROW_CAP] = 1
-        doc["Values"] = doc["Values"] * 3
+        doc["Values"] = [[str(uuid.uuid4())] + r[1:] for r in doc["Values"] * 3]
         with open(r["files"][0], "w", encoding="utf-8") as fh:
             json.dump(doc, fh)
         self.assertTrue(val.bejson_standards_validator_audit_log_file(r["files"][0])["passed"])    # archives are not row-capped
@@ -1060,7 +1061,7 @@ class TestArchiveCore(ClockBase):
         os.makedirs(self.arch)
         foreign = os.path.join(self.arch, "app-2026-10-25.bejson")
         with open(foreign, "w") as fh:
-            json.dump({"Format": "BEJSON", "Format_Version": "104a", "Records_Type": ["Other"], "Fields": [], "Values": []}, fh)
+            json.dump({"Format": "BEJSON", "Format_Version": "105a", "Records_Type": ["Other"], "Fields": [], "Values": []}, fh)
         self.write([mkrow(T(2026, 10, 25), "a")])
         with self.assertRaises(err.StandardsLogError) as cm:
             core.bejson_standards_core_archive_closed_periods(self.live, self.arch, "daily", now=T(2026, 10, 27))

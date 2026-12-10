@@ -3,10 +3,10 @@
  * Family:          Core
  * Module Purpose:  Tests for the MFDB core and validator: manifest + entity creation, count sync, validator catches broken databases, debug logging.
  * Architecture:    Standalone Node script (plain assert); resolves the library modules relative to this file; each test builds a database in a temp dir.
- * Format_Scope:    MFDB only (104a manifest + 104 entity files; NOT 104db)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+ * Format_Scope:    MFDB 1.40 (105a manifest + 105 entity files; NOT 105SF)
+ * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-104a document.
  * Version:         1.0.0
  * Release_Version: 310
  * Date:            2026-10-16
@@ -29,7 +29,7 @@ const isValid = m => { try { val.mfdb_validator_validate_database(m); return !va
 
 function fresh() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mfdb-js-'));
-    const manifest = path.join(dir, '104a.mfdb.bejson');
+    const manifest = path.join(dir, '105a.mfdb.bejson');
     writeJson(manifest, core.mfdb_core_create_manifest('T'));
     core.mfdb_core_init_entity_file(manifest, 'User', FIELDS, 'data/user.bejson');
     return { dir, manifest, entity: path.join(dir, 'data', 'user.bejson') };
@@ -60,7 +60,7 @@ const tests = {
     sync_repairs_stale_count() {
         const t = fresh(); const d = readJson(t.entity); d.Values.push([1, 'a'], [2, 'b']); writeJson(t.entity, d);
         core.mfdb_core_sync_all_counts(t.manifest);
-        assert.strictEqual(readJson(t.manifest).Values[0][3], 2);
+        assert.strictEqual(readJson(t.manifest).Values[0][4], 2);
     },
     debug_logging_round_trip() {
         const t = fresh();

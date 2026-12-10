@@ -3,10 +3,10 @@
  * Family:          Core
  * Module Purpose:  Regression tests for the field-map cache: forged or persisted maps, stale caches, shared-map isolation, comma/duplicate field names, validator rules, lookup cost.
  * Architecture:    Standalone script; resolves the library modules relative to this file (no absolute paths).
- * Format_Scope:    104 | 104a | 104db (generic)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+ * Format_Scope:    105 | 105a | 105SF (generic)
+ * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-104a document.
  * Version:         1.0.0
  * Release_Version: 310
  * Date:            2026-10-15
@@ -25,13 +25,13 @@ const BEJSON = require(path.join(__dirname, '..', 'lib_bejson_Core_bejson_core.j
 const validateString = require(path.join(__dirname, '..', 'lib_bejson_Core_bejson_validator.js')).bejson_validator_validate_string;
 const accepts = input => { try { return validateString(input) === true; } catch (_) { return false; } };
 const mk104 = (ver, extra = {}) => Object.assign({ Format: 'BEJSON', Format_Version: ver, Format_Creator: 'Elton Boehnen',
-    Records_Type: ['T'], Fields: [{ name: 'a', type: 'string' }, { name: 'b', type: 'string' }], Values: [['x', 'y']] }, extra);
+    Records_Type: ['T'], Fields: [{ name: 'a', type: 'string', field_uuid: '11111111-1111-4111-8111-111111111111' }, { name: 'b', type: 'string', field_uuid: '22222222-2222-4222-8222-222222222222' }], Values: [['aaaaaaaa-0001-4000-8000-000000000001', 'x', 'y']] }, extra);
 
 const names = ['f0', 'f1', 'f2', 'f3', 'f4', 'f5'];
 const makeDoc = (list = names, extra = {}) => Object.assign({
-    Format_Version: '104a',
+    Format_Version: '105a',
     Fields: list.map(n => ({ name: n, type: 'string' })),
-    Values: [list.map(n => 'v_' + n)],
+    Values: [['aaaaaaaa-0001-4000-8000-000000000001'].concat(list.map(n => 'v_' + n))],
 }, extra);
 const valueFor = (doc, n) => doc.Values[0][BEJSON.bejson_core_get_field_index(doc, n)];
 
@@ -46,33 +46,33 @@ const tests = {
         const doc = makeDoc(['a', 'b', 'c']);
         BEJSON.bejson_core_get_field_map(doc);
         doc.Fields.push({ name: 'd' });
-        assert.strictEqual(BEJSON.bejson_core_get_field_index(doc, 'd'), 3);
+        assert.strictEqual(BEJSON.bejson_core_get_field_index(doc, 'd'), 4);
         doc.Fields.shift();
         assert.strictEqual(BEJSON.bejson_core_get_field_index(doc, 'a'), -1);
-        assert.strictEqual(BEJSON.bejson_core_get_field_index(doc, 'b'), 0);
+        assert.strictEqual(BEJSON.bejson_core_get_field_index(doc, 'b'), 1);
     },
     maps_not_shared_between_documents() {
         const a = makeDoc(), b = makeDoc();
         BEJSON.bejson_core_get_field_map(a).f0 = 99;
-        assert.strictEqual(BEJSON.bejson_core_get_field_map(b).f0, 0);
+        assert.strictEqual(BEJSON.bejson_core_get_field_map(b).f0, 1);
     },
     comma_names_do_not_collide() {
         const one = makeDoc(['a,b', 'c']), two = makeDoc(['a', 'b,c']);
         BEJSON.bejson_core_get_field_map(one);
-        assert.strictEqual(BEJSON.bejson_core_get_field_index(two, 'a'), 0);
-        assert.strictEqual(BEJSON.bejson_core_get_field_index(two, 'b,c'), 1);
+        assert.strictEqual(BEJSON.bejson_core_get_field_index(two, 'a'), 1);
+        assert.strictEqual(BEJSON.bejson_core_get_field_index(two, 'b,c'), 2);
     },
     cached_map_serializes_clean() {
-        assert.strictEqual(JSON.stringify(BEJSON.bejson_core_get_field_map(makeDoc(['x', 'y']))), '{"x":0,"y":1}');
+        assert.strictEqual(JSON.stringify(BEJSON.bejson_core_get_field_map(makeDoc(['x', 'y']))), '{"x":1,"y":2}');
     },
     validator_rejects_persisted_map_in_text() {
-        for (const ver of ['104', '104a']) {
+        for (const ver of ['105', '105a']) {
             assert.ok(accepts(JSON.stringify(mk104(ver))), ver + ' plain text should validate');
             assert.ok(!accepts(JSON.stringify(mk104(ver, { _bejson_field_map: { a: 0, b: 1 } }))), ver + ' persisted map must be rejected');
         }
     },
     validator_accepts_honest_and_rejects_forged_objects() {
-        for (const ver of ['104', '104a']) {
+        for (const ver of ['105', '105a']) {
             const honest = mk104(ver); BEJSON.bejson_core_get_field_map(honest);
             assert.ok(accepts(honest), ver + ' honest cached object must validate');
             assert.ok(!accepts(mk104(ver, { _bejson_field_map: { a: 1, b: 0 } })), ver + ' forged object must be rejected');
@@ -95,14 +95,14 @@ const tests = {
     },
     reserved_underscore_keys() {
         // persisted (string) input: any '_' key is rejected, in every version
-        for (const ver of ['104', '104a', '104db']) {
+        for (const ver of ['105', '105a']) {
             assert.ok(!accepts(JSON.stringify(mk104(ver, { _anything: 1 }))), ver + ' persisted _anything');
         }
-        assert.ok(!accepts(JSON.stringify(mk104('104a', { _nestingFieldMap: {} }))), 'persisted nesting map');
+        assert.ok(!accepts(JSON.stringify(mk104('105a', { _nestingFieldMap: {} }))), 'persisted nesting map');
         // in-memory input: only the known caches
-        assert.ok(!accepts(mk104('104a', { _anything: 1 })), 'in-memory unknown _ key');
-        assert.ok(accepts(mk104('104a', { _nestingFieldMap: {} })), 'in-memory nesting map allowed');
-        assert.ok(accepts(mk104('104a', { Custom_Header: 1 })), '104a custom header still fine');
+        assert.ok(!accepts(mk104('105a', { _anything: 1 })), 'in-memory unknown _ key');
+        assert.ok(accepts(mk104('105a', { _nestingFieldMap: {} })), 'in-memory nesting map allowed');
+        assert.ok(accepts(mk104('105a', { Custom_Header: 1 })), '104a custom header still fine');
     },
 };
 

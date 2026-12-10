@@ -195,7 +195,7 @@ def render_benchmark_report_html(
 <body>
 <header>
   <h1>BEJSON 105 Equal-Footing Benchmark Report (Lib_PY/Metrics v2.1.0)</h1>
-  <p>Red bars: BEJSON 104a/105a | Black bars: Comparison Formats | Red vertical tick: p95</p>
+  <p>Red bars: BEJSON 105a | Black bars: Comparison Formats | Red vertical tick: p95</p>
 </header>
 {meta_html}
 {''.join(sections_html)}

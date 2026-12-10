@@ -568,7 +568,7 @@ def ai_profiles_upgrade_to_v3(legacy_doc: Dict[str, Any]) -> Dict[str, Any]:
         raise AIException(ERR_AI_PROFILE_MIGRATION_FAILED, "legacy_doc must be a dict")
 
     fmt_ver = legacy_doc.get("Format_Version")
-    if fmt_ver not in ("104", "104a", "105"):
+    if fmt_ver not in ("105", "105a"):
         raise AIException(ERR_AI_PROFILE_MIGRATION_FAILED, f"unsupported Format_Version {fmt_ver!r}")
 
     rec_types = legacy_doc.get("Records_Type") or []

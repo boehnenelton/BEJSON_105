@@ -2,7 +2,7 @@
   "Format": "BEJSON",
   "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
-  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
   "Records_Type": [
     "Library_Changes"
   ],
@@ -296,7 +296,7 @@
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_core.py",
       "2026-08-15",
-      "v2.0.5->3.0.0: Format105_Master_Plan_Rev2 Phase 2 (§2.1-§2.6) landed -- resolve_field_index, write_cell (dual-key heal), add_field/add_record_105/remove_field/delete_record, transaction batching + content-hash cache, verify_105_integrity. Additive; 104-series paths byte-identical. Deviation flagged: add_record_105 ships under a new name rather than overloading the existing bejson_core_add_record (live callers elsewhere have an incompatible signature). Bugfix vs. plan draft: add_field now pads existing Values rows to preserve positional integrity."
+      "v2.0.5->3.0.0: Format105_Master_Plan_Rev2 Phase 2 (\u00a72.1-\u00a72.6) landed -- resolve_field_index, write_cell (dual-key heal), add_field/add_record_105/remove_field/delete_record, transaction batching + content-hash cache, verify_105_integrity. Additive; 104-series paths byte-identical. Deviation flagged: add_record_105 ships under a new name rather than overloading the existing bejson_core_add_record (live callers elsewhere have an incompatible signature). Bugfix vs. plan draft: add_field now pads existing Values rows to preserve positional integrity."
     ],
     [
       "19dcc821-62b4-4bdf-9b67-8d36d4561cbf",
@@ -304,7 +304,7 @@
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_validator.py",
       "2026-08-15",
-      "v2.0.3->3.0.0: Phase 3 (§3.1-§3.2) -- 105/105a/105db registered in VALID_VERSIONS, new bejson_validator_check_105_strict_integrity(), single added branch in validate_bejson(). 104-series call sequence untouched."
+      "v2.0.3->3.0.0: Phase 3 (\u00a73.1-\u00a73.2) -- 105/105a/105db registered in VALID_VERSIONS, new bejson_validator_check_105_strict_integrity(), single added branch in validate_bejson(). 104-series call sequence untouched."
     ],
     [
       "5e67cc37-7695-4093-92aa-7f763ebdf491",
@@ -312,7 +312,7 @@
       "PY",
       "Lib_PY/Core/lib_bejson_Core_bejson_upgrade.py",
       "2026-08-15",
-      "New file v1.0.0: Phase 4 (§4.1) bejson_core_upgrade_to_105() -- backup to Backups/*.104.bak, atomic temp-then-replace swap, validated before commit. Round-trip + interrupted-write + 104db-discriminator tests all pass."
+      "New file v1.0.0: Phase 4 (\u00a74.1) bejson_core_upgrade_to_105() -- backup to Backups/*.104.bak, atomic temp-then-replace swap, validated before commit. Round-trip + interrupted-write + 104db-discriminator tests all pass."
     ],
     [
       "bb73c949-6d8b-4660-8cbb-bdc1487c32be",
@@ -320,7 +320,7 @@
       "PY",
       "Lib_PY/Core/cli/bejson_upgrade_cli.py",
       "2026-08-15",
-      "New file v1.0.0: Phase 4 (§4.2) --dry-run CLI, 3-line output template."
+      "New file v1.0.0: Phase 4 (\u00a74.2) --dry-run CLI, 3-line output template."
     ],
     [
       "1e30d671-5ea8-4388-8ada-2796abd1c4b4",
@@ -344,7 +344,7 @@
       "PY",
       "lib_bejson_Core_bejson_upgrade.py",
       "2026-08-16",
-      "v1.0.0->1.0.1: AUDIT FIX -- 104a sources were silently upgrading to 105 instead of 105a (bug inherited from the master plan Rev.2 §4.1 example code itself; the original test suite had zero 104a coverage and missed it). Now maps 104->105/104a->105a/104db->105db explicitly in both upgrade_to_105() and upgrade_dry_run(). Removed unused typing.Optional import."
+      "v1.0.0->1.0.1: AUDIT FIX -- 104a sources were silently upgrading to 105 instead of 105a (bug inherited from the master plan Rev.2 \u00a74.1 example code itself; the original test suite had zero 104a coverage and missed it). Now maps 104->105/104a->105a/104db->105db explicitly in both upgrade_to_105() and upgrade_dry_run(). Removed unused typing.Optional import."
     ],
     [
       "d6a734ca-a82c-4069-b854-da19468bff22",
@@ -360,7 +360,7 @@
       "PY",
       "cli/bejson_upgrade_cli.py",
       "2026-08-16",
-      "v1.0.0->1.0.1: AUDIT FIX -- self-location now uses the mandated SCRIPT_PATH = Path(__file__).resolve().parent pattern (Policy §4.1) instead of a bare os.path chain."
+      "v1.0.0->1.0.1: AUDIT FIX -- self-location now uses the mandated SCRIPT_PATH = Path(__file__).resolve().parent pattern (Policy \u00a74.1) instead of a bare os.path chain."
     ],
     [
       "1a812335-084f-44ce-8a76-f51f5172a30b",
@@ -1457,6 +1457,14 @@
       "Ecosystem",
       "2026-11-22",
       "5.9.19 / PKG131: Synchronize Lib_JS/Canvas and Lib_JS/Canvas_Flow families, claim open error ranges 630-649 (Canvas PY+JS) and 650-669 (Canvas_Flow JS), and update BEJSON/ MFDB ledger (errors 523, metadata 16, library_changes 178)."
+    ],
+    [
+      "8c5e827f-8d17-4776-9c76-0c6ee92fc4af",
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-12-10",
+      "5.9.25 / PKG151: Completed 100% pure BEJSON 105 Era migration (105, 105a, 105SF, Nested 105, MFDB 1.40, mfdb140) across PY/JS/SH/TS, published CRASH_COURSE_25_OFFICIAL, synced BEJSON/ MFDB ledger counts & metadata, deduplicated RELATIONAL_IDs, and passed hostile pre-delivery audit."
     ]
   ]
 }

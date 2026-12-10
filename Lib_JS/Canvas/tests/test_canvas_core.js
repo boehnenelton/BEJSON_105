@@ -3,7 +3,7 @@
  * Family:          Canvas
  * Module Tested:   lib_bejson_canvas_core.js
  * Description:     Unit and round-trip verification for Universal Canvas Core Store,
- *                  MFDB-132 packaging, 104a manifest generation, and collision geometry.
+ *                  mfdb140 packaging, 104a manifest generation, and collision geometry.
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * License:         PolyForm Noncommercial 1.0.0
  */
@@ -20,9 +20,9 @@ assert.strictEqual(core.VERSION, '1.2.0');
 assert.strictEqual(core.RELEASE_VERSION, 300);
 assert.strictEqual(core.BEHTML_LANES, 8);
 assert.strictEqual(core.BEHTML_RY, 32);
-assert.strictEqual(core.MFDB_MANIFEST_FILENAME, '104a.mfdb.bejson');
-assert.strictEqual(core.MFDB_CHUNK_SCHEMA_VERSION, '1.32');
-assert(Array.isArray(core.CHUNKED_104_FIELDS));
+assert.strictEqual(core.MFDB_MANIFEST_FILENAME, '105a.mfdb.bejson');
+assert.strictEqual(core.MFDB_CHUNK_SCHEMA_VERSION, '1.40');
+assert(Array.isArray(core.CHUNKED_105A_FIELDS));
 assert(Array.isArray(core.MFDB_MANIFEST_FIELDS));
 assert(Array.isArray(core.CANVAS_META_FIELDS));
 assert(Array.isArray(core.OBJECT_ENTITY_FIELDS));
@@ -107,32 +107,32 @@ store.redo();
 assert.strictEqual(store.state.shapes.length, 1);
 console.log('✓ Canvas Store CRUD & undo/redo passed.');
 
-// 6. MFDB-132 Packaging and Manifest Generation
+// 6. mfdb140 Packaging and Manifest Generation
 const metaDoc = store.buildCanvasMetaEntityDoc();
 assert.strictEqual(metaDoc.Format, 'BEJSON');
-assert.strictEqual(metaDoc.Format_Version, '104a');
-assert.strictEqual(metaDoc.Values[0][0], 'flow_db');
+assert.strictEqual(metaDoc.Format_Version, '105a');
+assert.strictEqual(metaDoc.Values[0][1], 'flow_db');
 
 const objDoc = store.buildObjectEntityDoc(store.state.shapes[0]);
 assert.strictEqual(objDoc.Format, 'BEJSON');
-assert.strictEqual(objDoc.Format_Version, '104a');
-assert.strictEqual(objDoc.Values[0][1], 1); // obj_id
-assert.strictEqual(objDoc.Values[0][2], 'obj_square_001');
+assert.strictEqual(objDoc.Format_Version, '105a');
+assert.strictEqual(objDoc.Values[0][2], 1); // obj_id
+assert.strictEqual(objDoc.Values[0][3], 'obj_square_001');
 
 const manifest = store.buildMfdbManifest();
 assert.strictEqual(manifest.Format, 'BEJSON');
-assert.strictEqual(manifest.Format_Version, '104a');
+assert.strictEqual(manifest.Format_Version, '105a');
 assert.strictEqual(manifest.Values.length, 2); // meta_canvas + obj_square_001
 
 const pkg = store.buildMfdb132Package();
 assert.strictEqual(pkg.Format, 'BEJSON');
-assert.strictEqual(pkg.Format_Version, '104a');
-assert.strictEqual(pkg.Values.length, 3); // 104a.mfdb.bejson + meta + obj
+assert.strictEqual(pkg.Format_Version, '105a');
+assert.strictEqual(pkg.Values.length, 3); // 105a.mfdb.bejson + meta + obj
 
 const valRes = store.validateMfdb132(pkg);
 assert.strictEqual(valRes.valid, true);
 assert.strictEqual(valRes.errors.length, 0);
-console.log('✓ MFDB-132 schema packaging and validation passed.');
+console.log('✓ mfdb140 schema packaging and validation passed.');
 
 // 7. Full Import Round-Trip
 const storeImported = core.createCanvasStore();
@@ -144,6 +144,6 @@ assert.strictEqual(storeImported.state.shapes.length, 1);
 assert.strictEqual(storeImported.state.shapes[0].id, 1);
 assert.strictEqual(storeImported.state.shapes[0].cx, 300);
 assert.strictEqual(storeImported.state.shapes[0].cy, 300);
-console.log('✓ MFDB-132 import round-trip passed.');
+console.log('✓ mfdb140 import round-trip passed.');
 
 console.log('--- All Universal Canvas Core Tests Passed Successfully! ---');

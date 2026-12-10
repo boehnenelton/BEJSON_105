@@ -327,7 +327,7 @@ class MTVScaffoldSynthesizer:
         )
         manifest_file_path = Path(manifest_file_string)
         manifest_105a_path = self.mfdb_directory_path / "105a.mfdb.bejson"
-        if manifest_file_path.name == "104a.mfdb.bejson" and not manifest_105a_path.exists():
+        if manifest_file_path.name == "105a.mfdb.bejson" and not manifest_105a_path.exists():
             shutil.copy2(manifest_file_string, manifest_105a_path)
 
         # Enable active referential integrity enforcement

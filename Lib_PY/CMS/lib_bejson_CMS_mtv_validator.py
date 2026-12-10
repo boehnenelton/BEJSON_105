@@ -48,7 +48,7 @@ def validate_mtv_project_scaffold(project_root_directory_path: Path) -> Dict[str
     problems_list: List[str] = []
     manifest_path = project_root / "storage" / "mfdb" / "105a.mfdb.bejson"
     if not manifest_path.exists():
-        manifest_path = project_root / "storage" / "mfdb" / "104a.mfdb.bejson"
+        manifest_path = project_root / "storage" / "mfdb" / "105a.mfdb.bejson"
 
     # 1. Manifest verification
     if not manifest_path.exists():
@@ -59,7 +59,7 @@ def validate_mtv_project_scaffold(project_root_directory_path: Path) -> Dict[str
         manifest_doc = bejson_core_load_file(str(manifest_path))
         if manifest_doc.get("Format") != "BEJSON":
             problems_list.append("Manifest 'Format' must be 'BEJSON'.")
-        if manifest_doc.get("Format_Version") not in ("105a", "104a"):
+        if manifest_doc.get("Format_Version") != "105a":
             problems_list.append(f"Manifest 'Format_Version' must be '105a' (found '{manifest_doc.get('Format_Version')}').")
         if manifest_doc.get("MFDB_Version") != "1.40":
             problems_list.append(f"Manifest 'MFDB_Version' must be '1.40' (found '{manifest_doc.get('MFDB_Version')}').")
@@ -83,8 +83,8 @@ def validate_mtv_project_scaffold(project_root_directory_path: Path) -> Dict[str
             table_doc = bejson_core_load_file(str(abs_table_path))
             if table_doc.get("Format_Version") != "105":
                 problems_list.append(f"Entity '{entity_name}' Format_Version must be '105' (found '{table_doc.get('Format_Version')}').")
-            if table_doc.get("Parent_Hierarchy") not in ("../105a.mfdb.bejson", "../104a.mfdb.bejson"):
-                problems_list.append(f"Entity '{entity_name}' Parent_Hierarchy must point to '../105a.mfdb.bejson' or '../104a.mfdb.bejson'.")
+            if table_doc.get("Parent_Hierarchy") not in ("../105a.mfdb.bejson", "../105a.mfdb.bejson"):
+                problems_list.append(f"Entity '{entity_name}' Parent_Hierarchy must point to '../105a.mfdb.bejson' or '../105a.mfdb.bejson'.")
 
             # Check field_uuid on all fields
             for fld in table_doc.get("Fields", []):

@@ -3,11 +3,11 @@
 Library:         lib_bejson_Core_bejson_core_nesting.py
 Family:          Core
 Module Purpose:  Nested-104 detection, validation, field-map cache, safe mutation (append-only schema, null-padding) and dotted-path queries.
-Architecture:    Nested BEJSON 104: a cell of a parent 104 document holds a complete embedded 104 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
-Format_Scope:    Nested 104 (NOT 104db, NOT MFDB)
-Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+Architecture:    Nested BEJSON 105: a cell of a parent 105 document holds a complete embedded 105 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
+Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
+Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-                 (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+                 (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
 Version:         0.6.0
 Release_Version: 310
 Date:            2026-10-16
@@ -26,6 +26,7 @@ Changelog:
 
 import hashlib
 import json
+import uuid
 import logging
 import re
 from dataclasses import dataclass, field
@@ -48,7 +49,7 @@ from lib_bejson_Core_bejson_validator import validate_bejson
 
 VERSION          = "0.6.0"
 NESTING_MAX_DEPTH = 16
-_VALID_VERSION   = "104"  # 104 ONLY — other formats are out of scope
+_VALID_VERSION   = "105"  # 105 ONLY — Pure 105 Integrity Era
 
 _MANDATORY_KEYS = frozenset(
     ("Format", "Format_Version", "Format_Creator", "Records_Type", "Fields", "Values")
@@ -75,7 +76,7 @@ class NestAddress(NamedTuple):
 @dataclass
 class NestedCell:
     """
-    One cell containing a detected and parsed nested BEJSON 104 doc.
+    One cell containing a detected and parsed nested BEJSON 105 doc.
     `doc` is a live reference — mutations applied via bejson_nesting_mutate()
     are written back into the parent Values cell automatically.
     `warnings` carries standardization notices (e.g. Records_Type mismatch).
@@ -220,14 +221,14 @@ def _fields_signature(doc: dict) -> str:
     return json.dumps(doc.get("Fields", []), sort_keys=True)
 
 
-# Check that an embedded document is a BEJSON 104 document (rules come from the Core validator) (nested cells must be 104; not 104a, not 104db, not an MFDB manifest). Returns (ok, error list).
-def _quick_validate_104(doc: Any) -> Tuple[bool, List[str]]:
+# Check that an embedded document is a BEJSON 105 document (rules come from the Core validator) (nested cells must be 104; not 104a, not 104db, not an MFDB manifest). Returns (ok, error list).
+def _quick_validate_105(doc: Any) -> Tuple[bool, List[str]]:
     """
-    Validates doc strictly as BEJSON 104.
+    Validates doc strictly as BEJSON 105.
     Returns (is_valid, errors).
     - Non-BEJSON or non-104 → (False, [])  — out of scope, skip silently.
-    - BEJSON 104 with violations → (False, [error strings]).
-    - Valid BEJSON 104 → (True, []).
+    - BEJSON 105 with violations → (False, [error strings]).
+    - Valid BEJSON 105 → (True, []).
     """
     if not isinstance(doc, dict):
         return False, [f"E{E_NESTING_NOT_BEJSON}: not a dict"]
@@ -244,7 +245,7 @@ def _quick_validate_104(doc: Any) -> Tuple[bool, List[str]]:
     if doc.get("Format_Version") != _VALID_VERSION:
         return False, []
 
-    # From here: it IS a BEJSON 104 doc. Core's validator is the single source of the rules.
+    # From here: it IS a BEJSON 105 doc. Core's validator is the single source of the rules.
     core_result = validate_bejson(doc)
     validation_errors = [f"E{E_NESTING_VALIDATION_FAILED}: {message}" for message in core_result.errors]
     return len(validation_errors) == 0, validation_errors
@@ -287,7 +288,7 @@ def _walk_cell(
     col_schemas:         Dict[int, str],   # col → Fields signature, enforced per column
 ) -> Optional[NestedCell]:
     """
-    Recursively inspect one cell value for a nested BEJSON 104 doc.
+    Recursively inspect one cell value for a nested BEJSON 105 doc.
     col_schemas is shared across all rows for a given parent doc scan —
     the first valid nested doc found in a column registers its Fields
     signature; all subsequent ones in the same column must match.
@@ -308,7 +309,7 @@ def _walk_cell(
     if parsed_doc is None:
         return None
 
-    is_valid, cell_errors = _quick_validate_104(parsed_doc)
+    is_valid, cell_errors = _quick_validate_105(parsed_doc)
 
     # Empty errors + not valid = not a 104 doc → skip silently
     if not is_valid and not cell_errors:
@@ -391,14 +392,14 @@ def bejson_nesting_scan(doc: dict, use_cache: bool = True) -> NestingResult:
     """
     Entry point. Call AFTER normal Core 104 validation passes.
 
-    Walks doc.Values for embedded BEJSON 104 docs. Enforces:
+    Walks doc.Values for embedded BEJSON 105 docs. Enforces:
       - Per-column schema uniformity (E134 on violation)
-      - Full BEJSON 104 validity on each nested doc (E136 on violation)
+      - Full BEJSON 105 validity on each nested doc (E136 on violation)
       - Depth safety ceiling (NESTING_MAX_DEPTH = 16)
       - Circular reference detection (E135)
 
     Args:
-        doc:       A loaded, pre-validated BEJSON 104 document (dict).
+        doc:       A loaded, pre-validated BEJSON 105 document (dict).
         use_cache: Skip NestMap reads if False (still writes on new finds).
 
     Returns:
@@ -485,7 +486,7 @@ def bejson_nesting_mutate(
     ValueError. This is a hard rule: removals are breaking changes.
 
     Args:
-        parent_doc:  The root or parent BEJSON 104 doc containing this cell.
+        parent_doc:  The root or parent BEJSON 105 doc containing this cell.
         nested_cell: The NestedCell returned from scan (holds live doc ref).
         mutation_fn: Callable that receives and mutates the nested doc dict.
 
@@ -529,6 +530,9 @@ def bejson_nesting_mutate(
 
     # Auto null-pad existing rows if Fields grew
     if fields_count_after > fields_count_before:
+        for _nf in fields_after[fields_count_before:]:
+            if isinstance(_nf, dict) and not _nf.get('field_uuid'):
+                _nf['field_uuid'] = str(uuid.uuid4())
         fields_added_count = fields_count_after - fields_count_before
         for value_row in doc.get("Values", []):
             if isinstance(value_row, list):
@@ -719,10 +723,10 @@ def bejson_nesting_query(
     doc: dict, path: str, match_value: Any = None
 ) -> List[QueryMatch]:
     """
-    Resolve a dotted path through doc and its nested BEJSON 104 cells.
+    Resolve a dotted path through doc and its nested BEJSON 105 cells.
 
     Args:
-        doc:         Root or already-nested BEJSON 104 document (dict).
+        doc:         Root or already-nested BEJSON 105 document (dict).
         path:        Dotted path, e.g. "player_inventory[*].item_id".
         match_value: If provided, only cells equal to this value are
                      returned. If None, every cell reached by the path

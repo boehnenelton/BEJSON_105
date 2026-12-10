@@ -76,7 +76,7 @@ def profile_slug_from_filename(profile_filename: Optional[str]) -> str:
     raw_name = str(profile_filename or "").strip()
     if not raw_name:
         return "default"
-    for suffix_token in (".105a.bejson", ".105.bejson", ".104a.bejson", ".104.bejson", ".bejson"):
+    for suffix_token in (".105a.bejson", ".105.bejson", ".105a.bejson", ".104.bejson", ".bejson"):
         if raw_name.lower().endswith(suffix_token):
             raw_name = raw_name[: -len(suffix_token)]
             break

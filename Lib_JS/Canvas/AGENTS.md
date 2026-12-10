@@ -15,7 +15,7 @@
 ## 0. Immutability Law & Architectural Freeze
 - **Core Immutability Invariant:** `lib_bejson_canvas_core.js` is an immutable, frozen baseline foundation. Direct modifications are strictly prohibited unless explicitly requested by the user with an overriding instruction.
 - **Architectural Boundary Immutability:** The universal canvas substrate must remain strictly decoupled and domain-agnostic. No domain-specific drawing engines, diagram connectors, or flowchart topologies may be introduced into the core.
-- **Schema Immutability:** The dense BEJSON 104 entity mapping and single-file `MFDB-132` chunk packaging contracts (`104a.mfdb.bejson` manifest, `canvas_meta`, `obj_*`) are immutable.
+- **Schema Immutability:** The dense BEJSON 104 entity mapping and single-file `mfdb140` chunk packaging contracts (`105a.mfdb.bejson` manifest, `canvas_meta`, `obj_*`) are immutable.
 
 ## 1. Scope & Authority
 - Applies to `lib_bejson_canvas_core.js`, the `Lib_JS/Canvas/` family, and any application or extension family built on top of the universal canvas foundation.
@@ -27,9 +27,9 @@
 - Responsibilities allowed inside `lib_bejson_canvas_core`:
   - Spatial coordinate and bounds tracking (`cx`, `cy`, `x`, `y`, `size`, lane/row quantization).
   - Base collision prevention and placement geometry.
-  - Object-to-MFDB entity mapping (1 canvas object = 1 dense BEJSON `104` MFDB entity linked to `104a.mfdb.bejson`).
-  - Live BEJSON schema generation (`MFDB-132` single-file package, `104a` manifest, live position map).
-  - Single-file `MFDB-132` import, export, and validation via `Lib_JS/Core/`.
+  - Object-to-MFDB entity mapping (1 canvas object = 1 dense BEJSON `104` MFDB entity linked to `105a.mfdb.bejson`).
+  - Live BEJSON schema generation (`mfdb140` single-file package, `104a` manifest, live position map).
+  - Single-file `mfdb140` import, export, and validation via `Lib_JS/Core/`.
   - Reactive core store, selection state, and undo/redo history hooks.
 
 ## 3. Extension Family Separation
@@ -43,7 +43,7 @@
 - ❌ NEVER add domain-specific drawing, diagramming, or flowchart logic directly into `lib_bejson_canvas_core.js`.
 - ❌ NEVER hardcode domain-specific shape libraries, edge routers, or brush engines inside the core canvas store.
 - ❌ NEVER couple `lib_bejson_canvas_core.js` to DOM rendering, CSS classes, or browser-only UI elements.
-- ❌ NEVER break `MFDB-132` single-file import/export compatibility or bypass `104a.mfdb.bejson` entity registration.
+- ❌ NEVER break `mfdb140` single-file import/export compatibility or bypass `105a.mfdb.bejson` entity registration.
 - ❌ NEVER bypass field-map indexing (`bejson_core_get_field_map`) when reading or importing BEJSON records.
 - ❌ NEVER generate filler content, mock objects, or unrequested placeholder data inside canvas templates or panels.
 
@@ -51,7 +51,7 @@
 - Verify `wc -c AGENTS.md` stays strictly under `24,000` bytes.
 - Before releasing changes to `lib_bejson_canvas_core.js`, verify:
   1. Zero-error loading alongside all `Lib_JS/Core/` modules.
-  2. `MFDB-132` single-file export passes `MFDB_VALIDATOR` and `BEJSON_VALIDATOR`.
+  2. `mfdb140` single-file export passes `MFDB_VALIDATOR` and `BEJSON_VALIDATOR`.
   3. Export-to-import round-trip preserves all MFDB entities and coordinates identically.
 
 ## 7. Recorded User Exemption (2026-11-23)

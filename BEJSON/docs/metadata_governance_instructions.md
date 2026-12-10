@@ -10,7 +10,7 @@ in (a) a System-family library function that prints info on call, or (b) the
 MFDB database as a new entity or into existing metadata?
 
 Decision: **use the existing `Metadata` entity** (`BEJSON/MFDB/data/metadata.bejson`,
-manifest-registered in `BEJSON/MFDB/104a.mfdb.bejson`). Do not build a new
+manifest-registered in `BEJSON/MFDB/105a.mfdb.bejson`). Do not build a new
 "print info" library function and do not create a new entity file.
 
 Reasoning: the Metadata entity is already EAV-style (`RECORD_TYPE` /
@@ -36,7 +36,7 @@ rule that isn't specific to one library file's internal logic:
    slightly different acronym expansion in a code comment somewhere) — always
    point back to this entity as the authoritative source.
 5. Bump the `Metadata` entity's `schema_version` and `record_count` in the
-   manifest (`104a.mfdb.bejson`) whenever you add or remove rows.
+   manifest (`105a.mfdb.bejson`) whenever you add or remove rows.
 6. Log the change in `BEJSON/MFDB/data/library_changes.bejson` (family `MFDB`,
    language `N/A`, file `BEJSON/MFDB/data/metadata.bejson`).
 

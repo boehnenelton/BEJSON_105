@@ -2,7 +2,7 @@
 # Library:        lib_bejson_Core_sf_validator.sh
 # Family:         Core
 # Description:    Single-File Multi-Entity (BEJSON 104SF / 105SF) validator for Bash + jq.
-# Format_Scope:   104SF | 105SF
+# Format_Scope:   105SF
 # Version:        1.1.0
 # Release_Version: 310
 # Date:           2026-12-06
@@ -51,7 +51,7 @@ validate_sf_string() {
       . as $doc |
       if .Format != "BEJSON" then "3|Format must equal BEJSON"
       elif .Format_Creator != "Elton Boehnen" then "16|Format_Creator must equal Elton Boehnen"
-      elif (.Format_Version != "104SF" and .Format_Version != "105SF") then "4|Unsupported Format_Version"
+      elif (.Format_Version != "105SF") then "4|Unsupported Format_Version (expected 105SF)"
       elif ((.Records_Type | type) != "array" or (.Records_Type | length) < 2) then "5|Records_Type must list 2+ entities"
       elif ((.Records_Type | map(select((type != "string") or (test("^[A-Za-z][A-Za-z0-9_]*$") | not))) | length) > 0) then "87|Invalid entity identifier in Records_Type"
       elif ((.Records_Type | unique | length) != (.Records_Type | length)) then "87|Duplicate entity in Records_Type"
@@ -75,8 +75,7 @@ validate_sf_string() {
             elif ($is105 and ($flds | map(select(.name == "record_uuid")) | length) > 0) then "10|Explicit record_uuid field forbidden in 105SF " + $e
             elif ($flds | map(.name) | unique | length) != ($flds | length) then (if $is105 then "84" else "6" end) + "|Duplicate field in " + $e
             elif ($flds | map(select((.type | IN("string","integer","number","boolean","array","object")) | not)) | length) > 0 then "6|Invalid field type in " + $e
-            elif (($is105 | not) and ($flds | map(select((.field_uuid // null) != null)) | length) > 0) then "6|104SF forbids field_uuid in " + $e
-            elif (($is105 | not) and ($flds | map(select(((.fk_target_entity // null) != null) or ((.fk_on_delete // null) != null))) | length) > 0) then "47|104SF forbids FK metadata in " + $e
+
             elif ($is105 and ($flds | map(select((.field_uuid | is_uuid4) | not)) | length) > 0) then "80|Invalid field_uuid in " + $e
             elif ($vals | map(select((type != "array") or (length != (($flds | length) + $off)))) | length) > 0 then "9|Row length mismatch in " + $e
             elif ($is105 and ($vals | map(select((.[0] | is_uuid4) | not)) | length) > 0) then "82|Invalid record_uuid in " + $e

@@ -207,7 +207,7 @@ function runSpecSuite(fmt) {
     try {
       const mf = jl(m);
       const names = mf.Fields.map(f => f.name);
-      const idx = names.indexOf("record_count");
+      const idx = names.indexOf("record_count") + 1;
       mf.Values[1][idx] = 99;
       jd(mf, m);
       const r = MV.validate_mfdb_database(m);
@@ -223,8 +223,8 @@ function runSpecSuite(fmt) {
     try {
       const mf = jl(m);
       const names = mf.Fields.map(f => f.name);
-      const enIdx = names.indexOf("entity_name");
-      const fpIdx = names.indexOf("file_path");
+      const enIdx = names.indexOf("entity_name") + 1;
+      const fpIdx = names.indexOf("file_path") + 1;
 
       // duplicate entity_name (35)
       let bad = JSON.parse(JSON.stringify(mf));
@@ -259,7 +259,6 @@ function runSpecSuite(fmt) {
   });
 }
 
-runSpecSuite("104");
 runSpecSuite("105");
 
 test(`Spec_105: absolute file_path to an existing file outside the root is rejected`, () => {
@@ -271,7 +270,7 @@ test(`Spec_105: absolute file_path to an existing file outside the root is rejec
     const ext = path.join(tmp, 'ext'); fs.mkdirSync(ext);
     const outside = path.join(ext, 'outside.bejson');
     const d = jl(ent); d.Parent_Hierarchy = path.relative(ext, m); jd(d, outside);
-    const mf = jl(m); const n = mf.Fields.map(f => f.name); mf.Values[0][n.indexOf('file_path')] = outside; jd(mf, m);
+    const mf = jl(m); const n = mf.Fields.map(f => f.name); mf.Values[0][n.indexOf('file_path') + 1] = outside; jd(mf, m);
     const r = MV.validate_mfdb_database(m);
     assert.strictEqual(r.valid, false);
     assert.ok(r.errors.join(' ').includes('[33]') && r.errors.join(' ').includes('escapes root'));
@@ -299,11 +298,9 @@ test(`Spec_105: check_referential_integrity is 105-only; strict mode fails on or
     const m = M.mfdb_core_create_database(path.join(tmp, 'a'), 'Shop', [
       { name: 'authors', fields: [S('name')], format_version: '105' },
       { name: 'books', fields: [S('title'), { name: 'author_fk', type: 'string', fk_target_entity: 'authors', fk_on_delete: 'restrict' }], format_version: '105' },
-      { name: 'legacy', fields: [S('x'), S('ghost_id_fk')], format_version: '104' },
     ]);
     const a = M.mfdb_core_add_entity_record_105(m, 'authors', ['Ada']).record_uuid;
     M.mfdb_core_add_entity_record_105(m, 'books', ['B1', a]);
-    M.mfdb_core_add_entity_record(m, 'legacy', ['x', 'nowhere']);
     assert.deepStrictEqual(MV.mfdb_validator_check_referential_integrity(m), []);
     assert.strictEqual(MV.validate_mfdb_database(m, true).valid, true);
     M.mfdb_core_add_entity_record_105(m, 'books', ['B2', 'dangling-uuid']);

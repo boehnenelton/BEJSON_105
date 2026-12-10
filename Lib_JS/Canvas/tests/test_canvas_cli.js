@@ -18,7 +18,7 @@ const cli = require('../canvas_cli.js');
 
 console.log('--- Starting Universal Canvas CLI Test Suite ---');
 
-const tmpTestFile = path.join(__dirname, 'temp_test_canvas.mfdb132.bejson');
+const tmpTestFile = path.join(__dirname, 'temp_test_canvas.mfdb140.bejson');
 
 // Cleanup any pre-existing temp file
 if (fs.existsSync(tmpTestFile)) {
@@ -37,7 +37,7 @@ try {
 
   const initialDoc = cli.readJsonFile(tmpTestFile);
   assert.strictEqual(initialDoc.Format, 'BEJSON');
-  assert.strictEqual(initialDoc.Format_Version, '104a');
+  assert.strictEqual(initialDoc.Format_Version, '105a');
   console.log('✓ CLI Canvas init passed.');
 
   // 2. Test handleAdd (Placement)

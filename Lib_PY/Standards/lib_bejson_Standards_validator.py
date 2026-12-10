@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import uuid
+_UUID4_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -36,7 +37,7 @@ VERSION = "3.0.0"
 # ---------------------------------------------------------------------------
 # Canonical contract
 # ---------------------------------------------------------------------------
-FORMAT_VERSION = "104a"
+FORMAT_VERSION = "105a"
 RECORDS_TYPE = "StandardsLogEntry"
 SCHEMA_VERSION = "3.0.0"
 HDR_ROW_CAP = "Log_Row_Cap"
@@ -146,7 +147,7 @@ MAX_FREE_LEN = 256
 
 def bejson_standards_validator_canonical_fields() -> List[Dict[str, str]]:
     """Fresh Fields list (new dicts every call, so callers cannot mutate the contract)."""
-    return [{"name": n, "type": t} for n, t in LOG_FIELDS]
+    return [{"name": n, "type": t, "field_uuid": str(uuid.uuid4())} for n, t in LOG_FIELDS]
 
 
 def bejson_standards_validator_normalize_level(level: Any) -> Optional[str]:
@@ -277,13 +278,16 @@ def bejson_standards_validator_check_entry(entry: Dict[str, Any]) -> List[str]:
 
 
 def bejson_standards_validator_check_row(row: Any) -> List[str]:
-    """Problems for one positional row in canonical column order."""
+    """Problems for one positional 105a row (col-0 record_uuid + canonical columns)."""
     if not isinstance(row, list):
         return ["row must be a list"]
-    if len(row) != len(LOG_FIELDS):
-        return [f"row has {len(row)} values, expected {len(LOG_FIELDS)}"]
+    expected = len(LOG_FIELDS) + 1
+    if len(row) != expected:
+        return [f"row has {len(row)} values, expected {expected}"]
     problems: List[str] = []
-    for (name, _t), value in zip(LOG_FIELDS, row):
+    if not isinstance(row[0], str) or not _UUID4_RE.match(row[0]):
+        problems.append(f"record_uuid must be a UUIDv4 string, got {row[0]!r}")
+    for (name, _t), value in zip(LOG_FIELDS, row[1:]):
         problems += bejson_standards_validator_check_value(name, value)
     return problems
 
@@ -463,7 +467,7 @@ def bejson_standards_validator_audit_log_file(log_path: str) -> Dict[str, Any]:
             if not is_archive and _is_int(cap) and cap >= 1 and len(values) > cap:
                 problems.append(f"{len(values)} rows exceed {HDR_ROW_CAP}={cap}")
             if not field_problems:
-                idx = [n for n, _t in LOG_FIELDS].index(F_EVENT_SECURE)
+                idx = [n for n, _t in LOG_FIELDS].index(F_EVENT_SECURE) + 1
                 for i, row in enumerate(values):
                     row_problems = bejson_standards_validator_check_row(row)
                     if not row_problems:

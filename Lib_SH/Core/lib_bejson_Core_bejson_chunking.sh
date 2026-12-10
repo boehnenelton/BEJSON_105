@@ -3,16 +3,16 @@
 # Library:         lib_bejson_Core_bejson_chunking.sh
 # Family:          Core
 # Description:     Standardized BEJSON project chunking engine. Ported 1:1 from
-#                   CLI_Chunker.py's Chunked-104 (104a) schema logic so all four
+#                   CLI_Chunker.py's Chunked-105a (105a) schema logic so all four
 #                   language families (PY/JS/TS/SH) produce byte-identical
 #                   documents from the same directory. Also implements the
 #                   MFDB 1.32 packaging extension: chunking an entire MFDB
-#                   database (manifest + entity files) into a single Chunked-104a
+#                   database (manifest + entity files) into a single Chunked-105a
 #                   document as an alternative to the 1.31 zip container.
 #                   1.31 zip-based MFDB databases remain fully valid and
 #                   unaffected — 1.32 only adds an optional packaging format.
-#                   MFDB validation logic (mfdb_validator_is_mfdb132_package,
-#                   mfdb_validator_validate_mfdb132_package,
+#                   MFDB validation logic (mfdb_validator_is_mfdb140_package,
+#                   mfdb_validator_validate_mfdb140_package,
 #                   mfdb_validator_detect_mfdb_in_chunk) has been relocated to
 #                   lib_bejson_Core_mfdb_validator.sh — this file now only
 #                   packages/unpacks and calls back into the validator.
@@ -37,7 +37,7 @@
 #
 # FEATURE (2026-08-02, later same day): Added bejson_core_chunking_mfdb_* --
 # see PY sibling file's docstring for full rationale (unifies chunking
-# globally across the flat Chunked-104a/MFDB-132 schema and mfdb_chunker.py's
+# globally across the flat Chunked-105a/mfdb140 schema and mfdb_chunker.py's
 # rolling multi-version MFDB layout, same file/family, distinct function
 # prefix). Ported 1:1 from the PY implementation, field-map lookups via jq
 # instead of hardcoded array indices for the new functions specifically.
@@ -49,9 +49,9 @@
 # positional arg on both create functions. Fully backward compatible --
 # omit the arg and you get "1", same as before this change existed.
 #
-# FEATURE (2026-07-29): mfdb132_archive_mount/commit/resurrect_file/unmount —
+# FEATURE (2026-07-29): mfdb140_archive_mount/commit/resurrect_file/unmount —
 # full session-based mount mirroring mfdb_core's MFDBArchive (1.31) functions.
-# mount() unchunks to workspace + writes .mfdb132_lock; commit() pre-validates
+# mount() unchunks to workspace + writes .mfdb140_lock; commit() pre-validates
 # then rechunks atomically; resurrect_file() re-unchunks one entity; unmount()
 # clears lock and Is_Mounted/Mount_Path headers in the chunk doc.
 #
@@ -66,10 +66,10 @@
 # Requires: bash 4+, jq, sha256sum (or shasum -a 256), find, file, base64.
 # Source this file: source lib_bejson_Core_bejson_chunking.sh
 
-# Source the MFDB validator if not already loaded (owns MFDB-132 package
+# Source the MFDB validator if not already loaded (owns mfdb140 package
 # validation as of 2026-07-13 — see header note above).
 _BEJSON_CHUNKING_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if ! declare -f mfdb_validator_is_mfdb132_package > /dev/null 2>&1; then
+if ! declare -f mfdb_validator_is_mfdb140_package > /dev/null 2>&1; then
     # shellcheck source=./lib_bejson_Core_mfdb_validator.sh
     source "${_BEJSON_CHUNKING_DIR}/lib_bejson_Core_mfdb_validator.sh"
 fi
@@ -77,12 +77,12 @@ fi
 BEJSON_CHUNKING_DEFAULT_EXTENSIONS=(".py" ".js" ".ts" ".html" ".css" ".md" ".json" ".sh" ".txt" ".bejson" ".tsx" ".jsx")
 BEJSON_CHUNKING_DEFAULT_EXCLUDES=(".git" "__pycache__" "node_modules" "lib" "output" ".mfdb_lock" "dist" "build")
 
-BEJSON_CHUNKING_MFDB_MANIFEST_FILENAME="104a.mfdb.bejson"
-# Fixed packaging-format identifier for the MFDB-132 spec itself — NOT the
+BEJSON_CHUNKING_MFDB_MANIFEST_FILENAME="105a.mfdb.bejson"
+# Fixed packaging-format identifier for the mfdb140 spec itself — NOT the
 # database's own MFDB_Version (which lives inside the wrapped manifest and
-# increments normally). This constant intentionally never changes; "1.32" is
-# what makes it "MFDB-132." Do not bump this to track DB schema changes.
-BEJSON_CHUNKING_MFDB_CHUNK_SCHEMA_VERSION="1.32"
+# increments normally). This constant intentionally never changes; "1.40" is
+# what makes it "mfdb140." Do not bump this to track DB schema changes.
+BEJSON_CHUNKING_MFDB_CHUNK_SCHEMA_VERSION="1.40"
 
 # ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -149,9 +149,9 @@ _bejson_chunking_json_array() {
     printf '%s' "$out"
 }
 
-# bejson_core_chunking_create_chunked_104 <target_dir> [version] [extensions_csv] [excludes_csv] [package_version]
-# Prints the Chunked-104a BEJSON document as JSON to stdout.
-bejson_core_chunking_create_chunked_104() {
+# bejson_core_chunking_create_chunked_105a <target_dir> [version] [extensions_csv] [excludes_csv] [package_version]
+# Prints the Chunked-105a BEJSON document as JSON to stdout.
+bejson_core_chunking_create_chunked_105a() {
     local target_dir version extensions_csv excludes_csv package_version
     target_dir="$1"
     version="${2:-latest}"
@@ -253,24 +253,24 @@ bejson_core_chunking_create_chunked_104() {
         --arg package_version "$package_version" \
         '{
             "Format": "BEJSON",
-            "Format_Version": "104a",
+            "Format_Version": "105a",
             "Format_Creator": "Elton Boehnen",
-            "Schema_Name": "Chunked-104a",
-            "Schema_Version": "1.0.1",
+            "Schema_Name": "Chunked-105a",
+            "Schema_Version": "1.0.5",
             "Schema_Description": "Standard schema for chunking single projects.",
             "Chunk_Date": $date,
             "Session_Is_Mounted": false,
             "Mount_Path": "",
             "Package_Version": $package_version,
-            "Records_Type": ["Chunked"],
+            "Records_Type": ["105_Chunk"],
             "Fields": $fields,
             "Values": $values
         }'
 }
 
-# bejson_core_chunking_unchunk_chunked_104 <doc_json> <output_dir>
-# Restores files from a Chunked-104a JSON document. Echoes the count restored.
-bejson_core_chunking_unchunk_chunked_104() {
+# bejson_core_chunking_unchunk_chunked_105a <doc_json> <output_dir>
+# Restores files from a Chunked-105a JSON document. Echoes the count restored.
+bejson_core_chunking_unchunk_chunked_105a() {
     local doc_json="$1"
     local output_dir="$2"
     mkdir -p "$output_dir"
@@ -288,7 +288,7 @@ bejson_core_chunking_unchunk_chunked_104() {
         # jq -j (no auto-appended trailing newline) + sentinel byte, so any
         # trailing newline(s) that are part of the actual file content survive
         # the command substitution instead of being stripped (see the mirrored
-        # fix in bejson_core_chunking_create_chunked_104).
+        # fix in bejson_core_chunking_create_chunked_105a).
         content=$(printf '%s' "$doc_json" | jq -j ".Values[$i][2]"; printf '\003')
         content="${content%$'\003'}"
 
@@ -310,12 +310,12 @@ bejson_core_chunking_unchunk_chunked_104() {
 # ── MFDB 1.32 packaging extension ──────────────────────────────────────────
 # 1.31 stays fully valid and unchanged (manifest + entity files, optionally
 # zipped). 1.32 adds a second, optional container: the entire MFDB directory
-# (manifest + every entity file) chunked into ONE Chunked-104a document. This
+# (manifest + every entity file) chunked into ONE Chunked-105a document. This
 # is purely additive — nothing about the 1.31 disk layout or validation rules
 # changes.
 
-# bejson_core_chunking_create_mfdb132_package <mfdb_root_dir> <db_name> [extensions_csv] [excludes_csv] [package_version] [prior_package_doc_json]
-bejson_core_chunking_create_mfdb132_package() {
+# bejson_core_chunking_create_mfdb140_package <mfdb_root_dir> <db_name> [extensions_csv] [excludes_csv] [package_version] [prior_package_doc_json]
+bejson_core_chunking_create_mfdb140_package() {
     local mfdb_root_dir="$1"
     local db_name="$2"
     local extensions_csv="$3"
@@ -336,44 +336,44 @@ bejson_core_chunking_create_mfdb132_package() {
     fi
 
     local doc
-    doc=$(bejson_core_chunking_create_chunked_104 "$root_path" "$BEJSON_CHUNKING_MFDB_CHUNK_SCHEMA_VERSION" "$extensions_csv" "$excludes_csv" "$package_version")
+    doc=$(bejson_core_chunking_create_chunked_105a "$root_path" "$BEJSON_CHUNKING_MFDB_CHUNK_SCHEMA_VERSION" "$extensions_csv" "$excludes_csv" "$package_version")
 
-    # Overwrite the inherited Chunked-104a schema identity — see the PY
+    # Overwrite the inherited Chunked-105a schema identity — see the PY
     # counterpart for rationale (Package_Format alone isn't authoritative for
-    # discovery; Schema_Name/Records_Type must say MFDB-132 too).
+    # discovery; Schema_Name/Records_Type must say mfdb140 too).
     printf '%s' "$doc" | jq \
         --arg mfdb_version "$BEJSON_CHUNKING_MFDB_CHUNK_SCHEMA_VERSION" \
         --arg db_name "$db_name" \
-        '. + {"Schema_Name": "MFDB-132", "Records_Type": ["MFDB-132"], "MFDB_Version": $mfdb_version, "DB_Name": $db_name, "Package_Format": "MFDB-Chunked-104a"}'
+        '. + {"Schema_Name": "mfdb140", "Records_Type": ["mfdb140"], "MFDB_Version": $mfdb_version, "DB_Name": $db_name, "Package_Format": "MFDB-Chunked-105a"}'
 }
 
-# bejson_core_chunking_is_mfdb132_package <doc_json>
+# bejson_core_chunking_is_mfdb140_package <doc_json>
 # Echoes "true" or "false".
 # Thin wrapper — validation logic lives in
-# lib_bejson_Core_mfdb_validator.sh: mfdb_validator_is_mfdb132_package().
-bejson_core_chunking_is_mfdb132_package() {
-    mfdb_validator_is_mfdb132_package "$1"
+# lib_bejson_Core_mfdb_validator.sh: mfdb_validator_is_mfdb140_package().
+bejson_core_chunking_is_mfdb140_package() {
+    mfdb_validator_is_mfdb140_package "$1"
 }
 
-# bejson_core_chunking_validate_mfdb132_package <doc_json>
+# bejson_core_chunking_validate_mfdb140_package <doc_json>
 # Prints {"valid":bool,"errors":[...],"warnings":[...]} as JSON.
 # Thin wrapper — validation logic lives in
-# lib_bejson_Core_mfdb_validator.sh: mfdb_validator_validate_mfdb132_package().
-bejson_core_chunking_validate_mfdb132_package() {
-    mfdb_validator_validate_mfdb132_package "$1"
+# lib_bejson_Core_mfdb_validator.sh: mfdb_validator_validate_mfdb140_package().
+bejson_core_chunking_validate_mfdb140_package() {
+    mfdb_validator_validate_mfdb140_package "$1"
 }
 
-# bejson_core_chunking_unchunk_mfdb132_package <doc_json> <output_dir>
+# bejson_core_chunking_unchunk_mfdb140_package <doc_json> <output_dir>
 # Prints "<count> <validation_json>" separated by a newline: first line count,
 # remaining lines the validation JSON.
-bejson_core_chunking_unchunk_mfdb132_package() {
+bejson_core_chunking_unchunk_mfdb140_package() {
     local doc_json="$1"
     local output_dir="$2"
 
     local validation
-    validation=$(bejson_core_chunking_validate_mfdb132_package "$doc_json")
+    validation=$(bejson_core_chunking_validate_mfdb140_package "$doc_json")
     local count
-    count=$(bejson_core_chunking_unchunk_chunked_104 "$doc_json" "$output_dir")
+    count=$(bejson_core_chunking_unchunk_chunked_105a "$doc_json" "$output_dir")
 
     local out_root
     out_root=$(cd "$output_dir" && pwd)
@@ -402,18 +402,18 @@ export -f bejson_core_chunking_detect_mfdb_in_chunk
 
 # ── MFDB 1.32 session-based mount ─────────────────────────────────────────────
 # Mirrors MFDBArchive (1.31) bash functions exactly, substituting unchunk/
-# rechunk for unzip/rezip. Lock file is .mfdb132_lock in the workspace.
+# rechunk for unzip/rezip. Lock file is .mfdb140_lock in the workspace.
 # Is_Mounted and Mount_Path top-level headers in the chunk doc JSON file are
 # live mount-state markers updated via jq.
 
-BEJSON_132_LOCK_FILE=".mfdb132_lock"
-BEJSON_MFDB_MANIFEST="104a.mfdb.bejson"
+BEJSON_132_LOCK_FILE=".mfdb140_lock"
+BEJSON_MFDB_MANIFEST="105a.mfdb.bejson"
 
-_mfdb132_calc_hash() {
+_mfdb140_calc_hash() {
     sha256sum "$1" | awk '{print $1}'
 }
 
-_mfdb132_set_chunk_doc_headers() {
+_mfdb140_set_chunk_doc_headers() {
     local chunk_doc_path="$1"
     local is_mounted="$2"   # "true" or "false"
     local mount_path="$3"
@@ -426,11 +426,11 @@ _mfdb132_set_chunk_doc_headers() {
     fi
 }
 
-# mfdb132_archive_mount <chunk_doc_path> <target_dir> [force=0] [sticky=1]
-# Unchunks an MFDB132 chunk doc to a workspace and creates a session lock.
+# mfdb140_archive_mount <chunk_doc_path> <target_dir> [force=0] [sticky=1]
+# Unchunks an MFDB140 chunk doc to a workspace and creates a session lock.
 # Prints the absolute path to the restored manifest on success, error on fail.
 # Returns 0 on success, 1 on error.
-mfdb132_archive_mount() {
+mfdb140_archive_mount() {
     local chunk_doc_path="$1"
     local target_dir="$2"
     local force="${3:-0}"
@@ -438,13 +438,13 @@ mfdb132_archive_mount() {
 
     local chunk_abs
     chunk_abs=$(realpath "$chunk_doc_path" 2>/dev/null) || {
-        echo "[MFDB132] ERROR: chunk doc not found: $chunk_doc_path" >&2; return 1
+        echo "[MFDB140] ERROR: chunk doc not found: $chunk_doc_path" >&2; return 1
     }
 
     local lock_file="$target_dir/$BEJSON_132_LOCK_FILE"
     local manifest_out="$target_dir/$BEJSON_MFDB_MANIFEST"
     local current_hash
-    current_hash=$(_mfdb132_calc_hash "$chunk_abs")
+    current_hash=$(_mfdb140_calc_hash "$chunk_abs")
 
     # Sticky reuse
     if [[ "$sticky" -eq 1 && -f "$lock_file" && -f "$manifest_out" ]]; then
@@ -463,7 +463,7 @@ mfdb132_archive_mount() {
         local lock_pid
         lock_pid=$(jq -r '.pid // ""' "$lock_file" 2>/dev/null)
         if [[ "$lock_pid" != "$$" ]]; then
-            echo "[MFDB132] ERROR: workspace locked by PID $lock_pid. Pass force=1 to override." >&2
+            echo "[MFDB140] ERROR: workspace locked by PID $lock_pid. Pass force=1 to override." >&2
             return 1
         fi
     fi
@@ -473,14 +473,14 @@ mfdb132_archive_mount() {
     mkdir -p "$target_dir"
 
     local count
-    count=$(bejson_core_chunking_unchunk_chunked_104 "$(cat "$chunk_abs")" "$target_dir")
+    count=$(bejson_core_chunking_unchunk_chunked_105a "$(cat "$chunk_abs")" "$target_dir")
     if [[ "${count:-0}" -eq 0 ]]; then
         rm -rf "$target_dir"
-        echo "[MFDB132] ERROR: unchunk produced zero files." >&2; return 1
+        echo "[MFDB140] ERROR: unchunk produced zero files." >&2; return 1
     fi
     if [[ ! -f "$manifest_out" ]]; then
         rm -rf "$target_dir"
-        echo "[MFDB132] ERROR: $BEJSON_MFDB_MANIFEST missing after unchunk." >&2; return 1
+        echo "[MFDB140] ERROR: $BEJSON_MFDB_MANIFEST missing after unchunk." >&2; return 1
     fi
 
     # Write session lock
@@ -495,16 +495,16 @@ mfdb132_archive_mount() {
         '{pid:$pid, mounted_at:$mt, original_hash:$oh, chunk_doc_path:$cdp, workspace_dir:$wd}' \
         > "$lock_file"
 
-    _mfdb132_set_chunk_doc_headers "$chunk_abs" true "$workspace_abs"
+    _mfdb140_set_chunk_doc_headers "$chunk_abs" true "$workspace_abs"
     echo "$manifest_out"
     return 0
 }
-export -f mfdb132_archive_mount
+export -f mfdb140_archive_mount
 
-# mfdb132_archive_commit <mount_dir> [output_path] [validate=1]
+# mfdb140_archive_commit <mount_dir> [output_path] [validate=1]
 # Pre-validates the workspace, rechunks atomically, updates the lock hash.
 # Prints the output chunk doc path. Returns 0 on success, 1 on error.
-mfdb132_archive_commit() {
+mfdb140_archive_commit() {
     local mount_dir="$1"
     local output_path="${2:-}"
     local validate="${3:-1}"
@@ -513,21 +513,21 @@ mfdb132_archive_commit() {
     local manifest_out="$mount_dir/$BEJSON_MFDB_MANIFEST"
 
     if [[ ! -f "$lock_file" ]]; then
-        echo "[MFDB132] ERROR: no active 132 mount session in $mount_dir." >&2; return 1
+        echo "[MFDB140] ERROR: no active 132 mount session in $mount_dir." >&2; return 1
     fi
 
     local dest_path chunk_doc_path
     chunk_doc_path=$(jq -r '.chunk_doc_path // ""' "$lock_file")
     dest_path="${output_path:-$chunk_doc_path}"
-    [[ -z "$dest_path" ]] && { echo "[MFDB132] ERROR: destination path unknown." >&2; return 1; }
+    [[ -z "$dest_path" ]] && { echo "[MFDB140] ERROR: destination path unknown." >&2; return 1; }
 
     # Pre-write validation gate
     if [[ "$validate" -eq 1 ]]; then
         [[ ! -f "$manifest_out" ]] && {
-            echo "[MFDB132] ERROR: commit rejected — manifest missing." >&2; return 1
+            echo "[MFDB140] ERROR: commit rejected — manifest missing." >&2; return 1
         }
         if ! mfdb_validator_validate_database "$manifest_out" >/dev/null 2>&1; then
-            echo "[MFDB132] ERROR: commit rejected — validation failed." >&2; return 1
+            echo "[MFDB140] ERROR: commit rejected — validation failed." >&2; return 1
         fi
     fi
 
@@ -537,32 +537,32 @@ mfdb132_archive_commit() {
     # Rechunk to temp, atomic swap
     local temp_chunk="$dest_path.tmp.$$"
     local new_doc
-    new_doc=$(bejson_core_chunking_create_mfdb132_package "$mount_dir" "$db_name") || {
-        echo "[MFDB132] ERROR: rechunk failed." >&2; return 1
+    new_doc=$(bejson_core_chunking_create_mfdb140_package "$mount_dir" "$db_name") || {
+        echo "[MFDB140] ERROR: rechunk failed." >&2; return 1
     }
     echo "$new_doc" > "$temp_chunk"
     mv "$temp_chunk" "$dest_path" || {
         rm -f "$temp_chunk"
-        echo "[MFDB132] ERROR: atomic swap failed." >&2; return 1
+        echo "[MFDB140] ERROR: atomic swap failed." >&2; return 1
     }
 
     # Update lock hash
     local new_hash
-    new_hash=$(_mfdb132_calc_hash "$dest_path")
+    new_hash=$(_mfdb140_calc_hash "$dest_path")
     local tmp
     tmp=$(mktemp)
     jq --arg h "$new_hash" '.original_hash = $h' "$lock_file" > "$tmp" && mv "$tmp" "$lock_file"
 
-    _mfdb132_set_chunk_doc_headers "$dest_path" true "$(realpath "$mount_dir")"
+    _mfdb140_set_chunk_doc_headers "$dest_path" true "$(realpath "$mount_dir")"
     echo "$dest_path"
     return 0
 }
-export -f mfdb132_archive_commit
+export -f mfdb140_archive_commit
 
-# mfdb132_archive_resurrect_file <mount_dir> <relative_path>
+# mfdb140_archive_resurrect_file <mount_dir> <relative_path>
 # Re-unchunks a single file from the chunk doc without a full re-unchunk.
 # Returns 0 on success, 1 if not found or on error.
-mfdb132_archive_resurrect_file() {
+mfdb140_archive_resurrect_file() {
     local mount_dir="$1"
     local relative_path="$2"
     local lock_file="$mount_dir/$BEJSON_132_LOCK_FILE"
@@ -604,12 +604,12 @@ mfdb132_archive_resurrect_file() {
     fi
     return 0
 }
-export -f mfdb132_archive_resurrect_file
+export -f mfdb140_archive_resurrect_file
 
-# mfdb132_archive_unmount <mount_dir> [cleanup=1]
+# mfdb140_archive_unmount <mount_dir> [cleanup=1]
 # Releases the 132 session lock and clears Is_Mounted/Mount_Path headers.
 # If cleanup=1, deletes the workspace directory.
-mfdb132_archive_unmount() {
+mfdb140_archive_unmount() {
     local mount_dir="$1"
     local cleanup="${2:-1}"
     local lock_file="$mount_dir/$BEJSON_132_LOCK_FILE"
@@ -618,17 +618,17 @@ mfdb132_archive_unmount() {
         local chunk_doc_path
         chunk_doc_path=$(jq -r '.chunk_doc_path // ""' "$lock_file" 2>/dev/null)
         [[ -n "$chunk_doc_path" && -f "$chunk_doc_path" ]] && \
-            _mfdb132_set_chunk_doc_headers "$chunk_doc_path" false ""
+            _mfdb140_set_chunk_doc_headers "$chunk_doc_path" false ""
         rm -f "$lock_file"
     fi
 
     [[ "$cleanup" -eq 1 && -d "$mount_dir" ]] && rm -rf "$mount_dir"
     return 0
 }
-export -f mfdb132_archive_unmount
+export -f mfdb140_archive_unmount
 
 # ── MFDB rolling multi-version schema (unify layer) ─────────────────────────
-# Everything above (bejson_core_chunking_*) is the Chunked-104a / MFDB-132
+# Everything above (bejson_core_chunking_*) is the Chunked-105a / mfdb140
 # flat one-shot schema. Everything below (bejson_core_chunking_mfdb_*) is a
 # distinct function set, same file/family, for mfdb_chunker.py's rolling
 # multi-version layout (manifest + entity split, one entity file holds ALL
@@ -638,13 +638,13 @@ export -f mfdb132_archive_unmount
 BEJSON_CORE_CHUNKING_MFDB_SCHEMA_MANIFEST="mfdb_manifest"
 BEJSON_CORE_CHUNKING_MFDB_SCHEMA_ENTITY="mfdb_entity"
 BEJSON_CORE_CHUNKING_MFDB_SCHEMA_ENTITY_LEGACY="mfdb_entity_legacy"
-BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_104A="chunked_104a"
+BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A="chunked_105a"
 BEJSON_CORE_CHUNKING_MFDB_SCHEMA_UNKNOWN="unknown"
 
 # Sorted, comma-joined field-name signatures for each known schema.
 _MFDB_ENTITY_SIG="File_Content,File_Extension,File_Hash,File_Name,Is_Binary,Is_Mounted,Relative_Path,version"
 _MFDB_ENTITY_LEGACY_SIG="content,file_name,file_path,is_base64,is_binary,version"
-_CHUNKED_104A_SIG="File_Content,File_Extension,File_Hash,File_Name,File_Version,Is_Binary,Is_Mounted,Relative_Path"
+_CHUNKED_105A_SIG="File_Content,File_Extension,File_Hash,File_Name,File_Version,Is_Binary,Is_Mounted,Relative_Path"
 
 # bejson_core_chunking_mfdb_field_index <doc_json> <field_name>
 # Prints the array index of a field by name, or empty if not found.
@@ -671,12 +671,12 @@ bejson_core_chunking_mfdb_detect_schema() {
     schema_name=$(printf '%s' "$doc_json" | jq -r '.Schema_Name // ""')
     field_sig=$(printf '%s' "$doc_json" | jq -r '(.Fields // []) | map(.name) | sort | join(",")')
 
-    if [[ "$records_type" == "MFDB-132" || "$schema_name" == "MFDB-132" ]]; then
-        echo "$BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_104A"
+    if [[ "$records_type" == "mfdb140" || "$schema_name" == "mfdb140" ]]; then
+        echo "$BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A"
         return
     fi
-    if [[ "$records_type" == "Chunked" && "$field_sig" == "$_CHUNKED_104A_SIG" ]]; then
-        echo "$BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_104A"
+    if [[ "$records_type" == "Chunked" && "$field_sig" == "$_CHUNKED_105A_SIG" ]]; then
+        echo "$BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A"
         return
     fi
     if [[ "$field_sig" == "$_MFDB_ENTITY_SIG" ]]; then
@@ -731,10 +731,10 @@ bejson_core_chunking_mfdb_unchunk() {
     schema=$(bejson_core_chunking_mfdb_detect_schema "$doc_json")
     warning=$(bejson_core_chunking_mfdb_check_version "$doc_json")
 
-    if [[ "$schema" == "$BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_104A" ]]; then
+    if [[ "$schema" == "$BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A" ]]; then
         local count
-        count=$(bejson_core_chunking_unchunk_chunked_104 "$doc_json" "$output_dir")
-        jq -n --arg msg "Restored $count file(s) from Chunked-104a/MFDB-132 bundle." \
+        count=$(bejson_core_chunking_unchunk_chunked_105a "$doc_json" "$output_dir")
+        jq -n --arg msg "Restored $count file(s) from Chunked-105a/mfdb140 bundle." \
             --arg schema "$schema" --arg warning "$warning" --arg out_dir "$output_dir" \
             --argjson count "$count" \
             '{ok:true, message:$msg, schema:$schema, warning:(if $warning=="" then null else $warning end), out_dir:$out_dir, file_count:$count}'

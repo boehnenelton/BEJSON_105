@@ -32,7 +32,7 @@ These are in the shipped docs and are false. Agents that trust them produce code
 | `README.md` (fixed in V5.9.5-PKG118; rows below describe the pre-fix text) Python quickstart | `from lib_bejson_Core_bejson_core_105 import bejson_core_105_parse_document, bejson_core_105_insert_record, bejson_core_105_get_field_map` | **No such module or functions in Python.** (`...core_105` exists only in TypeScript.) Use `bejson_core_load_file`, `bejson_core_add_record_105`, `bejson_core_get_field_map` from `lib_bejson_Core_bejson_core` |
 | `README.md` JS quickstart | `bejson_core_parse_bejson(path)` | **Does not exist.** Read the file with `fs.readFileSync` + `JSON.parse`, then use `bejson_core_get_field_map` |
 | `README.md` | `mfdb_validator_check_referential_integrity(...)` returns `{is_valid, errors}` | Python returns a **list** of findings; empty list = clean |
-| `README.md` | Manifest named `105a.mfdb.bejson`; structural errors "E90–E95" | The manifest is always **`104a.mfdb.bejson`**. Codes 90–114 were **removed** (Core errors v2.9.0). There is no E90–E95 |
+| `README.md` | Manifest named `105a.mfdb.bejson`; structural errors "E90–E95" | The manifest is always **`105a.mfdb.bejson`**. Codes 90–114 were **removed** (Core errors v2.9.0). There is no E90–E95 |
 | `README.md` | "Exact functional parity across Python, JS, TS, Bash" | Not true. See §3: JS/TS have no PID lock; JS lacks `define_field`; TS has no MFDB record CRUD; Bash has no 105 doc-level CRUD |
 | `BEJSON_Crash_Course_105-V3.md`, `GEMINI.md`, other prose | May describe behavior from earlier releases | Verify against source before relying on it |
 
@@ -45,11 +45,11 @@ If a doc and the source disagree, **the source wins** and you report the discrep
 1. **Never modify any file in `libraries_105`.** Core is frozen. Wrap it; do not patch it.
 2. **Never reimplement** locking, atomic writes, field-map caching, validation, env parsing, path guarding, or logging. Use the library.
 3. **Never use positional indices** (`row[3]`) or hardcoded offsets. Always `field_map[name]` from `bejson_core_get_field_map(doc)`.
-4. **Never declare `record_uuid` as a Field in a 105/105a/105db document.** It is implicit (row index 0) and added for you. `bejson_core_add_record_105` takes values **without** it.
+4. **Never declare `record_uuid` as a Field in a 105/105a/105SF document.** It is implicit (row index 0) and added for you. `bejson_core_add_record_105` takes values **without** it.
 5. **Never hand-write `field_uuid` values.** Use `bejson_core_define_field` (or `mfdb_core_create_entity_file(..., format_version="105")`).
 6. **Never write a BEJSON file with `open(path, "w")` / `fs.writeFileSync` / `>`.** Use `bejson_core_atomic_write` (PY, SH) or a temp-file + rename (JS/TS, §4).
 7. **Never write a shared BEJSON file without a lock** where a lock exists (PY, SH). Read-modify-write goes **inside** the lock.
-8. **Never name your MFDB manifest anything but `104a.mfdb.bejson`.** Entity files may be Format `105`; the manifest stays `104a`.
+8. **Never name your MFDB manifest anything but `105a.mfdb.bejson`.** Entity files may be Format `105`; the manifest stays `105a`.
 9. **Never use `print()` for logging in production Python.** Use `logging` + the Standards handler (§8.1).
 10. **Never invent error codes in a range another family owns.** See §9.
 11. **Never add a persisted `_bejson_field_map`** to files you write. It is an in-memory cache; the library strips and rebuilds it.
@@ -107,7 +107,7 @@ Environment values (keys, paths) come from `source_env()` / `get_env_path()` (§
 | **Atomic file write** | ✅ `bejson_core_atomic_write(path, doc)` | ⚠️ no public helper; temp file + `fs.renameSync` (§4.3) | ⚠️ none; temp + rename | ✅ `bejson_core_atomic_write` |
 | **Load a BEJSON file** | ✅ `bejson_core_load_file(path)` (strips untrusted cache) | ⚠️ `JSON.parse(fs.readFileSync(...))` | ✅ `parse(text)` | ✅ `bejson_core_load_file` |
 | **Field-map cache (O(1) by name)** | ✅ `bejson_core_get_field_map(doc)` | ✅ `bejson_core_get_field_map` | ✅ `bejson_core_get_field_map` / `_105` | ✅ `bejson_core_get_field_map` |
-| **Create 104/104a/104db doc** | ✅ `bejson_core_create_104/104a/104db` | ❌ build the object, then validate | ✅ `createEmpty104/104a/104db` | ⚠️ build with `jq`, then validate |
+| **Create 104/105a/105SF doc** | ✅ `bejson_core_create_104/105a/105SF` | ❌ build the object, then validate | ✅ `createEmpty104/105a/105SF` | ⚠️ build with `jq`, then validate |
 | **Add field to 105 doc (stamps `field_uuid`)** | ✅ `bejson_core_define_field` (also `bejson_core_add_field`) | ⚠️ `bejson_core_add_field` only (no `define_field`) | ✅ `defineField` | ❌ |
 | **Add row to 105 doc** | ✅ `bejson_core_add_record_105(doc, values)` → returns `record_uuid` | ✅ `bejson_core_add_record_105` → returns `record_uuid` | ✅ `addRecord105` | ❌ (use `mfdb_core_add_entity_record_105`) |
 | **Bulk add (one cache rebuild)** | ✅ `with bejson_core_transaction(doc):` | ❌ | ❌ | ❌ |
@@ -126,7 +126,7 @@ Environment values (keys, paths) come from `source_env()` / `get_env_path()` (§
 | **Schema drift detection** | ✅ `mfdb_core_detect_schema_drift` | ✅ | ✅ `detectSchemaDrift` | ✅ |
 | **Federation (Master/Slave dropzone)** | ✅ `mfdb_federation_push_config/poll_dropzone/distill_logs`, `mfdb_core_create_connected_slave_entity` | ✅ | ✅ `federationPush…` | ✅ |
 | **Nested BEJSON scan/query/mutate** | ✅ `bejson_nesting_*` | ✅ `bejsonNesting*` | ✅ `bejsonNesting*` | ✅ `bejson_nesting_*` |
-| **Directory ⇄ chunk archive / MFDB-132 mount/commit** | ✅ `bejson_core_chunking_*`, `MFDB132Archive` | ✅ | ✅ | ✅ `mfdb132_archive_mount/commit/unmount` |
+| **Directory ⇄ chunk archive / mfdb140 mount/commit** | ✅ `bejson_core_chunking_*`, `MFDB132Archive` | ✅ | ✅ | ✅ `mfdb132_archive_mount/commit/unmount` |
 | **Env sourcing (safe parse, never exec)** | ✅ `source_env`, `get_env_path`, `source_env_fill` | ❌ | ❌ | ✅ `bec_core_source_env` |
 | **Path-traversal guard / zip-slip-safe extract** | ✅ `bejson_safe_join`, `safe_extract_zip`, `resolve_storage_path` | ⚠️ `secure_zip_validate` | ❌ | ❌ |
 | **Record encryption** | ❌ | ⚠️ crypto helpers internal; confirm before use **(unverified)** | ✅ `encryptRecord`, `decryptRecord` | ❌ |
@@ -198,7 +198,7 @@ field_map = bejson_core_get_field_map(doc)                   # name -> absolute 
 for row in doc["Values"]:
     title = row[field_map["note_title"]]                     # row[0] is the implicit record_uuid
 ```
-Format options: `105` (data), `105a` (adds custom non-underscore headers), `105db` (multi-entity). `_`-prefixed header keys are reserved and must never be written to disk.
+Format options: `105` (data), `105a` (adds custom non-underscore headers), `105SF` (multi-entity). `_`-prefixed header keys are reserved and must never be written to disk.
 
 ### 5.2 JavaScript (verified)
 ```javascript
@@ -235,7 +235,7 @@ manifest_path = mfdb_core_create_database(
       "fields": [{"name": "order_customer_fk", "type": "string",
                   "fk_target_entity": "Customer", "fk_on_delete": "cascade"},   # restrict | cascade | null
                  {"name": "order_total", "type": "integer"}]}],
-    mfdb_version="1.40")                                      # writes db/104a.mfdb.bejson
+    mfdb_version="1.40")                                      # writes db/105a.mfdb.bejson
 
 entity_doc = mfdb_core_add_entity_record_105(manifest_path, "Customer", ["Ann"])
 customer_uuid = entity_doc["Values"][-1][0]                    # GOTCHA: it returns the ENTITY DOC, not the uuid
@@ -281,18 +281,18 @@ Rules:
 ## 8. Other Python Families (Use Before Building Your Own)
 
 ### 8.1 Standards — Structured Logging (Python only) — **use this instead of ad-hoc logs**
-Writes log rows into BEJSON 104a (schema v3) with row cap, period archives, secure-path routing, filtered export, and a standard `logging` handler. Verified:
+Writes log rows into BEJSON 105a (schema v3) with row cap, period archives, secure-path routing, filtered export, and a standard `logging` handler. Verified:
 ```python
 from lib_bejson_Standards_registry import (bejson_standards_configure_sink, BEJSONLogHandler,
     bejson_standards_read_logs, bejson_standards_export_logs, bejson_standards_flush,
     bejson_standards_audit_log_file)
 
-bejson_standards_configure_sink("logs/app.104a.bejson", row_cap=10000, min_level="INFO")
+bejson_standards_configure_sink("logs/app.105a.bejson", row_cap=10000, min_level="INFO")
 logger = logging.getLogger("myapp"); logger.setLevel(logging.INFO)
-logger.addHandler(BEJSONLogHandler("logs/app.104a.bejson", subsystem="myapp"))
+logger.addHandler(BEJSONLogHandler("logs/app.105a.bejson", subsystem="myapp"))
 logger.info("started", extra={"event_key": "app.start"})        # per-record extras: event_key, error_code, category, flags, actor, session, secure…
-bejson_standards_flush("logs/app.104a.bejson")
-bejson_standards_audit_log_file("logs/app.104a.bejson")["passed"]   # True
+bejson_standards_flush("logs/app.105a.bejson")
+bejson_standards_audit_log_file("logs/app.105a.bejson")["passed"]   # True
 ```
 Exports: `bejson_standards_export_logs(path, "json"|"ndjson"|"markdown"|"html", dest)`. Stateful context (`bejson_standards_set_context`) sets subsystem/actor/session once. Redact secrets **before** logging (attach your own `logging.Filter`); the sink does not redact.
 
@@ -313,9 +313,9 @@ Exports: `bejson_standards_export_logs(path, "json"|"ndjson"|"markdown"|"html", 
 |---|---|
 | `bejson_nesting_scan/query/mutate/flatten/get_path` | Hierarchical/embedded BEJSON (all four languages) |
 | `bejson_core_chunking_*`, `MFDB132Archive` | Packaging a directory or MFDB as one document; mount/commit workflows |
-| `parse_bejson_104db_doc`, `unpack_bejson_104db_to_dir` | 104db parsing/unpacking |
+| `parse_bejson_105SF_doc`, `unpack_bejson_105SF_to_dir` | 105SF parsing/unpacking |
 | `lib_bejson_Core_bejson_parse.py` (`parse_json`, `extract_data`, `save_files`) | Extracting BEJSON from model/LLM text output |
-| `BEJSONState` | **Single 104db-file** application state with history (not MFDB); mirrors the JS class |
+| `BEJSONState` | **Single 105SF-file** application state with history (not MFDB); mirrors the JS class |
 | `BEJSONProvider`, `BEJSONBackend` | Pad-style paths/index schemas and file backend; their default root is the `{ADMIN_ROOT}` placeholder, so pass an explicit root |
 
 ### 8.6 Presentation Families
@@ -380,7 +380,7 @@ Process exit codes (owner policy): `0` ok · `10` path-picker failure · `20` en
 - [ ] No positional indices; every access goes through `field_map[...]`.
 - [ ] No `record_uuid` in `Fields`; no hand-typed `field_uuid`.
 - [ ] Every shared write is inside `ResilientPIDLock` (PY) / `resilient_lock_acquire` (SH), or the single-writer limitation is stated (JS/TS).
-- [ ] Manifest is `104a.mfdb.bejson`; `mfdb_version="1.40"`; entity files are Format `105`.
+- [ ] Manifest is `105a.mfdb.bejson`; `mfdb_version="1.40"`; entity files are Format `105`.
 - [ ] Output files pass `validate_bejson` / `bejson_core_verify_105_integrity`; MFDBs pass `validate_mfdb_database(..., strict_fk=True)` with `[]` from `mfdb_core_deep_verify`.
 - [ ] New error codes come from a free range (§9), not another family's.
 - [ ] Logging uses `logging` (+ Standards handler); no `print()`.

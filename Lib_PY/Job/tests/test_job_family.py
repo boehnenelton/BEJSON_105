@@ -28,7 +28,7 @@ import lib_bejson_Job_job_validator as jv  # noqa: E402
 OWNED = [(1, 99), (130, 159), (160, 189), (200, 235), (250, 269), (270, 289), (300, 359), (360, 389),
          (420, 449), (450, 479), (480, 499), (500, 519), (520, 579)]
 WORDS = "alpha beta gamma delta " * 5
-IDX = {n: i for i, n in enumerate(jc.TASK_FIELD_NAMES)}
+IDX = {n: i + 1 for i, n in enumerate(jc.TASK_FIELD_NAMES)}
 
 
 def _tasks(n=3, audit=True):
@@ -154,12 +154,13 @@ class TestCoreAndValidator(unittest.TestCase):
         self.assertTrue(jv.bejson_job_validator_validate_document(d, expect_book=False).valid)
 
     def _book(self, ids_kinds):
-        fields = [{"name": "Record_Type_Parent", "type": "string"}] + [
-            {"name": n, "type": t, "Record_Type_Parent": "Chapter"}
-            for n, t in (("chapter_uuid", "string"), ("chapter_kind_text", "string"), ("chapter_order_index", "integer"))]
-        rows = [["Chapter", u, k, i] for i, (u, k) in enumerate(ids_kinds, start=1)]
-        return {"Format": "BEJSON", "Format_Version": "104db", "Format_Creator": "Elton Boehnen",
-                "Records_Type": ["Chapter", "Book"], "Fields": fields, "Values": rows}
+        fields = [
+            {"name": n, "type": t, "field_uuid": jc.bejson_job_core_new_uuid()}
+            for n, t in (("chapter_uuid", "string"), ("chapter_kind_text", "string"), ("chapter_order_index", "integer"))
+        ]
+        rows = [[jc.bejson_job_core_new_uuid(), u, k, i] for i, (u, k) in enumerate(ids_kinds, start=1)]
+        return {"Format": "BEJSON", "Format_Version": "105", "Format_Creator": "Elton Boehnen",
+                "Records_Type": ["Chapter"], "Fields": fields, "Values": rows}
 
     def test_book_link(self):
         ids = [row[IDX["task_id"]] for row in self.doc["Values"]]

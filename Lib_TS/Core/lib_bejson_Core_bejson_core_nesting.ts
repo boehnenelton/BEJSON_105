@@ -3,11 +3,11 @@
  * Library:         lib_bejson_Core_bejson_core_nesting.ts
  * Family:          Core
  * Module Purpose:  Nested-104 detection, validation, field-map cache and safe mutation (append-only schema, null-padding).
- * Architecture:    Nested BEJSON 104: a cell of a parent 104 document holds a complete embedded 104 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
- * Format_Scope:    Nested 104 (NOT 104db, NOT MFDB)
- * Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+ * Architecture:    Nested BEJSON 105: a cell of a parent 105 document holds a complete embedded 105 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
+ * Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
+ * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+ *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         0.6.0
  * Release_Version: 310
  * Date:            2026-10-16
@@ -38,7 +38,7 @@ export type NestingErrorCode = typeof NESTING_ERRORS[keyof typeof NESTING_ERRORS
 
 export const VERSION           = "0.6.0";
 export const NESTING_MAX_DEPTH = 16;
-const _VALID_VERSION           = "104";
+const _VALID_VERSION           = "105";
 
 // ===========================================================================
 // TYPES
@@ -50,7 +50,7 @@ export interface BejsonField {
   Record_Type_Parent?: string;
 }
 
-/** Minimal surface of a BEJSON 104 doc used by this library. */
+/** Minimal surface of a BEJSON 105 doc used by this library. */
 export interface BejsonDoc104 {
   Format:         string;
   Format_Version: string;
@@ -77,7 +77,7 @@ export interface NestAddress {
   depth:    number;
 }
 
-/** One cell containing a detected and parsed nested BEJSON 104 doc. */
+/** One cell containing a detected and parsed nested BEJSON 105 doc. */
 export interface NestedCell {
   row:       number;
   col:       number;
@@ -243,7 +243,7 @@ function _fieldsSignature(doc: BejsonDoc104): string {
 }
 
 /**
- * Strict check that an embedded document is BEJSON 104 (nested cells must be 104 -- not 104a, not 104db, not an MFDB manifest).
+ * Strict check that an embedded document is BEJSON 105 (nested cells must be 104 -- not 104a, not 104db, not an MFDB manifest).
  */
 function _quickValidate104(doc: unknown): ValidationResult104 {
   const E = NESTING_ERRORS;
@@ -256,7 +256,7 @@ function _quickValidate104(doc: unknown): ValidationResult104 {
   if (docRecord["Format"] !== "BEJSON")               return { isValid: false, errors: [] };
   if (docRecord["Format_Version"] !== _VALID_VERSION) return { isValid: false, errors: [] };
 
-  // It IS a BEJSON 104 doc: Core's validator is the single source of the rules.
+  // It IS a BEJSON 105 doc: Core's validator is the single source of the rules.
   const coreResult = validate104(doc);
   const validationErrors = coreResult.errors.map(coreError => `E${E.E_NESTING_VALIDATION_FAILED}: ${coreError.message}`);
   return { isValid: validationErrors.length === 0, errors: validationErrors };
@@ -384,7 +384,7 @@ function _walkCell(
  */
 /**
  * Entry point. Call AFTER normal Core 104 validation passes.
- * Walks doc.Values for embedded BEJSON 104 docs.
+ * Walks doc.Values for embedded BEJSON 105 docs.
  */
 export function bejsonNestingScan(doc: BejsonDoc104, useCache = true): NestingResult {
   const E = NESTING_ERRORS;
@@ -663,7 +663,7 @@ function _queryWalk(
  * Finds values in a nested 104 document by dotted path (selectors [*], [n]; optional matchValue filter). Returns QueryMatch objects.
  */
 /**
- * Resolve a dotted path through doc and its nested BEJSON 104 cells.
+ * Resolve a dotted path through doc and its nested BEJSON 105 cells.
  * @throws {Error} On malformed path syntax only — never on missing data.
  */
 export function bejsonNestingQuery(

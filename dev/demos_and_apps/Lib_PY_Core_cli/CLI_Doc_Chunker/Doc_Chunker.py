@@ -45,8 +45,8 @@ except ImportError as e:
 
 # ── Global paths ───────────────────────────────────────────────────────────────
 PROJECTS_DIR      = BASE_DIR / "Projects"
-HISTORY_FILE      = BASE_DIR / "chunk_history.104a.bejson"
-REGISTRY_FILE     = BASE_DIR / "project_registry.104a.bejson"
+HISTORY_FILE      = BASE_DIR / "chunk_history.105a.bejson"
+REGISTRY_FILE     = BASE_DIR / "project_registry.105a.bejson"
 DOC_PROJECT_DIR   = BASE_DIR / "Document_Project"
 PERSIST_DIR       = BASE_DIR / "data" / "persist"
 MOUNTED_STATE_FILE = PERSIST_DIR / "mounted.json"
@@ -234,7 +234,7 @@ def save_to_registry(project_name, original_path):
             break
     if not found:
         registry.append([project_name, str(original_path), get_timestamp()])
-    doc = BEJSONCore.bejson_core_create_104a("ProjectRegistry", REGISTRY_FIELDS, registry)
+    doc = BEJSONCore.bejson_core_create_105a("ProjectRegistry", REGISTRY_FIELDS, registry)
     BEJSONCore.bejson_core_atomic_write(str(REGISTRY_FILE), doc)
 
 def save_to_history(project_name, version, file_path):
@@ -247,7 +247,7 @@ def save_to_history(project_name, version, file_path):
             pass
     history.insert(0, [get_timestamp(), project_name, version, str(file_path)])
     history = history[:100]
-    doc = BEJSONCore.bejson_core_create_104a("ChunkHistory", HISTORY_FIELDS, history)
+    doc = BEJSONCore.bejson_core_create_105a("ChunkHistory", HISTORY_FIELDS, history)
     BEJSONCore.bejson_core_atomic_write(str(HISTORY_FILE), doc)
 
 def list_chunk_index():
@@ -340,7 +340,7 @@ def expell_project(index_str):
         if 0 <= idx < len(values):
             removed = values.pop(idx)
             print(f"[*] Expelling project: {removed[0]} (Registry entry removed, files preserved)")
-            doc = BEJSONCore.bejson_core_create_104a("ProjectRegistry", REGISTRY_FIELDS, values)
+            doc = BEJSONCore.bejson_core_create_105a("ProjectRegistry", REGISTRY_FIELDS, values)
             BEJSONCore.bejson_core_atomic_write(str(REGISTRY_FILE), doc)
         else:
             print(f"Error: Project ID {index_str} not found.")
@@ -359,7 +359,7 @@ def delete_project(index_str):
             removed = values.pop(idx)
             project_name = removed[0]
             print(f"[*] Deleting project: {project_name}")
-            doc = BEJSONCore.bejson_core_create_104a("ProjectRegistry", REGISTRY_FIELDS, values)
+            doc = BEJSONCore.bejson_core_create_105a("ProjectRegistry", REGISTRY_FIELDS, values)
             BEJSONCore.bejson_core_atomic_write(str(REGISTRY_FILE), doc)
             project_root = PROJECTS_DIR / project_name
             if project_root.exists():

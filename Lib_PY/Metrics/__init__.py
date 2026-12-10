@@ -34,7 +34,6 @@ from lib_bejson_Metrics_datasets import (
     verify_canonical_roundtrip,
 )
 from lib_bejson_Metrics_drivers import (
-    BEJSON104aDriver,
     BEJSON105aDriver,
     BaseFormatDriver,
     CSVDriver,
@@ -117,7 +116,6 @@ __all__ = [
     "collect_environment_metadata",
     "DriverCapabilities",
     "BaseFormatDriver",
-    "BEJSON104aDriver",
     "BEJSON105aDriver",
     "JSONDriver",
     "JSONLDriver",

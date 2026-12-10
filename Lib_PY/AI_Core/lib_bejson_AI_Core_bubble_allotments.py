@@ -78,7 +78,7 @@ def _limit(ctx: BubbleContext) -> int:
     return max(1, int(ctx.budget_chars)) + 1024
 
 
-GEMINI_GATE_FILENAMES = ("gemini_md_gate.105a.bejson", "gemini_md_gate.104a.bejson")
+GEMINI_GATE_FILENAMES = ("gemini_md_gate.105a.bejson", "gemini_md_gate.105a.bejson")
 GEMINI_GATE_DEFAULTS: Dict[str, Any] = {
     "enabled": False,
     "home_subdir": ".gemini",

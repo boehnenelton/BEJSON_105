@@ -2,8 +2,8 @@
 /**
  * Library:        lib_bejson_Core_sf_core.ts
  * Family:         Core
- * Description:    Single-File Multi-Entity (BEJSON 104SF / 105SF) relational engine for TypeScript.
- * Format_Scope:   104SF | 105SF
+ * Description:    Single-File Multi-Entity (BEJSON 105SF / 105SF) relational engine for TypeScript.
+ * Format_Scope:   105SF | 105SF
  * Version:        1.2.0
  * Release_Version: 310
  * Date:           2026-12-06
@@ -50,7 +50,7 @@ export interface SFFieldDef {
 
 export interface SFDocument {
   Format: "BEJSON";
-  Format_Version: "104SF" | "105SF";
+  Format_Version: "105SF";
   Format_Creator: "Elton Boehnen";
   Records_Type: string[];
   [key: string]: unknown;
@@ -71,7 +71,7 @@ interface SFUuidIndex {
 }
 
 export interface SFFieldMap {
-  format_version: "104SF" | "105SF";
+  format_version: "105SF";
   by_entity: Record<string, SFEntityFieldMap>;
   by_uuid: Record<string, [string, number]>;
   reverse_fks: Record<string, Array<[string, number, string, string]>>;
@@ -162,7 +162,7 @@ export function sfCoreFieldMapIsFresh(doc: SFDocument, fieldMap?: SFFieldMap): b
 export function sfCoreDefineField(
   name: string,
   fieldType: SFFieldDef["type"],
-  opts: { format_version?: "104SF" | "105SF"; field_uuid?: string; fk_target_entity?: string; fk_on_delete?: "restrict" | "cascade" | "null" } = {}
+  opts: { format_version?: "105SF"; field_uuid?: string; fk_target_entity?: string; fk_on_delete?: "restrict" | "cascade" | "null" } = {}
 ): SFFieldDef {
   const fmt = opts.format_version || "105SF";
   if (!SUPPORTED_SF_VERSIONS.has(fmt)) throw new SFCoreError(`Unsupported SF version '${fmt}'.`, E_INVALID_VERSION);
@@ -171,10 +171,10 @@ export function sfCoreDefineField(
   }
   if (!SF_ALLOWED_TYPES.has(fieldType)) throw new SFCoreError(`Unsupported field type '${fieldType}'.`, E_INVALID_FIELDS);
   const spec: SFFieldDef = { name, type: fieldType };
-  if (fmt === "104SF") {
-    if (opts.field_uuid !== undefined) throw new SFCoreError("104SF fields forbid 'field_uuid'.", E_INVALID_FIELDS);
+  if (false) {
+    if (opts.field_uuid !== undefined) throw new SFCoreError("105SF fields forbid 'field_uuid'.", E_INVALID_FIELDS);
     if (opts.fk_target_entity !== undefined || opts.fk_on_delete !== undefined) {
-      throw new SFCoreError("104SF fields forbid FK metadata.", E_MFDB_FK_INVALID_ON_DELETE);
+      throw new SFCoreError("105SF fields forbid FK metadata.", E_MFDB_FK_INVALID_ON_DELETE);
     }
     return spec;
   }
@@ -196,7 +196,7 @@ export function sfCoreDefineField(
 
 export function sfCoreCreateDocument(
   entities: Record<string, SFFieldDef[]>,
-  opts: { format_version?: "104SF" | "105SF"; validate?: boolean } = {}
+  opts: { format_version?: "105SF"; validate?: boolean } = {}
 ): SFDocument {
   const fmt = opts.format_version || "105SF";
   const entityNames = Object.keys(entities);

@@ -2,7 +2,7 @@
 /**
  * Library:         lib_bejson_Core_bejson_state.ts
  * Family:          Core
- * Description:     State management container for BEJSON 104a/105a stores in TypeScript.
+ * Description:     State management container for BEJSON 105a stores in TypeScript.
  * Version:         1.0.0
  * Release_Version: 310
  * Date:            2026-11-24

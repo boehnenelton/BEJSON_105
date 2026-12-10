@@ -375,50 +375,30 @@ def load_manifest(manifest_path: Path) -> List[EBookEntityRecord]:
     return records
 
 
-def save_manifest(manifest_path: Path, records: List[EBookEntityRecord], format_version: str = "104a") -> None:
+def save_manifest(manifest_path: Path, records: List[EBookEntityRecord], format_version: str = "105a") -> None:
     """Serialize and save an e-book manifest as a canonical BEJSON 104a or 105a document."""
     manifest_path = Path(manifest_path).resolve()
-    is_105 = str(format_version).startswith("105")
-
-    if is_105:
-        fields = MANIFEST_FIELDS_105A
-        version_tag = "105a"
-        values = [
-            [
-                r.record_uuid or str(uuid.uuid4()),
-                r.slug,
-                r.title,
-                r.taxonomy,
-                r.source_file,
-                r.source_sha256,
-                r.word_count,
-                r.reading_time_minutes,
-                r.sections_count,
-                r.excerpt,
-                r.subpage_rel_path,
-                r.updated_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            ]
-            for r in records
+    if str(format_version) not in ("105", "105a"):
+        raise ValueError(f"Unsupported Format_Version {format_version!r}; pure 105a required")
+    fields = MANIFEST_FIELDS_105A
+    version_tag = "105a"
+    values = [
+        [
+            r.record_uuid or str(uuid.uuid4()),
+            r.slug,
+            r.title,
+            r.taxonomy,
+            r.source_file,
+            r.source_sha256,
+            r.word_count,
+            r.reading_time_minutes,
+            r.sections_count,
+            r.excerpt,
+            r.subpage_rel_path,
+            r.updated_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         ]
-    else:
-        fields = MANIFEST_FIELDS_104A
-        version_tag = "104a"
-        values = [
-            [
-                r.slug,
-                r.title,
-                r.taxonomy,
-                r.source_file,
-                r.source_sha256,
-                r.word_count,
-                r.reading_time_minutes,
-                r.sections_count,
-                r.excerpt,
-                r.subpage_rel_path,
-                r.updated_utc or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            ]
-            for r in records
-        ]
+        for r in records
+    ]
 
     doc = {
         "Format": "BEJSON",

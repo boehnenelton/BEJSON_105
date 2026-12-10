@@ -70,8 +70,8 @@ def validate_fsm_manifest_barrier(manifest_data: Dict[str, Any]) -> Tuple[bool, 
     if manifest_data.get("Format") != "BEJSON":
         errors.append("Invalid 'Format': expected 'BEJSON'")
     version = str(manifest_data.get("Format_Version", ""))
-    if not (version.startswith("105") or version.startswith("104")):
-        errors.append(f"Unsupported 'Format_Version': '{version}', expected 105-series or 104-series")
+    if version not in ("105", "105a", "105SF"):
+        errors.append(f"Unsupported 'Format_Version': '{version}', expected 105, 105a, or 105SF")
     if not manifest_data.get("Format_Creator"):
         errors.append("Missing required header field: 'Format_Creator'")
 

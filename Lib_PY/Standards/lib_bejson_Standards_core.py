@@ -1,12 +1,12 @@
 """
 File Name : lib_bejson_Standards_core.py
 Rel. Path : Lib_PY/Standards/lib_bejson_Standards_core.py
-Purpose   : Standards CORE: storage engine for log files (BEJSON 104a, schema v3): row building, PID-locked read-modify-write, atomic commit, row-cap ring trim, time-period archiving, secure-file hardening, legacy migration, corrupt-file quarantine.
+Purpose   : Standards CORE: storage engine for log files (BEJSON 105a, schema v3): row building, PID-locked read-modify-write, atomic commit, row-cap ring trim, time-period archiving, secure-file hardening, legacy migration, corrupt-file quarantine.
 VERSION   : 3.1.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID : 0ce5a5e5-a3bb-42f2-afe9-fa1f91abfd3b
 
-One log file = one BEJSON 104a document. A batch of rows costs ONE locked read-modify-write;
+One log file = one BEJSON 105a document. A batch of rows costs ONE locked read-modify-write;
 callers (the registry) batch so a log call is not a full-file rewrite. Persisted header keys:
 Log_Row_Cap, Log_Min_Level, Log_Schema_Version, Log_Is_Secure. Core's atomic_write already strips
 '_' runtime keys. A secure file only accepts secure rows and a normal file never does (E257).
@@ -15,6 +15,7 @@ Release_Version: 311
 from __future__ import annotations
 
 import json
+import uuid
 import logging
 import os
 import re
@@ -34,7 +35,7 @@ for _fam in ('Core', 'Standards'):
 from lib_bejson_Core_bejson_core import (  # noqa: E402
     ResilientPIDLock,
     bejson_core_atomic_write,
-    bejson_core_create_104a,
+    bejson_core_create_105a,
     bejson_core_get_field_map,
     bejson_core_load_file,
 )
@@ -45,8 +46,8 @@ logger = logging.getLogger(__name__)
 VERSION = "3.1.0"
 
 LOCK_TIMEOUT_SECONDS = 10
-_SECURE_IDX = [n for n, _t in val.LOG_FIELDS].index(val.F_EVENT_SECURE)   # derived from the schema, never typed in
-_TS_IDX = [n for n, _t in val.LOG_FIELDS].index(val.F_EVENT_TIMESTAMP)
+_SECURE_IDX = [n for n, _t in val.LOG_FIELDS].index(val.F_EVENT_SECURE) + 1   # +1 for 105a col-0 record_uuid
+_TS_IDX = [n for n, _t in val.LOG_FIELDS].index(val.F_EVENT_TIMESTAMP) + 1
 _WARNED_PERMS: set = set()
 
 
@@ -122,7 +123,7 @@ def bejson_standards_core_build_row(level: str, subsystem: str, event_key: str, 
     problems = val.bejson_standards_validator_check_entry(entry)
     if problems:
         raise err.StandardsLogError("; ".join(problems), err.E_STANDARDS_LOG_SCHEMA_MISMATCH)
-    return [entry[name] for name, _t in val.LOG_FIELDS]
+    return [str(uuid.uuid4())] + [entry[name] for name, _t in val.LOG_FIELDS]
 
 
 def bejson_standards_core_new_doc(row_cap: Optional[int] = val.DEFAULT_ROW_CAP, min_level: str = val.DEFAULT_MIN_LEVEL,
@@ -135,7 +136,7 @@ def bejson_standards_core_new_doc(row_cap: Optional[int] = val.DEFAULT_ROW_CAP, 
     else:
         headers[val.HDR_IS_ARCHIVE] = True
         headers[val.HDR_ARCHIVE_PERIOD_KEY] = archive_key
-    return bejson_core_create_104a(val.RECORDS_TYPE, val.bejson_standards_validator_canonical_fields(), [], **headers)
+    return bejson_core_create_105a(val.RECORDS_TYPE, val.bejson_standards_validator_canonical_fields(), [], **headers)
 
 
 def _migrate_legacy(doc: dict) -> dict:
@@ -144,9 +145,16 @@ def _migrate_legacy(doc: dict) -> dict:
     old_names = [f.get("name") for f in doc.get("Fields", [])]
     new_rows = []
     for row in doc.get("Values", []):
-        by_name = ({val.LEGACY_RENAMES.get(n, n): v for n, v in zip(old_names, row)}
-                   if isinstance(row, list) and len(row) == len(old_names) else {})
-        new_rows.append([by_name.get(n) for n, _t in val.LOG_FIELDS])
+        if isinstance(row, list) and len(row) == len(old_names) + 1:
+            rec_uid = row[0] if isinstance(row[0], str) else str(uuid.uuid4())
+            by_name = {val.LEGACY_RENAMES.get(n, n): v for n, v in zip(old_names, row[1:])}
+        elif isinstance(row, list) and len(row) == len(old_names):
+            rec_uid = str(uuid.uuid4())
+            by_name = {val.LEGACY_RENAMES.get(n, n): v for n, v in zip(old_names, row)}
+        else:
+            rec_uid = str(uuid.uuid4())
+            by_name = {}
+        new_rows.append([rec_uid] + [by_name.get(n) for n, _t in val.LOG_FIELDS])
     doc["Fields"] = val.bejson_standards_validator_canonical_fields()
     doc["Values"] = new_rows
     doc[val.HDR_SCHEMA_VERSION] = val.SCHEMA_VERSION
@@ -280,7 +288,7 @@ def bejson_standards_core_append_rows(path: str, rows: List[List[Any]], row_cap:
 
 
 # ---------------------------------------------------------------------------
-# Archiving (time periods, UTC). Archive files are 104a, same schema, Log_Is_Archive=true, no row cap.
+# Archiving (time periods, UTC). Archive files are 105a, same schema, Log_Is_Archive=true, no row cap.
 # ---------------------------------------------------------------------------
 def _stem(path: str) -> str:
     return os.path.splitext(os.path.basename(path))[0]

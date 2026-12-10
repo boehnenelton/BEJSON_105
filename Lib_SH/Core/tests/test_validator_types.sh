@@ -13,7 +13,7 @@ SCRIPT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_PATH}/../lib_bejson_Core_bejson_validator.sh"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; P=0; F=0
 chk() { local t="$1" want="$2" f="$T/d.json"
-  jq -n --arg t "$t" '{Format:"BEJSON",Format_Version:"104",Format_Creator:"Elton Boehnen",Records_Type:["R"],Fields:[{name:"a",type:$t}],Values:[]}' > "$f"
+  jq -n --arg t "$t" '{Format:"BEJSON",Format_Version:"105",Format_Creator:"Elton Boehnen",Records_Type:["R"],Fields:[{name:"a",type:$t,field_uuid:"11111111-1111-4111-8111-111111111111"}],Values:[]}' > "$f"
   bejson_validator_validate_file "$f"; local rc=$?
   if [[ $rc -eq $want ]]; then P=$((P+1)); else F=$((F+1)); echo "FAIL type='$t' rc=$rc want=$want"; fi; }
 for b in any ANY String text ""; do chk "$b" 6; done

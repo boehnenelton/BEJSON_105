@@ -29,7 +29,7 @@ from primitives.lib_bejson_Modern_Agent_atomic_writer import (  # noqa: E402
     write_document_atomically,
 )
 from primitives.lib_bejson_Modern_Agent_core_bootstrap import (  # noqa: E402
-    core_create_104a,
+    core_create_105a,
     core_load_file,
 )
 from primitives.lib_bejson_Modern_Agent_row_digest import compute_row_digest  # noqa: E402
@@ -77,16 +77,16 @@ class TestModernAgentLibrary(unittest.TestCase):
             self.assertTrue(in_core or in_hud, f"{name}={code} outside reserved Modern_Agent ranges (700-759, 790-809)")
 
     def test_core_delegated_atomic_writer_and_loader(self) -> None:
-        doc = core_create_104a(
+        doc = core_create_105a(
             "AgentTestConfig",
             [{"name": "setting_key", "type": "string"}, {"name": "setting_val", "type": "string"}],
             [["mode", "autonomous"]],
         )
-        target = self.temp_dir / "agent_test.104a.bejson"
+        target = self.temp_dir / "agent_test.105a.bejson"
         write_document_atomically(target, doc)
         self.assertTrue(target.exists())
         loaded = core_load_file(str(target))
-        self.assertEqual(loaded["Values"], [["mode", "autonomous"]])
+        self.assertEqual([r[1:] for r in loaded["Values"]], [["mode", "autonomous"]])
         self.assertIn(b"AgentTestConfig", serialize_document_bytes(doc))
 
     def test_sanitizer_and_row_digest(self) -> None:

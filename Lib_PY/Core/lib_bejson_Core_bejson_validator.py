@@ -45,7 +45,7 @@ Changelog:
           version gate needed -- 105-series Fields use the same type
           vocabulary). Re-verified against the full 70-case suite plus
           three new cases for the merged check; all pass.
-  3.0.0 - Format_Version 105/105a/105db registered (Format105_Master_Plan_Rev2
+  3.0.0 - Format_Version 105/105a registered (Format105_Master_Plan_Rev2
           Phase 3, \u00a73.1-\u00a73.2, paired with Core's 3.0.0). New
           bejson_validator_check_105_strict_integrity() enforces unique
           field_uuid per field, unique record_uuid at the format-correct row
@@ -60,6 +60,7 @@ Changelog:
 """
 
 import json
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -85,18 +86,14 @@ except ImportError as e:
     logging.critical(f"[VALIDATOR] FATAL: Error registry unreachable: {e}")
     raise SystemExit(1)
 
-VALID_VERSIONS = {
-    "104", "104a", "104db", "104SF",
-    "105", "105a", "105db", "105SF",  # Integrity Era + SF Single-File Multi-Entity
-}
+VALID_VERSIONS = {"105", "105a", "105SF"}
 VALID_FIELD_TYPES = {"string", "integer", "number", "boolean", "array", "object"}
 MANDATORY_KEYS = ("Format", "Format_Version", "Format_Creator", "Records_Type", "Fields", "Values")
 IN_MEMORY_ONLY_KEYS = frozenset({"_nesting_field_map", "_bejson_field_map_fp", "_bejson_txn_active", "_bejson_txn_dirty"})
 FIELD_MAP_CACHE_KEY = "_bejson_field_map"
-_105_SERIES = ("105", "105a", "105db")
+_105_SERIES = ("105", "105a")
 # 105-series -> the 104-series whose structural rules it must mirror.
-_BASE_VERSION = {"104": "104", "104a": "104a", "104db": "104db",
-                 "105": "104", "105a": "104a", "105db": "104db"}
+_BASE_VERSION = {"105": "105", "105a": "105a"}
 _UUID_V4_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 _MAX_SHAPE_ERRORS = 100  # cap row/type findings so a huge broken file cannot flood the result
 
@@ -156,15 +153,15 @@ def bejson_validator_check_records_type(doc, version):
         raise BEJSONValidationError("Records_Type must be a list", E_INVALID_RECORDS_TYPE)
     count = len(rt)
     base = _BASE_VERSION.get(version, version)
-    if base in ("104", "104a"):
+    if base in ("105", "105a"):
         if count != 1:
             raise BEJSONValidationError(f"BEJSON {version} must have exactly 1 record type. Found {count}.", E_INVALID_RECORDS_TYPE)
-    elif base == "104db":
+    elif False:
         if count < 2:
             raise BEJSONValidationError(f"{version} requires 2+ types", E_INVALID_RECORDS_TYPE)
 
 def bejson_validator_check_record_type_parent(doc, version):
-    if _BASE_VERSION.get(version, version) != "104db": return True
+    return True
     fields = doc["Fields"]
     if not fields or fields[0].get("name") != "Record_Type_Parent":
         raise BEJSONValidationError(f"{version} first field must be 'Record_Type_Parent'", E_INVALID_RECORD_TYPE_PARENT)
@@ -183,6 +180,8 @@ def bejson_validator_check_fields_structure(doc, version):
         ftype = f.get("type")
         if not fname or not ftype:
             raise BEJSONValidationError(f"Field {i} missing name or type", E_INVALID_FIELDS)
+        if not isinstance(fname, str) or fname.startswith("_") or fname == "record_uuid":
+            raise BEJSONValidationError(f"Reserved field name collision: '{fname}'", E_RESERVED_KEY_COLLISION)
         if ftype not in VALID_FIELD_TYPES:
             raise BEJSONValidationError(
                 f"Field '{fname}' (index {i}) has invalid type '{ftype}'. "
@@ -190,9 +189,9 @@ def bejson_validator_check_fields_structure(doc, version):
                 E_INVALID_FIELDS,
             )
         base = _BASE_VERSION.get(version, version)
-        if base == "104a" and ftype in ("array", "object"):
+        if base == "105a" and ftype in ("array", "object"):
             raise BEJSONValidationError(f"{version} forbids complex type: {ftype}", E_INVALID_FIELDS)
-        if base == "104db" and fname != "Record_Type_Parent" and "Record_Type_Parent" not in f:
+        if False:
             raise BEJSONValidationError(f"Field '{fname}' missing Record_Type_Parent in {version}", E_INVALID_RECORD_TYPE_PARENT)
     return len(fields)
 
@@ -202,19 +201,18 @@ def _bejson_validator_type_problem(val, ftype):
     if val is None: return None
     if ftype == "string" and not isinstance(val, str): return "expected string"
     if ftype == "integer" and (not isinstance(val, int) or isinstance(val, bool)): return "expected integer"
-    if ftype == "number" and (not isinstance(val, (int, float)) or isinstance(val, bool)):
-        # bool is an int subclass in Python; BEJSON "number" means numeric, not boolean.
-        return "expected number, got bool" if isinstance(val, bool) else "expected number"
+    if ftype == "number":
+        if not isinstance(val, (int, float)) or isinstance(val, bool):
+            return "expected number, got bool" if isinstance(val, bool) else "expected number"
+        if isinstance(val, float) and (math.isnan(val) or math.isinf(val)):
+            return "expected finite number"
     if ftype == "boolean" and not isinstance(val, bool): return "expected boolean"
     if ftype == "array" and not isinstance(val, list): return "expected array"
     if ftype == "object" and not isinstance(val, dict): return "expected object"
     return None
 
 def bejson_validator_row_col(version, field_idx):
-    """Absolute Values-row column of Fields[field_idx]: i for 104-series;
-    i+1 for 105/105a (record_uuid at 0); 0 for 105db Fields[0] else i+1."""
-    if version == "105db":
-        return 0 if field_idx == 0 else field_idx + 1
+    """Absolute Values-row column of Fields[field_idx]: i+1 for 105/105a (record_uuid at col 0)."""
     return field_idx + (1 if version in ("105", "105a") else 0)
 
 def bejson_validator_check_values(doc, version, fields_count):
@@ -246,7 +244,7 @@ def bejson_validator_check_field_map_cache(doc, persisted=True):
             f"Reserved key '{FIELD_MAP_CACHE_KEY}' must not be persisted (in-memory cache only)", E_RESERVED_KEY_COLLISION)
     cached, fields = doc[FIELD_MAP_CACHE_KEY], doc["Fields"]
     expected = {(f.get("name") if isinstance(f, dict) else str(f)): i for i, f in enumerate(fields)}
-    if isinstance(cached, dict) and "by_name" in cached and doc.get("Format_Version") in ("105", "105a", "105db"):
+    if isinstance(cached, dict) and "by_name" in cached and doc.get("Format_Version") in ("105", "105a"):
         ok = cached.get("by_name") == expected and len(expected) == len(fields)
     else:
         ok = isinstance(cached, dict) and dict(cached) == expected and len(expected) == len(fields)
@@ -262,7 +260,7 @@ def bejson_validator_check_custom_headers(doc, version, persisted=True):
             if persisted or key not in IN_MEMORY_ONLY_KEYS:
                 raise BEJSONValidationError(f"Reserved key collision: '{key}' uses the reserved '_' prefix", E_RESERVED_KEY_COLLISION)
             continue
-        if version in ("104", "104db", "105", "105db"):
+        if version == "105":
             raise BEJSONValidationError(f"Custom key '{key}' forbidden in {version}", E_RESERVED_KEY_COLLISION)
 
 def bejson_validator_check_105_strict_integrity(doc: dict) -> list:
@@ -293,7 +291,7 @@ def bejson_validator_check_105_strict_integrity(doc: dict) -> list:
         else:
             seen_field_uuids.add(fuuid)
 
-    offset = 2 if doc.get("Format_Version") == "105db" else 1
+    offset = 1
     uuid_col = offset - 1
     seen_record_uuids = set()
     for i, row in enumerate(doc.get("Values", [])):
@@ -317,7 +315,7 @@ def bejson_validator_check_105_strict_integrity(doc: dict) -> list:
         errors.append({
             "code": "E_INVALID_FIELDS",
             "detail": "Format_Version claims 105-series but Fields were never compiled "
-                      "with field_uuid keys -- run bejson_core_upgrade_to_105() before using this file",
+                      "with field_uuid keys -- every field in BEJSON 105/105a requires a UUIDv4 field_uuid",
         })
 
     errors.extend(bejson_validator_check_105_values(doc))
@@ -362,7 +360,7 @@ def bejson_validator_check_105_uuid_format(doc: dict) -> list:
         u = f.get("field_uuid") if isinstance(f, dict) else None
         if isinstance(u, str) and u and not _UUID_V4_RE.match(u):
             warnings.append(f"field_uuid {u!r} on field {f.get('name')!r} is not a UUIDv4")
-    uuid_col = 1 if doc.get("Format_Version") == "105db" else 0
+    uuid_col = 0
     for i, row in enumerate(doc.get("Values", [])):
         if isinstance(row, list) and len(row) > uuid_col:
             u = row[uuid_col]
@@ -376,17 +374,14 @@ def validate_bejson(input_data: Union[str, dict], is_file: bool = False) -> Vali
     res = ValidationResult()
     try:
         doc = bejson_validator_check_json_syntax(input_data, res, is_file=is_file)
-        if isinstance(doc, dict) and doc.get("Format_Version") in ("104SF", "105SF"):
+        if isinstance(doc, dict) and doc.get("Format_Version") == "105SF":
             from lib_bejson_Core_sf_validator import validate_sf_document
             persisted = is_file or not isinstance(input_data, dict)
             sf_res = validate_sf_document(doc, persisted=persisted, strict_fk=True)
             for err in sf_res.errors:
                 res.add_error(f"[{err.code}] {err.message}")
             return res
-        if isinstance(doc, dict) and doc.get("Format_Version") in ("104db", "105db"):
-            from lib_bejson_Core_legacy_104db_validator import db_validator_validate_into_result
-            persisted = is_file or not isinstance(input_data, dict)
-            return db_validator_validate_into_result(doc, res, persisted=persisted)
+
         version = bejson_validator_check_mandatory_keys(doc)
         persisted = is_file or not isinstance(input_data, dict)
         bejson_validator_check_custom_headers(doc, version, persisted)
@@ -395,7 +390,7 @@ def validate_bejson(input_data: Union[str, dict], is_file: bool = False) -> Vali
         fields_count = bejson_validator_check_fields_structure(doc, version)
         bejson_validator_check_field_names_unique(doc)
         bejson_validator_check_field_map_cache(doc, persisted)
-        if version in ("105", "105a", "105db"):
+        if version in ("105", "105a"):
             for err in bejson_validator_check_105_strict_integrity(doc):
                 res.add_error(f"[{err['code']}] {err['detail']}")
             for w in bejson_validator_check_105_uuid_format(doc):

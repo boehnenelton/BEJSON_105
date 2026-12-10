@@ -246,8 +246,8 @@ def build_h1_bejson_documents(
         schema_version="100",
     )
 
-    idx_path = output_dir / "image_index.104a.bejson"
-    sum_path = output_dir / "group_summary.104a.bejson"
+    idx_path = output_dir / "image_index.105a.bejson"
+    sum_path = output_dir / "group_summary.105a.bejson"
 
     bejson_index_write_atomic(idx_path, idx_doc)
     bejson_index_write_atomic(sum_path, sum_doc)

@@ -23,10 +23,10 @@ Rather than embedding specialized tool assumptions (such as flowchart decision d
 
 | Module | Purpose | Formats |
 |---|---|---|
-| `lib_bejson_canvas_core.js` | Universal domain-agnostic reactive canvas store, spatial math, MTV collision engine, and live MFDB-132 import/export engine. | BEJSON 104 / 104a (`MFDB-132`) |
+| `lib_bejson_canvas_core.js` | Universal domain-agnostic reactive canvas store, spatial math, MTV collision engine, and live mfdb140 import/export engine. | BEJSON 104 / 104a (`mfdb140`) |
 | `lib_bejson_Canvas_canvas_schemas.js` | BEJSON 105a schema definitions and validation for SVG canvas templates, animation framerates, dimensions, device scales, and Playwright capture pipelines. | BEJSON 105a |
 | `lib_bejson_Canvas_canvas_templates.js` | Fixed-size canvas presets (1:1 square, 2:1 banner, 16:9 widescreen, 9:16 portrait) and seamless texture tile template catalog. | BEJSON 105a |
-| `canvas_cli.js` | CLI tool for shape placement, movement, and MFDB-132 lifecycle with 49-column discipline. | CommonJS / CLI |
+| `canvas_cli.js` | CLI tool for shape placement, movement, and mfdb140 lifecycle with 49-column discipline. | CommonJS / CLI |
 | `index.js` | Consolidated entry point re-exporting core store, schemas, template utilities, and CLI engine. | CommonJS / Global |
 
 ---
@@ -36,8 +36,8 @@ Rather than embedding specialized tool assumptions (such as flowchart decision d
 Per `AGENTS.md`, all applications and extensions utilizing `lib_bejson_canvas_core.js` adhere to the following architectural laws:
 
 1. **Domain-Agnostic Core:** `lib_bejson_canvas_core.js` contains zero domain-specific node types, connectors, brushes, or traversal heuristics.
-2. **Object-to-MFDB Entity Mapping:** Every canvas object maps directly to its own dense BEJSON 104 MFDB entity (`obj_<type>_<id>.bejson`) linked inside a canonical `104a.mfdb.bejson` manifest.
-3. **Single-File MFDB-132 Packaging:** Sessions export to and import from self-contained `.mfdb132.bejson` chunk packages verified against `MFDB_VALIDATOR` and `BEJSON_VALIDATOR`.
+2. **Object-to-MFDB Entity Mapping:** Every canvas object maps directly to its own dense BEJSON 104 MFDB entity (`obj_<type>_<id>.bejson`) linked inside a canonical `105a.mfdb.bejson` manifest.
+3. **Single-File mfdb140 Packaging:** Sessions export to and import from self-contained `.mfdb132.bejson` chunk packages verified against `MFDB_VALIDATOR` and `BEJSON_VALIDATOR`.
 4. **Spatial Quantization:** Positions are quantized against the canonical 8-lane grid (`stageWidth / 8`) and Ry=32px vertical rhythm rows (`y / 32`), with sub-pixel bounding box tracking.
 5. **Collision Awareness:** Placement and drag interactions enforce Minimum Translation Vector (MTV) collision resolution and stage boundary clamping to guarantee zero unresolvable overlapping.
 6. **Reactive Store & History:** The canvas store exposes an observer notification interface with a 50-step linear undo/redo history stack.
@@ -64,7 +64,7 @@ Future specialized libraries build directly on top of `Lib_JS/Canvas`:
         │  - 8-Lane / Ry=32px Quantization          │
         │  - MTV Collision Resolution               │
         │  - Dense BEJSON 104 Entity Serialization  │
-        │  - MFDB-132 Container Import / Export     │
+        │  - mfdb140 Container Import / Export     │
         └───────────────────────────────────────────┘
 ```
 
@@ -83,10 +83,10 @@ store.createNewFile('system_architecture', 1280, 720);
 const node1 = store.addObject('node', 200, 150, 96, 1280, 720);
 const node2 = store.addObject('node', 220, 150, 96, 1280, 720); // Automatically MTV-displaced
 
-// 3. Export to single-file MFDB-132 container
+// 3. Export to single-file mfdb140 container
 const mfdbPackage = store.buildMfdb132Package();
 const validation = store.validateMfdb132(mfdbPackage);
-console.log('Valid MFDB-132:', validation.valid); // true
+console.log('Valid mfdb140:', validation.valid); // true
 
 // 4. Round-trip restore in a fresh store
 const restoredStore = createCanvasStore();
@@ -116,7 +116,7 @@ node Lib_JS/Canvas/canvas_cli.js modify my_canvas.mfdb132.bejson --id 1 --label 
 # List all shapes
 node Lib_JS/Canvas/canvas_cli.js list my_canvas.mfdb132.bejson
 
-# Validate BEJSON and MFDB-132 structure
+# Validate BEJSON and mfdb140 structure
 node Lib_JS/Canvas/canvas_cli.js validate my_canvas.mfdb132.bejson
 ```
 

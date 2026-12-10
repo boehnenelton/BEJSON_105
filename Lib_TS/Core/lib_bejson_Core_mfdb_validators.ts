@@ -3,7 +3,7 @@
  * Library:        lib_bejson_Core_mfdb_validators.ts
  * Family:         Core
  * Description:    Bidirectional path and manifest-entity relationship validator.
- *                 Also owns MFDB-132-package validation (isMfdb132Package,
+ *                 Also owns mfdb140-package validation (isMfdb140Package,
  *                 validateMfdb132Package, detectMfdbInChunk) — relocated here
  *                 from lib_bejson_Core_bejson_chunking.ts, which should only
  *                 own packaging/IO, not validation logic. See changelog note
@@ -55,10 +55,10 @@ export function discoverRole(doc: unknown, filename: string): MFDBFileRole {
     return "standalone";
   }
   const d = doc as BEJSONDocument;
-  if (d.Format_Version === "104a" && filename.endsWith(".mfdb.bejson")) {
+  if (d.Format_Version === "105a" && filename.endsWith(".mfdb.bejson")) {
     return "manifest";
   }
-  if ((d.Format_Version === "104" || d.Format_Version === "105") && "Parent_Hierarchy" in d) {
+  if ((d.Format_Version === "105" || d.Format_Version === "105a") && "Parent_Hierarchy" in d) {
     return "entity";
   }
   return "standalone";
@@ -79,7 +79,7 @@ export function validateManifest(
 ): ValidationResult {
   const r = _makeResult();
 
-  // Must be valid BEJSON 104a
+  // Must be valid BEJSON 105a
   const bejsonResult = validateBEJSON(doc);
   if (!bejsonResult.valid) {
     for (const e of bejsonResult.errors) {
@@ -90,8 +90,8 @@ export function validateManifest(
 
   const manifest = doc as BEJSONDocument;
 
-  if (manifest.Format_Version !== "104a") {
-    _emitError(r, E.NOT_A_MANIFEST, "Manifest must be Format_Version \"104a\", got \"" + manifest.Format_Version + "\".");
+  if (manifest.Format_Version !== "105a") {
+    _emitError(r, E.NOT_A_MANIFEST, "Manifest must be Format_Version \"105a\", got \"" + manifest.Format_Version + "\".");
     return r;
   }
 
@@ -232,7 +232,7 @@ export function validateEntityFile(
 
   const entity = doc as BEJSONDocument;
 
-  if (entity.Format_Version !== "104" && entity.Format_Version !== "105") {
+  if (entity.Format_Version !== "105" && entity.Format_Version !== "105a") {
     _emitError(r, E.NOT_AN_ENTITY, "Entity file must be Format_Version \"104\" or \"105\", got \"" + entity.Format_Version + "\".");
     return r;
   }
@@ -397,7 +397,7 @@ export interface RefIntegrityFinding {
  * disk I/O anywhere in this file). Can be called independent of
  * validateDatabase, the same way Python's mfdb_validator_check_
  * referential_integrity() can be run standalone regardless of the
- * Ref_Integrity switch. 104/104a/104db entities are never inspected --
+ * Ref_Integrity switch. 104/105a/105SF entities are never inspected --
  * only 105-series can declare fk_target_entity.
  */
 export function checkReferentialIntegrity(
@@ -426,7 +426,7 @@ export function checkReferentialIntegrity(
     const fkFields = doc.Fields.filter((f) => f.fk_target_entity);
     if (fkFields.length === 0) continue;
 
-    const isMulti = doc.Format_Version === "105db";
+    const isMulti = false;
     const uuidCol = isMulti ? 1 : 0;
     const fieldNames = doc.Fields.map((f) => f.name);
 
@@ -457,12 +457,12 @@ export function checkReferentialIntegrity(
         continue;
       }
 
-      const targetUuidCol = targetDoc.Format_Version === "105db" ? 1 : 0;
+      const targetUuidCol = 0;
       const targetUuids = new Set(targetDoc.Values.map((row) => row[targetUuidCol]));
 
       const col = fieldNames.indexOf(fkField.name);
       if (col === -1) continue;
-      // 105db: Fields[0] is Record_Type_Parent at row col 0; Fields[i>=1] at i+1.
+      // 105: Fields[0] is Record_Type_Parent at row col 0; Fields[i>=1] at i+1.
       const absCol = isMulti ? (col === 0 ? 0 : col + 1) : col + 1;
 
       for (const row of doc.Values) {
@@ -484,7 +484,7 @@ export function checkReferentialIntegrity(
 }
 
 function _is105Series(version: string): boolean {
-  return version === "105" || version === "105a" || version === "105db";
+  return version === "105" || version === "105a" || version === "__REMOVED_DB__";
 }
 
 // ---------------------------------------------------------------------------
@@ -630,7 +630,7 @@ function _escapesRoot(relPath: string, startDepth = 0): boolean {
 // importing ChunkedDocument from the chunking library, to avoid a circular
 // import (chunking → validator → chunking).
 
-const MFDB_MANIFEST_FILENAME = "104a.mfdb.bejson";
+const MFDB_MANIFEST_FILENAME = "105a.mfdb.bejson";
 
 interface MfdbFieldDef {
   name: string;
@@ -673,11 +673,11 @@ export interface MfdbInChunkDetection {
   warnings: string[];
 }
 
-export function isMfdb132Package(doc: MfdbChunkedDoc): boolean {
+export function isMfdb140Package(doc: MfdbChunkedDoc): boolean {
   return (
-    doc.Format_Version === "104a" &&
-    doc.Schema_Name === "MFDB-132" &&
-    doc.Package_Format === "MFDB-Chunked-104a" &&
+    doc.Format_Version === "105a" &&
+    doc.Schema_Name === "mfdb140" &&
+    doc.Package_Format === "MFDB-Chunked-105a" &&
     !!doc.MFDB_Version &&
     !!doc.DB_Name
   );
@@ -687,16 +687,16 @@ export function validateMfdb132Package(doc: MfdbChunkedDoc): MfdbPackageValidati
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  if (!isMfdb132Package(doc)) {
+  if (!isMfdb140Package(doc)) {
     errors.push(
-      "Document is not a recognized MFDB-132 package (missing/incorrect " +
+      "Document is not a recognized mfdb140 package (missing/incorrect " +
         "Schema_Name/Package_Format/MFDB_Version/DB_Name)."
     );
     return { valid: false, errors, warnings };
   }
 
-  if (JSON.stringify(doc.Records_Type) !== JSON.stringify(["MFDB-132"])) {
-    errors.push("Records_Type must be exactly ['MFDB-132'] for an MFDB-132 package.");
+  if (JSON.stringify(doc.Records_Type) !== JSON.stringify(["mfdb140"])) {
+    errors.push("Records_Type must be exactly ['mfdb140'] for an mfdb140 package.");
   }
 
   const fields = doc.Fields || [];
@@ -749,7 +749,7 @@ export function detectMfdbInChunk(doc: MfdbChunkedDoc): MfdbInChunkDetection {
   fields.forEach((f, i) => (fm[f.name] = i));
   const required = ["Relative_Path", "File_Content", "Is_Binary"];
   if (required.some((k) => fm[k] === undefined)) {
-    result.errors.push("Chunk document is missing required Chunked-104 fields.");
+    result.errors.push("Chunk document is missing required Chunked-105a fields.");
     return result;
   }
 
@@ -776,8 +776,8 @@ export function detectMfdbInChunk(doc: MfdbChunkedDoc): MfdbInChunkDetection {
   result.db_name = manifestDoc.DB_Name ?? null;
   result.mfdb_version = manifestDoc.MFDB_Version ?? null;
 
-  if (manifestDoc.Format_Version !== "104a") {
-    result.errors.push("Manifest Format_Version must be '104a'.");
+  if (manifestDoc.Format_Version !== "105a") {
+    result.errors.push("Manifest Format_Version must be '105a'.");
   }
   if (JSON.stringify(manifestDoc.Records_Type) !== JSON.stringify(["mfdb"])) {
     result.errors.push("Manifest Records_Type must be exactly ['mfdb'].");
@@ -847,8 +847,8 @@ export function detectMfdbInChunk(doc: MfdbChunkedDoc): MfdbInChunkDetection {
       continue;
     }
 
-    if (entityDoc.Format_Version !== "104" && entityDoc.Format_Version !== "105") {
-      entityResult.errors.push("Entity Format_Version must be '104' or '105'.");
+    if (entityDoc.Format_Version !== "105" && entityDoc.Format_Version !== "105") {
+      entityResult.errors.push("Entity Format_Version must be '105' or '105'.");
     }
     if (JSON.stringify(entityDoc.Records_Type) !== JSON.stringify([entityName])) {
       entityResult.errors.push(`Entity Records_Type must be exactly ['${entityName}'].`);

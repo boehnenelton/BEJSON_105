@@ -62,7 +62,6 @@ for _p in (_METRICS_DIR, _CORE_DIR):
 from lib_bejson_Core_bejson_core import (
     bejson_core_add_record_105,
     bejson_core_atomic_write,
-    bejson_core_create_104a,
     bejson_core_define_field,
     bejson_core_get_field_map,
     bejson_core_load_file,
@@ -192,83 +191,6 @@ class BaseFormatDriver:
     ) -> None:
         raise NotImplementedError
 
-
-class BEJSON104aDriver(BaseFormatDriver):
-    """BEJSON 104a driver backed by Lib_PY/Core (Release 310, stdlib _json)."""
-
-    capabilities = DriverCapabilities(
-        format_name="bejson_104a",
-        file_ext=".104a.bejson",
-        track="T1",
-        impl_tier="stdlib_c",
-        supports_null=True,
-        lossy_types=False,
-        is_append_o1=False,
-        is_dom_bound=True,
-        native_validation=True,
-    )
-
-    def prepare_native(self, dataset: CanonicalDataset) -> Dict[str, Any]:
-        fields = [{"name": n, "type": t} for n, t in dataset.fields]
-        values = [list(r) for r in dataset.rows]
-        return bejson_core_create_104a(
-            "BenchmarkRecord",
-            fields,
-            values,
-            Schema_Name=f"Bench_{dataset.profile}",
-        )
-
-    def write_prepared_mode_a(self, prepared: Dict[str, Any], path: Path) -> None:
-        path.write_text(json.dumps(prepared, separators=(",", ":")), encoding="utf-8")
-
-    def write_prepared_mode_b(
-        self,
-        prepared: Dict[str, Any],
-        dataset: CanonicalDataset,
-        path: Path,
-    ) -> None:
-        res = validate_bejson(prepared, is_file=False)
-        if not res.is_valid:
-            raise ValueError(f"104a validation failed: {res.errors}")
-        bejson_core_atomic_write(str(path), prepared)
-
-    def write_mode_a(self, dataset: CanonicalDataset, path: Path) -> None:
-        self.write_prepared_mode_a(self.prepare_native(dataset), path)
-
-    def read_mode_a(self, path: Path, fields: Sequence[Tuple[str, str]]) -> List[List[Any]]:
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        return doc["Values"]
-
-    def write_mode_b(self, dataset: CanonicalDataset, path: Path) -> None:
-        self.write_prepared_mode_b(self.prepare_native(dataset), dataset, path)
-
-    def read_mode_b(self, path: Path, fields: Sequence[Tuple[str, str]]) -> List[List[Any]]:
-        doc = bejson_core_load_file(str(path))
-        if doc is None:
-            raise ValueError("Failed to load 104a file")
-        res = validate_bejson(doc, is_file=False)
-        if not res.is_valid:
-            raise ValueError(f"104a validation failed: {res.errors}")
-        _ = bejson_core_get_field_map(doc)
-        return doc["Values"]
-
-    def append_one(
-        self,
-        path: Path,
-        fields: Sequence[Tuple[str, str]],
-        new_row: Sequence[Any],
-        *,
-        durable_mode_b: bool,
-    ) -> None:
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        doc["Values"].append(list(new_row))
-        if durable_mode_b:
-            res = validate_bejson(doc, is_file=False)
-            if not res.is_valid:
-                raise ValueError(f"104a validation failed: {res.errors}")
-            bejson_core_atomic_write(str(path), doc)
-        else:
-            path.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
 
 
 class BEJSON105aDriver(BaseFormatDriver):
@@ -1020,7 +942,6 @@ def get_available_drivers(
     Always includes stdlib drivers; auto-registers installed optional third-party drivers.
     """
     registry: Dict[str, BaseFormatDriver] = {
-        "bejson_104a": BEJSON104aDriver(),
         "bejson_105a": BEJSON105aDriver(),
         "json": JSONDriver(),
         "jsonl": JSONLDriver(),

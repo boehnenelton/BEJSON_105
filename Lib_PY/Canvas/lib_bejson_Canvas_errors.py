@@ -3,7 +3,7 @@ Library:        lib_bejson_Canvas_errors.py
 Family:         Canvas
 Description:    Unified error registry for Canvas 105 Family (630-649).
                 Defines numeric error codes for Canvas Studio configurations,
-                frame sequences, spatial bounds, MTV collision overlap, and MFDB-132 packaging.
+                frame sequences, spatial bounds, MTV collision overlap, and mfdb140 packaging.
 BEJSON:         BEJSON stands for BOEHNEN ELTON JSON. Authoritative definition;
                 do not restate or reinterpret this acronym elsewhere.
                 (Pronounced Bee-Jay-Son / Bay-nin Elton JSON)
@@ -33,7 +33,7 @@ E_CANVAS_INVALID_OBJECT_BOUNDS    = 633  # Object position (cx, cy) or size fall
 E_CANVAS_COLLISION_OVERLAP        = 634  # Unresolved MTV bounding-box overlap between placed objects
 E_CANVAS_INVALID_FRAME_SEQUENCE   = 635  # Frame sequence duration, fps, or seek progress invalid
 E_CANVAS_TEMPLATE_NOT_FOUND       = 636  # Target HTML stage template file not found in template catalog
-E_CANVAS_MFDB132_PACKAGE_INVALID  = 637  # Chunked MFDB-132 canvas package failed structural or hash verification
+E_CANVAS_MFDB140_PACKAGE_INVALID  = 637  # Chunked mfdb140 canvas package failed structural or hash verification
 E_CANVAS_OBJECT_NOT_FOUND         = 638  # Referenced canvas object ID or entity does not exist
 E_CANVAS_BARRIER_OF_ENTRY_FAILED  = 639  # Compound barrier failure: document failed either Core or Canvas gate
 # 640-649 reserved, unassigned.
@@ -46,7 +46,7 @@ ERROR_NAMES = {
     634: "E_CANVAS_COLLISION_OVERLAP",
     635: "E_CANVAS_INVALID_FRAME_SEQUENCE",
     636: "E_CANVAS_TEMPLATE_NOT_FOUND",
-    637: "E_CANVAS_MFDB132_PACKAGE_INVALID",
+    637: "E_CANVAS_MFDB140_PACKAGE_INVALID",
     638: "E_CANVAS_OBJECT_NOT_FOUND",
     639: "E_CANVAS_BARRIER_OF_ENTRY_FAILED",
 }

@@ -1,7 +1,7 @@
 /**
  * Test Suite:      test_canvas_mode0_golden.js
  * Family:          Canvas
- * Description:     Golden-file parity gate. canvas_mode 0 (legacy) MFDB-132 export must stay
+ * Description:     Golden-file parity gate. canvas_mode 0 (legacy) mfdb140 export must stay
  *                  structurally identical to the v1.0.1 baseline (UUIDs, timestamps and hashes normalized).
  *                  Run with --write ONLY against a trusted baseline core to regenerate the golden file.
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
@@ -25,7 +25,7 @@ function normalize(text) {
 
 function canonicalPackage(pkg) {
   const fm = {};
-  pkg.Fields.forEach(function (f, i) { fm[f.name] = i; });
+  pkg.Fields.forEach(function (f, i) { fm[f.name] = i + 1; });
   const files = pkg.Values.map(function (row) {
     return { path: row[fm.Relative_Path], content: JSON.parse(normalize(row[fm.File_Content])) };
   });

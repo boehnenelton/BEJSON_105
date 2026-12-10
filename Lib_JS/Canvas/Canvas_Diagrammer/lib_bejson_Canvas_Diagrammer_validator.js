@@ -1,7 +1,7 @@
 /**
  * Library:        lib_bejson_Canvas_Diagrammer_validator.js
  * Family:         Canvas_Diagrammer
- * Description:    Authoritative validator for Canvas_Diagrammer BEJSON/MFDB-132
+ * Description:    Authoritative validator for Canvas_Diagrammer BEJSON/mfdb140
  *                 packages and in-memory diagram models. Delegates base checks
  *                 to Core BEJSON & MFDB validators and uses O(1) Field Map Cache.
  * Version:        1.0.1
@@ -234,9 +234,9 @@
       }
     }
 
-    if (MfdbValidator && typeof MfdbValidator.mfdb_validator_validate_mfdb132_package === 'function') {
+    if (MfdbValidator && typeof MfdbValidator.mfdb_validator_validate_mfdb140_package === 'function') {
       try {
-        const res = MfdbValidator.mfdb_validator_validate_mfdb132_package(pkg);
+        const res = MfdbValidator.mfdb_validator_validate_mfdb140_package(pkg);
         if (res && Array.isArray(res.errors)) errors.push.apply(errors, res.errors);
         if (res && Array.isArray(res.warnings)) warnings.push.apply(warnings, res.warnings);
       } catch (err) {
@@ -248,7 +248,7 @@
     const nameIdx = fm['File_Name'];
     const contentIdx = fm['File_Content'];
     if (nameIdx === undefined || contentIdx === undefined) {
-      errors.push('MFDB-132 package missing File_Name or File_Content field.');
+      errors.push('mfdb140 package missing File_Name or File_Content field.');
       return { valid: false, errors, warnings };
     }
 

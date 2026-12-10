@@ -57,16 +57,16 @@ function build({ childOnDelete = 'restrict', grandOnDelete = 'restrict', noteOnD
   const legacy = { Format: 'BEJSON', Format_Version: '104', Format_Creator: 'Elton Boehnen', Records_Type: ['Legacy'],
     Fields: [{ name: 'x', type: 'string' }], Values: [] };
   write('legacy.bejson', legacy);
-  const manifest = { Format: 'BEJSON', Format_Version: '104a', Format_Creator: 'Elton Boehnen', Records_Type: ['mfdb'],
-    Fields: [{ name: 'entity_name', type: 'string' }, { name: 'file_path', type: 'string' }, { name: 'record_count', type: 'integer' }],
-    Values: ['authors', 'books', 'reviews', 'notes', 'legacy'].map(n => [n, n + '.bejson', 0]) };
+  const manifest = { Format: 'BEJSON', Format_Version: '105a', Format_Creator: 'Elton Boehnen', Records_Type: ['mfdb'],
+    Fields: [{ name: 'entity_name', type: 'string', field_uuid: '11111111-1111-4111-8111-111111111111' }, { name: 'file_path', type: 'string', field_uuid: '22222222-2222-4222-8222-222222222222' }, { name: 'record_count', type: 'integer', field_uuid: '33333333-3333-4333-8333-333333333333' }],
+    Values: ['authors', 'books', 'reviews', 'notes', 'legacy'].map((n, i) => [`aaaaaaaa-000${i}-4000-8000-00000000000${i}`, n, n + '.bejson', 0]) };
   const mp = path.join(dir, 'mfdb.bejson');
   fs.writeFileSync(mp, JSON.stringify(manifest, null, 2));
   return { dir, mp };
 }
 const load = (mp, n) => JSON.parse(fs.readFileSync(path.join(path.dirname(mp), n + '.bejson'), 'utf8'));
 const count = (mp, n) => load(mp, n).Values.length;
-const manifestCount = (mp, n) => { const m = JSON.parse(fs.readFileSync(mp, 'utf8')); return m.Values.find(r => r[0] === n)[2]; };
+const manifestCount = (mp, n) => { const m = JSON.parse(fs.readFileSync(mp, 'utf8')); return m.Values.find(r => r[1] === n)[3]; };
 
 
 const C = require('../lib_bejson_Core_bejson_core.js');
@@ -79,13 +79,6 @@ function doc105db() {
     Values: [['User', 'ru-1', 'usr_1', 'usr@test.com']] };
 }
 
-test('F1: 105db write_cell hits the named field only', () => {
-  const d = doc105db();
-  assert.strictEqual(C.bejson_core_resolve_field_index(d, 'user_id'), 2);
-  const r = C.bejson_core_write_cell(d, 'ru-1', 'f1', 'usr_2');
-  assert.strictEqual(r.col, 2);
-  assert.deepStrictEqual(d.Values[0], ['User', 'ru-1', 'usr_2', 'usr@test.com']);
-});
 
 test('F1: 105/105a unchanged (+1)', () => {
   const d = { Format: 'BEJSON', Format_Version: '105', Format_Creator: 'x', Records_Type: ['T'],
@@ -93,29 +86,6 @@ test('F1: 105/105a unchanged (+1)', () => {
   assert.strictEqual(C.bejson_core_resolve_field_index(d, 'a'), 1);
 });
 
-test('F1: FK write check reads the right value for 105db entities', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'advjs-'));
-  const w = (n, d) => fs.writeFileSync(path.join(dir, n), JSON.stringify(d, null, 2));
-  const authorUuid = uid();
-  const authors = entityDoc('Author', [{ name: 'name', type: 'string' }]);
-  authors.Values.push([authorUuid, 'Ann']);
-  w('authors.bejson', authors);
-  w('books.bejson', { Format: 'BEJSON', Format_Version: '105db', Format_Creator: 'x', Records_Type: ['Book'],
-    Fields: [{ name: 'Record_Type_Parent', type: 'string', field_uuid: uid() },
-             { name: 'title', type: 'string', field_uuid: uid() },
-             { name: 'author_id', type: 'string', field_uuid: uid(), fk_target_entity: 'authors', fk_on_delete: 'restrict' }],
-    Values: [] });
-  const mp = path.join(dir, 'mfdb.bejson');
-  w('mfdb.bejson', { Format: 'BEJSON', Format_Version: '104a', Format_Creator: 'x', Records_Type: ['mfdb'],
-    Fields: [{ name: 'entity_name', type: 'string' }, { name: 'file_path', type: 'string' }, { name: 'record_count', type: 'integer' }],
-    Values: [['authors', 'authors.bejson', 1], ['books', 'books.bejson', 0]] });
-  M.mfdb_core_enable_ref_integrity(mp);
-  // bad FK must be rejected (previously the check read the wrong cell and passed)
-  assert.throws(() => M.mfdb_core_add_entity_record_105(mp, 'books', ['Book', 'T1', 'no-such-author']));
-  assert.strictEqual(count(mp, 'books'), 0);
-  M.mfdb_core_add_entity_record_105(mp, 'books', ['Book', 'T1', authorUuid]);
-  assert.strictEqual(count(mp, 'books'), 1);
-});
 
 test('F2: restrict deep in the tree leaves every file untouched', () => {
   const { mp } = build({ childOnDelete: 'cascade', grandOnDelete: 'restrict' });

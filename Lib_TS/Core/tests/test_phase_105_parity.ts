@@ -44,8 +44,8 @@ import {
   BEJSONCoreError,
 } from "../lib_bejson_Core_bejson_types";
 import {
-  createEmpty104,
-  createEmpty104db,
+  createEmpty105,
+  createEmpty105,
 } from "../lib_bejson_Core_bejson_core";
 import {
   resolveFieldIndex,
@@ -93,7 +93,7 @@ function assertThrows(fn: () => void, label: string, expectedCode?: number) {
 }
 
 function make104(): BEJSONDocument {
-  return createEmpty104("Test", [
+  return createEmpty105("Test", [
     { name: "full_name", type: "string" },
     { name: "age", type: "integer" },
   ], [["Elton", 40], ["Bob", 30], ["Carol", 55]]);
@@ -108,26 +108,26 @@ async function main() {
     assert(doc105.Values.length === 3, "record count preserved");
     assert((doc105.Values[0][0] as string).length === 36, "record_uuid generated");
     assert(doc105.Values[0].slice(1).join(",") === doc104.Values[0].join(","), "original values preserved");
-    assert(doc104.Format_Version === "104", "original doc104 untouched (immutability)");
+    assert(doc104.Format_Version === "105", "original doc104 untouched (immutability)");
 
     const fieldUuids = doc105.Fields.map((f) => f.field_uuid);
     assert(new Set(fieldUuids).size === fieldUuids.length, "every field_uuid unique");
 
-    // 104a -> 105a (the exact bug Python shipped with initially)
-    const doc104a = { ...doc104, Format_Version: "104a" as const };
-    const doc105a = upgradeTo105(doc104a);
-    assert(doc105a.Format_Version === "105a", "104a -> 105a (not silently 105)");
+    // 105a -> 105a (the exact bug Python shipped with initially)
+    const doc105a = { ...doc104, Format_Version: "105a" as const };
+    const doc105a = upgradeTo105(doc105a);
+    assert(doc105a.Format_Version === "105a", "105a -> 105a (not silently 105)");
 
-    // 104db -> 105db, discriminator survives at index 0
-    const doc104db = createEmpty104db(["TypeA", "TypeB"], [
+    // 105SF -> 105, discriminator survives at index 0
+    const doc105SF = createEmpty105(["TypeA", "TypeB"], [
       { name: "Record_Type_Parent", type: "string" },
       { name: "val", type: "string" },
     ]);
-    doc104db.Values = [["TypeA", "x"], ["TypeB", "y"]];
-    const doc105db = upgradeTo105(doc104db);
-    assert(doc105db.Format_Version === "105db", "104db -> 105db");
-    assert(doc105db.Values[0][0] === "TypeA", "discriminator survives at index 0");
-    assert((doc105db.Values[0][1] as string).length === 36, "record_uuid at index 1 for 105db");
+    doc105SF.Values = [["TypeA", "x"], ["TypeB", "y"]];
+    const doc105 = upgradeTo105(doc105SF);
+    assert(doc105.Format_Version === "105", "105SF -> 105");
+    assert(doc105.Values[0][0] === "TypeA", "discriminator survives at index 0");
+    assert((doc105.Values[0][1] as string).length === 36, "record_uuid at index 1 for 105");
   }
 
   console.log("\n=== Section 2: resolveFieldIndex / writeCell ===");

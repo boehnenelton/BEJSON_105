@@ -1,5 +1,5 @@
 """
-lib_bejson_Modern_Agent_constants.py | Centralized constants, defaults, and configuration gate discriminators | 10107 | 2026-11-23 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+lib_bejson_Modern_Agent_constants.py | Centralized constants, defaults, and configuration gate discriminators | 10107 | 2026-11-23 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | ff143cf9-a631-48d6-bdf4-4f6a35f25302
 """
 from dataclasses import dataclass
 from typing import Any, Dict, FrozenSet, Mapping, Optional, Tuple

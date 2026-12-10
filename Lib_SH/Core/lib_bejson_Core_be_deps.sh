@@ -5,9 +5,9 @@
 # Module Purpose:  Connectivity check and dependency installation for shell tools.
 # Architecture:    Runtime or environment helper. It defines no BEJSON format rules.
 # Format_Scope:    None (not a format module)
-# Glossary:        BEJSON 104, 104a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
+# Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-#                  (104a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. MFDB-132 = an MFDB packed into one Chunked-104a document.
+#                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
 # Version:         2.1.2
 # Release_Version: 310
 # Date:            2026-10-02

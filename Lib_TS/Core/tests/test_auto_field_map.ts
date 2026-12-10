@@ -23,7 +23,7 @@ const t = (name: string, fn: () => void) => { fn(); n++; console.log("  ok - " +
 const j105 = () => JSON.stringify({ Format: "BEJSON", Format_Version: "105", Format_Creator: "x", Records_Type: ["T"],
   Fields: [{ name: "a", type: "string", field_uuid: "ua" }, { name: "b", type: "string", field_uuid: "ub" }],
   Values: [["r1", "x", "y"]] });
-const j104 = () => JSON.stringify({ Format: "BEJSON", Format_Version: "104", Format_Creator: "x", Records_Type: ["T"],
+const j104 = () => JSON.stringify({ Format: "BEJSON", Format_Version: "105", Format_Creator: "x", Records_Type: ["T"],
   Fields: [{ name: "a", type: "string" }, { name: "b", type: "string" }], Values: [["x", "y"]] });
 
 t("parse() leaves a 105 doc warm: first lookup is a cache hit (no rebuild)", () => {
@@ -36,9 +36,9 @@ t("105 byNameRow carries the record_uuid offset", () => {
   assert.strictEqual(bejson_core_get_field_cache(d).byNameRow.get("a"), 1);
   assert.strictEqual((d.Values[0] as any[])[bejson_core_get_field_cache(d).byNameRow.get("b")!], "y");
 });
-t("105db: Fields[0]=Record_Type_Parent at col 0, Fields[i>=1] at i+1", () => {
+t("105: Fields[0]=Record_Type_Parent at col 0, Fields[i>=1] at i+1", () => {
   const d: any = {
-    Format: "BEJSON", Format_Version: "105db", Format_Creator: "x", Records_Type: ["T"],
+    Format: "BEJSON", Format_Version: "105", Format_Creator: "x", Records_Type: ["T"],
     Fields: [{ name: "Record_Type_Parent", type: "string", field_uuid: "f0" },
              { name: "a", type: "string", field_uuid: "f1" },
              { name: "b", type: "string", field_uuid: "f2" }],

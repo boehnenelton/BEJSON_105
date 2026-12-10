@@ -117,7 +117,7 @@ class TestExportImport(Base):
     def test_roundtrip_between_registries_and_idempotent_reimport(self):
         fsr.bejson_taxonomies_export_field_set(self.m, "media_asset", self.path)
         doc = bejson_core_load_file(self.path)
-        self.assertEqual((doc["Format_Version"], doc["Records_Type"], len(doc["Values"])), ("104a", ["LatticeFieldSetDefinition"], 3))
+        self.assertEqual((doc["Format_Version"], doc["Records_Type"], len(doc["Values"])), ("105a", ["LatticeFieldSetDefinition"], 3))
         uid = fsr.bejson_taxonomies_import_field_set(self.b, self.path)
         a = fsr.bejson_taxonomies_get_field_set(self.m, "media_asset")
         b = fsr.bejson_taxonomies_get_field_set(self.b, uid)
@@ -167,14 +167,14 @@ class TestExportImport(Base):
             return p
 
         cases = {
-            "format": lambda d: d.__setitem__("Format_Version", "104db"),
+            "format": lambda d: d.__setitem__("Format_Version", "105"),
             "records type": lambda d: d.__setitem__("Records_Type", ["Other"]),
             "fields": lambda d: d["Fields"].pop(),
-            "order": lambda d: d["Values"][1].__setitem__(6, 7),
-            "suffix": lambda d: d["Values"][0].__setitem__(4, "name"),
-            "type": lambda d: d["Values"][0].__setitem__(5, "text"),
-            "mixed sets": lambda d: d["Values"][2].__setitem__(0, "other_set"),
-            "duplicate descriptor": lambda d: d["Values"][1].__setitem__(3, "title"),
+            "order": lambda d: d["Values"][1].__setitem__(7, 7),
+            "suffix": lambda d: d["Values"][0].__setitem__(5, "name"),
+            "type": lambda d: d["Values"][0].__setitem__(6, "text"),
+            "mixed sets": lambda d: d["Values"][2].__setitem__(1, "other_set"),
+            "duplicate descriptor": lambda d: d["Values"][1].__setitem__(4, "title"),
             "no rows": lambda d: d.__setitem__("Values", []),
         }
         for label, fn in cases.items():
@@ -226,7 +226,7 @@ class TestValidatorAndAudit(Base):
         old = os.path.join(self.tmp, "old")
         m = sb.bejson_taxonomies_build_registry_database(old)
         manifest = bejson_core_load_file(m)
-        manifest["Values"] = [r for r in manifest["Values"] if r[0] not in (st.E_FIELDSET, st.E_SETMEMBER, st.E_GRAFT)]
+        manifest["Values"] = [r for r in manifest["Values"] if r[1] not in (st.E_FIELDSET, st.E_SETMEMBER, st.E_GRAFT)]
         # an old-schema registry is reported, not crashed on (audit never raises)
         bejson_core_atomic_write(m, manifest)
         self.assertFalse(val.bejson_taxonomies_validator_audit_database(m)["passed"])

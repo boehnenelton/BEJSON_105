@@ -111,7 +111,7 @@ def bejson_job_core_safe_join(base_dir: str, *parts: str) -> str:
 # Job Schema constants (BKS-1 Part A; JobMaker Job Schema 1.0)
 # ---------------------------------------------------------------------------
 JOB_FORMAT = "BEJSON"
-JOB_FORMAT_VERSION = "104a"
+JOB_FORMAT_VERSION = "105"
 JOB_FORMAT_CREATOR = "Elton Boehnen"
 JOB_SCHEMA_NAME = "Job Schema"
 JOB_SCHEMA_VERSION = "1.0"
@@ -278,7 +278,7 @@ def bejson_job_core_new_job(
             "task_reference": list(task.get("references") or []),
             "task_mandatory": bool(task.get("mandatory", False)),
         }
-        rows.append([values[name] for name in TASK_FIELD_NAMES])  # built from the canonical field list, never read back by index
+        rows.append([bejson_job_core_new_uuid()] + [values[name] for name in TASK_FIELD_NAMES])  # col-0 record_uuid + canonical fields
     doc: Dict[str, Any] = {
         "Format": JOB_FORMAT,
         "Format_Version": JOB_FORMAT_VERSION,
@@ -295,7 +295,7 @@ def bejson_job_core_new_job(
         "Job_Complete": False,
         "Creation_Date": created,
         "Completion_Date": "",
-        "Fields": [{"name": name, "type": ftype} for name, ftype in TASK_FIELDS],
+        "Fields": [{"name": name, "type": ftype, "field_uuid": bejson_job_core_new_uuid()} for name, ftype in TASK_FIELDS],
         "Values": rows,
     }
     return doc
@@ -515,18 +515,21 @@ def bejson_job_core_normalize_legacy(doc: dict) -> dict:
     if not isinstance(fields, list):
         raise JobError("Fields is not a list", E_JOB_SCHEMA_MISMATCH)
     field_map = bejson_job_core_field_map(out)
-    drop: List[int] = []
+    drop: List[tuple] = []
     for name in FORBIDDEN_COLUMNS:
         if name not in field_map:
             continue
-        index = field_map[name]
-        if name == "test_cmd" and any(row[index] not in (None, "") for row in out.get("Values", [])):
+        row_idx = field_map[name]
+        field_idx = next((i for i, f in enumerate(fields) if isinstance(f, dict) and f.get("name") == name), -1)
+        if name == "test_cmd" and any(row[row_idx] not in (None, "") for row in out.get("Values", [])):
             raise JobError("a non-empty test_cmd was found; shell commands are never run or carried", E_JOB_SHELL_FORBIDDEN)
-        drop.append(index)
-    for index in sorted(drop, reverse=True):
-        del fields[index]
+        drop.append((field_idx, row_idx))
+    for field_idx, row_idx in sorted(drop, key=lambda x: x[1], reverse=True):
+        if 0 <= field_idx < len(fields):
+            del fields[field_idx]
         for row in out.get("Values", []):
-            del row[index]
+            if 0 <= row_idx < len(row):
+                del row[row_idx]
     out.pop("_bejson_field_map", None)
     out.pop("_bejson_field_map_fp", None)
     return out

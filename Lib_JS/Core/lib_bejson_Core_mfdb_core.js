@@ -132,8 +132,16 @@ function _atomicWrite(filePath, doc) {
 // manifest/entity files directly, while MFDBArchive handles zip packaging.
 // ---------------------------------------------------------------------------
 
+function _bejsonUuidV4() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  try { return require('crypto').randomUUID(); } catch (_) {}
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
 function mfdb_core_create_manifest(dbName, options = {}) {
-  const mfdbVersion  = options.mfdbVersion  || '1.31';
+  const mfdbVersion  = options.mfdbVersion  || '1.40';
   const description  = options.description  || '';
   const author       = options.author       || (typeof process !== 'undefined' ? process.env.USER : '');
   const createdAt    = options.createdAt    || new Date().toISOString();
@@ -141,7 +149,7 @@ function mfdb_core_create_manifest(dbName, options = {}) {
 
   const doc = {
     Format: 'BEJSON',
-    Format_Version: '104a',
+    Format_Version: '105a',
     Format_Creator: 'Elton Boehnen',
     MFDB_Version: mfdbVersion,
     Network_Role: networkRole,
@@ -151,12 +159,12 @@ function mfdb_core_create_manifest(dbName, options = {}) {
     Created_At: createdAt,
     Records_Type: ['mfdb'],
     Fields: [
-      { name: 'entity_name',    type: 'string' },
-      { name: 'file_path',      type: 'string' },
-      { name: 'description',    type: 'string' },
-      { name: 'record_count',   type: 'integer' },
-      { name: 'schema_version', type: 'string' },
-      { name: 'primary_key',    type: 'string' },
+      { name: 'entity_name',    type: 'string',  field_uuid: _bejsonUuidV4() },
+      { name: 'file_path',      type: 'string',  field_uuid: _bejsonUuidV4() },
+      { name: 'description',    type: 'string',  field_uuid: _bejsonUuidV4() },
+      { name: 'record_count',   type: 'integer', field_uuid: _bejsonUuidV4() },
+      { name: 'schema_version', type: 'string',  field_uuid: _bejsonUuidV4() },
+      { name: 'primary_key',    type: 'string',  field_uuid: _bejsonUuidV4() },
     ],
     Values: [],
   };
@@ -181,10 +189,10 @@ function mfdb_core_register_entity(manifestPath, record) {
   }
 
   const names = doc.Fields.map(f => f.name);
-  const row   = names.map(n => {
+  const row   = [_bejsonUuidV4()].concat(names.map(n => {
     if (record[n] !== undefined) return record[n];
     return null;
-  });
+  }));
 
   doc.Values.push(row);
   _writeBejson(manifestPath, doc);
@@ -242,11 +250,11 @@ function mfdb_core_init_entity_file(manifestPath, entityName, fields, filePathRe
 
   const doc = {
     Format: 'BEJSON',
-    Format_Version: '104',
+    Format_Version: '105',
     Format_Creator: 'Elton Boehnen',
     Parent_Hierarchy: relBack,
     Records_Type: [entityName],
-    Fields: fields,
+    Fields: (fields || []).map(f => f.field_uuid ? Object.assign({}, f) : Object.assign({}, f, { field_uuid: _bejsonUuidV4() })),
     Values: [],
   };
 
@@ -289,8 +297,8 @@ class MFDBArchive {
         }
         
         // Check for manifest
-        if (!zip.file("104a.mfdb.bejson")) {
-            throw new Error("Invalid MFDB Archive: 104a.mfdb.bejson missing at root.");
+        if (!zip.file("105a.mfdb.bejson")) {
+            throw new Error("Invalid MFDB Archive: 105a.mfdb.bejson missing at root.");
         }
 
         // Virtual "Extraction" to Directory Handle
@@ -473,7 +481,7 @@ function mfdb_federation_distill_logs(
   const dest = _path.join(masterPollDir, `distilled_${entityName}_${ts}.bejson`);
 
   const summaryDoc = {
-    Format: "BEJSON", Format_Version: "104a", Format_Creator: "Elton Boehnen",
+    Format: "BEJSON", Format_Version: "105a", Format_Creator: "Elton Boehnen",
     Distill_Source: entityName,
     Distill_Timestamp: new Date().toISOString(),
     Records_Type: ["DistilledLog"],
@@ -637,10 +645,10 @@ function mfdb_core_enable_debug(manifestPath, { rowCap = 500, debugReads = false
     fs.mkdirSync(path.dirname(metaAbs), { recursive: true });
     const relToManifest = path.relative(path.dirname(metaAbs), manifestPath);
     const metaDoc = {
-      Format: "BEJSON", Format_Version: "104", Format_Creator: "Elton Boehnen",
+      Format: "BEJSON", Format_Version: "105", Format_Creator: "Elton Boehnen",
       Parent_Hierarchy: relToManifest,
       Records_Type: [metaName],
-      Fields: META_DEBUG_FIELDS, Values: [],
+      Fields: META_DEBUG_FIELDS.map(f => Object.assign({}, f, { field_uuid: _bejsonUuidV4() })), Values: [],
     };
     _atomicWrite(metaAbs, metaDoc);
 
@@ -648,7 +656,7 @@ function mfdb_core_enable_debug(manifestPath, { rowCap = 500, debugReads = false
     const entries = _rowsAsDicts(doc2);
     if (!entries.find(e => e.entity_name === metaName)) {
       doc2.Values = doc2.Values || [];
-      doc2.Values.push([metaName, metaFpRel, "Debug audit log (auto-generated)", 0, "1.0", null]);
+      doc2.Values.push([_bejsonUuidV4(), metaName, metaFpRel, "Debug audit log (auto-generated)", 0, "1.0", null]);
       _atomicWrite(manifestPath, doc2);
     }
   }
@@ -669,7 +677,7 @@ function mfdb_core_get_debug_log(manifestPath) {
   try {
     const doc = _loadJson(_mfdbGetEntityPath(manifestPath, metaName));
     const fm  = {};
-    (doc.Fields || META_DEBUG_FIELDS).forEach((f, i) => { fm[f.name] = i; });
+    (doc.Fields || META_DEBUG_FIELDS).forEach((f, i) => { fm[f.name] = i + 1; });
     return (doc.Values || []).map(row => {
       const out = {};
       for (const [k, i] of Object.entries(fm)) out[k] = row[i];
@@ -750,10 +758,10 @@ function mfdb_core_detect_schema_drift(manifestPath) {
 
 // ---------------------------------------------------------------------------
 // Phase 6 (2026-10-03) -- 105-series MFDB Referential Integrity, JS port.
-// Additive only: gated on Format_Version 105/105a/105db; 104-series CRUD above
+// Additive only: gated on Format_Version 105/105a; 104-series CRUD above
 // is untouched. Node.js only (reads/writes entity files).
 // ---------------------------------------------------------------------------
-const _MFDB_105_SERIES = ['105', '105a', '105db'];
+const _MFDB_105_SERIES = ['105', '105a'];
 const _E_FK = {
   UNRESOLVED:           (BEJSON_ERRORS.E_MFDB_FK_UNRESOLVED !== undefined) ? BEJSON_ERRORS.E_MFDB_FK_UNRESOLVED : 39,
   TARGET_UNKNOWN:       (BEJSON_ERRORS.E_MFDB_FK_TARGET_ENTITY_UNKNOWN !== undefined) ? BEJSON_ERRORS.E_MFDB_FK_TARGET_ENTITY_UNKNOWN : 43,
@@ -859,7 +867,7 @@ function mfdb_core_find_referencing_rows(manifestPath, targetEntity, targetUuid)
     if (!_MFDB_105_SERIES.includes(doc.Format_Version)) continue;
     const fks = _riFkFields(doc).filter(f => f.fk_target_entity === targetEntity);
     if (!fks.length) continue;
-    const uuidCol = doc.Format_Version === '105db' ? 1 : 0;
+    const uuidCol = false ? 1 : 0;
     for (const fk of fks) {
       let col;
       try { col = core.bejson_core_resolve_field_index(doc, fk.name); } catch (e) { continue; }
@@ -881,7 +889,7 @@ function mfdb_core_check_entity_droppable(manifestPath, entityName) {
     try { doc = _riLoadEntityDoc(manifestPath, other); } catch (e) { continue; }
     const fks = _riFkFields(doc).filter(f => f.fk_target_entity === entityName);
     if (!fks.length) continue;
-    const uuidCol = doc.Format_Version === '105db' ? 1 : 0;
+    const uuidCol = false ? 1 : 0;
     for (const fk of fks) {
       for (const row of (doc.Values || [])) {
         if (row.length > uuidCol) out.push({ entity: other, field: fk.name, record_uuid: row[uuidCol] });
@@ -1094,8 +1102,8 @@ function mfdb_core_create_database(rootDir, dbName, entities, options = {}) {
   const fs = require('fs');
   const path = require('path');
   fs.mkdirSync(rootDir, { recursive: true });
-  const manifestPath = path.join(rootDir, '104a.mfdb.bejson');
-  const mfdbVersion = (typeof options === 'string') ? options : (options.mfdb_version || '1.31');
+  const manifestPath = path.join(rootDir, '105a.mfdb.bejson');
+  const mfdbVersion = (typeof options === 'string') ? options : (options.mfdb_version || '1.40');
   const networkRole = options.network_role || 'Master';
   const dbDescription = options.db_description || '';
   const schemaVersion = options.schema_version || '1.0.0';
@@ -1103,12 +1111,12 @@ function mfdb_core_create_database(rootDir, dbName, entities, options = {}) {
   const debugMode = !!options.debug_mode;
 
   const manifestFields = [
-    { name: 'entity_name',    type: 'string' },
-    { name: 'file_path',      type: 'string' },
-    { name: 'description',    type: 'string' },
-    { name: 'record_count',   type: 'integer' },
-    { name: 'schema_version', type: 'string' },
-    { name: 'primary_key',    type: 'string' },
+    { name: 'entity_name',    type: 'string',  field_uuid: _uuidv4() },
+    { name: 'file_path',      type: 'string',  field_uuid: _uuidv4() },
+    { name: 'description',    type: 'string',  field_uuid: _uuidv4() },
+    { name: 'record_count',   type: 'integer', field_uuid: _uuidv4() },
+    { name: 'schema_version', type: 'string',  field_uuid: _uuidv4() },
+    { name: 'primary_key',    type: 'string',  field_uuid: _uuidv4() },
   ];
 
   const manifestValues = [];
@@ -1121,21 +1129,21 @@ function mfdb_core_create_database(rootDir, dbName, entities, options = {}) {
     const pk = entity.primary_key || null;
     const sv = entity.schema_version || '1.0';
     const fields = entity.fields || [];
-    const fver = entity.format_version || '104';
-    if (fver !== '104' && fver !== '105') {
+    const fver = entity.format_version || '105';
+    if (fver !== '105') {
       throw new MFDBCoreError(
-        `Entity '${name}': format_version must be '104' or '105', got ${JSON.stringify(fver)}`,
+        `Entity '${name}': format_version must be '105', got ${JSON.stringify(fver)}`,
         E_MFDB_CORE_INVALID_OPERATION
       );
     }
-    manifestValues.push([name, fpRel, desc, 0, sv, pk]);
+    manifestValues.push([_uuidv4(), name, fpRel, desc, 0, sv, pk]);
     entityDefsToFile.push({ name, fpRel, fields, fver });
   }
 
   const createdAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const manifestDoc = {
     Format: 'BEJSON',
-    Format_Version: '104a',
+    Format_Version: '105a',
     Format_Creator: 'Elton Boehnen',
     MFDB_Version: mfdbVersion,
     Network_Role: networkRole,
@@ -1225,10 +1233,10 @@ function mfdb_core_discover(filePath) {
   }
   if (!doc || typeof doc !== 'object') return 'standalone';
   const version = doc.Format_Version || '';
-  if (version === '104a' && filename.endsWith('.mfdb.bejson')) {
+  if (version === '105a' && filename.endsWith('.mfdb.bejson')) {
     return 'manifest';
   }
-  if ((version === '104' || ['105', '105a', '105db'].includes(version)) && doc.Parent_Hierarchy) {
+  if ((version === '105' || ['105', '105a'].includes(version)) && doc.Parent_Hierarchy) {
     return 'entity';
   }
   return 'standalone';
@@ -1259,7 +1267,7 @@ function mfdb_core_deep_verify(manifestPath) {
     try {
       const entityDoc = _loadJson(entityPath);
       const fields = entityDoc.Fields || [];
-      const is105 = ['105', '105a', '105db'].includes(entityDoc.Format_Version);
+      const is105 = ['105', '105a'].includes(entityDoc.Format_Version);
       const fieldCount = fields.length + (is105 ? 1 : 0);
       const values = entityDoc.Values || [];
       const actualCount = values.length;
@@ -1287,7 +1295,7 @@ function mfdb_core_deep_verify(manifestPath) {
         }
 
         for (let j = 0; j < fields.length; j++) {
-          const col = core._bejson_core_abs_col ? core._bejson_core_abs_col(entityDoc, j) : (is105 ? (entityDoc.Format_Version === '105db' ? (j === 0 ? 0 : j + 1) : j + 1) : j);
+          const col = core._bejson_core_abs_col ? core._bejson_core_abs_col(entityDoc, j) : (is105 ? (false ? (j === 0 ? 0 : j + 1) : j + 1) : j);
           const val = row[col];
           if (val === null || val === undefined) continue;
           const fType = fields[j].type;
@@ -1327,7 +1335,7 @@ function mfdb_core_self_heal(manifestPath) {
         const entityPath = _mfdbGetEntityPath(manifestPath, entity);
         try {
           const doc = _loadJson(entityPath);
-          if (['105', '105a', '105db'].includes(doc.Format_Version)) {
+          if (['105', '105a'].includes(doc.Format_Version)) {
             report.remaining_errors.push(
               `${entity}: positional violation in a 105-series entity -- not auto-repaired ` +
               `(manual fix; self_heal only repairs 104-series rows)`
@@ -1427,7 +1435,7 @@ const exports_ = {
   mfdb_core_update_entity_record_105,
   mfdb_core_delete_entity_record_105,
   // Version
-  version: "1.31"
+  version: "1.40"
 };
 
 if (typeof module !== 'undefined' && module.exports) {

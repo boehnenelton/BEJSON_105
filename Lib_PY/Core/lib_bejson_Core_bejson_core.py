@@ -118,7 +118,7 @@ from lib_bejson_Core_bejson_errors import (
     E_TYPE_MISMATCH,
 )
 
-_105_SERIES = ("105", "105a", "105db")
+_105_SERIES = ("105", "105a")
 
 # Universal library release line (Policy 2026-08-14). Only this file --
 # the Core BEJSON file -- defines Release_Version as a real code variable;
@@ -435,7 +435,7 @@ def bejson_core_get_field_map(doc: dict) -> Dict[str, int]:
     # 105-series: same call, self-maintaining cache. Returns name -> ROW
     # position (record_uuid / discriminator offset already applied), so
     # row[get_field_map(doc)[name]] is correct on every Format_Version.
-    if doc.get("Format_Version") in ("104SF", "105SF"):
+    if doc.get("Format_Version") == "105SF":
         from lib_bejson_Core_sf_core import sf_core_get_field_map
         return sf_core_get_field_map(doc)
     if doc.get("Format_Version") in _105_SERIES:
@@ -469,32 +469,48 @@ def bejson_core_get_field_index(doc: dict, field_name: str) -> int:
     field_map = bejson_core_get_field_map(doc)
     return field_map.get(field_name, -1)
 
-def bejson_core_create_104(record_type: str, fields: list, values: list) -> dict:
-    return {
-        "Format": "BEJSON",
-        "Format_Version": "104",
-        "Format_Creator": "Elton Boehnen",
-        "Records_Type": [record_type],
-        "Fields": fields,
-        "Values": values
-    }
+def _bejson_ensure_105_fields(fields: list) -> list:
+    out = []
+    for f in fields:
+        nf = dict(f)
+        if not nf.get("field_uuid"):
+            nf["field_uuid"] = str(_uuid.uuid4())
+        out.append(nf)
+    return out
 
-def bejson_core_create_104a(record_type: str, fields: list, values: list, **custom) -> dict:
+def _bejson_ensure_105_values(values: list, field_count: int) -> list:
+    out = []
+    for row in (values or []):
+        r = list(row)
+        if len(r) == field_count:
+            r = [str(_uuid.uuid4())] + r
+        out.append(r)
+    return out
+
+def bejson_core_create_105(record_type: str, fields: list, values: list = None) -> dict:
+    stamped_fields = _bejson_ensure_105_fields(fields)
     doc = {
         "Format": "BEJSON",
-        "Format_Version": "104a",
+        "Format_Version": "105",
         "Format_Creator": "Elton Boehnen",
         "Records_Type": [record_type],
-        "Fields": fields,
-        "Values": values
+        "Fields": stamped_fields,
+        "Values": _bejson_ensure_105_values(values or [], len(stamped_fields)),
+    }
+    return _bejson_warm_on_load(doc)
+
+def bejson_core_create_105a(record_type: str, fields: list, values: list = None, **custom) -> dict:
+    stamped_fields = _bejson_ensure_105_fields(fields)
+    doc = {
+        "Format": "BEJSON",
+        "Format_Version": "105a",
+        "Format_Creator": "Elton Boehnen",
+        "Records_Type": [record_type],
+        "Fields": stamped_fields,
+        "Values": _bejson_ensure_105_values(values or [], len(stamped_fields)),
     }
     doc.update(custom)
-    return doc
-
-def bejson_core_create_104db(record_types: list, fields: list, values: list) -> dict:
-    """Delegates to isolated lib_bejson_Core_legacy_104db_core.db_core_create_104db (prepped for deprecation)."""
-    from lib_bejson_Core_legacy_104db_core import db_core_create_104db
-    return db_core_create_104db(record_types, fields, values)
+    return _bejson_warm_on_load(doc)
 
 # --- Missing Functions for MFDB and Parser Compatibility ---
 
@@ -509,18 +525,20 @@ def bejson_core_get_record_count(doc: dict) -> int:
     return len(doc.get("Values", []))
 
 def bejson_core_add_record(doc: dict, record: list) -> bool:
-    if doc.get("Format_Version") in _105_SERIES:
-        # A 105 row needs a record_uuid slot this function never writes; accepting
-        # len(Fields) rows here silently produced uuid-less rows.
+    fmt = doc.get("Format_Version")
+    if fmt not in _105_SERIES:
         raise BEJSONCoreError(
-            f"E_FORMAT_UNSUPPORTED: add_record is 104-series only, got {doc.get('Format_Version')!r}. "
-            f"Use bejson_core_add_record_105().",
+            f"E_FORMAT_UNSUPPORTED: unsupported Format_Version {fmt!r} (expected '105' or '105a').",
             code=E_FORMAT_UNSUPPORTED,
         )
-    if len(record) != len(doc.get("Fields", [])):
-        return False
-    doc.setdefault("Values", []).append(record)
-    return True
+    fields = doc.get("Fields", [])
+    if len(record) == len(fields):
+        bejson_core_add_record_105(doc, list(record))
+        return True
+    if len(record) == len(fields) + 1 and isinstance(record[0], str) and record[0]:
+        bejson_core_add_record_105(doc, list(record[1:]), record_uuid=record[0])
+        return True
+    return False
 
 def bejson_core_remove_record(doc: dict, index: int) -> bool:
     values = doc.get("Values", [])
@@ -583,7 +601,7 @@ def _bejson_row_offset(doc: dict) -> int:
     every field EXCEPT Fields[0] -- see _bejson_core_abs_col(); never add this
     offset blindly to a 105db field index."""
     fmt = doc.get("Format_Version")
-    return 1 if fmt in ("105", "105a", "105db") else 0
+    return 1 if fmt in ("105", "105a") else 0
 
 def _bejson_core_abs_col(doc: dict, field_idx: int) -> int:
     """Absolute Values-row column for Fields[field_idx].
@@ -593,35 +611,41 @@ def _bejson_core_abs_col(doc: dict, field_idx: int) -> int:
     by the single inserted record_uuid column: Fields[0] -> 0, Fields[i>=1] -> i + 1.
     (A flat "+2" for 105db mis-addresses every data field by one column.)"""
     fmt = doc.get("Format_Version")
-    if fmt == "105db":
-        return 0 if field_idx == 0 else field_idx + 1
     return field_idx + (1 if fmt in ("105", "105a") else 0)
 
 def _bejson_fields_fingerprint(doc: dict) -> tuple:
-    """Cheap identity of the field layout (version + name/uuid per field).
-    Compared on every cache read, so an out-of-band edit to Fields is
-    always noticed -- no json dump / hash on the hot path."""
-    return (doc.get("Format_Version"),
-            tuple((f.get("name"), f.get("field_uuid")) for f in doc.get("Fields", [])))
+    """O(1) boundary probe of the field layout (version, length, and first/mid/last name+uuid)."""
+    fields = doc.get("Fields")
+    if not isinstance(fields, list):
+        return (doc.get("Format_Version"), -1)
+    n = len(fields)
+    if n == 0:
+        return (doc.get("Format_Version"), 0)
+    f0, fm, fl = fields[0], fields[n >> 1], fields[n - 1]
+    return (
+        doc.get("Format_Version"),
+        n,
+        (f0.get("name"), f0.get("field_uuid")) if isinstance(f0, dict) else f0,
+        (fm.get("name"), fm.get("field_uuid")) if isinstance(fm, dict) else fm,
+        (fl.get("name"), fl.get("field_uuid")) if isinstance(fl, dict) else fl,
+    )
 
 def _bejson_core_build_field_map(doc: dict) -> dict:
     by_name, by_uuid = {}, {}
     for idx, field in enumerate(doc.get("Fields", [])):
         by_name[field["name"]] = idx
         by_uuid[field.get("field_uuid")] = idx
-    return {
+    return _FieldMap({
         "by_name": by_name,                                     # name -> Fields index
         "by_uuid": by_uuid,                                     # field_uuid -> Fields index
         "by_name_row": {n: _bejson_core_abs_col(doc, i) for n, i in by_name.items()},  # name -> row position
         "content_hash": _bejson_content_hash(doc),
         "fingerprint": _bejson_fields_fingerprint(doc),
-    }
+    })
 
 def _bejson_is_105_cache(cached) -> bool:
-    """True only for a 105-shaped cache. A 104-style name->index dict can sit
-    in the same slot (e.g. after a plain lookup on a doc that was then
-    upgraded in place); it must be rebuilt, never read as a 105 cache."""
-    return isinstance(cached, dict) and isinstance(cached.get("by_name"), dict) and "fingerprint" in cached
+    """True only for an engine-built _FieldMap 105 cache (forged/JSON-loaded dicts fail O(1) provenance)."""
+    return isinstance(cached, _FieldMap) and isinstance(cached.get("by_name"), dict) and "fingerprint" in cached
 
 def _bejson_core_invalidate_cache(doc: dict) -> None:
     """Rebuilds the 105-series field map cache, unless inside an open
@@ -668,7 +692,7 @@ def bejson_core_serialize(doc: dict) -> dict:
     return {k: v for k, v in doc.items() if not (k.startswith("_") or k.startswith("*"))}
 
 def _bejson_core_find_row_by_uuid(doc: dict, record_uuid: str) -> Optional[int]:
-    uuid_col = 1 if doc.get("Format_Version") == "105db" else 0
+    uuid_col = 0
     for i, row in enumerate(doc.get("Values", [])):
         if len(row) > uuid_col and row[uuid_col] == record_uuid:
             return i
@@ -846,18 +870,8 @@ def bejson_core_add_record_105(doc: dict, values: list) -> str:
         )
     for j, f in enumerate(fields):
         _bejson_core_check_value_type(f, values[j], "add_record_105 value")
-    if doc["Format_Version"] == "105db" and values and values[0] not in doc.get("Records_Type", []):
-        raise BEJSONCoreError(
-            f"E_FIELD_INTEGRITY_MISMATCH: Record_Type_Parent {values[0]!r} not in Records_Type",
-            code=E_FIELD_INTEGRITY_MISMATCH,
-        )
-
     record_uuid = str(_uuid.uuid4())
-    if doc["Format_Version"] == "105db":
-        # Index 0 = Record_Type_Parent discriminator (caller-supplied); record_uuid goes at Index 1.
-        row = [values[0], record_uuid] + list(values[1:])
-    else:
-        row = [record_uuid] + list(values)
+    row = [record_uuid] + list(values)
 
     doc.setdefault("Values", []).append(row)
     _bejson_core_invalidate_cache(doc)
@@ -891,12 +905,7 @@ def bejson_core_remove_field(doc: dict, field_target: str) -> None:
         raise BEJSONCoreError(f"E_FIELD_INTEGRITY_MISMATCH: unknown field {field_target!r}",
                                code=E_FIELD_INTEGRITY_MISMATCH)
 
-    if doc["Format_Version"] == "105db" and col == 0:
-        raise BEJSONCoreError(
-            "E_FIELD_INTEGRITY_MISMATCH: Record_Type_Parent is the 105db discriminator "
-            "and cannot be removed",
-            code=E_FIELD_INTEGRITY_MISMATCH,
-        )
+    # Pure 105/105a: all declared fields are removable by UUID or name
     abs_col = _bejson_core_abs_col(doc, col)
     del doc["Fields"][col]
     for row in doc["Values"]:

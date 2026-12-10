@@ -2,7 +2,7 @@
   "Format": "BEJSON",
   "Format_Version": "105",
   "Format_Creator": "Elton Boehnen",
-  "Parent_Hierarchy": "../104a.mfdb.bejson",
+  "Parent_Hierarchy": "../105a.mfdb.bejson",
   "Records_Type": [
     "Errors"
   ],
@@ -3901,7 +3901,7 @@
     [
       "2a577358-63c9-439b-8a23-70b6cc32127a",
       581,
-      "E_METRICS_NEGATIVE_VALUE",
+      "E_METRICS_FAIRNESS_VIOLATION",
       "Metrics",
       "PY",
       "Metrics (PY)"
@@ -3909,7 +3909,7 @@
     [
       "0177f810-334a-4776-90a6-c6cc1bccea50",
       582,
-      "E_METRICS_MISSING_SOURCE",
+      "E_METRICS_ENVIRONMENT_ERROR",
       "Metrics",
       "PY",
       "Metrics (PY)"
@@ -3917,7 +3917,7 @@
     [
       "d0e105a8-bee5-46a3-a3d2-4f506441267a",
       583,
-      "E_METRICS_RENDER_FAILED",
+      "E_METRICS_EXECUTION_FAILED",
       "Metrics",
       "PY",
       "Metrics (PY)"
@@ -4045,7 +4045,7 @@
     [
       "de053450-d225-4e71-92c1-1116c7dba800",
       637,
-      "E_CANVAS_MFDB132_PACKAGE_INVALID",
+      "E_CANVAS_MFDB140_PACKAGE_INVALID",
       "Canvas",
       "PY",
       "Canvas (PY)"
@@ -4125,7 +4125,7 @@
     [
       "f0ea50b0-d9f5-49a0-bf79-ba6f03e6d074",
       637,
-      "E_CANVAS_MFDB132_PACKAGE_INVALID",
+      "E_CANVAS_MFDB140_PACKAGE_INVALID",
       "Canvas",
       "JS",
       "Canvas (JS)"
@@ -5089,6 +5089,14 @@
       "Playwright",
       "PY",
       "Playwright (PY)"
+    ],
+    [
+      "bb913ecf-36e9-4d13-99d6-7936b6830528",
+      0,
+      "ERR_METRICS_SUCCESS",
+      "Metrics",
+      "PY",
+      "Metrics (PY)"
     ]
   ]
 }
