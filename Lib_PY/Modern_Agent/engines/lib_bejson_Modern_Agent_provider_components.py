@@ -1,26 +1,14 @@
 """
-Library:         lib_bejson_modern_agent_provider_components.py
-Family:          Modern_Agent
-Description:     Default implementations of Tier 4 provider interfaces (selected via config only)
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   605145a6-c51b-4cd2-9828-ff3cf25e536d
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_provider_components.py | Deprecated V10108 compatibility shim re-exporting canonical Tier 4 provider engines | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
-from engines.lib_bejson_Modern_Agent_ai_core_transport import AICoreProviderTransport
-from provider.lib_bejson_Modern_Agent_credentials import VaultCredentialResolver
-from provider.lib_bejson_Modern_Agent_provider_transport import RestProviderTransport
+from Lib_PY.Modern_Agent.engines.provider.lib_bejson_Modern_Agent_engine_provider_aicore_rest import AiCoreGeminiRestTransportEngine
+from Lib_PY.Modern_Agent.engines.provider.lib_bejson_Modern_Agent_engine_provider_cred_vault import SecureEnvVaultCredentialEngine
+from Lib_PY.Modern_Agent.engines.provider.lib_bejson_Modern_Agent_engine_provider_stdlib_rest import StdlibGeminiRestTransportEngine
 
-VERSION = 10102
+VERSION = 10108
+DEPRECATED_SHIM = True
 
-DefaultCredentialResolver = VaultCredentialResolver
-DefaultProviderTransport = RestProviderTransport
-RestTransport = RestProviderTransport
-AICoreTransport = AICoreProviderTransport  # default in config.json via component.provider.provider_transport.implementation
+DefaultCredentialResolver = SecureEnvVaultCredentialEngine
+DefaultProviderTransport = StdlibGeminiRestTransportEngine
+RestTransport = StdlibGeminiRestTransportEngine
+AICoreTransport = AiCoreGeminiRestTransportEngine

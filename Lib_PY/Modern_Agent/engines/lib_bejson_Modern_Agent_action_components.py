@@ -1,28 +1,17 @@
 """
-Library:         lib_bejson_modern_agent_action_components.py
-Family:          Modern_Agent
-Description:     Default implementations of Tier 5 action and gatekeeper interfaces (selected via config only)
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   7d696c72-95c2-4429-bdd0-b9461aedd79b
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_action_components.py | Deprecated V10108 compatibility shim re-exporting canonical Tier 5 action engines | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
-from action.lib_bejson_Modern_Agent_capability_tokens import HmacCapabilityTokenManager
-from action.lib_bejson_Modern_Agent_containment import DefaultContainment
-from action.lib_bejson_Modern_Agent_gatekeeper import DefaultGatekeeper, PolicyConfirmationDispatcher
-from action.lib_bejson_Modern_Agent_tool_executor import DefaultToolExecutor
+from Lib_PY.Modern_Agent.engines.action.lib_bejson_Modern_Agent_engine_action_confirm_threshold import ThresholdCallbackDispatcherEngine
+from Lib_PY.Modern_Agent.engines.action.lib_bejson_Modern_Agent_engine_action_containment_envscrub import EnvScrubContainmentEngine
+from Lib_PY.Modern_Agent.engines.action.lib_bejson_Modern_Agent_engine_action_gatekeeper_shlex import ShlexConfinementGatekeeperEngine
+from Lib_PY.Modern_Agent.engines.action.lib_bejson_Modern_Agent_engine_action_tokens_hmac import HmacSha256CapabilityTokenEngine
+from Lib_PY.Modern_Agent.engines.action.lib_bejson_Modern_Agent_engine_action_tools_core4 import Core4ToolExecutorEngine
 
-VERSION = 10102
+VERSION = 10108
+DEPRECATED_SHIM = True
 
-DefaultCapabilityTokens = HmacCapabilityTokenManager
-DefaultConfirmationDispatcher = PolicyConfirmationDispatcher
-DefaultActionGatekeeper = DefaultGatekeeper
-DefaultProcessContainment = DefaultContainment
-DefaultActionExecutor = DefaultToolExecutor
+DefaultCapabilityTokens = HmacSha256CapabilityTokenEngine
+DefaultConfirmationDispatcher = ThresholdCallbackDispatcherEngine
+DefaultActionGatekeeper = ShlexConfinementGatekeeperEngine
+DefaultProcessContainment = EnvScrubContainmentEngine
+DefaultActionExecutor = Core4ToolExecutorEngine

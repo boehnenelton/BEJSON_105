@@ -1,30 +1,18 @@
 """
-Library:         lib_bejson_modern_agent_storage_composer.py
-Family:          Modern_Agent
-Description:     Builds the storage stack by resolving every component through the config-gated router
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   6400e414-82f6-443c-9570-51dbfb84d2ac
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_storage_composer.py | Builds the storage stack by resolving every component through the config-gated router | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from registry.lib_bejson_Modern_Agent_component_router import ComponentRouter
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_constants import DEFAULT_SHARD_ROW_CAP
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_component_router import ComponentRouter
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     AtomicWriterInterface, EntityDocumentsInterface, PathLockInterface, RowDigestInterface,
     SanitizerInterface, SchemaRegistryInterface, ShardStoreInterface,
 )
 
-VERSION = 10102
+VERSION = 10107
 STORAGE_SUBSYSTEM = "storage"
 
 
@@ -55,7 +43,7 @@ def compose_storage_stack(router: ComponentRouter, database_root_path: Path,
         "shard_store", ShardStoreInterface,
         registry=schema_registry, database_root_path=database_root_path,
         entity_documents=entity_documents, atomic_writer=atomic_writer, path_lock=path_lock,
-        shard_row_cap=int(router.config.get("shard_row_cap", 256)),
+        shard_row_cap=int(router.config.get("shard_row_cap", DEFAULT_SHARD_ROW_CAP)),
     )
     return StorageStack(sanitizer, row_digest, atomic_writer, path_lock,
                         schema_registry, entity_documents, shard_store)

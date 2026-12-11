@@ -1,19 +1,8 @@
 """
-Library:         lib_bejson_modern_agent_free_models.py
-Family:          Modern_Agent
-Description:     Modern_Agent family module (lib_bejson_modern_agent_free_models.py).
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   1fd02429-8688-4131-8a10-34a53a89cbe9
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_free_models.py | Pull every free OpenRouter model from the public models API into a BEJSON 104a file (atomic write, fail loudly) | 10106 | 2026-11-21 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 4e8b2d71-c3a9-4f06-b5d2-91a7e0c63f18
+Source is GET /api/v1/models (the data behind the website's model list); no key needed. Free means an id ending in
+":free" or every present price field equal to zero. Dynamic routers report -1 and are never free.
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import json
 import logging
 import time
@@ -24,10 +13,10 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-from lib_bejson_Modern_Agent_errors import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_FREE_MODELS_BAD_RESPONSE, E_AGENT_FREE_MODELS_FETCH_FAILED, AgentError,
 )
-from primitives.lib_bejson_Modern_Agent_core_bootstrap import core_module
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import core_module
 
 VERSION = 10106
 LOGGER = logging.getLogger("modern_agent.provider.free_models")
@@ -102,7 +91,7 @@ def extract_free_models(payload: Any) -> List[List[Any]]:
 
 def build_document(rows: List[List[Any]], source_url: str, total_models: int, pulled_at: str) -> Dict[str, Any]:
     return {
-        "Format": "BEJSON", "Format_Version": "104a", "Format_Creator": "Elton Boehnen",
+        "Format": "BEJSON", "Format_Version": "105a", "Format_Creator": "Elton Boehnen",
         "Source_URL": source_url, "Pulled_At": pulled_at, "Total_Models": total_models, "Free_Count": len(rows),
         "Records_Type": ["FreeModel"],
         "Fields": [{"name": name, "type": kind} for name, kind in zip(FIELD_NAMES, FIELD_TYPES)],

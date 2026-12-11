@@ -1,19 +1,7 @@
 """
-Library:         lib_bejson_modern_agent_process_group.py
-Family:          Modern_Agent
-Description:     Modern_Agent family module (lib_bejson_modern_agent_process_group.py).
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   61255e45-feb4-435d-a650-2297a05d08cc
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_process_group.py | POSIX process-group supervisor: spawn, single waiter, group termination, escapee sweep | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Collaborators (inspector, probe channel, recorder) are injected through interfaces.
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import asyncio
 import contextlib
 import ctypes
@@ -23,11 +11,11 @@ import signal
 import time
 from typing import Dict, List, Optional
 
-from lib_bejson_Modern_Agent_errors import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_ESCAPEE_UNVERIFIED, E_AGENT_PROBE_STATE_LOST, E_AGENT_PROCESS_SPAWN_FAIL,
     E_AGENT_PROCESS_TIMEOUT, AgentError,
 )
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     PROCESS_STATE_FAILED, PROCESS_STATE_KILLING, PROCESS_STATE_REAPED, PROCESS_STATE_RUNNING,
     PROCESS_STATE_SPAWNING, PROCESS_STATE_TERMINATING, ProbeChannelInterface, ProcessIdentity,
     ProcessInspectorInterface, ProcessRecorderInterface, ProcessRequest, ProcessResult,

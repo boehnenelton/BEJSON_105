@@ -1,27 +1,14 @@
 """
-Library:         lib_bejson_modern_agent_event_loop_composer.py
-Family:          Modern_Agent
-Description:     Builds the Tier 6 orchestrator stack by resolving components through the config-gated router
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   3f047da7-2edc-4ec5-ae92-ddacb1c82c24
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_event_loop_composer.py | Builds the Tier 6 orchestrator stack by resolving components through the config-gated router | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 from dataclasses import dataclass
 from pathlib import Path
 
-from registry.lib_bejson_Modern_Agent_action_composer import ActionStack
-from registry.lib_bejson_Modern_Agent_component_router import ComponentRouter
-from registry.lib_bejson_Modern_Agent_provider_composer import ProviderStack
-from registry.lib_bejson_Modern_Agent_session_composer import SessionStack
-from spi.lib_bejson_Modern_Agent_interfaces import OrchestratorInterface
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_action_composer import ActionStack
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_component_router import ComponentRouter
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_provider_composer import ProviderStack
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_session_composer import SessionStack
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import OrchestratorInterface
 
 VERSION = 10102
 EVENT_LOOP_SUBSYSTEM = "event_loop"

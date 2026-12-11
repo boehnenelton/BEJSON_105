@@ -1,19 +1,6 @@
 """
-Library:         lib_bejson_modern_agent_event_loop.py
-Family:          Modern_Agent
-Description:     Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   c47a2e1f-3327-4b61-a8e2-fdc7df74d5ea
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_event_loop.py | Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import asyncio
 import contextlib
 import json
@@ -24,12 +11,12 @@ import uuid
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional
 
-from action.lib_bejson_Modern_Agent_gatekeeper import risk_rank
-from lib_bejson_Modern_Agent_errors import (
-    E_AGENT_RECONCILE_FAILED, E_AGENT_SHUTDOWN_IN_PROGRESS,
+from Lib_PY.Modern_Agent.action.lib_bejson_Modern_Agent_gatekeeper import risk_rank
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
+    E_AGENT_RECONCILE_FAILED, E_AGENT_SESSION_ISOLATION_BREACH, E_AGENT_SHUTDOWN_IN_PROGRESS,
     E_AGENT_TURN_CANCELLED, E_AGENT_TURN_IN_PROGRESS, AgentError,
 )
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     ACTOR_ROLE_MODEL, ACTOR_ROLE_TOOL, ACTOR_ROLE_USER,
     AGENT_STATE_ANALYZING_ACTION, AGENT_STATE_AWAITING_CONFIRMATION,
     AGENT_STATE_CANCELLING, AGENT_STATE_COMMITTING_TURN_TRANSACTION,
@@ -102,10 +89,54 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         self._session_workspaces[session_uuid] = workspace
         return workspace
 
+    def _session_exists_on_disk(self, session_uuid: str) -> bool:
+        try:
+            self.session_manager.get_session(session_uuid)
+            return True
+        except Exception:
+            return False
+
+    def _hydrate_messages_from_turns(self, session_uuid: str) -> List[ProviderMessage]:
+        try:
+            return list(self.session_manager.hydrate_messages(session_uuid))
+        except NotImplementedError:
+            pass
+        shard_store = getattr(self.session_manager, "shard_store", None)
+        if shard_store is None:
+            return []
+        try:
+            shards = shard_store.load_shards(session_uuid, "TURNS")
+        except Exception:
+            return []
+        hydrated: List[ProviderMessage] = []
+        for doc in shards:
+            from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map
+            fields = core_get_field_map(doc)
+            r_i = fields.get("turn_actor_role_enum")
+            t_i = fields.get("turn_payload_content_text")
+            for row in doc.get("Values", []):
+                role = str(row[r_i]) if r_i is not None and r_i < len(row) else ACTOR_ROLE_USER
+                text = str(row[t_i]) if t_i is not None and t_i < len(row) else ""
+                hydrated.append(ProviderMessage(actor_role_enum=role, content_text=text))
+        return hydrated
+
+    async def resume_session(self, session_uuid: str) -> SessionStateContext:
+        if self._shutting_down:
+            raise AgentError("orchestrator is shutting down", E_AGENT_SHUTDOWN_IN_PROGRESS)
+        ctx = self.session_manager.get_session(session_uuid)
+        self._session_workspaces[session_uuid] = self.workspace_for_session(session_uuid)
+        self._session_messages[session_uuid] = self._hydrate_messages_from_turns(session_uuid)
+        return ctx
+
     async def open_session(self, session_uuid: Optional[str] = None,
                            environment: Optional[Mapping[str, str]] = None) -> SessionStateContext:
         if self._shutting_down:
             raise AgentError("orchestrator is shutting down", E_AGENT_SHUTDOWN_IN_PROGRESS)
+        if session_uuid and self._session_exists_on_disk(session_uuid):
+            raise AgentError(
+                f"session {session_uuid} exists; use resume_session",
+                E_AGENT_SESSION_ISOLATION_BREACH,
+            )
         actual_uuid = session_uuid or str(uuid.uuid4())
         workspace_path = (self.data_root_path / "sessions" / actual_uuid / "workspace").resolve()
         workspace_path.mkdir(parents=True, exist_ok=True)

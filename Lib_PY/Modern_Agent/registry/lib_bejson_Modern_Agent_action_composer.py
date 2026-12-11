@@ -1,32 +1,22 @@
 """
-Library:         lib_bejson_modern_agent_action_composer.py
-Family:          Modern_Agent
-Description:     Builds the Tier 5 action and gatekeeper stack by resolving components through the config-gated router
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   c7486082-e000-4000-b404-0319f6543cce
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_action_composer.py | Builds the Tier 5 action and gatekeeper stack by resolving components through the config-gated router | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 from dataclasses import dataclass
 from typing import Awaitable, Callable, Optional
 
-from registry.lib_bejson_Modern_Agent_component_router import ComponentRouter
-from registry.lib_bejson_Modern_Agent_process_composer import ProcessStack
-from registry.lib_bejson_Modern_Agent_storage_composer import StorageStack
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_constants import (
+    DEFAULT_CONFIRMATION_TIMEOUT_SECONDS,
+)
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_component_router import ComponentRouter
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_process_composer import ProcessStack
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_storage_composer import StorageStack
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     ActionRequest, CapabilityTokenInterface, ConfirmationDispatcherInterface,
     ContainmentInterface, GatekeeperInterface, RiskAssessment,
     ToolExecutorInterface,
 )
 
-VERSION = 10102
+VERSION = 10107
 ACTION_SUBSYSTEM = "action"
 
 
@@ -58,7 +48,7 @@ def compose_action_stack(router: ComponentRouter,
         ConfirmationDispatcherInterface,
         auto_approve_up_to=str(config.get("gatekeeper_auto_approve_up_to", "HIGH")),
         decision_callback=decision_callback,
-        timeout_seconds=float(config.get("gatekeeper_confirmation_timeout_seconds", 10.0)),
+        timeout_seconds=float(config.get("gatekeeper_confirmation_timeout_seconds", DEFAULT_CONFIRMATION_TIMEOUT_SECONDS)),
     )
     gatekeeper = resolve(
         "gatekeeper",
@@ -70,7 +60,7 @@ def compose_action_stack(router: ComponentRouter,
     containment = resolve(
         "containment",
         ContainmentInterface,
-        require_namespace_sandbox=config.get("containment_require_namespace_sandbox", False) is True,
+        require_namespace_sandbox=config.gate_enabled("containment_require_namespace_sandbox", False),
     )
     tool_executor = resolve(
         "tool_executor",

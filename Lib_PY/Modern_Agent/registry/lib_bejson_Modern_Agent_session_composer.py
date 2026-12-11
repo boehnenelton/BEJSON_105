@@ -1,37 +1,27 @@
 """
-Library:         lib_bejson_modern_agent_session_composer.py
-Family:          Modern_Agent
-Description:     Builds session stack by resolving components through config-gated router
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   989f6556-369a-4871-84e5-a785397c7921
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_session_composer.py | Builds session stack by resolving components through config-gated router | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 from dataclasses import dataclass
 from pathlib import Path
 
-from registry.lib_bejson_Modern_Agent_component_router import ComponentRouter
-from registry.lib_bejson_Modern_Agent_process_composer import ProcessStack
-from registry.lib_bejson_Modern_Agent_storage_composer import StorageStack
-from session.lib_bejson_Modern_Agent_audit_trail import AuditTrailManager
-from session.lib_bejson_Modern_Agent_state_machine import StateMachineValidator
-from spi.lib_bejson_Modern_Agent_interfaces import ReconcilerInterface, SessionManagerInterface
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_constants import (
+    DEFAULT_MAX_TOOL_ITERATIONS_PER_TURN, DEFAULT_PAYLOAD_INLINE_CAP_BYTES,
+)
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_component_router import ComponentRouter
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_process_composer import ProcessStack
+from Lib_PY.Modern_Agent.registry.lib_bejson_Modern_Agent_storage_composer import StorageStack
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
+    AuditTrailInterface, ReconcilerInterface, SessionManagerInterface, StateMachineInterface,
+)
 
-VERSION = 10102
+VERSION = 10107
 SESSION_SUBSYSTEM = "session"
 
 
 @dataclass
 class SessionStack:
-    state_machine: StateMachineValidator
-    audit_trail: AuditTrailManager
+    state_machine: StateMachineInterface
+    audit_trail: AuditTrailInterface
     session_manager: SessionManagerInterface
     reconciler: ReconcilerInterface
 
@@ -43,11 +33,11 @@ def compose_session_stack(router: ComponentRouter, storage_stack: StorageStack,
         SESSION_SUBSYSTEM, component, interface, **arguments)
 
     state_machine = resolve(
-        "state_machine", StateMachineValidator,
-        max_tool_iterations=int(config.get("max_tool_iterations_per_turn", 16)),
+        "state_machine", StateMachineInterface,
+        max_tool_iterations=int(config.get("max_tool_iterations_per_turn", DEFAULT_MAX_TOOL_ITERATIONS_PER_TURN)),
     )
     audit_trail = resolve(
-        "audit_trail", AuditTrailManager,
+        "audit_trail", AuditTrailInterface,
         shard_store=storage_stack.shard_store,
         registry=storage_stack.schema_registry,
     )
@@ -60,7 +50,7 @@ def compose_session_stack(router: ComponentRouter, storage_stack: StorageStack,
         inspector=process_stack.inspector,
         database_root_path=storage_stack.shard_store.database_root_path,
         data_root_path=Path(data_root_path),
-        payload_inline_cap=int(config.get("payload_inline_cap", 65536)),
+        payload_inline_cap=int(config.get("payload_inline_cap", DEFAULT_PAYLOAD_INLINE_CAP_BYTES)),
     )
     reconciler = resolve(
         "reconciler", ReconcilerInterface,

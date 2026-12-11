@@ -1,42 +1,16 @@
 """
-Library:         lib_bejson_modern_agent_containment.py
-Family:          Modern_Agent
-Description:     Subprocess containment: scrubbed environment, ulimit/sandbox wrapping, and availability detection
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   fafcd258-5bcb-4b68-b73d-249bbdde2ad6
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_containment.py | Subprocess containment: scrubbed environment, ulimit/sandbox wrapping, and availability detection | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import shutil
 from typing import Dict, Mapping
 
-from lib_bejson_Modern_Agent_errors import E_AGENT_CONTAINMENT_UNAVAILABLE, AgentError
-from spi.lib_bejson_Modern_Agent_interfaces import ContainmentInterface, ProcessRequest
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import E_AGENT_CONTAINMENT_UNAVAILABLE, AgentError
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import ContainmentInterface, ProcessRequest
 
 VERSION = 10102
-SENSITIVE_ENV_SUBSTRINGS = ("KEY", "SECRET", "TOKEN", "PASSWORD", "CREDENTIAL", "SECUREENV", "DEFINITIONS_FILE")
-SAFE_ENV_ALLOWLIST = frozenset({"PATH", "HOME", "LANG", "LC_ALL", "TERM", "TMPDIR", "USER", "LOGNAME", "SHELL"})
-
-
-def scrub_environment(raw_environment: Mapping[str, str]) -> Dict[str, str]:
-    """Strip any variable whose name matches sensitive patterns unless explicitly safe."""
-    scrubbed: Dict[str, str] = {}
-    for var_name, var_value in raw_environment.items():
-        upper_name = var_name.upper()
-        if var_name in SAFE_ENV_ALLOWLIST:
-            scrubbed[var_name] = str(var_value)
-            continue
-        if any(marker in upper_name for marker in SENSITIVE_ENV_SUBSTRINGS):
-            continue
-        scrubbed[var_name] = str(var_value)
-    return scrubbed
+from Lib_PY.Modern_Agent.action.lib_bejson_Modern_Agent_env_scrub import (  # noqa: E402
+    SAFE_ENV_ALLOWLIST, SENSITIVE_ENV_SUBSTRINGS, scrub_environment,
+)
 
 
 class DefaultContainment(ContainmentInterface):

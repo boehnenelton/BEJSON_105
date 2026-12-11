@@ -1,29 +1,16 @@
 """
-Library:         lib_bejson_modern_agent_shard_writer.py
-Family:          Modern_Agent
-Description:     Per-session append shards: row cap, seal, hash chain, blob spill, bounded commit cost
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   e941fe89-6c1f-423b-ad04-c69260c75a64
-License:         PolyForm-Noncommercial-1.0.0
+shard_writer.py | Per-session append shards: row cap, seal, hash chain, blob spill, bounded commit cost | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
-from lib_bejson_Modern_Agent_errors import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_SHARD_CHAIN_BROKEN, E_AGENT_SHARD_SEAL_VIOLATION, AgentError,
 )
-from primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map, core_load_file
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map, core_load_file
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     AtomicWriterInterface, EntityDocumentsInterface, PathLockInterface, SchemaRegistryInterface,
 )
 

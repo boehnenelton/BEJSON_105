@@ -1,24 +1,15 @@
 """
-Library:         lib_bejson_modern_agent_action_tags.py
-Family:          Modern_Agent
-Description:     Modern_Agent family module (lib_bejson_modern_agent_action_tags.py).
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   91c19dd3-dc5b-43d4-a7a7-5b4cf6fa5fc0
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_action_tags.py | Strict, fail-closed XML action-tag tokenizer for providers without native tools (exec, read_file, write_file, list_dir) | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 6d1c2a54-3f5e-4b57-9c0e-7a2f9d3b8e41
+Rules (REPORT Rev 2 section 5): only top-level tags in the model's own narrative count; fenced code, blockquotes,
+inline code and <tool_output> blocks are inert; CDATA payloads are literal; no entity decoding; any malformed,
+truncated, unsupported or oversize tag rejects the WHOLE response (no partial execution). The parser reduces attack
+surface but is never a security boundary: the Gatekeeper remains the authority.
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import re
 from dataclasses import dataclass
 from typing import Dict, List, Mapping, Optional, Tuple
 
-from lib_bejson_Modern_Agent_errors import E_AGENT_ACTION_PARSE_FAILED, AgentError
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import E_AGENT_ACTION_PARSE_FAILED, AgentError
 
 VERSION = 10102
 

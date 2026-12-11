@@ -1,19 +1,7 @@
 """
-Library:         lib_bejson_modern_agent_reconciliation.py
-Family:          Modern_Agent
-Description:     Modern_Agent family module (lib_bejson_modern_agent_reconciliation.py).
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   3fcf1a1c-dca7-4dc9-8fb5-ff0348a55441
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_reconciliation.py | Startup reconciliation engine: stale tmp files, broken chains, crash repair | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Single concern: deterministic crash recovery and startup reconciliation per spec 9.1.
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import contextlib
 import logging
 import os
@@ -22,11 +10,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Set
 
-from lib_bejson_Modern_Agent_errors import (
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_RECONCILE_FAILED, E_AGENT_SIDE_EFFECT_OUTCOME_UNKNOWN, AgentError,
 )
-from primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map
-from spi.lib_bejson_Modern_Agent_interfaces import (
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     AUDIT_PHASE_COMPLETED, AUDIT_PHASE_INTENT, AUDIT_PHASE_UNKNOWN,
     PROCESS_STATE_ORPHAN_SWEPT, PROCESS_STATE_RUNNING, PROCESS_STATE_SPAWNING,
     PROCESS_STATE_UNKNOWN_AFTER_CRASH, ProcessInspectorInterface,

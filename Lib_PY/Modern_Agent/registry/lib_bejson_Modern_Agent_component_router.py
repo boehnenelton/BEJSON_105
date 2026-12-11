@@ -1,29 +1,19 @@
 """
-Library:         lib_bejson_modern_agent_component_router.py
-Family:          Modern_Agent
-Description:     Single router: resolves each component from config booleans, allow-listed import, interface check
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   23198dff-15af-427e-aaa0-3c1bb1c3fb17
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_component_router.py | Single router: resolves each component from config booleans, allow-listed import, interface check, optional decorator wrappers, and health-checked fallback chains | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
 import importlib
+import logging
 from dataclasses import dataclass
 from typing import Any, Dict, Optional, Tuple
 
-from lib_bejson_Modern_Agent_errors import (
-    E_AGENT_ENGINE_DISABLED, E_AGENT_ENGINE_PATH_REJECTED, E_AGENT_GATE_DISABLED_CASCADE, AgentError,
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
+    E_AGENT_ENGINE_DISABLED, E_AGENT_ENGINE_PATH_REJECTED,
+    E_AGENT_GATE_DISABLED_CASCADE, E_AGENT_NO_HEALTHY_ENGINE, AgentError,
 )
-from primitives.lib_bejson_Modern_Agent_config import ModularConfig
+from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_config import ModularConfig
 
-VERSION = 10102
+VERSION = 10108
+LOGGER = logging.getLogger("modern_agent.router")
 
 
 @dataclass(frozen=True)
@@ -38,6 +28,22 @@ class ComponentRouter:
     def __init__(self, config: ModularConfig):
         self.config = config
         self._instances: Dict[Tuple[str, str], Any] = {}
+        self._wrapper_context: Dict[str, Any] = {}
+
+    def set_wrapper_context(self, **context: Any) -> None:
+        self._wrapper_context.update(context)
+
+    def _wrappers_active_for_hud(self) -> bool:
+        return (self.config.subsystem_enabled("hud")
+                and "telemetry_bus" in self._wrapper_context)
+
+    def _apply_wrappers(self, instance: Any, subsystem_name: str, component_name: str, interface: type) -> Any:
+        for wrapper_path in self.config.component_wrappers(subsystem_name, component_name):
+            if wrapper_path.startswith("Lib_PY.Modern_Agent.engines.hud.") and not self._wrappers_active_for_hud():
+                continue
+            wrapper_class = self._load_validated_class(wrapper_path, interface)
+            instance = wrapper_class(inner=instance, config=self.config, **self._wrapper_context)
+        return instance
 
     def effective_enabled(self, subsystem_name: str, component_name: str) -> bool:
         """AND of the subsystem gate and the component gate."""
@@ -48,21 +54,58 @@ class ComponentRouter:
         return E_AGENT_GATE_DISABLED_CASCADE if not self.config.subsystem_enabled(subsystem_name) \
             else E_AGENT_ENGINE_DISABLED
 
-    def resolve(self, subsystem_name: str, component_name: str, interface: type, **init_arguments) -> Any:
-        """Return the configured implementation (singleton per component); never imports when disabled."""
-        if not self.effective_enabled(subsystem_name, component_name):
-            raise AgentError(f"{subsystem_name}.{component_name} disabled", self._disabled_code(subsystem_name))
-        cache_key = (subsystem_name, component_name)
-        if cache_key in self._instances:
-            return self._instances[cache_key]
-        class_path = self.config.component_implementation(subsystem_name, component_name)
+    def _load_validated_class(self, class_path: str, interface: type) -> type:
         if not class_path.startswith(self.config.import_allow_prefixes()) or "." not in class_path:
             raise AgentError(f"implementation path rejected: {class_path!r}", E_AGENT_ENGINE_PATH_REJECTED)
         module_name, _, class_name = class_path.rpartition(".")
         implementation_class = getattr(importlib.import_module(module_name), class_name)
         if not (isinstance(implementation_class, type) and issubclass(implementation_class, interface)):
             raise AgentError(f"{class_path} does not implement {interface.__name__}", E_AGENT_ENGINE_PATH_REJECTED)
-        instance = implementation_class(**init_arguments)
+        return implementation_class
+
+    @staticmethod
+    def _is_healthy(instance: Any) -> Tuple[bool, str]:
+        health_fn = getattr(instance, "health_check", None)
+        if not callable(health_fn):
+            return True, ""
+        report = health_fn()
+        healthy = bool(getattr(report, "healthy", report))
+        reason = str(getattr(report, "reason_text", ""))
+        return healthy, reason
+
+    def resolve(self, subsystem_name: str, component_name: str, interface: type, **init_arguments) -> Any:
+        """Return the configured implementation (singleton per component); supports fallbacks and decorator wrappers."""
+        if not self.effective_enabled(subsystem_name, component_name):
+            raise AgentError(f"{subsystem_name}.{component_name} disabled", self._disabled_code(subsystem_name))
+        cache_key = (subsystem_name, component_name)
+        if cache_key in self._instances:
+            return self._instances[cache_key]
+
+        primary_path = self.config.component_implementation(subsystem_name, component_name)
+        fallback_paths = self.config.component_fallbacks(subsystem_name, component_name)
+        candidates = (primary_path, *fallback_paths)
+
+        instance = None
+        last_reason = ""
+        for idx, class_path in enumerate(candidates):
+            implementation_class = self._load_validated_class(class_path, interface)
+            candidate_instance = implementation_class(**init_arguments)
+            healthy, reason = self._is_healthy(candidate_instance)
+            if healthy:
+                instance = candidate_instance
+                break
+            last_reason = reason or f"{class_path} reported unhealthy"
+            LOGGER.warning("engine %s unhealthy (%s); trying fallback (%d remaining)",
+                           class_path, last_reason, len(candidates) - idx - 1)
+
+        if instance is None:
+            raise AgentError(
+                f"no healthy engine for {subsystem_name}.{component_name}: {last_reason}",
+                E_AGENT_NO_HEALTHY_ENGINE,
+            )
+
+        instance = self._apply_wrappers(instance, subsystem_name, component_name, interface)
+
         self._instances[cache_key] = instance
         return instance
 

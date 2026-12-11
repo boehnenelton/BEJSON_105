@@ -1,36 +1,17 @@
 """
-Library:         lib_bejson_modern_agent_process_components.py
-Family:          Modern_Agent
-Description:     Default implementations of the process-tier interfaces (selected via config only)
-Version:         10104
-Release_Version: 301
-Date:            2026-11-24
-Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:   4cb086e1-6813-4624-a8e9-5fde9ec5e922
-License:         PolyForm-Noncommercial-1.0.0
+lib_bejson_Modern_Agent_process_components.py | Deprecated V10108 compatibility shim re-exporting canonical Tier 2 process engines | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
-import sys as _sys
-from pathlib import Path as _Path
-_MA_ROOT = str(_Path(__file__).resolve().parents[1])
-if _MA_ROOT not in _sys.path:
-    _sys.path.insert(0, _MA_ROOT)
-from process.lib_bejson_Modern_Agent_probe_channel import NullByteProbeChannel
-from process.lib_bejson_Modern_Agent_process_group import PosixProcessSupervisor
-from process.lib_bejson_Modern_Agent_process_inspector import ProcInspector
-from process.lib_bejson_Modern_Agent_process_recorder import (
-    NullProcessRecorder, ShardProcessRecorder,
-)
+from Lib_PY.Modern_Agent.engines.process.lib_bejson_Modern_Agent_engine_process_inspector_procfs import ProcfsProcessInspectorEngine
+from Lib_PY.Modern_Agent.engines.process.lib_bejson_Modern_Agent_engine_process_probe_fd3 import Fd3NullByteProbeChannelEngine
+from Lib_PY.Modern_Agent.engines.process.lib_bejson_Modern_Agent_engine_process_recorder_null import NullProcessRecorderEngine
+from Lib_PY.Modern_Agent.engines.process.lib_bejson_Modern_Agent_engine_process_recorder_shard import ShardProcessRecorderEngine
+from Lib_PY.Modern_Agent.engines.process.lib_bejson_Modern_Agent_engine_process_supervisor_posix import PosixGroupSupervisorEngine
 
-VERSION = 10102
+VERSION = 10108
+DEPRECATED_SHIM = True
 
-DefaultProcessInspector = ProcInspector
-DefaultProbeChannel = NullByteProbeChannel
-DefaultProcessSupervisor = PosixProcessSupervisor
-DefaultShardProcessRecorder = ShardProcessRecorder
-
-
-class DefaultNullProcessRecorder(NullProcessRecorder):
-    """Accepts and ignores the composer's recorder arguments so config can swap it in."""
-
-    def __init__(self, **_unused_arguments):
-        pass
+DefaultProcessInspector = ProcfsProcessInspectorEngine
+DefaultProbeChannel = Fd3NullByteProbeChannelEngine
+DefaultProcessSupervisor = PosixGroupSupervisorEngine
+DefaultShardProcessRecorder = ShardProcessRecorderEngine
+DefaultNullProcessRecorder = NullProcessRecorderEngine
