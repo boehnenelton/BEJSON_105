@@ -9,7 +9,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  75e0363d-003e-40bc-8933-6d907e893e6c
-Release_Version: 310
+Release_Version: 320
 
 CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-exception
 logging fix (14 sites: _read_file_content, mount's sticky-manifest fast

@@ -17,7 +17,7 @@
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
 # RELATIONAL_ID:  dcc4fdda-c268-4578-a208-4799c7dfed34
-# Release_Version: 310
+# Release_Version: 320
 #
 # FEATURE (2026-10-27, 2.4.0): MFDB spec Level 1/2/3 now ENFORCED (port of PY
 # mfdb_validator 2.4.0). Entity: Records_Type exactly one string equal to the

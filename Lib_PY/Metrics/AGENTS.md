@@ -36,7 +36,7 @@ The legacy `Lib_PY/Metrics` v1.0.0 implementation ingested pre-computed static J
 ## 2. Standing Engineering Rules
 
 - **Allocated Error Range (§7.5):** `Lib_PY/Metrics` owns codes `580 - 584` strictly (`lib_bejson_Metrics_errors.py`). Never emit raw integer error codes or borrow codes from other families.
-- **Header & Release Discipline:** Every Python module carries the canonical metadata header with `Release_Version: 310` and a unique UUIDv4 `RELATIONAL_ID`. Never define `RELEASE_VERSION = 310` as a runtime executable variable outside `Lib_PY/Core/lib_bejson_Core_bejson_core.py`.
+- **Header & Release Discipline:** Every Python module carries the canonical metadata header with `Release_Version: 320` and a unique UUIDv4 `RELATIONAL_ID`. Never define `RELEASE_VERSION = 320` as a runtime executable variable outside `Lib_PY/Core/lib_bejson_Core_bejson_core.py`.
 - **Zero Hard Third-Party Dependencies:** Core harness, stats, schemas, validators, and stdlib drivers (`bejson_105a`, `json`, `jsonl`, `csv`, `sqlite`, `toml`) must run on stock Python 3.10+ + `Lib_PY/Core` with zero pip installs. Third-party drivers (`msgpack`, `parquet`, `yaml`, `zstandard`) are optional and auto-detected.
 - **No Fabricated Metrics:** Never hardcode or estimate benchmark figures in docs, tests, or fallback paths. Every recorded row in `benchmark_results.105a.bejson` must come from an executed measurement.
 - **Logging Hygiene:** Use `logging.getLogger("lib_bejson_Metrics.<module>")`; no `print()` in library modules (CLI entrypoints only).

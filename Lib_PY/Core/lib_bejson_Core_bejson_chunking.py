@@ -23,7 +23,7 @@ Version:         1.9.1
 Library_Version: 228
 Date:            2026-10-06
 RELATIONAL_ID:   737857f8-b84a-4e67-85db-8ecf3e5f7643
-Release_Version: 310
+Release_Version: 320
 
 CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-exception
 logging fix (3 sites: scan skip, sticky-manifest fast path, lock-release

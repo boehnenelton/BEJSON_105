@@ -10,7 +10,7 @@ BEJSON:         BEJSON stands for BOEHNEN ELTON JSON. Authoritative definition;
 MFDB:           MFDB stands for Multi File Database. Authoritative definition;
                 do not restate or reinterpret this acronym elsewhere.
 Version:        1.1.0
-Release_Version: 311
+Release_Version: 320
 Date:           2026-11-24
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0

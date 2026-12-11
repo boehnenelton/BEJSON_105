@@ -19,7 +19,7 @@ secure_archive_dir; without one it stays ring-only. Nothing is ever pruned unles
 Secure routing: log(..., secure=True) goes ONLY to the sink's secure_path. With no secure_path the entry
 is refused (E256); it is never written to the main log. The main log receives a redacted placeholder
 row (event timestamp/level/priority/key, sender subsystem, flag "redacted") unless secure_placeholder=False.
-Release_Version: 311
+Release_Version: 320
 """
 from __future__ import annotations
 

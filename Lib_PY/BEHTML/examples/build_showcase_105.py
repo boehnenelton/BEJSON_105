@@ -4,7 +4,7 @@ Family:          BEHTML
 Module Purpose:  Build a layered dashboard page as a BEHTML 105 document, validate it, and render it with the library (flat stacking) to prove the Z layers end to end.
 Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access via the Core field map.
 Version:         1.0.1
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

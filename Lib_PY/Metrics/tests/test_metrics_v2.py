@@ -5,7 +5,7 @@ Family:          Metrics
 Module Purpose:  Unit, Fairness-Gate, Adversarial Regression, and Tier 1 Smoke Tests
 Architecture:    unittest Conformance Suite for Lib_PY/Metrics v2.0.1
 Version:         2.2.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

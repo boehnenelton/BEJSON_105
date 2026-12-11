@@ -7,7 +7,7 @@
  *                  - Maintains a live BEJSON schema (mfdb140 package, 104a manifest, and live position map).
  *                  - Supports single-file mfdb140 import/export validated via Core JS libraries.
  * Version:         1.2.0
- * Release_Version: 300
+ * Release_Version: 320
  * Date:            2026-11-30
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen

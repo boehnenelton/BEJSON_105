@@ -10,7 +10,7 @@ Description:     BEJSON_Core Single-File Compiler & Executable App Template Buil
                  app-embeddable templates (`Compiled_BEJSON.py`, `Compiled_BEJSON.sh`,
                  `Compiled_BEJSON.html`).
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-11-28
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-RELEASE_VERSION = 310
+RELEASE_VERSION = 320
 
 TAG_RE = re.compile(
     r"^\s*(?:#|//)\s*@bejson:mod\s+id=([A-Za-z0-9_]+)(?:\s+deps=([A-Za-z0-9_,]*))?"
@@ -477,9 +477,9 @@ def build_ts_bundle_text(
             "export const RELEASE_VERSION: number = bejson_core.RELEASE_VERSION;",
             "export const parse = bejson_core.parse;",
             "export const serialize = bejson_core.serialize;",
-            "export const createEmpty104 = bejson_core.createEmpty104;",
-            "export const createEmpty104a = bejson_core.createEmpty104a;",
-            "export const createEmpty104db = bejson_core.createEmpty104db;",
+            "export const createEmpty105 = bejson_core.createEmpty105;",
+            "export const createEmpty105a = bejson_core.createEmpty105a;",
+            "export const sfCoreCreateDocument = bejson_core.sfCoreCreateDocument;",
             "export const appendRecord = bejson_core.appendRecord;",
             "export const getFieldIndex = bejson_core.getFieldIndex;",
             "export const getRecordCount = bejson_core.getRecordCount;",
@@ -498,6 +498,7 @@ def build_ts_bundle_text(
             "export const validateDocument = bejson_validators.validateDocument;",
             "export const isValid = bejson_validators.isValid;",
             "export const check105StrictIntegrity = bejson_validators.check105StrictIntegrity;",
+            "export const validateSFDocument = bejson_validators.validateSFDocument;",
         ])
     if "bejson_types" in included_mods:
         lines.extend([

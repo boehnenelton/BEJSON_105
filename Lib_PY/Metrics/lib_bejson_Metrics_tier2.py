@@ -5,7 +5,7 @@ Family:          Metrics
 Module Purpose:  Tier 2 Standard Production Benchmark Suite (STR-02, SER-03, SER-04, SHP-02, MUT-02, INT-01)
 Architecture:    Equal-Footing Benchmark Execution Layer (BEJSON 105a Output)
 Version:         2.1.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

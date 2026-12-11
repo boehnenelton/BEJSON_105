@@ -1,67 +1,322 @@
-# @bejson:mod id=bejson_core_nesting deps=bejson_core,bejson_errors,bejson_validator
+# @bejson:mod id=legacy_core deps=bejson_core,bejson_errors,bejson_validator,legacy_validator
 """
-Library:         lib_bejson_Core_bejson_core_nesting.py
-Family:          Core
-Module Purpose:  Nested-104 detection, validation, field-map cache, safe mutation (append-only schema, null-padding) and dotted-path queries.
-Architecture:    Nested BEJSON 105: a cell of a parent 105 document holds a complete embedded 105 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
-Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
-Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
-                 (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-                 (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
-Version:         0.6.0
-Release_Version: 310
-Date:            2026-10-16
+Library:         lib_bejson_Core_legacy_core.py
+Family:          Core (Legacy)
+Module Purpose:  Legacy BEJSON Core engine containing:
+                 1) Deprecated 104db multi-entity CRUD (debugged and maintained for
+                    existing legacy projects; do NOT start new projects with 104db —
+                    use 105SF or MFDB 1.40 instead).
+                 2) Nested BEJSON Core (moved from lib_bejson_Core_bejson_core_nesting.py):
+                    scanning, mutation, path queries, flattening, and memoized caching.
+Architecture:    Isolated Legacy Core layer separated from Official BEJSON Core
+                 (105 | 105a | 105SF). Apps must explicitly update imports to use
+                 lib_bejson_Core_legacy_core and lib_bejson_Core_legacy_validator.
+Format_Scope:    104db (DEPRECATED) | Nested BEJSON (Legacy)
+Deprecation:     104db is officially DEPRECATED for new projects. Maintained and debugged
+                 for legacy projects only.
+Version:         1.0.0
+Release_Version: 320
+Date:            2026-12-10
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   31cbf093-a9dc-4b9e-8d87-71946a0421c0
-Changelog:
-  0.6.0 (2026-10-16) - Merged lib_bejson_Core_bejson_nesting_query into this module (QueryMatch, bejson_nesting_query, bejson_nesting_get_path, bejson_nesting_query_summary); query module removed, no alias.
-          Nested-cell validation now delegates to Core validate_bejson; field maps use Core bejson_core_get_field_map (key _bejson_field_map replaces the private _nesting_field_map). Local _build_field_map removed.
-          Fixed: the no-RELATIONAL_ID fingerprint hashed only Fields, so two different documents with the same schema shared NestMap cache entries (stale scan results) and same-schema nesting looked circular; it now hashes Fields + Values.
-  0.5.1 (2026-10-16) - Error codes now imported from lib_bejson_Core_bejson_errors (nesting errors file removed).
-          No code, API, error-code (130-139) or output change.
-  0.5.0 (2026-10-14) - Moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_core_nesting.py, 0.4.5). Renamed to lib_bejson_Core_bejson_core_nesting.py;
-          same-directory imports updated. No code, API, error-code (130-139) or output change.
+RELATIONAL_ID:   a4c9d7e1-8f23-4b50-91a6-3e8f2c1b4052
 """
+from __future__ import annotations
 
 import hashlib
 import json
-import uuid
 import logging
 import re
+import uuid
+import warnings
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
+from pathlib import Path
+from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple, Union
 
 from lib_bejson_Core_bejson_errors import (
+    E_CORE_INVALID_OPERATION,
+    E_INVALID_FIELDS,
+    E_INVALID_RECORDS_TYPE,
+    E_INVALID_RECORD_TYPE_PARENT,
+    E_NESTING_CACHE_MISS,
+    E_NESTING_DEPTH_EXCEEDED,
+    E_NESTING_FIELD_MAP_FAILED,
+    E_NESTING_CACHE_MISS,
+    E_NESTING_CIRCULAR_REF,
+    E_NESTING_DEPTH_EXCEEDED,
+    E_NESTING_FIELD_MAP_FAILED,
     E_NESTING_INVALID_CELL,
     E_NESTING_NOT_BEJSON,
-    E_NESTING_DEPTH_EXCEEDED,
-    E_NESTING_CACHE_MISS,
-    E_NESTING_SCHEMA_MISMATCH,
-    E_NESTING_CIRCULAR_REF,
-    E_NESTING_VALIDATION_FAILED,
-    E_NESTING_FIELD_MAP_FAILED,
-    E_NESTING_QUERY_INVALID_PATH,
     E_NESTING_QUERY_EMPTY_PATH,
+    E_NESTING_QUERY_INVALID_PATH,
+    E_NESTING_SCHEMA_MISMATCH,
+    E_NESTING_VALIDATION_FAILED,
+    E_RECORD_NOT_FOUND,
+    E_TYPE_MISMATCH,
 )
-from lib_bejson_Core_bejson_core import FIELD_MAP_CACHE_KEY, bejson_core_get_field_map
+from lib_bejson_Core_bejson_core import (
+    FIELD_MAP_CACHE_KEY,
+    bejson_core_atomic_write,
+    bejson_core_get_field_map,
+)
 from lib_bejson_Core_bejson_validator import validate_bejson
-
-VERSION          = "0.6.0"
-NESTING_MAX_DEPTH = 16
-_VALID_VERSION   = "105"  # 105 ONLY — Pure 105 Integrity Era
-
-_MANDATORY_KEYS = frozenset(
-    ("Format", "Format_Version", "Format_Creator", "Records_Type", "Fields", "Values")
+from lib_bejson_Core_legacy_validator import (
+    LEGACY_104DB_DEPRECATION_NOTICE,
+    LegacyValidationError,
+    LegacyValidationResult,
+    _ALLOWED_104DB_TYPES,
+    _check_104db_scalar_type,
+    _check_records_type_convention as _legacy_check_records_type_convention,
+    _quick_validate_nested,
+    validate_104db,
+    validate_104db_file,
+    validate_104db_string,
+    validate_nested_cell,
 )
 
 
-# ---------------------------------------------------------------------------
-# NestAddress — canonical 4-tuple memory address for the NestMap.
-# (parent_fingerprint, row, col, depth)
-# Same content embedded at two different locations = two different addresses.
-# No content-based deduplication — location IS identity.
-# ---------------------------------------------------------------------------
+# ==============================================================================
+# LEGACY 104db CORE ENGINE (DEPRECATED FOR NEW PROJECTS — MAINTAINED FOR LEGACY)
+# ==============================================================================
+
+class LegacyCoreError(Exception):
+    """Raised on invalid legacy 104db or Nested BEJSON core operations."""
+
+    def __init__(self, message: str, code: int = E_CORE_INVALID_OPERATION) -> None:
+        super().__init__(f"[{code}] {message}")
+        self.code = code
+        self.message = message
+
+
+def legacy_104db_deprecation_notice() -> str:
+    """Return the official 104db deprecation notice string."""
+    return LEGACY_104DB_DEPRECATION_NOTICE
+
+
+def legacy_104db_create(
+    entity_schemas: Dict[str, List[Dict[str, str]]],
+    *,
+    creator: str = "Elton Boehnen",
+    emit_deprecation_warning: bool = True,
+) -> dict:
+    """Create a valid legacy BEJSON 104db document with 2+ entity types.
+
+    Args:
+        entity_schemas: Mapping of entity_name -> list of {'name': ..., 'type': ...}.
+            Must contain at least 2 distinct entity names.
+        creator: Format_Creator string.
+        emit_deprecation_warning: Emit a Python DeprecationWarning (default True).
+    """
+    if emit_deprecation_warning:
+        warnings.warn(LEGACY_104DB_DEPRECATION_NOTICE, DeprecationWarning, stacklevel=2)
+
+    if not isinstance(entity_schemas, dict) or len(entity_schemas) < 2:
+        raise LegacyCoreError(
+            "104db requires at least 2 entity types in entity_schemas",
+            E_INVALID_RECORDS_TYPE,
+        )
+
+    records_type: List[str] = []
+    fields: List[Dict[str, str]] = [{"name": "Record_Type_Parent", "type": "string"}]
+
+    for entity_name, field_defs in entity_schemas.items():
+        if not isinstance(entity_name, str) or not entity_name.strip():
+            raise LegacyCoreError(f"Invalid entity name: {entity_name!r}", E_INVALID_RECORDS_TYPE)
+        if entity_name in records_type:
+            raise LegacyCoreError(f"Duplicate entity name: {entity_name!r}", E_INVALID_RECORDS_TYPE)
+        records_type.append(entity_name)
+
+        if not isinstance(field_defs, list) or not field_defs:
+            raise LegacyCoreError(
+                f"Entity {entity_name!r} must define at least one field",
+                E_INVALID_FIELDS,
+            )
+        seen_names: set[str] = set()
+        for fdef in field_defs:
+            if not isinstance(fdef, dict):
+                raise LegacyCoreError(f"Field definition for {entity_name!r} must be a dict", E_INVALID_FIELDS)
+            fname = fdef.get("name")
+            ftype = fdef.get("type")
+            if not isinstance(fname, str) or not fname.strip() or fname == "Record_Type_Parent":
+                raise LegacyCoreError(f"Invalid field name {fname!r} in entity {entity_name!r}", E_INVALID_FIELDS)
+            if fname in seen_names:
+                raise LegacyCoreError(f"Duplicate field {fname!r} in entity {entity_name!r}", E_INVALID_FIELDS)
+            if ftype not in _ALLOWED_104DB_TYPES:
+                raise LegacyCoreError(
+                    f"Unsupported 104db field type {ftype!r} on {entity_name}.{fname}",
+                    E_INVALID_FIELDS,
+                )
+            seen_names.add(fname)
+            fields.append({
+                "name": fname,
+                "type": ftype,
+                "Record_Type_Parent": entity_name,
+            })
+
+    return {
+        "Format": "BEJSON",
+        "Format_Version": "104db",
+        "Format_Creator": creator,
+        "Records_Type": records_type,
+        "Fields": fields,
+        "Values": [],
+    }
+
+
+def legacy_104db_get_field_map(doc: dict, entity_type: str) -> Dict[str, int]:
+    """Return {field_name: absolute_column_index} for fields owned by entity_type."""
+    if not isinstance(doc, dict) or doc.get("Format_Version") != "104db":
+        raise LegacyCoreError("Document is not a 104db store", E_CORE_INVALID_OPERATION)
+    if entity_type not in doc.get("Records_Type", []):
+        raise LegacyCoreError(f"Unknown 104db entity type {entity_type!r}", E_INVALID_RECORD_TYPE_PARENT)
+    fmap: Dict[str, int] = {}
+    for idx, fdef in enumerate(doc.get("Fields", [])):
+        if idx == 0:
+            continue
+        if isinstance(fdef, dict) and fdef.get("Record_Type_Parent") == entity_type:
+            fmap[fdef["name"]] = idx
+    return fmap
+
+
+def legacy_104db_add_record(doc: dict, entity_type: str, data: Dict[str, Any]) -> List[Any]:
+    """Append a null-padded, type-checked record for entity_type to a 104db document."""
+    if not isinstance(doc, dict) or doc.get("Format_Version") != "104db":
+        raise LegacyCoreError("Document is not a 104db store", E_CORE_INVALID_OPERATION)
+    if entity_type not in doc.get("Records_Type", []):
+        raise LegacyCoreError(f"Unknown 104db entity type {entity_type!r}", E_INVALID_RECORD_TYPE_PARENT)
+    if not isinstance(data, dict):
+        raise LegacyCoreError("Record data must be a dict", E_CORE_INVALID_OPERATION)
+
+    fields = doc.get("Fields", [])
+    fmap = legacy_104db_get_field_map(doc, entity_type)
+
+    unknown_keys = set(data.keys()) - set(fmap.keys())
+    if unknown_keys:
+        raise LegacyCoreError(
+            f"Unknown field(s) {sorted(unknown_keys)} for 104db entity {entity_type!r}",
+            E_INVALID_FIELDS,
+        )
+
+    row: List[Any] = [None] * len(fields)
+    row[0] = entity_type
+    for fname, col_idx in fmap.items():
+        val = data.get(fname, None)
+        ftype = fields[col_idx]["type"]
+        problem = _check_104db_scalar_type(val, ftype)
+        if problem:
+            raise LegacyCoreError(
+                f"Type mismatch on {entity_type}.{fname}: {problem}",
+                E_TYPE_MISMATCH,
+            )
+        row[col_idx] = val
+
+    doc.setdefault("Values", []).append(row)
+    return row
+
+
+def legacy_104db_get_records(doc: dict, entity_type: str) -> List[Dict[str, Any]]:
+    """Return all records of entity_type as dicts (excluding null-padded foreign columns)."""
+    fmap = legacy_104db_get_field_map(doc, entity_type)
+    results: List[Dict[str, Any]] = []
+    for row in doc.get("Values", []):
+        if isinstance(row, list) and row and row[0] == entity_type:
+            results.append({fname: row[col_idx] for fname, col_idx in fmap.items()})
+    return results
+
+
+def legacy_104db_update_record(
+    doc: dict,
+    row_index: int,
+    updates: Dict[str, Any],
+) -> List[Any]:
+    """Update fields on an existing 104db row while preserving null-padding and types."""
+    if not isinstance(doc, dict) or doc.get("Format_Version") != "104db":
+        raise LegacyCoreError("Document is not a 104db store", E_CORE_INVALID_OPERATION)
+    values = doc.get("Values", [])
+    if row_index < 0 or row_index >= len(values):
+        raise LegacyCoreError(f"Row index {row_index} out of range", E_RECORD_NOT_FOUND)
+    row = values[row_index]
+    entity_type = row[0]
+    fmap = legacy_104db_get_field_map(doc, entity_type)
+    fields = doc.get("Fields", [])
+
+    unknown_keys = set(updates.keys()) - set(fmap.keys())
+    if unknown_keys:
+        raise LegacyCoreError(
+            f"Unknown field(s) {sorted(unknown_keys)} for 104db entity {entity_type!r}",
+            E_INVALID_FIELDS,
+        )
+
+    for fname, val in updates.items():
+        col_idx = fmap[fname]
+        problem = _check_104db_scalar_type(val, fields[col_idx]["type"])
+        if problem:
+            raise LegacyCoreError(f"Type mismatch on {entity_type}.{fname}: {problem}", E_TYPE_MISMATCH)
+        row[col_idx] = val
+    return row
+
+
+def legacy_104db_delete_record(doc: dict, row_index: int) -> List[Any]:
+    """Remove and return a row by index from a 104db document."""
+    if not isinstance(doc, dict) or doc.get("Format_Version") != "104db":
+        raise LegacyCoreError("Document is not a 104db store", E_CORE_INVALID_OPERATION)
+    values = doc.get("Values", [])
+    if row_index < 0 or row_index >= len(values):
+        raise LegacyCoreError(f"Row index {row_index} out of range", E_RECORD_NOT_FOUND)
+    return values.pop(row_index)
+
+
+def legacy_104db_load_file(
+    file_path: Union[str, Path],
+    *,
+    validate: bool = True,
+    emit_deprecation_warning: bool = True,
+) -> dict:
+    """Load a legacy 104db file from disk (optionally validating it)."""
+    p = Path(file_path)
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    if validate:
+        res = validate_104db(doc, emit_deprecation_warning=emit_deprecation_warning, persisted=True)
+        if not res.valid:
+            raise LegacyValidationError(res.errors[0])
+    elif emit_deprecation_warning:
+        warnings.warn(LEGACY_104DB_DEPRECATION_NOTICE, DeprecationWarning, stacklevel=2)
+    return doc
+
+
+def legacy_104db_save_file(
+    file_path: Union[str, Path],
+    doc: dict,
+    *,
+    validate: bool = True,
+    emit_deprecation_warning: bool = True,
+) -> None:
+    """Atomically write a legacy 104db document to disk (stripping in-memory keys)."""
+    clean = {k: v for k, v in doc.items() if not k.startswith("_bejson_")}
+    if validate:
+        res = validate_104db(clean, emit_deprecation_warning=emit_deprecation_warning, persisted=True)
+        if not res.valid:
+            raise LegacyValidationError(res.errors[0])
+    bejson_core_atomic_write(str(file_path), clean)
+
+
+# ==============================================================================
+# LEGACY NESTED BEJSON CORE (moved from lib_bejson_Core_bejson_core_nesting.py)
+# ==============================================================================
+
+logger = logging.getLogger("bejson.nesting")
+NESTING_MAX_DEPTH: int = 10
+_MANDATORY_KEYS = frozenset({"Format", "Format_Version", "Format_Creator", "Records_Type", "Fields", "Values"})
+_CANDIDATE_MARKER = '"Format"'
+_VALID_VERSION = "105"
+_VALID_TYPES = frozenset({"string", "integer", "number", "boolean"})
+_VALID_CREATOR = "Elton Boehnen"
+NESTING_ALLOWED_TYPES = ("string", "integer", "number", "boolean")
+_NESTING_CACHE: Dict[Tuple[str, Tuple[int, ...]], "NestedCell"] = {}
+_CACHE_HITS: int = 0
+_CACHE_MISSES: int = 0
+_SEGMENT_RE = re.compile(r"^([A-Za-z0-9_]+)(?:\[(\*|-?\d+)\])?$")
+
 class NestAddress(NamedTuple):
     parent_fingerprint: str
     row:                int

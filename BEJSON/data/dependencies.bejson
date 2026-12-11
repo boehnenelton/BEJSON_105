@@ -484,7 +484,7 @@
       "643de7ec-3d15-4382-8a92-df6c86448456",
       "Core",
       "PY",
-      "Lib_PY/Core/lib_bejson_Core_bejson_core_nesting.py",
+      "Lib_PY/Core/lib_bejson_Core_legacy_core.py",
       "Lib_PY/Core/lib_bejson_Core_bejson_errors.py",
       "import",
       false
@@ -493,7 +493,7 @@
       "c0de400d-8d42-4a36-9351-608c62adf862",
       "Core",
       "JS",
-      "Lib_JS/Core/lib_bejson_Core_bejson_core_nesting.js",
+      "Lib_JS/Core/lib_bejson_Core_legacy_core.js",
       "Lib_JS/Core/lib_bejson_Core_bejson_errors.js",
       "require",
       false
@@ -502,7 +502,7 @@
       "3cbf2a51-df57-436e-9a17-1f2f5cab3dbd",
       "Core",
       "TS",
-      "Lib_TS/Core/lib_bejson_Core_bejson_core_nesting.ts",
+      "Lib_TS/Core/lib_bejson_Core_legacy_core.ts",
       "Lib_TS/Core/lib_bejson_Core_bejson_types.ts",
       "import",
       false
@@ -511,7 +511,7 @@
       "ff2fd82e-83c1-4df1-921a-fbb205f6b42d",
       "Core",
       "SH",
-      "Lib_SH/Core/lib_bejson_Core_bejson_core_nesting.sh",
+      "Lib_SH/Core/lib_bejson_Core_legacy_core.sh",
       "Lib_SH/Core/lib_bejson_Core_bejson_errors.sh",
       "source",
       false
@@ -520,7 +520,7 @@
       "da644b72-cebb-4003-8c67-1d9c04cf15c9",
       "Core",
       "PY",
-      "Lib_PY/Core/lib_bejson_Core_bejson_core_nesting.py",
+      "Lib_PY/Core/lib_bejson_Core_legacy_core.py",
       "Lib_PY/Core/lib_bejson_Core_bejson_core.py",
       "import",
       false
@@ -529,7 +529,7 @@
       "f770f7b2-de9c-4ab1-be9a-3b0ad2106c81",
       "Core",
       "PY",
-      "Lib_PY/Core/lib_bejson_Core_bejson_core_nesting.py",
+      "Lib_PY/Core/lib_bejson_Core_legacy_core.py",
       "Lib_PY/Core/lib_bejson_Core_bejson_validator.py",
       "import",
       false
@@ -538,7 +538,7 @@
       "d30001d1-1e49-420c-9b79-77e79d4405f0",
       "Core",
       "JS",
-      "Lib_JS/Core/lib_bejson_Core_bejson_core_nesting.js",
+      "Lib_JS/Core/lib_bejson_Core_legacy_core.js",
       "Lib_JS/Core/lib_bejson_Core_bejson_core.js",
       "require",
       false
@@ -547,7 +547,7 @@
       "c223156f-3898-4483-bbbe-04e1f9096be0",
       "Core",
       "JS",
-      "Lib_JS/Core/lib_bejson_Core_bejson_core_nesting.js",
+      "Lib_JS/Core/lib_bejson_Core_legacy_core.js",
       "Lib_JS/Core/lib_bejson_Core_bejson_validator.js",
       "require",
       false
@@ -556,7 +556,7 @@
       "0e82ea94-e060-4089-b574-ad95837cf3d4",
       "Core",
       "TS",
-      "Lib_TS/Core/lib_bejson_Core_bejson_core_nesting.ts",
+      "Lib_TS/Core/lib_bejson_Core_legacy_core.ts",
       "Lib_TS/Core/lib_bejson_Core_bejson_field_map.ts",
       "import",
       false
@@ -565,7 +565,7 @@
       "e388b437-cb5f-4ef9-b5ed-d2c9e07eb015",
       "Core",
       "TS",
-      "Lib_TS/Core/lib_bejson_Core_bejson_core_nesting.ts",
+      "Lib_TS/Core/lib_bejson_Core_legacy_core.ts",
       "Lib_TS/Core/lib_bejson_Core_bejson_validators.ts",
       "import",
       false

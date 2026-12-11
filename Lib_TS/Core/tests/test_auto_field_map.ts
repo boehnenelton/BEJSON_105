@@ -9,10 +9,11 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  2cc5981d-13f4-4694-b201-12ba36f14ac6
- * Release_Version: 310
+ * Release_Version: 320
  */
 import * as assert from "assert";
-import { parse, getFieldIndex, getFieldValue, setFieldValue } from "../lib_bejson_Core_bejson_core";
+import { parse, getFieldIndex } from "../lib_bejson_Core_bejson_core";
+import { writeCell } from "../lib_bejson_Core_bejson_core_105";
 import {
   bejson_core_get_field_map, bejson_core_get_field_index, bejson_core_get_field_map_105,
   bejson_core_get_field_cache, bejson_core_warm,
@@ -36,28 +37,26 @@ t("105 byNameRow carries the record_uuid offset", () => {
   assert.strictEqual(bejson_core_get_field_cache(d).byNameRow.get("a"), 1);
   assert.strictEqual((d.Values[0] as any[])[bejson_core_get_field_cache(d).byNameRow.get("b")!], "y");
 });
-t("105: Fields[0]=Record_Type_Parent at col 0, Fields[i>=1] at i+1", () => {
+t("105a byNameRow carries the record_uuid offset (col 0 = record_uuid)", () => {
   const d: any = {
-    Format: "BEJSON", Format_Version: "105", Format_Creator: "x", Records_Type: ["T"],
-    Fields: [{ name: "Record_Type_Parent", type: "string", field_uuid: "f0" },
-             { name: "a", type: "string", field_uuid: "f1" },
+    Format: "BEJSON", Format_Version: "105a", Format_Creator: "Elton Boehnen", Records_Type: ["T"],
+    Fields: [{ name: "a", type: "string", field_uuid: "f1" },
              { name: "b", type: "string", field_uuid: "f2" }],
-    Values: [["T", "ru-1", "x", "y"]],
+    Values: [["ru-1", "x", "y"]],
   };
   const m = bejson_core_get_field_cache(d).byNameRow;
-  assert.strictEqual(m.get("Record_Type_Parent"), 0);
-  assert.strictEqual(m.get("a"), 2);
+  assert.strictEqual(m.get("a"), 1);
   assert.strictEqual(d.Values[0][m.get("b")!], "y");
 });
 t("getFieldIndex (throwing core API) uses the cache, still throws on miss", () => {
-  const d = parse(j104());
+  const d = parse(j105());
   assert.strictEqual(getFieldIndex(d, "b"), 1);
   assert.throws(() => getFieldIndex(d, "nope"));
 });
-t("immutable mutations return docs whose first lookup just works", () => {
-  const d = parse(j104());
-  const d2 = setFieldValue(d, 0, "b", "z");
-  assert.strictEqual(getFieldValue(d2, 0, "b"), "z");
+t("immutable 105 mutations return docs whose first lookup just works", () => {
+  const d = parse(j105());
+  const r = writeCell(d, "r1", "ub", "z");
+  assert.strictEqual((r.doc.Values[0] as any[])[bejson_core_get_field_cache(r.doc).byNameRow.get("b")!], "z");
 });
 t("never stale: in-place Fields edit is noticed (104 and 105)", () => {
   const d = parse(j104());

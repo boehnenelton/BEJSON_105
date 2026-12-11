@@ -1,31 +1,21 @@
-# @bejson:mod id=bejson_core_nesting deps=bejson_errors
+# @bejson:mod id=legacy_core deps=bejson_errors,legacy_validator
 # -----------------------------------------------------------------------------
-# Library:         lib_bejson_Core_bejson_core_nesting.sh
-# Family:          Core
-# Module Purpose:  Nested-104 detection, validation, field-map cache, safe mutation (append-only schema, null-padding) and dotted-path queries.
-# Architecture:    Nested BEJSON 105: a cell of a parent 105 document holds a complete embedded 105 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
-# Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
-# Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
-#                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
-#                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
-# Version:         0.6.0
-# Release_Version: 310
-# Date:            2026-10-16
-# Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-# Format_Creator:  Elton Boehnen
-# RELATIONAL_ID:   6b92f482-125e-43cc-8ae6-d7bbf6ef4743
-# Changelog:
-#   0.6.0 (2026-10-16) - Merged lib_bejson_Core_bejson_nesting_query into this module (bejson_nesting_query, bejson_nesting_get_path, bejson_nesting_query_summary); query module removed, no alias.
-#           Fixed: _nesting_quick_validate_104 mandatory-key jq test was evaluated against the key string instead of the document, so EVERY nested doc was rejected as not BEJSON (scan found 0 nested cells).
-#           Fixed: scan counted every valid nested cell as ALSO invalid (`(( valid++ )) || (( invalid++ ))` runs the || branch when valid was 0); now if/else.
-#           Fixed: query skipped null/false cells and returned values as strings (now raw JSON, parity with PY/JS/TS: 2 matches in the smoke fixture).
-#           Fixed: no-RELATIONAL_ID fingerprint hashed only Fields (stale cache hits across same-schema documents); now Fields + Values.
-#           Validation stays local in Bash: the Core Bash validator is file-based (jq on a path) and cannot validate an in-memory cell.
-#   0.5.1 (2026-10-16) - Error codes now sourced from lib_bejson_Core_bejson_errors.sh (nesting errors file removed).
-#           No code, API, error-code (130-139) or output change.
-#   0.5.0 (2026-10-14) - Moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_core_nesting.sh, 0.4.5). Renamed to lib_bejson_Core_bejson_core_nesting.sh;
-#           same-directory imports updated. No code, API, error-code (130-139) or output change.
+# Library:        lib_bejson_Core_legacy_core.sh
+# Family:         Core
+# Description:    Legacy BEJSON 104db (DEPRECATED) CRUD engine and moved Nested_Core
+#                 (bejson_core_nesting.sh) functionality for Bash + jq.
+#                 Maintained for legacy projects only; do NOT start new projects with 104db.
+# Format_Scope:   104db (DEPRECATED) | Nested BEJSON (Legacy)
+# Version:        1.0.0
+# Release_Version: 320
+# Date:           2026-12-10
+# Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+# RELATIONAL_ID:  645a6f63-ad4e-4ee0-9c54-e8eacdc22585
 # -----------------------------------------------------------------------------
+
+_LEGACY_CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib_bejson_Core_legacy_validator.sh
+[[ -f "$_LEGACY_CORE_DIR/lib_bejson_Core_legacy_validator.sh" ]] && source "$_LEGACY_CORE_DIR/lib_bejson_Core_legacy_validator.sh"
 
 set -o pipefail
 [[ -n "${_LIB_BEJSON_CORE_NESTING_LOADED:-}" ]] && return 0
@@ -687,4 +677,81 @@ bejson_nesting_query_summary() {
         ) as $chain_text |
         "  \($chain_text) = \($query_match.value)"
     '
+}
+
+
+# =============================================================================
+# LEGACY 104db (DEPRECATED) CORE CRUD ENGINE
+# =============================================================================
+legacy_104db_deprecation_notice() {
+    printf '%s\n' "$LEGACY_104DB_DEPRECATION_NOTICE"
+}
+
+# legacy_104db_create <file_path> <records_types_json_array> <fields_json_array> [creator]
+legacy_104db_create() {
+    local file_path="$1"
+    local rtypes_json="$2"
+    local fields_json="$3"
+    local creator="${4:-Elton Boehnen}"
+    local tmp
+    tmp="$(mktemp "${file_path}.XXXXXX.tmp")"
+    jq -n --arg creator "$creator" --argjson rts "$rtypes_json" --argjson flds "$fields_json" '
+      (if ($flds | length) > 0 and $flds[0].name == "Record_Type_Parent" then $flds
+       else [{"name": "Record_Type_Parent", "type": "string"}] + $flds end) as $norm |
+      {
+        "Format": "BEJSON",
+        "Format_Version": "104db",
+        "Format_Creator": $creator,
+        "Records_Type": $rts,
+        "Fields": $norm,
+        "Values": []
+      }
+    ' > "$tmp" || { rm -f "$tmp"; return "${E_CORE_WRITE_FAILED:-25}"; }
+    local vrc=0
+    validate_104db_file "$tmp" || vrc=$?
+    if [[ "$vrc" -ne 0 ]]; then
+        rm -f "$tmp"
+        return "$vrc"
+    fi
+    mv "$tmp" "$file_path"
+}
+
+# legacy_104db_add_record <file_path> <record_type> <values_json_array_excluding_discriminator>
+legacy_104db_add_record() {
+    local file_path="$1"
+    local rtype="$2"
+    local vals_json="$3"
+    local tmp
+    tmp="$(mktemp "${file_path}.XXXXXX.tmp")"
+    jq --arg rt "$rtype" --argjson vals "$vals_json" '.Values += [[$rt] + $vals]' "$file_path" > "$tmp" || { rm -f "$tmp"; return "${E_CORE_WRITE_FAILED:-25}"; }
+    local vrc=0
+    validate_104db_file "$tmp" || vrc=$?
+    if [[ "$vrc" -ne 0 ]]; then
+        rm -f "$tmp"
+        return "$vrc"
+    fi
+    mv "$tmp" "$file_path"
+}
+
+# legacy_104db_get_records <file_path> [record_type]
+legacy_104db_get_records() {
+    local file_path="$1"
+    local rtype="${2:-}"
+    jq --arg rt "$rtype" '
+      .Fields as $flds |
+      .Values | map(select($rt == "" or .[0] == $rt)) | map(
+        . as $row |
+        reduce range(0; ($flds | length)) as $i ({}; .[$flds[$i].name] = $row[$i])
+      )
+    ' "$file_path"
+}
+
+# legacy_104db_delete_record <file_path> <row_index>
+legacy_104db_delete_record() {
+    local file_path="$1"
+    local idx="$2"
+    local tmp
+    tmp="$(mktemp "${file_path}.XXXXXX.tmp")"
+    jq --argjson idx "$idx" 'del(.Values[$idx])' "$file_path" > "$tmp" || { rm -f "$tmp"; return "${E_CORE_WRITE_FAILED:-25}"; }
+    mv "$tmp" "$file_path"
 }

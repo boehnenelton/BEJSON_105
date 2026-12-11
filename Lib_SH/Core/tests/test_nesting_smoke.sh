@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 _T_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$_T_DIR/../lib_bejson_Core_bejson_core_nesting.sh"
+source "$_T_DIR/../lib_bejson_Core_legacy_core.sh"
 
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 PASS=0; FAIL=0

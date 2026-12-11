@@ -5,7 +5,7 @@
  * Architecture:    Standalone script (pure in-memory validators); imports libraries relative to this file.
  * Format_Scope:    MFDB only (105a manifest + 105/105 entity files; NOT 105SF)
  * Version:         1.0.0
- * Release_Version: 310
+ * Release_Version: 320
  * Date:            2026-10-28
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
@@ -51,12 +51,12 @@ const tests: Record<string, () => void> = {
     e.Values = [["00000003-0000-4000-8000-000000000003", 1, "a"]];
     const r = run(b.manifest, b.entities); check(r.valid, "105 entity must pass: " + JSON.stringify(r.errors));
   },
-  entity_105SF_rejected() { const b = build(); b.entities.get("data/order.bejson").Format_Version = "105"; check(!run(b.manifest, b.entities).valid, "105SF entity must fail"); },
+  entity_105SF_rejected() { const b = build(); b.entities.get("data/order.bejson").Format_Version = "105SF"; check(!run(b.manifest, b.entities).valid, "105SF entity must fail"); },
   entity_must_be_104_or_105() { const b = build(); b.entities.get("data/order.bejson").Format_Version = "105a"; check(!run(b.manifest, b.entities).valid, "105a entity must fail"); },
   missing_entity_doc_fails() { const b = build(); check(!run(b.manifest, new Map()).valid, "missing entity must fail"); },
   network_role_valid_values() { for (const role of ["Master", "Slave", "Standalone"]) { const b = build(); b.manifest.Network_Role = role; const r = run(b.manifest, b.entities); check(r.valid, role + ": " + JSON.stringify(r.errors)); } },
   network_role_invalid_is_30() { const b = build(); b.manifest.Network_Role = "RogueNode"; const r = run(b.manifest, b.entities); check(!r.valid && codes(r).includes(30), "30 expected, got " + codes(r)); },
-  absolute_file_path_rejected() { const b = build(); b.manifest.Values[0][b.manifest.Fields.findIndex((f: any) => f.name === "file_path")] = "/etc/outside.bejson"; check(!run(b.manifest, b.entities).valid, "absolute file_path must fail"); },
+  absolute_file_path_rejected() { const b = build(); b.manifest.Values[0][b.manifest.Fields.findIndex((f: any) => f.name === "file_path") + 1] = "/etc/outside.bejson"; check(!run(b.manifest, b.entities).valid, "absolute file_path must fail"); },
   absolute_parent_hierarchy_is_38() { const b = build(); b.entities.get("data/order.bejson").Parent_Hierarchy = "/tmp/" + MANIFEST; const r = run(b.manifest, b.entities); check(!r.valid && codes(r).includes(38), "38 expected, got " + codes(r)); },
   orphan_is_37_when_resolved_paths_given() {
     const b = build(); b.entities.get("data/order.bejson").Parent_Hierarchy = "../nope.mfdb.bejson";
@@ -69,7 +69,7 @@ const tests: Record<string, () => void> = {
   },
   fk_suffix_is_advisory_even_strict() {
     const b = build(); const e = b.entities.get("data/order.bejson");
-    e.Fields.push({ name: "ghost_id_fk", type: "string" }); e.Values[0].push("nowhere");
+    e.Fields.push({ name: "ghost_id_fk", type: "string", field_uuid: "00000009-0000-4000-8000-000000000009" }); e.Values[0].push("nowhere");
     const r = validateDatabase(b.manifest, b.entities as any, { manifestRelativePath: MANIFEST, strict: true });
     check(r.valid && r.warnings.length > 0, "_fk naming must warn only: " + JSON.stringify(r.errors));
   },

@@ -28,7 +28,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  e542e525-aee8-4b3a-a1b2-7af0977e97cd
- * Release_Version: 310
+ * Release_Version: 320
  *
  * Changelog:
  *   1.2.0 - Removed upsert105/rowChecksum/verifyRowChecksums/paginate105 tests;
@@ -45,7 +45,7 @@ import {
 } from "../lib_bejson_Core_bejson_types";
 import {
   createEmpty105,
-  createEmpty105,
+  sfCoreCreateDocument,
 } from "../lib_bejson_Core_bejson_core";
 import {
   resolveFieldIndex,
@@ -93,10 +93,17 @@ function assertThrows(fn: () => void, label: string, expectedCode?: number) {
 }
 
 function make104(): BEJSONDocument {
-  return createEmpty105("Test", [
-    { name: "full_name", type: "string" },
-    { name: "age", type: "integer" },
-  ], [["Elton", 40], ["Bob", 30], ["Carol", 55]]);
+  return {
+    Format: "BEJSON",
+    Format_Version: "104" as any,
+    Format_Creator: "Elton Boehnen",
+    Records_Type: ["Test"],
+    Fields: [
+      { name: "full_name", type: "string" },
+      { name: "age", type: "integer" },
+    ],
+    Values: [["Elton", 40], ["Bob", 30], ["Carol", 55]],
+  };
 }
 
 async function main() {
@@ -108,26 +115,23 @@ async function main() {
     assert(doc105.Values.length === 3, "record count preserved");
     assert((doc105.Values[0][0] as string).length === 36, "record_uuid generated");
     assert(doc105.Values[0].slice(1).join(",") === doc104.Values[0].join(","), "original values preserved");
-    assert(doc104.Format_Version === "105", "original doc104 untouched (immutability)");
+    assert((doc104.Format_Version as string) === "104", "original doc104 untouched (immutability)");
 
     const fieldUuids = doc105.Fields.map((f) => f.field_uuid);
     assert(new Set(fieldUuids).size === fieldUuids.length, "every field_uuid unique");
 
     // 105a -> 105a (the exact bug Python shipped with initially)
-    const doc105a = { ...doc104, Format_Version: "105a" as const };
-    const doc105a = upgradeTo105(doc105a);
-    assert(doc105a.Format_Version === "105a", "105a -> 105a (not silently 105)");
+    const src105a = { ...doc104, Format_Version: "105a" as const };
+    const upgraded105a = upgradeTo105(src105a);
+    assert(upgraded105a.Format_Version === "105a", "105a -> 105a (not silently 105)");
 
-    // 105SF -> 105, discriminator survives at index 0
-    const doc105SF = createEmpty105(["TypeA", "TypeB"], [
-      { name: "Record_Type_Parent", type: "string" },
-      { name: "val", type: "string" },
-    ]);
-    doc105SF.Values = [["TypeA", "x"], ["TypeB", "y"]];
-    const doc105 = upgradeTo105(doc105SF);
-    assert(doc105.Format_Version === "105", "105SF -> 105");
-    assert(doc105.Values[0][0] === "TypeA", "discriminator survives at index 0");
-    assert((doc105.Values[0][1] as string).length === 36, "record_uuid at index 1 for 105");
+    // 105SF native multi-entity creation via converged Official Core
+    const doc105SF = sfCoreCreateDocument({
+      TypeA: [{ name: "val", type: "string" }],
+      TypeB: [{ name: "val", type: "string" }],
+    });
+    assert(doc105SF.Format_Version === "105SF", "105SF created cleanly");
+    assert(doc105SF.Records_Type.join(",") === "TypeA,TypeB", "105SF Records_Type preserved");
   }
 
   console.log("\n=== Section 2: resolveFieldIndex / writeCell ===");
@@ -247,7 +251,7 @@ async function main() {
   {
     const doc104 = make104();
     const res = validateDocument(doc104);
-    assert(res.valid === true, "104-series validateDocument still passes");
+    assert(res.valid === false, "104-series rejected by pure-105 validateDocument");
 
     assertThrows(() => resolveFieldIndex(doc104, "full_name"), "resolveFieldIndex rejects 104-series", 81);
     assertThrows(() => writeCell(doc104, "x", "y", "z"), "writeCell rejects 104-series", 81);

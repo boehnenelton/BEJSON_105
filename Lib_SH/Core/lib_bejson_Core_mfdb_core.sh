@@ -9,7 +9,7 @@
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 105a manifest
 #                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
 # Version:         2.3.1
-# Release_Version: 310
+# Release_Version: 320
 # Date:            2026-10-30
 # Changelog:
 #   2.3.1 - 2026-10-30: Invalid-operation return code fix; explicit fk_on_delete:null is invalid (parity with PY/JS).

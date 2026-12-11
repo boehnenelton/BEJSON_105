@@ -5,7 +5,7 @@ Family:          Metrics
 Module Purpose:  Equal-Footing Tier 1 Benchmark Harness & Subprocess Memory Worker
 Architecture:    Interleaved Fair Benchmark Execution Engine (BEJSON 105a Output)
 Version:         2.0.1
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

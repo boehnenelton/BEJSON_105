@@ -4,7 +4,7 @@
 # Family:          Core
 # Description:     Key-value state persistence helper for Bash BEJSON workflows.
 # Version:         1.0.0
-# Release_Version: 310
+# Release_Version: 320
 # Date:            2026-11-24
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # RELATIONAL_ID:   3a072874-154b-4122-8a00-08d54337d080

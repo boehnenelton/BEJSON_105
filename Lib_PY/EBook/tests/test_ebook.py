@@ -3,7 +3,7 @@ Library:         test_ebook.py
 Family:          EBook
 Description:     Baseline unit tests for Lib_PY/EBook error codes (480-489), schema definitions, and validator.
 Version:         2.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   4e69f0b1-2c5e-4a9f-a68d-3e0f1a2b3c57

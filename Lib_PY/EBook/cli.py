@@ -5,7 +5,7 @@ Family:          EBook
 Module Purpose:  Command-line interface for the lib_bejson_ebook publication and multi-page portal engine.
 Architecture:    BEJSON 104 Ecosystem Component enforcing Multi-Page Web Architecture & Subpage Routing Invariants.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-11
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

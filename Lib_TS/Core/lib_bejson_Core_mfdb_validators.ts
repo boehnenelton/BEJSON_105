@@ -14,7 +14,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  b106d1bf-5140-4064-9536-198f061a7cca
- * Release_Version: 310
+ * Release_Version: 320
  *
  * Changelog:
  *   2.4.0 - 2026-10-30: Network_Role validation; empty entity_name/file_path rejected (41); path-escape check; explicit fk_on_delete:null is invalid (parity with PY/JS).  Absolute paths escape the root; root-escaping Parent_Hierarchy reports [38] only; orphan reports [37] when resolvedPaths is supplied.
@@ -141,8 +141,9 @@ export function validateManifest(
 
   if (!r.valid) return r; // can't proceed without required fields
 
-  const enIdx = fieldNames.indexOf("entity_name");
-  const fpIdx = fieldNames.indexOf("file_path");
+  const off = manifest.Format_Version === "105a" ? 1 : 0;
+  const enIdx = fieldNames.indexOf("entity_name") + off;
+  const fpIdx = fieldNames.indexOf("file_path") + off;
 
   const seenNames = new Set<string>();
   const seenPaths = new Set<string>();
@@ -232,8 +233,8 @@ export function validateEntityFile(
 
   const entity = doc as BEJSONDocument;
 
-  if (entity.Format_Version !== "105" && entity.Format_Version !== "105a") {
-    _emitError(r, E.NOT_AN_ENTITY, "Entity file must be Format_Version \"104\" or \"105\", got \"" + entity.Format_Version + "\".");
+  if (entity.Format_Version !== "105") {
+    _emitError(r, E.NOT_AN_ENTITY, "Entity file must be Format_Version \"105\", got \"" + entity.Format_Version + "\".");
     return r;
   }
 
@@ -484,7 +485,7 @@ export function checkReferentialIntegrity(
 }
 
 function _is105Series(version: string): boolean {
-  return version === "105" || version === "105a" || version === "__REMOVED_DB__";
+  return version === "105" || version === "105a";
 }
 
 // ---------------------------------------------------------------------------
@@ -493,10 +494,11 @@ function _is105Series(version: string): boolean {
 
 export function decodeManifestRecords(manifest: BEJSONDocument): MFDBManifestRecord[] {
   const fieldNames = manifest.Fields.map((f) => f.name);
+  const off = (manifest.Format_Version === "105" || manifest.Format_Version === "105a") ? 1 : 0;
   return manifest.Values.map((row) => {
     const obj: Record<string, BEJSONValue> = {};
     for (let i = 0; i < fieldNames.length; i++) {
-      obj[fieldNames[i]] = row[i];
+      obj[fieldNames[i]] = row[i + off];
     }
     return {
       entity_name: obj["entity_name"] as string,
@@ -791,8 +793,9 @@ export function detectMfdbInChunk(doc: MfdbChunkedDoc): MfdbInChunkDetection {
   }
 
   const manifestFields: MfdbFieldDef[] = manifestDoc.Fields || [];
+  const manifestOff = (manifestDoc.Format_Version === "105" || manifestDoc.Format_Version === "105a") ? 1 : 0;
   const manifestFm: Record<string, number> = {};
-  manifestFields.forEach((f, i) => (manifestFm[f.name] = i));
+  manifestFields.forEach((f, i) => (manifestFm[f.name] = i + manifestOff));
   if (manifestFm["entity_name"] === undefined || manifestFm["file_path"] === undefined) {
     result.errors.push("Manifest Fields must include 'entity_name' and 'file_path'.");
     return result;

@@ -11,7 +11,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  8646974e-867a-4302-b97d-b5f04ba9c329
- * Release_Version: 310
+ * Release_Version: 320
  *
  * FIX (2026-10-03): registerEntity() now defaults record_count to 0 instead
  * of null, closing the previously documented parseInt(null) -> NaN ->
@@ -71,7 +71,7 @@ import {
   createEmpty105a,
   createEmpty105,
 } from "./lib_bejson_Core_bejson_core";
-import { deleteRecord105 as _deleteRecord105, writeCell as _writeCell } from "./lib_bejson_Core_bejson_core_105";
+import { addRecord105 as _addRecord105, deleteRecord105 as _deleteRecord105, resolveFieldIndex as _resolveFieldIndex, writeCell as _writeCell } from "./lib_bejson_Core_bejson_core_105";
 
 // ---------------------------------------------------------------------------
 // MFDBArchive Interface (v1.3
@@ -168,7 +168,7 @@ export function registerEntity(
     }
   });
 
-  return appendRecord(manifest, row);
+  return _addRecord105(manifest, row).doc;
 }
 
 export function unregisterEntity(
@@ -177,7 +177,8 @@ export function unregisterEntity(
 ): BEJSONDocument {
   _assertManifest(manifest);
   const idx = _findEntityIndex(manifest, entityName);
-  return deleteRecord(manifest, idx);
+  const recUuid = manifest.Values[idx][0] as string;
+  return _deleteRecord105(manifest, recUuid);
 }
 
 export function syncRecordCount(
@@ -197,7 +198,8 @@ export function syncRecordCount(
     );
   }
 
-  return setFieldValue(manifest, idx, "record_count", count);
+  const recUuid = manifest.Values[idx][0] as string;
+  return _writeCell(manifest, recUuid, "record_count", count).doc;
 }
 
 // ---------------------------------------------------------------------------
@@ -211,7 +213,7 @@ function _assertManifest(doc: BEJSONDocument): void {
 }
 
 function _findEntityIndex(manifest: BEJSONDocument, entityName: string): number {
-  const enIdx = getFieldIndex(manifest, "entity_name");
+  const enIdx = _resolveFieldIndex(manifest, "entity_name");
   for (let i = 0; i < manifest.Values.length; i++) {
     if (manifest.Values[i][enIdx] === entityName) return i;
   }
@@ -543,9 +545,11 @@ export function _metaLog(
     if (!metaName) return;
 
     const metaPath = _debugGetEntityPath(manifestPath, metaName);
+    const crypto   = require("crypto");
     const doc      = JSON.parse(fs.readFileSync(metaPath, "utf8")) as BEJSONDocument;
     doc.Values     = doc.Values ?? [];
     doc.Values.push([
+      crypto.randomUUID(),
       new Date().toISOString(), operation, targetEntity,
       fieldName, fieldExists, rowIndex, success, durationMs,
       process.pid, notes ?? "",
@@ -580,7 +584,7 @@ export function enableDebug(
       Format: "BEJSON", Format_Version: "105", Format_Creator: "Elton Boehnen",
       Parent_Hierarchy: path.relative(path.dirname(metaAbs), manifestPath),
       Records_Type: [metaName],
-      Fields: META_DEBUG_FIELDS, Values: [],
+      Fields: META_DEBUG_FIELDS.map((f) => ({ ...f, field_uuid: crypto.randomUUID() })), Values: [],
     };
     _debugAtomicWrite(metaAbs, metaDoc);
 
@@ -588,7 +592,7 @@ export function enableDebug(
     const records = decodeManifestRecords(doc2);
     if (!records.find(r => r.entity_name === metaName)) {
       doc2.Values = doc2.Values ?? [];
-      doc2.Values.push([metaName, metaFpRel, "Debug audit log (auto-generated)", 0, "1.0", null]);
+      doc2.Values.push([crypto.randomUUID(), metaName, metaFpRel, "Debug audit log (auto-generated)", 0, "1.0", null]);
       _debugAtomicWrite(manifestPath, doc2);
     }
   }
@@ -608,8 +612,9 @@ export function getDebugLog(manifestPath: string): MetaDebugRow[] {
   if (!metaName) return [];
   try {
     const doc = JSON.parse(fs.readFileSync(_debugGetEntityPath(manifestPath, metaName), "utf8")) as BEJSONDocument;
+    const off = (doc.Format_Version === "105" || doc.Format_Version === "105a") ? 1 : 0;
     const fm: Record<string, number> = {};
-    (doc.Fields ?? META_DEBUG_FIELDS).forEach((f: BEJSONField, i: number) => { fm[f.name] = i; });
+    (doc.Fields ?? META_DEBUG_FIELDS).forEach((f: BEJSONField, i: number) => { fm[f.name] = i + off; });
     return (doc.Values ?? []).map((row: unknown[]) => {
       const out: Record<string, unknown> = {};
       for (const [k, i] of Object.entries(fm)) out[k] = row[i];

@@ -4,7 +4,7 @@
  * Family:          Core
  * Description:     Standalone BEJSON Core 81-code error registry for TypeScript (4-way parity with PY/JS/SH).
  * Version:         1.1.0
- * Release_Version: 310
+ * Release_Version: 320
  * Date:            2026-12-06
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   dc4ef924-2203-445a-a418-ee189dfbdc6c

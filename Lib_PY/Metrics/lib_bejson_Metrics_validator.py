@@ -5,7 +5,7 @@ Family:          Metrics
 Module Purpose:  BEJSON 105a Ledger Validator & Mandatory Equal-Footing Fairness Gates
 Architecture:    Layer-2 Integrity & Benchmark Validity Gatekeeper
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

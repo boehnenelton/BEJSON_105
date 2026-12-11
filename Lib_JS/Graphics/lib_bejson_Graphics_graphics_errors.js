@@ -3,7 +3,7 @@
  * Family:          Graphics
  * Description:     Unified error registry for Graphics 105 Family (500-519), JS parity with Lib_PY/Graphics.
  * Version:         1.0.0
- * Release_Version: 311
+ * Release_Version: 320
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   9c6aca4a-71b7-4f94-8e01-17db70f19114

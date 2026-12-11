@@ -5,7 +5,7 @@ Family:          Metrics
 Module Purpose:  Equal-Footing LLM Token & Context-Window Efficiency Suite (TOK-01, TOK-02, TOK-03)
 Architecture:    Zero-Dependency Regex Pre-Tokenizer + Optional tiktoken Auto-Detection (v2.3.0)
 Version:         2.3.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-08
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

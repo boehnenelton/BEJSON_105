@@ -4,7 +4,7 @@
  * Family:          Core
  * Description:     Path confinement guard preventing root escape, traversal, and null-byte injection in TypeScript.
  * Version:         1.0.0
- * Release_Version: 310
+ * Release_Version: 320
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   ac1fe3f3-321b-4c2e-bfe9-b8744e0c47d6

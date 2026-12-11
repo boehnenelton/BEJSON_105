@@ -10,7 +10,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  8a6c43c7-0d50-467f-9b67-4e00f7bca294
- * Release_Version: 310
+ * Release_Version: 320
  */
 import * as assert from "assert";
 import { resolveFieldIndex, writeCell, removeField } from "../lib_bejson_Core_bejson_core_105";
@@ -20,23 +20,21 @@ import { clearKeyCache } from "../lib_bejson_Core_bejson_core";
 let n = 0;
 const t = (name: string, fn: () => void) => { fn(); n++; console.log("  ok - " + name); };
 const doc105 = (): any => ({
-  Format: "BEJSON", Format_Version: "105", Format_Creator: "x", Records_Type: ["User"],
-  Fields: [{ name: "Record_Type_Parent", type: "string", field_uuid: "f0" },
-           { name: "user_id", type: "string", field_uuid: "f1" },
-           { name: "email", type: "string", field_uuid: "f2" }],
-  Values: [["User", "ru-1", "usr_1", "usr@test.com"]],
+  Format: "BEJSON", Format_Version: "105", Format_Creator: "Elton Boehnen", Records_Type: ["User"],
+  Fields: [{ name: "user_id", type: "string", field_uuid: "00000001-0000-4000-8000-000000000001" },
+           { name: "email", type: "string", field_uuid: "00000002-0000-4000-8000-000000000002" }],
+  Values: [["00000003-0000-4000-8000-000000000003", "usr_1", "usr@test.com"]],
 });
 
-t("105 resolveFieldIndex: RTP=0, user_id=2, email=3", () => {
+t("105 resolveFieldIndex: user_id=1, email=2", () => {
   const d = doc105();
-  assert.strictEqual(resolveFieldIndex(d, "Record_Type_Parent"), 0);
-  assert.strictEqual(resolveFieldIndex(d, "user_id"), 2);
-  assert.strictEqual(resolveFieldIndex(d, "email"), 3);
+  assert.strictEqual(resolveFieldIndex(d, "user_id"), 1);
+  assert.strictEqual(resolveFieldIndex(d, "email"), 2);
 });
 t("105 writeCell hits the named field only", () => {
-  const r = writeCell(doc105(), "ru-1", "f1", "usr_2");
-  assert.strictEqual(r.col, 2);
-  assert.deepStrictEqual(r.doc.Values[0], ["User", "ru-1", "usr_2", "usr@test.com"]);
+  const r = writeCell(doc105(), "00000003-0000-4000-8000-000000000003", "00000001-0000-4000-8000-000000000001", "usr_2");
+  assert.strictEqual(r.col, 1);
+  assert.deepStrictEqual(r.doc.Values[0], ["00000003-0000-4000-8000-000000000003", "usr_2", "usr@test.com"]);
 });
 t("105 field-map byNameRow lines up with the row", () => {
   const d = doc105();
@@ -44,10 +42,10 @@ t("105 field-map byNameRow lines up with the row", () => {
   assert.strictEqual(d.Values[0][m.get("user_id")!], "usr_1");
   assert.strictEqual(d.Values[0][m.get("email")!], "usr@test.com");
 });
-t("105 removeField removes the right column; discriminator is protected", () => {
+t("105 removeField removes the right column; unknown field throws", () => {
   const d2 = removeField(doc105(), "user_id");
-  assert.deepStrictEqual(d2.Values[0], ["User", "ru-1", "usr@test.com"]);
-  assert.throws(() => removeField(doc105(), "Record_Type_Parent"));
+  assert.deepStrictEqual(d2.Values[0], ["00000003-0000-4000-8000-000000000003", "usr@test.com"]);
+  assert.throws(() => removeField(doc105(), "nonexistent_field"));
 });
 t("clearKeyCache is exported", () => { assert.strictEqual(typeof clearKeyCache, "function"); clearKeyCache(); });
 

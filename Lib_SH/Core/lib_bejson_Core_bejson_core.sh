@@ -13,7 +13,7 @@
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
 # RELATIONAL_ID:  f99adedf-cd95-4db3-b5d7-8361c0e778d1
-# Release_Version: 310
+# Release_Version: 320
 #
 # Changelog:
 #   2.2.0 - 2026-10-27: bejson_core_add_record REFUSES 105-series documents
@@ -34,7 +34,7 @@ set -o pipefail
 # Universal library release line (Policy 2026-08-14). Only this file --
 # the Core BEJSON file -- defines RELEASE_VERSION as a real variable;
 # all other library files declare it in the header comment only.
-readonly RELEASE_VERSION=310
+readonly RELEASE_VERSION=320
 
 # Source the validator library and error registry (assumes same directory)
 _CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -391,3 +391,106 @@ export -f bejson_core_filter_rows
 export -f bejson_core_sort_by_field
 export -f resilient_lock_acquire
 export -f resilient_lock_release
+
+# =============================================================================
+# CONVERGED 105SF SINGLE-FILE MULTI-ENTITY CORE ENGINE (Official Core: 105/105a/105SF)
+# =============================================================================
+_sf_gen_uuid4() {
+    if [[ -r /proc/sys/kernel/random/uuid ]]; then
+        cat /proc/sys/kernel/random/uuid
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 -c 'import uuid; print(uuid.uuid4())'
+    else
+        printf '%04x%04x-%04x-4%03x-%x%03x-%04x%04x%04x\n' \
+            $RANDOM $RANDOM $RANDOM $((RANDOM & 0x0fff)) \
+            $((8 + (RANDOM % 4))) $((RANDOM & 0x0fff)) \
+            $RANDOM $RANDOM $RANDOM
+    fi
+}
+
+# sf_core_add_record <file> <entity> <json_row_values_array_without_uuid>
+# Appends a dense row to Values_<entity> (prepending UUIDv4 for 105SF), validates, and atomically writes.
+sf_core_add_record() {
+    local file_path="$1"
+    local entity="$2"
+    local row_json="$3"
+    if [[ ! -f "$file_path" ]]; then
+        echo "[$E_FILE_NOT_FOUND] File not found: $file_path" >&2
+        return "$E_FILE_NOT_FOUND"
+    fi
+    if ! jq -e --arg e "$entity" '. as $d | ($d.Records_Type | type == "array") and ($e | IN($d.Records_Type[]))' "$file_path" >/dev/null 2>&1; then
+        echo "[$E_INVALID_RECORDS_TYPE] Unknown entity: $entity" >&2
+        return "$E_INVALID_RECORDS_TYPE"
+    fi
+    local ver
+    ver="$(jq -r '.Format_Version' "$file_path")"
+    local tmp
+    tmp="$(mktemp "${file_path}.XXXXXX.tmp")"
+
+    if [[ "$ver" == "105SF" ]]; then
+        local ruuid
+        ruuid="$(_sf_gen_uuid4)"
+        jq --arg e "$entity" --arg u "$ruuid" --argjson r "$row_json" \
+            '.["Values_" + $e] += [[$u] + $r]' "$file_path" > "$tmp" || { rm -f "$tmp"; return "$E_CORE_WRITE_FAILED"; }
+        local vrc=0
+        validate_sf_file "$tmp" || vrc=$?
+        if [[ "$vrc" -ne 0 ]]; then
+            rm -f "$tmp"
+            return "$vrc"
+        fi
+        mv "$tmp" "$file_path"
+        printf '%s\n' "$ruuid"
+    else
+        echo "[$E_INVALID_VERSION] Unsupported SF version: $ver" >&2
+        return "$E_INVALID_VERSION"
+    fi
+}
+
+# sf_core_get_records <file> <entity>
+sf_core_get_records() {
+    local file_path="$1"
+    local entity="$2"
+    jq --arg e "$entity" '
+      (.Format_Version == "105SF") as $is105 |
+      (if $is105 then 1 else 0 end) as $off |
+      .["Fields_" + $e] as $flds |
+      .["Values_" + $e] | map(
+        . as $row |
+        (if $is105 then {"record_uuid": $row[0]} else {} end) +
+        (reduce range(0; ($flds | length)) as $i ({}; .[$flds[$i].name] = $row[$i + $off]))
+      )
+    ' "$file_path"
+}
+
+
+
+# sf_core_create_document <file_path> <entities_json_object> [creator="Elton Boehnen"]
+# entities_json_object example: '{"User":[{"name":"name","type":"string"}],"Post":[{"name":"title","type":"string"}]}'
+sf_core_create_document() {
+    local file_path="$1"
+    local entities_json="$2"
+    local creator="${3:-Elton Boehnen}"
+    local tmp
+    tmp="$(mktemp "${file_path}.XXXXXX.tmp")"
+    # Generate field_uuids via jq + python/uuid or shell helper
+    jq -n --arg creator "$creator" --argjson entities "$entities_json" '
+      ($entities | keys_unsorted) as $ents |
+      {
+        "Format": "BEJSON",
+        "Format_Version": "105SF",
+        "Format_Creator": $creator,
+        "Records_Type": $ents
+      } + (
+        reduce $ents[] as $e ({};
+          .["Fields_" + $e] = $entities[$e] |
+          .["Values_" + $e] = []
+        )
+      )
+    ' > "$tmp" || { rm -f "$tmp"; return "$E_CORE_WRITE_FAILED"; }
+    mv "$tmp" "$file_path"
+}
+
+bejson_core_create_105sf() {
+    sf_core_create_document "$@"
+}
+

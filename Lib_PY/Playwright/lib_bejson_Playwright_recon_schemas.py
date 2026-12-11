@@ -6,7 +6,7 @@ Version:        1.0.0
 Date:           2026-12-08
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  b1d4f6a8-2c5e-4e7b-8a9d-1f3c5e7a9b02
-Release_Version: 311
+Release_Version: 320
 License:        PolyForm-Noncommercial-1.0.0
 """
 
@@ -23,7 +23,7 @@ _CORE_DIR = os.path.normpath(os.path.join(_CURRENT_DIR, "..", "Core"))
 if os.path.isdir(_CORE_DIR) and _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
 
-from lib_bejson_Core_sf_core import (
+from lib_bejson_Core_bejson_core import (
     sf_core_add_record,
     sf_core_create_document,
     sf_core_define_field,

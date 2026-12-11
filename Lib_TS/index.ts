@@ -8,7 +8,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  b45a3fb7-909e-4770-9f3c-0071f7e0e445
- * Release_Version: 310
+ * Release_Version: 320
  *
  * Changelog:
  *   2.4.0 - Removed check105SchemaConstraints from the named validator
@@ -69,5 +69,6 @@ export type { CreateManifestOptions as MFDBCreateManifestOptions } from "./Core/
 // Schema management
 export * from "./Core/lib_bejson_Core_bejson_schema";
 
-// Nested BEJSON 104
-export * from "./Core/lib_bejson_Core_bejson_core_nesting";
+// Legacy 104db (DEPRECATED) & Moved Nested_Core
+export * from "./Core/lib_bejson_Core_legacy_validator";
+export * from "./Core/lib_bejson_Core_legacy_core";

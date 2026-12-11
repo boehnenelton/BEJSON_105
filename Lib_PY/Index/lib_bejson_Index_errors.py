@@ -3,7 +3,7 @@ Library:         lib_bejson_Index_errors.py
 Family:          Index
 Description:     Canonical error-code registry (690-699) for the Index 105 library family.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   78bbbf4e-0f47-4773-9907-71825b2a012e

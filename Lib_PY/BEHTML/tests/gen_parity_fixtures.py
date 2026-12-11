@@ -4,7 +4,7 @@ Family:          BEHTML
 Module Purpose:  Generate cross-language parity fixtures: documents + policies + the Python validator's findings, replayed by the JS test.
 Architecture:    BEHTML on BEJSON 105; fixtures are plain JSON; field access via the Core field map.
 Version:         1.0.1
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

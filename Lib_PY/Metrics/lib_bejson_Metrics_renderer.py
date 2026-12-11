@@ -5,7 +5,7 @@ Family:          Metrics
 Module Purpose:  Tri-Color (#000000/#FFFFFF/#DE2626) Distribution SVG & HTML Dashboard Renderer
 Architecture:    Track-Grouped Equal-Footing Visualization Layer (Zero Fabricated Data)
 Version:         2.1.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

@@ -5,7 +5,7 @@ Family:          Metrics
 Module Purpose:  Deterministic Canonical Dataset Generators (seed=42) & Round-Trip Verifier
 Architecture:    Equal-Footing Benchmark Canonical Data Layer
 Version:         2.0.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

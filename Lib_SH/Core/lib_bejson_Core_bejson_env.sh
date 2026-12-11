@@ -4,7 +4,7 @@
 # Family:          Core
 # Description:     Dynamic DEFINITIONS_FILE environment variable loader and ENV: pointer resolver for Bash.
 # Version:         1.0.0
-# Release_Version: 310
+# Release_Version: 320
 # Date:            2026-11-24
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # RELATIONAL_ID:   04a43ae9-c133-419e-ae34-b7515d0b194a

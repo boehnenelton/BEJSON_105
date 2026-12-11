@@ -3,7 +3,7 @@ Library:         test_modern_agent.py
 Family:          Modern_Agent
 Description:     Unit test suite for Lib_PY/Modern_Agent verifying module import integrity, 700-759 error registry de-collision, Core primitive delegation, sanitizer, row digest, and session state machine.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   c782d1f4-9b30-4c6e-a125-8304d9e15f22

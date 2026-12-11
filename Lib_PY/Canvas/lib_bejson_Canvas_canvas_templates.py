@@ -13,7 +13,7 @@ Changelog:      1.0.1 (2026-11-12) template search roots come from CANVAS_TEMPLA
 Date:           2026-10-25
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  c5b4e895-3cf3-43f4-9171-22b89952c8fa
-Release_Version: 311
+Release_Version: 320
 """
 
 from __future__ import annotations

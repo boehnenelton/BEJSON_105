@@ -1,4 +1,4 @@
-// @bejson:mod id=bejson_state deps=sf_core
+// @bejson:mod id=bejson_state deps=bejson_core
 /**
  * Library:         lib_bejson_Core_bejson_state.js
  * Family:          Core
@@ -6,7 +6,7 @@
  * Module Purpose:  Application state with undo history kept in one BEJSON 105SF document (StateNode + History).
  * Format_Scope:    105SF only (single file; NOT MFDB)
  * Version:         3.0.0
- * Release_Version: 310
+ * Release_Version: 320
  * Date:            2026-12-09
  * Author:          Elton Boehnen
  * Format_Creator:  Elton Boehnen
@@ -18,7 +18,7 @@ const {
   sf_core_create_document,
   sf_core_add_record,
   sf_core_serialize,
-} = require('./lib_bejson_Core_sf_core');
+} = require('./lib_bejson_Core_bejson_core');
 
 class BEJSONState {
   constructor(schemaName = 'AppState', initialState = {}) {

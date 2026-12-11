@@ -22,7 +22,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  2e00a15c-ceef-4fa2-923e-770445a94ded
-Release_Version: 310
+Release_Version: 320
 
 Changelog:
   1.1.0 - Added TestMFDBAutoFieldMap (5 tests): reading a 105 entity warms

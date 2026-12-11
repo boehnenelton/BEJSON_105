@@ -4,7 +4,7 @@
  * Family:          Core
  * Description:     State management container for BEJSON 105a stores in TypeScript.
  * Version:         1.0.0
- * Release_Version: 310
+ * Release_Version: 320
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   e95aa93a-2086-43dd-b5a9-1b15137e940e

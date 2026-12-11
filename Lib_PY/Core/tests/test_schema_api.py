@@ -10,7 +10,7 @@ Author:         Elton Boehnen
 Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 Format_Creator: Elton Boehnen
 RELATIONAL_ID:  056e370d-3d73-4ba3-ab80-e44dcdad3274
-Release_Version: 310
+Release_Version: 320
 
 Run:  python3 -m unittest tests.test_schema_api -v
 """

@@ -4,7 +4,7 @@
  * Family:          Core
  * Description:     Dynamic DEFINITIONS_FILE environment variable loader and ENV: pointer resolver for TypeScript.
  * Version:         1.0.0
- * Release_Version: 310
+ * Release_Version: 320
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   1359a63d-c33a-419b-9b46-5b3fdb691ef7

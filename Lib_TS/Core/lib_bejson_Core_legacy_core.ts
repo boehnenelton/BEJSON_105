@@ -1,32 +1,33 @@
-// @bejson:mod id=bejson_core_nesting deps=bejson_field_map,bejson_types,bejson_validators
+// @bejson:mod id=legacy_core deps=bejson_errors,bejson_field_map,bejson_types,bejson_validators,legacy_validator
 /**
- * Library:         lib_bejson_Core_bejson_core_nesting.ts
+ * Library:         lib_bejson_Core_legacy_core.ts
  * Family:          Core
- * Module Purpose:  Nested-104 detection, validation, field-map cache and safe mutation (append-only schema, null-padding).
- * Architecture:    Nested BEJSON 105: a cell of a parent 105 document holds a complete embedded 105 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
- * Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
- * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
- *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
- * Version:         0.6.0
- * Release_Version: 310
- * Date:            2026-10-16
+ * Description:     Legacy BEJSON 104db (DEPRECATED) CRUD engine and moved Nested_Core
+ *                  (bejson_core_nesting.ts) functionality. Maintained for legacy projects only;
+ *                  do NOT start new projects with 104db — use BEJSON 105SF or MFDB 1.40.
+ * Format_Scope:    104db (DEPRECATED) | Nested BEJSON (Legacy)
+ * Version:         1.0.0
+ * Release_Version: 320
+ * Date:            2026-12-10
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   7c878a7c-a6ab-4d6d-a332-fed79546fb33
- * Changelog:
- *   0.6.0 (2026-10-16) - Merged lib_bejson_Core_bejson_nesting_query into this module (bejsonNestingQuery, bejsonNestingGetPath, bejsonNestingQuerySummary, QueryMatch, NESTING_QUERY_ERRORS); query module removed, no alias.
- *           Nested-cell validation now delegates to Core validate104; field maps use Core bejson_core_get_field_map (key _bejson_field_map replaces _nestingFieldMap). Local _buildFieldMap removed.
- *           Fixed: the no-RELATIONAL_ID fingerprint hashed only Fields, so two different documents with the same schema shared NestMap cache entries (stale scan results) and same-schema nesting looked circular; it now hashes Fields + Values.
- *   0.5.1 (2026-10-16) - Error codes now imported from lib_bejson_Core_bejson_types (nesting errors file removed).
- *           No code, API, error-code (130-139) or output change.
- *   0.5.0 (2026-10-14) - Moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_core_nesting.ts, 0.4.5). Renamed to lib_bejson_Core_bejson_core_nesting.ts;
- *           same-directory imports updated. No code, API, error-code (130-139) or output change.
+ * RELATIONAL_ID:   82ae89a2-1b72-4072-8f22-ba3e95da783c
  */
+import * as nodeCrypto from "crypto";
+import * as fs from "fs";
+import * as path from "path";
+import {
+  E_CORE_FIELD_NOT_FOUND,
+  E_CORE_INDEX_OUT_OF_BOUNDS,
+  E_CORE_INVALID_OPERATION,
+  E_INVALID_RECORDS_TYPE,
+  E_INVALID_VERSION,
+} from "./lib_bejson_Core_bejson_errors";
+import {
+  LEGACY_104DB_DEPRECATION_NOTICE,
+  validate104db,
+} from "./lib_bejson_Core_legacy_validator";
 
-// ===========================================================================
-// ERROR CODES — sourced from the Core error registry (lib_bejson_Core_bejson_types)
-// ===========================================================================
 import { CORE_NESTING_ERRORS } from "./lib_bejson_Core_bejson_types";
 import type { BEJSONDocument } from "./lib_bejson_Core_bejson_types";
 // Core field-map cache and Core validator: the single sources of those rules (no private copies here).
@@ -621,7 +622,7 @@ function _queryWalk(
   const fieldMap = bejson_core_get_field_map(doc as unknown as BEJSONDocument);
   if (!(fieldName in fieldMap)) return; // dead branch — not an error
 
-  const col = fieldMap[fieldName];
+  const col = fieldMap[fieldName] + (doc.Format_Version === "105" || doc.Format_Version === "105a" ? 1 : 0);
   const values = Array.isArray(doc.Values) ? doc.Values : [];
   const isLastSegment = segmentIndex === segments.length - 1;
 
@@ -711,4 +712,171 @@ export function bejsonNestingQuerySummary(matches: QueryMatch[]): string {
     summaryLines.push(`  ${chainText} = ${JSON.stringify(queryMatch.value)}`);
   }
   return summaryLines.join("\n");
+}
+
+
+// ===========================================================================
+// LEGACY 104db (DEPRECATED) CORE CRUD ENGINE
+// ===========================================================================
+export interface Legacy104dbField {
+  name: string;
+  type: "string" | "integer" | "number" | "boolean" | "array" | "object";
+}
+
+export interface Legacy104dbDocument {
+  Format: "BEJSON";
+  Format_Version: "104db";
+  Format_Creator: string;
+  Records_Type: string[];
+  Fields: Legacy104dbField[];
+  Values: unknown[][];
+  [key: string]: unknown;
+}
+
+export class LegacyCoreError extends Error {
+  public readonly code: number;
+  constructor(message: string, code: number = E_CORE_INVALID_OPERATION) {
+    super(`[${code}] ${message}`);
+    this.name = "LegacyCoreError";
+    this.code = code;
+  }
+}
+
+export function legacy104dbDeprecationNotice(): string {
+  return LEGACY_104DB_DEPRECATION_NOTICE;
+}
+
+export function legacy104dbCreate(
+  recordsTypes: string[],
+  fields: Legacy104dbField[],
+  creator: string = "Elton Boehnen",
+): Legacy104dbDocument {
+  if (!Array.isArray(recordsTypes) || recordsTypes.length < 1) {
+    throw new LegacyCoreError("104db requires a non-empty Records_Type array.", E_INVALID_RECORDS_TYPE);
+  }
+  const normFields: Legacy104dbField[] = [];
+  const hasDisc = Array.isArray(fields) && fields.length > 0 && fields[0].name === "Record_Type_Parent";
+  if (!hasDisc) {
+    normFields.push({ name: "Record_Type_Parent", type: "string" });
+  }
+  for (const f of fields || []) {
+    normFields.push({ name: f.name, type: f.type });
+  }
+  const doc: Legacy104dbDocument = {
+    Format: "BEJSON",
+    Format_Version: "104db",
+    Format_Creator: creator,
+    Records_Type: [...recordsTypes],
+    Fields: normFields,
+    Values: [],
+  };
+  const res = validate104db(doc, { persisted: false });
+  if (!res.valid) {
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  return doc;
+}
+
+export function legacy104dbGetFieldMap(doc: Legacy104dbDocument): Record<string, number> {
+  const map: Record<string, number> = {};
+  (doc.Fields || []).forEach((f, idx) => { map[f.name] = idx; });
+  return map;
+}
+
+export function legacy104dbAddRecord(
+  doc: Legacy104dbDocument,
+  recordType: string,
+  recordObj: Record<string, unknown>,
+): number {
+  if (!doc || doc.Format_Version !== "104db") {
+    throw new LegacyCoreError("Document is not a 104db document.", E_INVALID_VERSION);
+  }
+  if (!Array.isArray(doc.Records_Type) || !doc.Records_Type.includes(recordType)) {
+    throw new LegacyCoreError(`Unknown Record_Type_Parent '${recordType}' in 104db.`, E_INVALID_RECORDS_TYPE);
+  }
+  const row: unknown[] = doc.Fields.map((f, idx) => {
+    if (idx === 0) return recordType;
+    return Object.prototype.hasOwnProperty.call(recordObj || {}, f.name) ? recordObj[f.name] : null;
+  });
+  doc.Values.push(row);
+  const res = validate104db(doc, { persisted: false });
+  if (!res.valid) {
+    doc.Values.pop();
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  return doc.Values.length - 1;
+}
+
+export function legacy104dbGetRecords(
+  doc: Legacy104dbDocument,
+  recordType: string | null = null,
+): Array<Record<string, unknown>> {
+  const out: Array<Record<string, unknown>> = [];
+  for (let i = 0; i < (doc.Values || []).length; i++) {
+    const row = doc.Values[i];
+    if (recordType !== null && row[0] !== recordType) continue;
+    const obj: Record<string, unknown> = { _row_index: i };
+    doc.Fields.forEach((f, c) => { obj[f.name] = row[c]; });
+    out.push(obj);
+  }
+  return out;
+}
+
+export function legacy104dbUpdateRecord(
+  doc: Legacy104dbDocument,
+  rowIndex: number,
+  updates: Record<string, unknown>,
+): unknown[] {
+  if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= doc.Values.length) {
+    throw new LegacyCoreError(`Row index out of bounds: ${rowIndex}`, E_CORE_INDEX_OUT_OF_BOUNDS);
+  }
+  const fmap = legacy104dbGetFieldMap(doc);
+  const backup = [...doc.Values[rowIndex]];
+  for (const [k, v] of Object.entries(updates || {})) {
+    if (!(k in fmap)) {
+      doc.Values[rowIndex] = backup;
+      throw new LegacyCoreError(`Unknown 104db field: ${k}`, E_CORE_FIELD_NOT_FOUND);
+    }
+    doc.Values[rowIndex][fmap[k]] = v;
+  }
+  const res = validate104db(doc, { persisted: false });
+  if (!res.valid) {
+    doc.Values[rowIndex] = backup;
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  return doc.Values[rowIndex];
+}
+
+export function legacy104dbDeleteRecord(doc: Legacy104dbDocument, rowIndex: number): unknown[] {
+  if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= doc.Values.length) {
+    throw new LegacyCoreError(`Row index out of bounds: ${rowIndex}`, E_CORE_INDEX_OUT_OF_BOUNDS);
+  }
+  return doc.Values.splice(rowIndex, 1)[0];
+}
+
+export function legacy104dbLoadFile(filePath: string): Legacy104dbDocument {
+  const raw = fs.readFileSync(filePath, "utf8");
+  const doc = JSON.parse(raw) as Legacy104dbDocument;
+  const res = validate104db(doc, { persisted: true });
+  if (!res.valid) {
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  return doc;
+}
+
+export function legacy104dbSaveFile(doc: Legacy104dbDocument, filePath: string): void {
+  const clean: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(doc)) {
+    if (k === "_bejson_field_map" || k === "_bejson_field_map_fp") continue;
+    clean[k] = v;
+  }
+  const res = validate104db(clean, { persisted: true });
+  if (!res.valid) {
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  const target = path.resolve(filePath);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  const tmp = `${target}.${nodeCrypto.randomBytes(8).toString("hex")}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(clean, null, 2) + "\n", "utf8");
+  fs.renameSync(tmp, target);
 }

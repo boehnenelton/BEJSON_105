@@ -6,7 +6,7 @@ Version:        1.2.0
 Date:           2026-12-08
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  f5b8d0e2-6a9c-4c1f-c34b-5d7a9c1e3f46
-Release_Version: 311
+Release_Version: 320
 License:        PolyForm-Noncommercial-1.0.0
 """
 

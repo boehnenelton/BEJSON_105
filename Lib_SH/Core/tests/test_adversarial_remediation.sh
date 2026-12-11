@@ -9,7 +9,7 @@ trap 'rm -rf "${_CLEANUP_DIRS[@]:-}"' EXIT
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
 # RELATIONAL_ID:  b82f722b-df46-40ad-80f5-89cf703f0e7f
-# Release_Version: 310
+# Release_Version: 320
 #
 # Run: bash Lib_SH/Core/tests/test_adversarial_remediation.sh
 

@@ -4,7 +4,7 @@
  * Module Purpose:  Z-axis constants and math, standard layer table, element-type layer rules and the hard/soft/off rule policy (parity with the Python core).
  * Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access by field name (field map), never by position.
  * Version:         1.0.1
- * Release_Version: 311
+ * Release_Version: 320
  * Date:            2026-12-07
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen

@@ -4,7 +4,7 @@
 # Family:          Core
 # Description:     Path confinement guard preventing root escape and directory traversal in Bash.
 # Version:         1.0.0
-# Release_Version: 310
+# Release_Version: 320
 # Date:            2026-11-24
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # RELATIONAL_ID:   e559eb83-55f0-4a05-8a2b-bc13402cd46f

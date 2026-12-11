@@ -2,7 +2,7 @@
 const assert = require('assert');
 const path = require('path');
 const crypto = require('crypto');
-const N = require(path.join(__dirname, '..', 'lib_bejson_Core_bejson_core_nesting.js'));
+const N = require(path.join(__dirname, '..', 'lib_bejson_Core_legacy_core.js'));
 const Q = N;
 const E = require(path.join(__dirname, '..', 'lib_bejson_Core_bejson_errors.js'));
 

@@ -8,7 +8,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  58dcb39b-5345-4633-a63a-5a262cfb4437
- * Release_Version: 310
+ * Release_Version: 320
  *
  * Changelog:
  *   2.0.6 - Removed check105SchemaConstraints from the validators export list
@@ -48,6 +48,9 @@ export {
   assertValid,
   isValid,
   check105StrictIntegrity,
+  validateSFDocument,
+  validateSFFile,
+  sfValidatorCheckReferentialIntegrity,
 } from "./lib_bejson_Core_bejson_validators";
 
 // MFDB validators
@@ -74,9 +77,6 @@ export type { CreateManifestOptions as MFDBCreateManifestOptions } from "./lib_b
 // Schema management
 export * from "./lib_bejson_Core_bejson_schema";
 
-// Nested BEJSON 104
-export * from "./lib_bejson_Core_bejson_core_nesting";
-
-// BEJSON SF (104SF / 105SF) & Isolated Legacy 105SF/105
-export * from "./lib_bejson_Core_sf_validator";
-export * from "./lib_bejson_Core_sf_core";
+// Legacy 104db (DEPRECATED) & Moved Nested_Core
+export * from "./lib_bejson_Core_legacy_validator";
+export * from "./lib_bejson_Core_legacy_core";

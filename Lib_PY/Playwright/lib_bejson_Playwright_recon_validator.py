@@ -6,7 +6,7 @@ Version:        1.0.0
 Date:           2026-12-08
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  c2e5a7b9-3d6f-4f8c-9b0e-2a4d6f8b0c13
-Release_Version: 311
+Release_Version: 320
 License:        PolyForm-Noncommercial-1.0.0
 """
 
@@ -24,7 +24,7 @@ if os.path.isdir(_CORE_DIR) and _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
 
 from lib_bejson_Core_bejson_validator import ValidationResult
-from lib_bejson_Core_sf_core import (
+from lib_bejson_Core_bejson_core import (
     sf_core_atomic_write,
     sf_core_get_field_map,
     validate_sf_document,

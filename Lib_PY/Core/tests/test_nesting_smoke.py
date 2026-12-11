@@ -8,7 +8,7 @@ Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Form
                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-104a document.
 Version:         1.1.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-10-16
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -28,7 +28,7 @@ import unittest
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
-N = importlib.import_module("lib_bejson_Core_bejson_core_nesting")
+N = importlib.import_module("lib_bejson_Core_legacy_core")
 Q = N  # query API lives in core_nesting
 E = importlib.import_module("lib_bejson_Core_bejson_errors")
 

@@ -17,14 +17,14 @@ from lib_bejson_Core_bejson_core import (
     bejson_core_add_record_105,
 )
 from lib_bejson_Core_bejson_validator import validate_bejson
-from lib_bejson_Core_sf_core import (
+from lib_bejson_Core_bejson_core import (
     sf_core_define_field,
     sf_core_create_document,
     sf_core_add_record,
     sf_core_delete_record,
     SFCoreError,
 )
-from lib_bejson_Core_sf_validator import validate_sf_document
+from lib_bejson_Core_bejson_validator import validate_sf_document
 from lib_bejson_Core_mfdb_core import (
     mfdb_core_create_database,
     mfdb_core_add_entity_record_105,

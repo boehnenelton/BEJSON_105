@@ -60,7 +60,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  f1e8690a-3a00-404f-88a0-90853d24d6ed
- * Release_Version: 310
+ * Release_Version: 320
  *
  * Changelog:
  *   1.4.0 - 105 writers mirror 104 strictness (port of Python core 3.6.0): addRecord105 checks row length, value
@@ -428,18 +428,18 @@ export function verify105Integrity(doc: BEJSONDocument): Integrity105Report {
  * rest, matching this file's zero-fs-coupling design (adaptation 3).
  */
 export function upgradeTo105(doc: BEJSONDocument): BEJSONDocument {
-  if (doc.Format_Version !== "105" && doc.Format_Version !== "105a") {
-    throw new BEJSONCoreError(E.FORMAT_UNSUPPORTED, `upgradeTo105 takes a 104-series doc, got ${doc.Format_Version}`);
+  const v = doc.Format_Version as string;
+  if (v !== "104" && v !== "104a" && v !== "105" && v !== "105a") {
+    throw new BEJSONCoreError(E.FORMAT_UNSUPPORTED, `upgradeTo105 takes a 104/105 single-entity doc, got ${doc.Format_Version}`);
   }
-  const isMulti = false;
-  const targetVersion = ({ "105": "105", "105a": "105a" } as const)[
-    doc.Format_Version as "105" | "105a"
-  ];
+  const targetVersion: "105" | "105a" = (v === "104a" || v === "105a") ? "105a" : "105";
 
-  const newFields = doc.Fields.map((f) => ({ ...f, field_uuid: _uuid4() }));
+  const newFields = doc.Fields.map((f) => ({ ...f, field_uuid: f.field_uuid || _uuid4() }));
   const newValues = doc.Values.map((row) => {
-    const recordUuid = _uuid4();
-    return isMulti ? [row[0], recordUuid, ...row.slice(1)] : [recordUuid, ...row];
+    if (row.length === doc.Fields.length + 1 && typeof row[0] === "string" && row[0].length > 0) {
+      return [...row];
+    }
+    return [_uuid4(), ...row];
   });
 
   return _cloneWith(doc, { Format_Version: targetVersion, Fields: newFields, Values: newValues });

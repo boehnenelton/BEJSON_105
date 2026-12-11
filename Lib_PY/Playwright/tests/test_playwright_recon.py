@@ -6,7 +6,7 @@ Version:        1.0.0
 Date:           2026-12-08
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  a6c9e1f3-7b0d-4d2a-d45c-6e8b0d2f4a57
-Release_Version: 311
+Release_Version: 320
 License:        PolyForm-Noncommercial-1.0.0
 """
 
@@ -28,7 +28,7 @@ for _p in (_PLAYWRIGHT_DIR, _CORE_DIR):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from lib_bejson_Core_sf_core import sf_core_serialize
+from lib_bejson_Core_bejson_core import sf_core_serialize
 from lib_bejson_Playwright_playwright_errors import (
     ERR_PLAYWRIGHT_RECON_INVALID_URL,
     ERR_PLAYWRIGHT_SCHEMA_INVALID,

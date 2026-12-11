@@ -1,30 +1,23 @@
-// @bejson:mod id=bejson_core_nesting deps=bejson_core,bejson_errors,bejson_validator
+// @bejson:mod id=legacy_core deps=bejson_core,bejson_errors,bejson_validator,legacy_validator
 /**
- * Library:         lib_bejson_Core_bejson_core_nesting.js
+ * Library:         lib_bejson_Core_legacy_core.js
  * Family:          Core
- * Module Purpose:  Nested-104 detection, validation, field-map cache and safe mutation (append-only schema, null-padding).
- * Architecture:    Nested BEJSON 105: a cell of a parent 105 document holds a complete embedded 105 document; the physical cell coordinate (NestAddress) is the implicit foreign key. It is neither 104db nor MFDB.
- * Format_Scope:    Nested 105 (NOT 105SF, NOT MFDB)
- * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
- *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
- *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
- * Version:         0.6.0
- * Release_Version: 310
- * Date:            2026-10-16
+ * Description:     Legacy BEJSON 104db (DEPRECATED) CRUD engine and moved Nested_Core
+ *                  (bejson_core_nesting) functionality. Maintained for legacy projects only;
+ *                  do NOT start new projects with 104db — use BEJSON 105SF or MFDB 1.40.
+ * Format_Scope:    104db (DEPRECATED) | Nested BEJSON (Legacy)
+ * Version:         1.0.0
+ * Release_Version: 320
+ * Date:            2026-12-10
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   c60d9760-6832-4168-abc2-01bdaf197987
- * Changelog:
- *   0.6.0 (2026-10-16) - Merged lib_bejson_Core_bejson_nesting_query into this module (bejsonNestingQuery, bejsonNestingGetPath, bejsonNestingQuerySummary); query module removed, no alias.
- *           Nested-cell validation now delegates to Core bejson_validator_validate_object; field maps use Core bejson_core_get_field_map (key _bejson_field_map replaces _nestingFieldMap). Local _buildFieldMap removed.
- *           Fixed: the no-RELATIONAL_ID fingerprint hashed only Fields, so two different documents with the same schema shared NestMap cache entries (stale scan results) and same-schema nesting looked circular; it now hashes Fields + Values.
- *   0.5.1 (2026-10-16) - Error codes now resolved from lib_bejson_Core_bejson_errors (nesting errors file removed);
- *           exported NESTING_ERRORS is still the E_NESTING_* subset. No code, API, error-code (130-139) or output change.
- *   0.5.0 (2026-10-14) - Moved from the Core_Nesting family into Core (was lib_bejson_CoreNesting_bejson_core_nesting.js, 0.4.5). Renamed to lib_bejson_Core_bejson_core_nesting.js;
- *           same-directory imports updated. No code, API, error-code (130-139) or output change.
+ * RELATIONAL_ID:   b1cc63de-ff0a-4e13-afb4-dc256173d82b
  */
+'use strict';
 
-"use strict";
+const _LEGACY_VAL = (typeof require !== 'undefined')
+  ? require('./lib_bejson_Core_legacy_validator.js')
+  : (typeof window !== 'undefined' ? (window.BEJSON_LEGACY_VALIDATOR || {}) : {});
 
 // Codes are resolved through the Core error file; NESTING_ERRORS keeps its API as the nesting subset (E_NESTING_*, 130-139).
 const _CORE_ERRORS = (typeof require !== 'undefined')
@@ -641,7 +634,151 @@ function bejsonNestingQuerySummary(matches) {
 // ===========================================================================
 // EXPORTS
 // ===========================================================================
-const CoreNesting = {
+
+// ===========================================================================
+// LEGACY 104db (DEPRECATED) CORE CRUD ENGINE
+// ===========================================================================
+class LegacyCoreError extends Error {
+  constructor(message, code = (_CORE_ERRORS.E_CORE_INVALID_OPERATION || 21)) {
+    super(`[${code}] ${message}`);
+    this.name = 'LegacyCoreError';
+    this.code = code;
+  }
+}
+
+function legacy_104db_deprecation_notice() {
+  return _LEGACY_VAL.LEGACY_104DB_DEPRECATION_NOTICE;
+}
+
+function legacy_104db_create(recordsTypes, fields, creator = 'Elton Boehnen') {
+  if (!Array.isArray(recordsTypes) || recordsTypes.length < 1) {
+    throw new LegacyCoreError('104db requires a non-empty Records_Type array.', _CORE_ERRORS.E_INVALID_RECORDS_TYPE || 6);
+  }
+  const normFields = [];
+  const hasDiscriminator = Array.isArray(fields) && fields.length > 0 && fields[0].name === 'Record_Type_Parent';
+  if (!hasDiscriminator) {
+    normFields.push({ name: 'Record_Type_Parent', type: 'string' });
+  }
+  for (const f of (fields || [])) {
+    normFields.push({ name: f.name, type: f.type });
+  }
+  const doc = {
+    Format: 'BEJSON',
+    Format_Version: '104db',
+    Format_Creator: creator,
+    Records_Type: [...recordsTypes],
+    Fields: normFields,
+    Values: [],
+  };
+  const res = _LEGACY_VAL.validate_104db(doc, { persisted: false });
+  if (!res.valid) {
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  return doc;
+}
+
+function legacy_104db_get_field_map(doc) {
+  const map = {};
+  (doc.Fields || []).forEach((f, idx) => { map[f.name] = idx; });
+  return map;
+}
+
+function legacy_104db_add_record(doc, recordType, recordObj) {
+  if (!doc || doc.Format_Version !== '104db') {
+    throw new LegacyCoreError('Document is not a 104db document.', _CORE_ERRORS.E_INVALID_VERSION || 5);
+  }
+  if (!Array.isArray(doc.Records_Type) || !doc.Records_Type.includes(recordType)) {
+    throw new LegacyCoreError(`Unknown Record_Type_Parent '${recordType}' in 104db.`, _CORE_ERRORS.E_INVALID_RECORDS_TYPE || 6);
+  }
+  const row = doc.Fields.map((f, idx) => {
+    if (idx === 0) return recordType;
+    return Object.prototype.hasOwnProperty.call(recordObj || {}, f.name) ? recordObj[f.name] : null;
+  });
+  doc.Values.push(row);
+  const res = _LEGACY_VAL.validate_104db(doc, { persisted: false });
+  if (!res.valid) {
+    doc.Values.pop();
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  return doc.Values.length - 1;
+}
+
+function legacy_104db_get_records(doc, recordType = null) {
+  const out = [];
+  for (let i = 0; i < (doc.Values || []).length; i++) {
+    const row = doc.Values[i];
+    if (recordType !== null && row[0] !== recordType) continue;
+    const obj = { _row_index: i };
+    doc.Fields.forEach((f, c) => { obj[f.name] = row[c]; });
+    out.push(obj);
+  }
+  return out;
+}
+
+function legacy_104db_update_record(doc, rowIndex, updates) {
+  if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= doc.Values.length) {
+    throw new LegacyCoreError(`Row index out of bounds: ${rowIndex}`, _CORE_ERRORS.E_CORE_INDEX_OUT_OF_BOUNDS || 22);
+  }
+  const fmap = legacy_104db_get_field_map(doc);
+  const backup = [...doc.Values[rowIndex]];
+  for (const [k, v] of Object.entries(updates || {})) {
+    if (!(k in fmap)) {
+      doc.Values[rowIndex] = backup;
+      throw new LegacyCoreError(`Unknown 104db field: ${k}`, _CORE_ERRORS.E_CORE_FIELD_NOT_FOUND || 23);
+    }
+    doc.Values[rowIndex][fmap[k]] = v;
+  }
+  const res = _LEGACY_VAL.validate_104db(doc, { persisted: false });
+  if (!res.valid) {
+    doc.Values[rowIndex] = backup;
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  return doc.Values[rowIndex];
+}
+
+function legacy_104db_delete_record(doc, rowIndex) {
+  if (!Number.isInteger(rowIndex) || rowIndex < 0 || rowIndex >= doc.Values.length) {
+    throw new LegacyCoreError(`Row index out of bounds: ${rowIndex}`, _CORE_ERRORS.E_CORE_INDEX_OUT_OF_BOUNDS || 22);
+  }
+  return doc.Values.splice(rowIndex, 1)[0];
+}
+
+function legacy_104db_load_file(filePath) {
+  const fs = require('fs');
+  const raw = fs.readFileSync(filePath, 'utf8');
+  const doc = JSON.parse(raw);
+  const res = _LEGACY_VAL.validate_104db(doc, { persisted: true });
+  if (!res.valid) {
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  return doc;
+}
+
+function legacy_104db_save_file(doc, filePath) {
+  const fs = require('fs');
+  const path = require('path');
+  const crypto = require('crypto');
+  const clean = {};
+  for (const [k, v] of Object.entries(doc)) {
+    if (k === '_bejson_field_map' || k === '_bejson_field_map_fp') continue;
+    clean[k] = v;
+  }
+  const res = _LEGACY_VAL.validate_104db(clean, { persisted: true });
+  if (!res.valid) {
+    throw new LegacyCoreError(res.errors[0].message, res.errors[0].code);
+  }
+  const target = path.resolve(filePath);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  const tmp = `${target}.${crypto.randomBytes(8).toString('hex')}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(clean, null, 2) + '\n', 'utf8');
+  fs.renameSync(tmp, target);
+}
+
+// ===========================================================================
+// EXPORTS
+// ===========================================================================
+const LegacyCoreExports = {
+  // Moved Nested_Core exports
   VERSION, NESTING_ERRORS, NESTING_MAX_DEPTH,
   bejsonNestingScan, bejsonNestingMutate,
   bejsonNestingCacheGet, bejsonNestingCachePut,
@@ -650,7 +787,22 @@ const CoreNesting = {
   bejsonNestingGetColumn, bejsonNestingSummary,
   bejsonNestingQuery, bejsonNestingGetPath, bejsonNestingQuerySummary,
   E_NESTING_QUERY_INVALID_PATH, E_NESTING_QUERY_EMPTY_PATH,
+  // Legacy 104db DEPRECATED CRUD exports
+  LEGACY_104DB_DEPRECATION_NOTICE: _LEGACY_VAL.LEGACY_104DB_DEPRECATION_NOTICE,
+  LegacyCoreError,
+  legacy_104db_deprecation_notice,
+  legacy_104db_create,
+  legacy_104db_get_field_map,
+  legacy_104db_add_record,
+  legacy_104db_get_records,
+  legacy_104db_update_record,
+  legacy_104db_delete_record,
+  legacy_104db_load_file,
+  legacy_104db_save_file,
 };
 
-if (typeof module !== "undefined" && module.exports) module.exports = CoreNesting;
-else if (typeof window !== "undefined") window.BejsonCoreNesting = CoreNesting;
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = LegacyCoreExports;
+} else if (typeof window !== 'undefined') {
+  window.BejsonLegacyCore = LegacyCoreExports;
+}

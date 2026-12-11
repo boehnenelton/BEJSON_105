@@ -4,7 +4,7 @@
  * Family:          Core
  * Description:     Path confinement guard preventing root escape, traversal, and null-byte injection in Node.js.
  * Version:         1.0.0
- * Release_Version: 310
+ * Release_Version: 320
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   c281cdbb-05b1-4161-848e-c325b17220d4

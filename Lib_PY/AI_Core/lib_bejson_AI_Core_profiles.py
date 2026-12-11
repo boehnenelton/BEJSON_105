@@ -11,7 +11,7 @@ Module Purpose:  Core AI Profile data layer on BEJSON 105 (v3.0.0).
                  Includes explicit one-way offline upgrade helpers (ai_profiles_upgrade_to_v3 /
                  ai_profiles_upgrade_file) that never overwrite source files in place.
 Version:         3.1.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

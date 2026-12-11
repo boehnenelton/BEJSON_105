@@ -1465,6 +1465,46 @@
       "Ecosystem",
       "2026-12-10",
       "5.9.25 / PKG151: Completed 100% pure BEJSON 105 Era migration (105, 105a, 105SF, Nested 105, MFDB 1.40, mfdb140) across PY/JS/SH/TS, published CRASH_COURSE_25_OFFICIAL, synced BEJSON/ MFDB ledger counts & metadata, deduplicated RELATIONAL_IDs, and passed hostile pre-delivery audit."
+    ],
+    [
+      "11cbb5cc-8274-4a0c-87bd-241a794b1428",
+      "Core",
+      "ALL",
+      "lib_bejson_Core_{bejson_core,bejson_validator,legacy_core,legacy_validator}",
+      "2026-12-10",
+      "5.9.25 / PKG152: Converged 105SF (sf_core + sf_validator) into official BEJSON Core (105, 105a, 105SF); created lib_bejson_Core_legacy_validator and lib_bejson_Core_legacy_core across PY/JS/SH/TS holding all moved Nested_Core (bejson_core_nesting removed) plus debugged/maintained DEPRECATED 104db CRUD & validation; forced direct import updates with no legacy_compatibility shim; recompiled all 4 dist bundles."
+    ],
+    [
+      "1b521250-58d9-4b4b-869b-af805f047aeb",
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-12-10",
+      "5.9.25 / PKG153: Bumped library Release_Version / RELEASE_VERSION / BEJSON_Lib_Version to 320 (3.20) across all PY/JS/SH/TS library modules, tools/compile_core.py, compiled dist bundles, and bejson_project.json; re-pinned AI_Core and AI_Extensions SHA-256 manifests."
+    ],
+    [
+      "08429da0-5b4c-4c95-b3a9-753037e4e748",
+      "Core",
+      "TS",
+      "Lib_TS/Core/lib_bejson_Core_bejson_validators.ts",
+      "2026-12-10",
+      "5.9.25 / PKG154 (v320): Restored stripped switch case labels (105/105a/105SF) and fixed validate105SF/validVersions in Lib_TS/Core/lib_bejson_Core_bejson_validators.ts (resolving tsc TS1130/TS1128 build errors); removed stale __REMOVED_DB__ marker in mfdb_validators.ts; updated docs/FORMAT_VS_ARCHITECTURE.md to Edition 25 / v320; recompiled dist/bejson_core_bundle.ts."
+    ],
+    [
+      "2dc156cb-fab6-4100-962e-1470d6806355",
+      "Core",
+      "TS",
+      "Lib_TS/Core/*",
+      "2026-12-10",
+      "5.9.25 / PKG155 (v320): Resolved all 20 strict tsc errors across Lib_TS/Core (renamed Node crypto import to nodeCrypto in bejson_core/bejson_chunking/legacy_core to stop WebCrypto shadowing; typed sfFieldsFingerprint parts: string[]; renamed createEmpty104a->createEmpty105a and removed dead createEmpty104db; removed duplicate UUID_V4_RE and stale __REMOVED_DB__ comparisons in bejson_validators.ts; fixed duplicate import, doc105a redeclaration, and obsolete 104db block in test_phase_105_parity.ts; updated tools/compile_core.py exports to createEmpty105/createEmpty105a and recompiled dist bundles)."
+    ],
+    [
+      "d4acd4c7-655c-4323-8215-71480dbd1441",
+      "Core",
+      "TS",
+      "Lib_TS/Core/*",
+      "2026-12-10",
+      "5.9.25 / PKG156 (v320): Fixed all 8 compiled TypeScript Core runtime test failures \u2014 stamped UUIDv4 field_uuid/record_uuid in createEmpty105/createEmpty105a/sfCoreCreateDocument; made upgradeTo105 idempotent for 104/104a/105/105a; migrated mfdb_core.ts (registerEntity/unregisterEntity/syncRecordCount/_findEntityIndex/debug helpers) and mfdb_validators.ts (validateManifest/validateEntityFile/decodeManifestRecords/validateChunkedMfdb) to 105a col-0 record_uuid layout; fixed _queryWalk 105 offset in legacy_core.ts; aligned all 7 TS Core test fixtures to pure BEJSON 105; recompiled dist bundles."
     ]
   ]
 }

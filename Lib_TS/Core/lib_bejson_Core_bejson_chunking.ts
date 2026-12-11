@@ -9,7 +9,7 @@
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
  *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         1.8.4
- * Release_Version: 310
+ * Release_Version: 320
  * Date:            2026-10-02
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
@@ -18,7 +18,7 @@
 
 import * as fs from "fs";
 import * as path from "path";
-import * as crypto from "crypto";
+import * as nodeCrypto from "crypto";
 import {
   isMfdb140Package,
   validateMfdb132Package,
@@ -119,7 +119,7 @@ export function bejsonCoreChunkingIsBinary(filePath: string): boolean {
  */
 // SHA-256 checksum for corruption detection (not a security signature).
 export function bejsonCoreChunkingHashFileBytes(rawBytes: Buffer): string {
-  return crypto.createHash("sha256").update(rawBytes).digest("hex");
+  return nodeCrypto.createHash("sha256").update(rawBytes).digest("hex");
 }
 
 /**
@@ -374,7 +374,7 @@ export interface LockData132 {
  */
 function _calculateChunkHash(filePath: string): string {
   const data = fs.readFileSync(filePath);
-  return crypto.createHash("sha256").update(data).digest("hex");
+  return nodeCrypto.createHash("sha256").update(data).digest("hex");
 }
 
 /**

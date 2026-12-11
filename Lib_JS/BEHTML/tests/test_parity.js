@@ -4,7 +4,7 @@
  * Module Purpose:  Replay the Python-generated fixtures through the JS validator and require identical findings (code, rule, severity, element) and identical hard-error behaviour.
  * Architecture:    BEHTML on BEJSON 105; Node built-in test runner, no dependencies.
  * Version:         1.0.1
- * Release_Version: 311
+ * Release_Version: 320
  * Date:            2026-12-07
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen

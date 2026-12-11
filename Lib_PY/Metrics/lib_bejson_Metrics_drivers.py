@@ -5,7 +5,7 @@ Family:          Metrics
 Module Purpose:  Equal-Footing Format Drivers (Mode A Raw vs Mode B Validated/Atomic fsync)
 Architecture:    Track-Classified Format Abstraction Layer (T1-T4)
 Version:         2.0.1
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

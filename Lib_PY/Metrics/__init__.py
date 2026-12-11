@@ -5,7 +5,7 @@ Family:          Metrics
 Module Purpose:  Public Facade for BEJSON 105 Equal-Footing Benchmarking Family (v2.2.0)
 Architecture:    BEJSON 105a Integrity Era Modular Library Family (Tiers 1-3 Complete)
 Version:         2.2.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

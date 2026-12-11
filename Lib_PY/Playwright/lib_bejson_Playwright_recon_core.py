@@ -6,7 +6,7 @@ Version:        1.0.0
 Date:           2026-12-08
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  d3f6b8c0-4e7a-4a9d-a12f-3b5e7a9c1d24
-Release_Version: 311
+Release_Version: 320
 License:        PolyForm-Noncommercial-1.0.0
 """
 
@@ -32,7 +32,7 @@ _CORE_DIR = os.path.normpath(os.path.join(_CURRENT_DIR, "..", "Core"))
 if os.path.isdir(_CORE_DIR) and _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
 
-from lib_bejson_Core_sf_core import sf_core_serialize
+from lib_bejson_Core_bejson_core import sf_core_serialize
 from lib_bejson_Playwright_playwright_errors import (
     ERR_PLAYWRIGHT_LAUNCH_FAILED,
     ERR_PLAYWRIGHT_RECON_DEPENDENCY_MISSING,

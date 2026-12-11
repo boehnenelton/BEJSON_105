@@ -32,7 +32,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  0520d3a1-2a61-453d-acad-52be883bf67c
- * Release_Version: 310
+ * Release_Version: 320
  */
 
 import { BEJSONDocument, MFDBCoreError } from "../lib_bejson_Core_bejson_types";
@@ -151,7 +151,7 @@ function main() {
 
     assertThrows(() => checkFKWrite(fkField, authorUuid, undefined), "missing target doc throws", 43 /* FK_TARGET_ENTITY_UNKNOWN */);
 
-    const doc104 = createEmpty105("x", [{ name: "y", type: "string" }], []);
+    const doc104 = { ...createEmpty105("x", [{ name: "y", type: "string" }], []), Format_Version: "104" as any };
     assertThrows(() => checkFKWrite(fkField, authorUuid, doc104), "104-series target doc throws", 43);
   }
 

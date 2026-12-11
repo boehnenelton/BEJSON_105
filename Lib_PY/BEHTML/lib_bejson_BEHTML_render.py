@@ -4,7 +4,7 @@ Family:          BEHTML
 Module Purpose:  Minimal Tri-Color HTML5 renderer for BEHTML 105 documents (8-lane X, Ry=32px Y, Rz=32px Z).
 Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access via the Core field map.
 Version:         1.0.0
-Release_Version: 311
+Release_Version: 320
 Date:            2026-11-16
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

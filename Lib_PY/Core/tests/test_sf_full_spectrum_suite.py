@@ -8,7 +8,7 @@ Module Purpose:  Full-spectrum verification & adversarial stress suite for BEJSO
                  live FK checks, deep/diamond/self-ref/cycle atomic in-memory cascades, rollback
                  guarantees, atomic disk I/O, validate_bejson dispatch, and 1,000-row scale checks.
 Version:         1.0.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -54,7 +54,7 @@ from lib_bejson_Core_bejson_errors import (  # noqa: E402
 )
 from lib_bejson_Core_bejson_core import bejson_core_get_field_map  # noqa: E402
 from lib_bejson_Core_bejson_validator import validate_bejson  # noqa: E402
-from lib_bejson_Core_sf_core import (  # noqa: E402
+from lib_bejson_Core_bejson_core import (  # noqa: E402
     SFCascadeCycleError,
     SFCoreError,
     sf_core_add_record,
@@ -71,7 +71,7 @@ from lib_bejson_Core_sf_core import (  # noqa: E402
     sf_core_transaction,
     sf_core_update_record,
 )
-from lib_bejson_Core_sf_validator import (  # noqa: E402
+from lib_bejson_Core_bejson_validator import (  # noqa: E402
     sf_validator_check_referential_integrity,
     sf_validator_validate_document,
     sf_validator_validate_file,

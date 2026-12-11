@@ -8,7 +8,7 @@
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 105SF: it is a layer made of one 105a manifest
  *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
  * Version:         1.0.0
- * Release_Version: 310
+ * Release_Version: 320
  * Date:            2026-10-15
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
@@ -19,10 +19,14 @@ import { bejson_core_get_field_map, bejson_core_get_field_index } from "../lib_b
 import { validateDocument } from "../lib_bejson_Core_bejson_validators";
 
 const names = ["f0", "f1", "f2", "f3", "f4", "f5"];
+function fakeUuid(n: number): string {
+  return `${String(n).padStart(8, "0")}-0000-4000-8000-000000000001`;
+}
 function makeDoc(list: string[] = names, version = "105a", extra: Record<string, unknown> = {}): any {
   return Object.assign({
     Format: "BEJSON", Format_Version: version, Format_Creator: "Elton Boehnen", Records_Type: ["T"],
-    Fields: list.map(n => ({ name: n, type: "string" })), Values: [list.map(n => "v_" + n)],
+    Fields: list.map((n, i) => ({ name: n, type: "string", field_uuid: fakeUuid(i + 1) })),
+    Values: [[fakeUuid(999), ...list.map(n => "v_" + n)]],
   }, extra);
 }
 function check(cond: boolean, msg: string): void { if (!cond) throw new Error(msg); }
@@ -33,7 +37,7 @@ const tests: Record<string, () => void> = {
     names.forEach((n, i) => { forged[n] = i; });
     forged.f1 = 2; forged.f2 = 1; forged.__bejson_field_count = 6;
     const doc = JSON.parse(JSON.stringify(makeDoc(names, "105a", { _bejson_field_map: forged })));
-    check(doc.Values[0][bejson_core_get_field_index(doc, "f1")] === "v_f1", "forged map was trusted");
+    check(doc.Values[0][bejson_core_get_field_index(doc, "f1") + 1] === "v_f1", "forged map was trusted");
   },
   stale_after_push_and_shift() {
     const doc = makeDoc(["a", "b", "c"]);

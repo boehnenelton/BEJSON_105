@@ -1,4 +1,4 @@
-# @bejson:mod id=bejson_provider deps=bejson_core,sf_core
+# @bejson:mod id=bejson_provider deps=bejson_core
 """
 Library:         lib_bejson_Core_bejson_provider.py
 Family:          Core
@@ -6,7 +6,7 @@ Module Purpose:  Default-schema provider: a 105a paths schema and a single-file 
 Architecture:    Provides default schemas for BEJSON Pad. The index schema is BEJSON 105SF (Category + Note with FK); the paths schema is BEJSON 105a.
 Format_Scope:    105a (paths schema) + 105SF (Note/Category index); NOT MFDB
 Version:         3.0.0
-Release_Version: 310
+Release_Version: 320
 Date:            2026-12-09
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -22,7 +22,7 @@ from lib_bejson_Core_bejson_core import (
     bejson_core_define_field,
     bejson_core_get_field_map,
 )
-from lib_bejson_Core_sf_core import sf_core_create_document, sf_core_define_field
+from lib_bejson_Core_bejson_core import sf_core_create_document, sf_core_define_field
 
 
 class BEJSONProvider:

@@ -20,7 +20,7 @@
 # Library_Version:  226
 # Date:             2026-10-03
 # RELATIONAL_ID:    e6c5f1ad-0c89-484b-8ce4-da14477fdf83
-# Release_Version: 310
+# Release_Version: 320
 #
 # CHANGE (2026-08-08): LIB-D3 -- renamed top-level session header
 # "Is_Mounted" to "Session_Is_Mounted" (collided with the per-row
