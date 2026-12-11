@@ -703,7 +703,7 @@ bejson_core_chunking_mfdb_detect_schema() {
 # Lenient version check -- prints a warning string, or nothing if OK/absent.
 bejson_core_chunking_mfdb_check_version() {
     local doc_json="$1"
-    local known_versions_csv="${2:-1.31,1.32,1.38}"
+    local known_versions_csv="${2:-1.40}"
     local mfdb_version
     mfdb_version=$(printf '%s' "$doc_json" | jq -r '.MFDB_Version // empty')
     [[ -z "$mfdb_version" ]] && return

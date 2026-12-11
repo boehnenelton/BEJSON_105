@@ -482,6 +482,7 @@ def build_ts_bundle_text(
             "export const sfCoreCreateDocument = bejson_core.sfCoreCreateDocument;",
             "export const appendRecord = bejson_core.appendRecord;",
             "export const getFieldIndex = bejson_core.getFieldIndex;",
+            "export const getFieldIndexOrMinusOne = bejson_core.getFieldIndexOrMinusOne;",
             "export const getRecordCount = bejson_core.getRecordCount;",
         ])
     if "bejson_core_105" in included_mods:

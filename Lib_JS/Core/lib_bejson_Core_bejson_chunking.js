@@ -602,9 +602,9 @@ function bejsonCoreChunkingMfdbDetectSchema(doc) {
 }
 
 /**
- * Checks the MFDB package version is a known one (1.31, 1.32, 1.38). This is the MFDB package/convention version, not a BEJSON Format_Version.
+ * Checks the MFDB package version is a known one (1.40). This is the MFDB package/convention version, not a BEJSON Format_Version.
  */
-function bejsonCoreChunkingMfdbCheckVersion(doc, knownVersions = ["1.40", "1.40", "1.38"]) {
+function bejsonCoreChunkingMfdbCheckVersion(doc, knownVersions = ["1.40"]) {
   const mfdbVersion = doc.MFDB_Version;
   if (mfdbVersion === undefined || mfdbVersion === null) return null;
   if (!knownVersions.includes(String(mfdbVersion))) {

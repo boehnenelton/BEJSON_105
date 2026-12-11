@@ -866,3 +866,67 @@ export function resolveDeleteDependents(
 
   return working;
 }
+
+// ---------------------------------------------------------------------------
+// Auto-Enforcing Ref_Integrity 105 CRUD Wrappers (AUD-01 PY/JS/SH Parity)
+// ---------------------------------------------------------------------------
+
+/**
+ * Append a 105 record to `entityName` with automatic `Ref_Integrity` gating.
+ * When `isRefIntegrityEnabled(manifest)` is true, every field declaring
+ * `fk_target_entity` is verified via `checkFKWrite()` before inserting.
+ * Returns `{ doc, recordUuid }` (immutable — original doc untouched).
+ */
+export function addRecord105WithIntegrity(
+  manifest: BEJSONDocument,
+  entityName: string,
+  entityDocs: Map<string, BEJSONDocument>,
+  values: BEJSONValue[]
+): { doc: BEJSONDocument; recordUuid: string } {
+  const targetDoc = entityDocs.get(entityName);
+  if (!targetDoc) {
+    throw new MFDBCoreError(
+      E.ENTITY_NOT_IN_MANIFEST,
+      `Entity "${entityName}" not present in entityDocs.`
+    );
+  }
+  if (isRefIntegrityEnabled(manifest)) {
+    for (let i = 0; i < targetDoc.Fields.length; i++) {
+      const f = targetDoc.Fields[i];
+      if (f.fk_target_entity) {
+        checkFKWrite(f, values[i], entityDocs.get(f.fk_target_entity));
+      }
+    }
+  }
+  return _addRecord105(targetDoc, values);
+}
+
+/**
+ * Delete `recordUuid` from `entityName` with automatic `Ref_Integrity` gating.
+ * When `isRefIntegrityEnabled(manifest)` is true, automatically runs
+ * `resolveDeleteDependents()` (enforcing restrict / cascade / null with cycle
+ * detection) and deletes the target row. Returns a NEW Map of updated docs.
+ */
+export function deleteRecord105WithIntegrity(
+  manifest: BEJSONDocument,
+  entityName: string,
+  recordUuid: string,
+  entityDocs: Map<string, BEJSONDocument>
+): Map<string, BEJSONDocument> {
+  const targetDoc = entityDocs.get(entityName);
+  if (!targetDoc) {
+    throw new MFDBCoreError(
+      E.ENTITY_NOT_IN_MANIFEST,
+      `Entity "${entityName}" not present in entityDocs.`
+    );
+  }
+  let updatedMap: Map<string, BEJSONDocument>;
+  if (isRefIntegrityEnabled(manifest)) {
+    updatedMap = resolveDeleteDependents(entityDocs, entityName, recordUuid);
+  } else {
+    updatedMap = new Map(entityDocs);
+  }
+  const latestTarget = updatedMap.get(entityName) ?? targetDoc;
+  updatedMap.set(entityName, _deleteRecord105(latestTarget, recordUuid));
+  return updatedMap;
+}

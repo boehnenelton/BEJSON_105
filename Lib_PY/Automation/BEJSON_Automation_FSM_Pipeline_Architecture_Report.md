@@ -376,24 +376,18 @@ There are four primary architectural strategies, each with distinct tradeoffs:
 - **Strengths**: 100% secure, zero `eval()` vulnerabilities, syntax checked by static linters, fully testable with standard unit test frameworks.
 - **Weaknesses**: Adding new operations requires adding a Python function to a handler module.
 
-### Strategy 2: Sandboxed Inline Python Code Block
-- **Concept**: The BEJSON row contains raw Python code within `executable_code_payload`.
-- **Execution Mechanism**:
-  Executed within a strictly restricted global namespace via `exec()`, injecting only the `context` dictionary and necessary standard modules:
+### Strategy 2: Inline Python Block — AST-Restricted Evaluator (Raw `exec()` DEPRECATED & FORBIDDEN)
+- **Security Governance Mandate (AUD-03 Remediation)**:
+  - **`python_callable` is the mandatory default dispatch mode** for all production pipelines.
+  - **Raw `exec()` / `eval()` execution is FORMALLY DEPRECATED and STRICTLY FORBIDDEN** in all Automation FSM runtimes and downstream tools.
+  - Any `inline_python_block` payload MUST be executed exclusively through `_safe_ast_execute_inline_block()` in `lib_bejson_Automation_automation_core.py`, which parses via `ast.parse(..., mode="exec")` and walks a strict allowlisted AST subset restricting writes strictly to `result` and `ctx.custom_state` (zero arbitrary calls, imports, or attribute traversal).
   ```python
-  def dispatch_inline_block(code_str: str, context: Dict[str, Any]) -> Any:
-      restricted_globals = {
-          "__builtins__": {
-              "len": len, "range": range, "isinstance": isinstance,
-              "print": LOG.info, "dict": dict, "list": list, "str": str, "int": int
-          }
-      }
-      local_scope = {"ctx": context, "result": None}
-      exec(code_str, restricted_globals, local_scope)
-      return local_scope.get("result")
+  # Production-mandated AST-restricted dispatch (zero exec() / eval()):
+  def dispatch_inline_block(engine, payload: str, ctx: FSMExecutionContext) -> Any:
+      return engine._safe_ast_execute_inline_block(payload, ctx)
   ```
-- **Strengths**: Ultimate runtime dynamism; pipelines can be reconfigured or authored entirely from remote management GUIs, CLI scripts, or BEJSON editors without redeploying code.
-- **Weaknesses**: Requires defensive AST parsing to prevent rogue system calls (`os.system("rm -rf ...")`).
+- **Strengths**: Deterministic, zero-`exec()` security boundary; rejects imports, arbitrary function calls, and system escapes at AST parse time.
+- **Weaknesses**: Deliberately limited to pure state assignments and `result` expressions; complex logic MUST use `python_callable`.
 
 ### Strategy 3: Dedicated CLI Subprocess Vector
 - **Concept**: The BEJSON row contains a standardized CLI command template:
@@ -693,9 +687,8 @@ class FSMStageRunner:
             # For demonstration: standard built-in transforms
             return {"status": "SUCCESS", "bytes_read": ctx["staged_asset"].stat().st_size}
         elif mode == "inline_python_block":
-            local_scope = {"ctx": ctx, "result": None}
-            exec(payload, {}, local_scope)
-            return local_scope.get("result")
+            # Raw exec() is FORBIDDEN (AUD-03): delegate strictly to the AST-restricted evaluator.
+            return self._safe_ast_execute_inline_block(payload, ctx)
         else:
             raise ValueError(f"Unsupported dispatch mode: {mode}")
 

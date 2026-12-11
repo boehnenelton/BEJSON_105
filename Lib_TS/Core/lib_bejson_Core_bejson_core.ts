@@ -128,6 +128,11 @@ export function serialize(doc: BEJSONDocument, indent: number = 2): string {
 // Field index helpers
 // ---------------------------------------------------------------------------
 
+/**
+ * Return the 0-based index of field `name` in `doc.Fields`, throwing
+ * `BEJSONCoreError(FIELD_NOT_FOUND)` if missing.
+ * For non-throwing PY/JS/SH parity (`-1` on miss), use `getFieldIndexOrMinusOne()`.
+ */
 export function getFieldIndex(doc: BEJSONDocument, name: string): number {
   _assertDoc(doc);
   const idx = bejson_core_get_field_index(doc, name);   // self-maintaining cache
@@ -138,6 +143,15 @@ export function getFieldIndex(doc: BEJSONDocument, name: string): number {
     );
   }
   return idx;
+}
+
+/**
+ * Non-throwing parity helper matching Python/JS/Bash `get_field_index`:
+ * returns the 0-based index of `name` in `doc.Fields`, or `-1` if absent.
+ */
+export function getFieldIndexOrMinusOne(doc: BEJSONDocument, name: string): number {
+  _assertDoc(doc);
+  return bejson_core_get_field_index(doc, name);
 }
 
 export function getFieldNames(doc: BEJSONDocument): string[] {

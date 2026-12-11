@@ -69,6 +69,14 @@ export {
   registerEntity,
   unregisterEntity,
   syncRecordCount,
+  enableRefIntegrity,
+  disableRefIntegrity,
+  isRefIntegrityEnabled,
+  checkFKWrite,
+  checkEntityDroppable,
+  resolveDeleteDependents,
+  addRecord105WithIntegrity,
+  deleteRecord105WithIntegrity,
 } from "./lib_bejson_Core_mfdb_core";
 
 export type { EntityValidationOptions, DatabaseValidationOptions } from "./lib_bejson_Core_mfdb_validators";

@@ -1505,6 +1505,14 @@
       "Lib_TS/Core/*",
       "2026-12-10",
       "5.9.25 / PKG156 (v320): Fixed all 8 compiled TypeScript Core runtime test failures \u2014 stamped UUIDv4 field_uuid/record_uuid in createEmpty105/createEmpty105a/sfCoreCreateDocument; made upgradeTo105 idempotent for 104/104a/105/105a; migrated mfdb_core.ts (registerEntity/unregisterEntity/syncRecordCount/_findEntityIndex/debug helpers) and mfdb_validators.ts (validateManifest/validateEntityFile/decodeManifestRecords/validateChunkedMfdb) to 105a col-0 record_uuid layout; fixed _queryWalk 105 offset in legacy_core.ts; aligned all 7 TS Core test fixtures to pure BEJSON 105; recompiled dist bundles."
+    ],
+    [
+      "c7824026-f537-4024-ac4c-bd8b4a82f93f",
+      "Core",
+      "ALL",
+      "Ecosystem (P0-P3 Audit Remediation)",
+      "2026-12-10",
+      "5.9.25 / PKG157 (v320): Verified & remediated all 4 findings from BEJSON 105 Audit Roadmap (AUD-01..AUD-04): P0 deprecated raw exec() in Lib_PY/Automation FSM Architecture Report and mandated python_callable + _safe_ast_execute_inline_block; P1 removed duplicate '1.40' in JS knownVersions, set SH mfdb_check_version default to '1.40', and added create105/create105a factories (deprecating create104*) in Lib_JS/Core/lib_bejson_Core_bejson_bejson.js; P2 added non-throwing getFieldIndexOrMinusOne() and auto-enforcing addRecord105WithIntegrity/deleteRecord105WithIntegrity wrappers in Lib_TS/Core; P3 created standalone tools/migrate_legacy.py CLI (104db-to-105sf + rechunk-legacy-mfdb) and Lib_PY/Core/tests/test_legacy_migration_bridge.py; recompiled all dist bundles."
     ]
   ]
 }
