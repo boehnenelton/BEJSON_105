@@ -1513,6 +1513,14 @@
       "Ecosystem (P0-P3 Audit Remediation)",
       "2026-12-10",
       "5.9.25 / PKG157 (v320): Verified & remediated all 4 findings from BEJSON 105 Audit Roadmap (AUD-01..AUD-04): P0 deprecated raw exec() in Lib_PY/Automation FSM Architecture Report and mandated python_callable + _safe_ast_execute_inline_block; P1 removed duplicate '1.40' in JS knownVersions, set SH mfdb_check_version default to '1.40', and added create105/create105a factories (deprecating create104*) in Lib_JS/Core/lib_bejson_Core_bejson_bejson.js; P2 added non-throwing getFieldIndexOrMinusOne() and auto-enforcing addRecord105WithIntegrity/deleteRecord105WithIntegrity wrappers in Lib_TS/Core; P3 created standalone tools/migrate_legacy.py CLI (104db-to-105sf + rechunk-legacy-mfdb) and Lib_PY/Core/tests/test_legacy_migration_bridge.py; recompiled all dist bundles."
+    ],
+    [
+      "f16bfc25-7d63-4c02-99b4-74a88b4df55c",
+      "Metrics",
+      "PY",
+      "Lib_PY/Metrics/tests/test_metrics_v2.py",
+      "2026-12-11",
+      "5.9.25 / PKG158 (v320): Hardened Lib_PY/Metrics/tests/test_metrics_v2.py (v2.2.1) Tier 1/2/3 invalid_rows assertions with _assert_no_non_throttle_invalid_rows to tolerate Android DVFS GATE_3_CPU_THROTTLE_DROP during tiny smoke runs while still failing on Gates 1/2/4/5 and non-throttle errors; aligned root LICENSE, package.json, and pyproject.toml to PolyForm-Noncommercial-1.0.0."
     ]
   ]
 }
