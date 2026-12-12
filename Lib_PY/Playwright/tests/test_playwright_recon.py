@@ -100,18 +100,21 @@ class TestPlaywrightRecon(unittest.TestCase):
         self.assertEqual(len(blueprint["Values_GuardSignal"]), 2)
 
     def test_validator_rejects_invalid_locator_strategy_and_broken_fk(self) -> None:
+        from lib_bejson_Core_bejson_core import sf_core_get_field_map
+
         scan = extract_recon_from_html(SAMPLE_HTML, "https://social.example.com/home")
         blueprint = build_recon_blueprint_from_scan([scan], browser_engine="offline_html")
+        el_map = sf_core_get_field_map(blueprint)["by_entity"]["ElementLocator"]["by_name_row"]
 
         # Mutate locator_strategy to an invalid value
         bad_strat = json.loads(json.dumps(sf_core_serialize(blueprint)))
-        bad_strat["Values_ElementLocator"][0][6] = "magic_css"
+        bad_strat["Values_ElementLocator"][0][el_map["locator_strategy"]] = "magic_css"
         res_bad = validate_recon_blueprint(bad_strat)
         self.assertFalse(res_bad.valid)
 
         # Mutate page_fk to a dangling UUID
         bad_fk = json.loads(json.dumps(sf_core_serialize(blueprint)))
-        bad_fk["Values_ElementLocator"][0][1] = "00000000-0000-4000-8000-000000000000"
+        bad_fk["Values_ElementLocator"][0][el_map["page_fk"]] = "00000000-0000-4000-8000-000000000000"
         res_fk = validate_recon_blueprint(bad_fk)
         self.assertFalse(res_fk.valid)
 

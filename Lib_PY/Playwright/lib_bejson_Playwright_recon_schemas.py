@@ -2,10 +2,10 @@
 Library:        lib_bejson_Playwright_recon_schemas.py
 Family:         Playwright
 Description:    Canonical BEJSON 105SF Site Recon Blueprint schema definitions and builders.
-Version:        1.0.0
-Date:           2026-12-08
+Version:        1.1.0
+Date:           2026-12-12
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:  b1d4f6a8-2c5e-4e7b-8a9d-1f3c5e7a9b02
+RELATIONAL_ID:  7a9e2c41-8b3d-4f12-9e5a-202612120001
 Release_Version: 320
 License:        PolyForm-Noncommercial-1.0.0
 """
@@ -103,12 +103,18 @@ def _recon_entity_definitions() -> Dict[str, List[Dict[str, Any]]]:
             ),
             sf_core_define_field("element_key", "string"),
             sf_core_define_field("tag_name", "string"),
+            sf_core_define_field("input_type", "string"),
             sf_core_define_field("aria_role", "string"),
             sf_core_define_field("accessible_name", "string"),
+            sf_core_define_field("href", "string"),
+            sf_core_define_field("form_id", "string"),
+            sf_core_define_field("frame_url", "string"),
+            sf_core_define_field("options_json", "string"),
             sf_core_define_field("locator_strategy", "string"),
             sf_core_define_field("locator_value", "string"),
             sf_core_define_field("fallback_strategy", "string"),
             sf_core_define_field("fallback_value", "string"),
+            sf_core_define_field("match_count", "integer"),
             sf_core_define_field("is_visible", "boolean"),
             sf_core_define_field("is_interactive", "boolean"),
         ],
@@ -125,6 +131,7 @@ def _recon_entity_definitions() -> Dict[str, List[Dict[str, Any]]]:
             sf_core_define_field("http_status", "integer"),
             sf_core_define_field("content_type", "string"),
             sf_core_define_field("is_json", "boolean"),
+            sf_core_define_field("request_keys_json", "string"),
             sf_core_define_field("sample_keys_json", "string"),
         ],
         "GuardSignal": [
@@ -241,12 +248,18 @@ def build_recon_blueprint_from_scan(
                     "page_fk": page_uuid,
                     "element_key": str(elem.get("element_key") or "elem"),
                     "tag_name": str(elem.get("tag_name") or ""),
+                    "input_type": str(elem.get("input_type") or ""),
                     "aria_role": str(elem.get("aria_role") or ""),
                     "accessible_name": str(elem.get("accessible_name") or ""),
+                    "href": str(elem.get("href") or ""),
+                    "form_id": str(elem.get("form_id") or ""),
+                    "frame_url": str(elem.get("frame_url") or ""),
+                    "options_json": str(elem.get("options_json") or "[]"),
                     "locator_strategy": str(elem.get("locator_strategy") or "css"),
                     "locator_value": str(elem.get("locator_value") or ""),
                     "fallback_strategy": str(elem.get("fallback_strategy") or "none"),
                     "fallback_value": str(elem.get("fallback_value") or ""),
+                    "match_count": int(elem.get("match_count", 1)),
                     "is_visible": bool(elem.get("is_visible", True)),
                     "is_interactive": bool(elem.get("is_interactive", True)),
                 },
@@ -264,6 +277,7 @@ def build_recon_blueprint_from_scan(
                     "http_status": int(ep.get("http_status", 0)),
                     "content_type": str(ep.get("content_type") or ""),
                     "is_json": bool(ep.get("is_json", False)),
+                    "request_keys_json": str(ep.get("request_keys_json") or "[]"),
                     "sample_keys_json": str(ep.get("sample_keys_json") or "[]"),
                 },
             )

@@ -2,10 +2,10 @@
 Library:        lib_bejson_Playwright_playwright_recipes.py
 Family:         Playwright
 Description:    Import, export, and execute BEJSON 105a Playwright automation recipe schemas.
-Version:        1.0.0
-Date:           2026-11-26
+Version:        1.1.0
+Date:           2026-12-12
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:  8a4e3f10-2c91-4d7b-a615-202611260615
+RELATIONAL_ID:  9c1a4e63-0d5f-4b34-9a7c-202612120003
 Release_Version: 320
 License:        PolyForm-Noncommercial-1.0.0
 """
@@ -142,8 +142,8 @@ def run_playwright_recipe(
     **runner_kwargs: Any,
 ) -> Any:
     """Import, validate, and synchronously execute a BEJSON 105a Playwright recipe schema."""
-    recipe_doc = import_playwright_recipe(recipe_path, validate=validate)
-    return run_playwright_action_list(recipe_doc, **runner_kwargs)
+    import_playwright_recipe(recipe_path, validate=validate)
+    return run_playwright_action_list(recipe_path, **runner_kwargs)
 
 
 async def run_playwright_recipe_async(
@@ -152,8 +152,8 @@ async def run_playwright_recipe_async(
     **runner_kwargs: Any,
 ) -> Any:
     """Import, validate, and asynchronously execute a BEJSON 105a Playwright recipe schema."""
-    recipe_doc = import_playwright_recipe(recipe_path, validate=validate)
-    return await run_playwright_action_list_async(recipe_doc, **runner_kwargs)
+    import_playwright_recipe(recipe_path, validate=validate)
+    return await run_playwright_action_list_async(recipe_path, **runner_kwargs)
 
 
 __all__ = [

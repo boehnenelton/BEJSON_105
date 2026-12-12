@@ -2,10 +2,10 @@
 Library:        lib_bejson_Playwright_recon_validator.py
 Family:         Playwright
 Description:    Read-only Two-Tier Validator and validated writer for BEJSON 105SF Site Recon Blueprints.
-Version:        1.0.0
-Date:           2026-12-08
+Version:        1.1.0
+Date:           2026-12-12
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:  c2e5a7b9-3d6f-4f8c-9b0e-2a4d6f8b0c13
+RELATIONAL_ID:  8b0f3d52-9c4e-4a23-8f6b-202612120002
 Release_Version: 320
 License:        PolyForm-Noncommercial-1.0.0
 """
@@ -131,6 +131,12 @@ def _recon_semantic_checks(doc: Dict[str, Any], result: ValidationResult) -> Non
             result.add_error(
                 f"[{ERR_PLAYWRIGHT_SCHEMA_INVALID}] ElementLocator[{idx}]: locator_value empty for strategy '{strat}'"
             )
+        if "match_count" in el_map and len(row) > el_map["match_count"]:
+            mc_val = row[el_map["match_count"]]
+            if isinstance(mc_val, bool) or not isinstance(mc_val, int) or mc_val < 0:
+                result.add_error(
+                    f"[{ERR_PLAYWRIGHT_SCHEMA_INVALID}] ElementLocator[{idx}]: match_count must be integer >= 0"
+                )
 
     # GuardSignal checks
     gs_map = by_entity.get("GuardSignal", {}).get("by_name_row", {})

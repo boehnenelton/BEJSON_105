@@ -2,10 +2,10 @@
 Library:        lib_bejson_Playwright_recon_core.py
 Family:         Playwright
 Description:    Playwright Site Reconnaissance Engine, Offline HTML Extractor, and Atomic ZIP Bundler.
-Version:        1.0.0
-Date:           2026-12-08
+Version:        1.1.0
+Date:           2026-12-12
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:  d3f6b8c0-4e7a-4a9d-a12f-3b5e7a9c1d24
+RELATIONAL_ID:  a4d2b6e8-1f60-4c45-8b8d-202612120004
 Release_Version: 320
 License:        PolyForm-Noncommercial-1.0.0
 """
@@ -18,12 +18,13 @@ import os
 import re
 import tempfile
 import zipfile
+from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 import sys
 
@@ -55,8 +56,9 @@ _AUTH_HINTS = ("/login", "/signin", "/sign-in", "/auth", "/oauth", "/accounts/lo
 
 _DOM_RECON_JS = r"""
 (maxElements) => {
-  const interactiveSelector = 'a, button, input, textarea, select, [role], [data-testid], [contenteditable="true"]';
+  const interactiveSelector = 'a, button, input, textarea, select, form, [role], [data-testid], [contenteditable="true"]';
   const nodes = Array.from(document.querySelectorAll(interactiveSelector));
+  const forms = Array.from(document.querySelectorAll('form'));
   const elements = [];
   const seenKeys = new Set();
 
@@ -87,6 +89,7 @@ _DOM_RECON_JS = r"""
     if (tag === 'a' && el.hasAttribute('href')) return 'link';
     if (tag === 'textarea') return 'textbox';
     if (tag === 'select') return 'combobox';
+    if (tag === 'form') return 'form';
     if (tag === 'input') {
       const t = (el.getAttribute('type') || 'text').toLowerCase();
       if (t === 'submit' || t === 'button') return 'button';
@@ -98,6 +101,16 @@ _DOM_RECON_JS = r"""
     return '';
   }
 
+  function resolveFormId(el) {
+    const owner = el.tagName.toLowerCase() === 'form' ? el : (el.form || (el.closest ? el.closest('form') : null));
+    if (!owner) return '';
+    if (owner.id) return owner.id;
+    const fname = owner.getAttribute('name');
+    if (fname) return fname;
+    const fidx = forms.indexOf(owner);
+    return fidx >= 0 ? `form#${fidx}` : 'form';
+  }
+
   for (const el of nodes) {
     if (elements.length >= maxElements) break;
     const rect = el.getBoundingClientRect();
@@ -105,6 +118,22 @@ _DOM_RECON_JS = r"""
     const visible = rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
 
     const tag = el.tagName.toLowerCase();
+    const inputType = tag === 'input'
+      ? (el.getAttribute('type') || 'text').trim().toLowerCase()
+      : (tag === 'button' ? (el.getAttribute('type') || 'submit').trim().toLowerCase() : '');
+    const href = tag === 'a'
+      ? String(el.href || el.getAttribute('href') || '').trim().slice(0, 300)
+      : (tag === 'form' ? String(el.action || el.getAttribute('action') || '').trim().slice(0, 300) : '');
+    const formId = resolveFormId(el);
+    let optionsJson = '[]';
+    if (tag === 'select') {
+      const opts = Array.from(el.options || []).slice(0, 30).map((opt) => ({
+        value: String(opt.value || '').slice(0, 80),
+        label: String(opt.textContent || opt.label || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+      }));
+      optionsJson = JSON.stringify(opts);
+    }
+
     const role = implicitRole(el);
     const testid = (el.getAttribute('data-testid') || el.getAttribute('data-test-id') || '').trim();
     const ariaLabel = (el.getAttribute('aria-label') || '').trim();
@@ -145,15 +174,59 @@ _DOM_RECON_JS = r"""
     elements.push({
       element_key: key,
       tag_name: tag,
+      input_type: inputType,
       aria_role: role,
       accessible_name: accName,
+      href: href,
+      form_id: formId,
+      frame_url: '',
+      options_json: optionsJson,
       locator_strategy: strategy,
       locator_value: value,
       fallback_strategy: strategy === 'css' ? 'none' : 'css',
       fallback_value: strategy === 'css' ? '' : fallbackCss,
+      match_count: 1,
       is_visible: Boolean(visible),
       is_interactive: true,
     });
+  }
+
+  const pairCounts = new Map();
+  for (const item of elements) {
+    const pairKey = `${item.locator_strategy}::${item.locator_value}`;
+    pairCounts.set(pairKey, (pairCounts.get(pairKey) || 0) + 1);
+  }
+  for (const item of elements) {
+    const pairKey = `${item.locator_strategy}::${item.locator_value}`;
+    let count = pairCounts.get(pairKey) || 1;
+    if (item.locator_strategy === 'css') {
+      try {
+        count = Math.max(count, document.querySelectorAll(item.locator_value).length);
+      } catch (_e) {
+        // Keep computed count
+      }
+    }
+    item.match_count = count;
+  }
+
+  const sameOriginLinks = [];
+  const seenLinks = new Set();
+  const origin = window.location.origin;
+  for (const anchor of Array.from(document.querySelectorAll('a[href]'))) {
+    try {
+      const resolved = new URL(anchor.getAttribute('href'), window.location.href);
+      if (resolved.origin === origin && (resolved.protocol === 'http:' || resolved.protocol === 'https:')) {
+        resolved.hash = '';
+        const cleanHref = resolved.toString();
+        if (!seenLinks.has(cleanHref)) {
+          seenLinks.add(cleanHref);
+          sameOriginLinks.push(cleanHref);
+          if (sameOriginLinks.length >= 100) break;
+        }
+      }
+    } catch (_e) {
+      // Ignore malformed href
+    }
   }
 
   const guards = [];
@@ -181,7 +254,48 @@ _DOM_RECON_JS = r"""
     });
   }
 
-  return { elements, guards };
+  return { elements, guards, same_origin_links: sameOriginLinks };
+}
+"""
+
+_ARIA_FALLBACK_JS = r"""
+() => {
+  const lines = [];
+  const MAX_LINES = 200;
+  function roleOf(el) {
+    const explicit = el.getAttribute && el.getAttribute('role');
+    if (explicit) return explicit.trim().toLowerCase();
+    const tag = el.tagName ? el.tagName.toLowerCase() : '';
+    const map = {
+      header: 'banner', nav: 'navigation', main: 'main', footer: 'contentinfo',
+      aside: 'complementary', section: 'region', form: 'form',
+      h1: 'heading', h2: 'heading', h3: 'heading', h4: 'heading', h5: 'heading', h6: 'heading',
+      a: 'link', button: 'button', input: 'textbox', textarea: 'textbox', select: 'combobox',
+      ul: 'list', ol: 'list', li: 'listitem', table: 'table'
+    };
+    return map[tag] || '';
+  }
+  function walk(node, depth) {
+    if (!node || lines.length >= MAX_LINES || depth > 8) return;
+    if (node.nodeType !== 1) return;
+    const style = window.getComputedStyle(node);
+    if (style && (style.display === 'none' || style.visibility === 'hidden')) return;
+    const role = roleOf(node);
+    if (role) {
+      const label = (
+        node.getAttribute('aria-label') ||
+        node.getAttribute('placeholder') ||
+        (node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim()
+      ).slice(0, 80);
+      const indent = '  '.repeat(Math.min(depth, 6));
+      lines.push(label ? `${indent}- ${role} "${label}"` : `${indent}- ${role}`);
+    }
+    for (const child of Array.from(node.children || [])) {
+      walk(child, role ? depth + 1 : depth);
+    }
+  }
+  walk(document.body || document.documentElement, 0);
+  return lines.join('\n') || '- document (empty)';
 }
 """
 
@@ -202,6 +316,9 @@ class ReconConfig:
     capture_aria_snapshot: bool = True
     max_elements_per_page: int = 250
     max_endpoints_per_page: int = 100
+    crawl_depth: int = 0
+    max_pages: int = 10
+    scan_iframes: bool = True
     user_agent: Optional[str] = None
 
 
@@ -249,12 +366,16 @@ def _route_name_from_url(url: str) -> str:
 class _OfflineHTMLReconParser(HTMLParser):
     """Stdlib HTML parser for offline/dry-run DOM locator and guard signal extraction."""
 
-    def __init__(self, max_elements: int = 250) -> None:
+    def __init__(self, base_url: str = "", max_elements: int = 250) -> None:
         super().__init__(convert_charrefs=True)
+        self.base_url = base_url
         self.max_elements = max_elements
         self.title = ""
         self._in_title = False
         self._active_elem: Optional[Dict[str, Any]] = None
+        self._active_option: Optional[Dict[str, Any]] = None
+        self._form_stack: List[str] = []
+        self._form_counter = 0
         self.elements: List[Dict[str, Any]] = []
         self.guards: List[Dict[str, Any]] = []
         self._seen_keys: set[str] = set()
@@ -266,6 +387,15 @@ class _OfflineHTMLReconParser(HTMLParser):
         if tag_l == "title":
             self._in_title = True
             return
+
+        if tag_l == "option" and self._active_elem is not None and self._active_elem["tag_name"] == "select":
+            self._active_option = {"value": attr_map.get("value", "")[:80], "chunks": []}
+            return
+
+        if tag_l == "form":
+            form_id = attr_map.get("id", "").strip() or attr_map.get("name", "").strip() or f"form#{self._form_counter}"
+            self._form_counter += 1
+            self._form_stack.append(form_id)
 
         if tag_l == "iframe":
             src = attr_map.get("src", "").lower()
@@ -282,7 +412,7 @@ class _OfflineHTMLReconParser(HTMLParser):
         id_cls_blob = f"{attr_map.get('id', '')} {attr_map.get('class', '')} {attr_map.get('aria-label', '')}".lower()
         if any(h in id_cls_blob for h in ("cookie", "consent", "gdpr")):
             if not any(g["signal_type"] == "cookie_banner" for g in self.guards):
-                sel = f"#{attr_map['id']}" if attr_map.get("id") else f"{tag_l}[class*=\"cookie\"]"
+                sel = f"#{attr_map['id']}" if attr_map.get("id") else f'{tag_l}[class*="cookie"]'
                 self.guards.append({
                     "signal_type": "cookie_banner",
                     "locator_strategy": "css",
@@ -309,15 +439,25 @@ class _OfflineHTMLReconParser(HTMLParser):
                 role = "textbox"
             elif tag_l == "select":
                 role = "combobox"
+            elif tag_l == "form":
+                role = "form"
             elif tag_l == "input":
                 t = attr_map.get("type", "text").lower()
-                role = "button" if t in ("submit", "button") else ("checkbox" if t == "checkbox" else "textbox")
+                role = "button" if t in ("submit", "button") else ("checkbox" if t == "checkbox" else ("searchbox" if t == "search" else "textbox"))
 
         testid = attr_map.get("data-testid", "").strip()
         aria_label = attr_map.get("aria-label", "").strip()
         placeholder = attr_map.get("placeholder", "").strip()
         elem_id = attr_map.get("id", "").strip()
         name_attr = attr_map.get("name", "").strip()
+        input_type = (
+            attr_map.get("type", "text").strip().lower()
+            if tag_l == "input"
+            else (attr_map.get("type", "submit").strip().lower() if tag_l == "button" else "")
+        )
+        raw_href = attr_map.get("href", "").strip() if tag_l == "a" else (attr_map.get("action", "").strip() if tag_l == "form" else "")
+        resolved_href = urljoin(self.base_url, raw_href)[:300] if (raw_href and self.base_url) else raw_href[:300]
+        current_form_id = self._form_stack[-1] if self._form_stack else ""
 
         if elem_id:
             fallback_css = f"#{elem_id}"
@@ -328,24 +468,35 @@ class _OfflineHTMLReconParser(HTMLParser):
         else:
             fallback_css = tag_l
 
-        self._active_elem = {
+        elem_rec = {
             "tag_name": tag_l,
+            "input_type": input_type,
             "aria_role": role,
+            "href": resolved_href,
+            "form_id": current_form_id,
             "testid": testid,
             "aria_label": aria_label,
             "placeholder": placeholder,
             "elem_id": elem_id,
             "name_attr": name_attr,
             "fallback_css": fallback_css,
+            "options": [],
             "text_chunks": [],
         }
 
-        if tag_l in ("input",):
+        if tag_l in ("input", "form"):
+            self._active_elem = elem_rec
             self._finalize_active()
+            return
+
+        self._active_elem = elem_rec
 
     def handle_data(self, data: str) -> None:
         if self._in_title:
             self.title += data
+        if self._active_option is not None:
+            self._active_option["chunks"].append(data)
+            return
         if self._active_elem is not None:
             self._active_elem["text_chunks"].append(data)
 
@@ -353,6 +504,14 @@ class _OfflineHTMLReconParser(HTMLParser):
         tag_l = tag.lower()
         if tag_l == "title":
             self._in_title = False
+        elif tag_l == "option" and self._active_option is not None:
+            opt = self._active_option
+            self._active_option = None
+            if self._active_elem is not None and self._active_elem["tag_name"] == "select" and len(self._active_elem["options"]) < 30:
+                label = " ".join(" ".join(opt["chunks"]).split())[:80]
+                self._active_elem["options"].append({"value": opt["value"] or label, "label": label})
+        elif tag_l == "form" and self._form_stack:
+            self._form_stack.pop()
         elif self._active_elem is not None and tag_l == self._active_elem["tag_name"]:
             self._finalize_active()
 
@@ -397,15 +556,30 @@ class _OfflineHTMLReconParser(HTMLParser):
         self.elements.append({
             "element_key": key,
             "tag_name": tag_l,
+            "input_type": el["input_type"],
             "aria_role": role,
             "accessible_name": acc_name,
+            "href": el["href"],
+            "form_id": el["form_id"],
+            "frame_url": "",
+            "options_json": json.dumps(el["options"]),
             "locator_strategy": strategy,
             "locator_value": value,
             "fallback_strategy": "none" if strategy == "css" else "css",
             "fallback_value": "" if strategy == "css" else fallback_css,
+            "match_count": 1,
             "is_visible": True,
             "is_interactive": True,
         })
+
+    def compute_match_counts(self) -> None:
+        counts: Dict[Tuple[str, str], int] = {}
+        for item in self.elements:
+            pair = (item["locator_strategy"], item["locator_value"])
+            counts[pair] = counts.get(pair, 0) + 1
+        for item in self.elements:
+            pair = (item["locator_strategy"], item["locator_value"])
+            item["match_count"] = counts.get(pair, 1)
 
 
 def extract_recon_from_html(
@@ -417,9 +591,10 @@ def extract_recon_from_html(
 ) -> Dict[str, Any]:
     """Extract a normalized page scan dictionary from raw HTML without launching a browser."""
     norm_url = normalize_and_validate_url(url)
-    parser = _OfflineHTMLReconParser(max_elements=max_elements)
+    parser = _OfflineHTMLReconParser(base_url=norm_url, max_elements=max_elements)
     parser.feed(html)
     parser.close()
+    parser.compute_match_counts()
 
     return {
         "url": norm_url,
@@ -437,6 +612,73 @@ def extract_recon_from_html(
     }
 
 
+def _extract_request_keys(req: Any, url_str: str) -> List[str]:
+    """Extract query parameter and POST body key names (never secret values) for recon."""
+    keys: List[str] = []
+    seen: set[str] = set()
+    try:
+        parsed = urlparse(url_str)
+        for qk in parse_qs(parsed.query, keep_blank_values=True).keys():
+            tag = f"query:{qk}"
+            if tag not in seen and len(keys) < 25:
+                seen.add(tag)
+                keys.append(tag)
+    except Exception:
+        pass
+    try:
+        post_data = req.post_data
+        if isinstance(post_data, str) and post_data.strip():
+            stripped = post_data.strip()
+            if stripped.startswith("{") or stripped.startswith("["):
+                body_obj = json.loads(stripped)
+                if isinstance(body_obj, dict):
+                    for bk in list(body_obj.keys())[:25]:
+                        tag = f"body:{bk}"
+                        if tag not in seen and len(keys) < 35:
+                            seen.add(tag)
+                            keys.append(tag)
+                elif isinstance(body_obj, list) and body_obj and isinstance(body_obj[0], dict):
+                    for bk in list(body_obj[0].keys())[:25]:
+                        tag = f"body:{bk}"
+                        if tag not in seen and len(keys) < 35:
+                            seen.add(tag)
+                            keys.append(tag)
+            elif "=" in stripped:
+                for bk in parse_qs(stripped, keep_blank_values=True).keys():
+                    tag = f"body:{bk}"
+                    if tag not in seen and len(keys) < 35:
+                        seen.add(tag)
+                        keys.append(tag)
+    except Exception:
+        pass
+    return keys
+
+
+def _capture_aria_snapshot_text(page: Any) -> str:
+    """Capture an accessibility tree snapshot using 3-tier fallback for cross-version Playwright compatibility."""
+    try:
+        snap = page.locator("body").aria_snapshot()
+        if snap and str(snap).strip():
+            return str(snap)
+    except Exception:
+        pass
+    try:
+        accessibility_api = getattr(page, "accessibility", None)
+        if accessibility_api is not None:
+            tree = accessibility_api.snapshot()
+            if tree:
+                return json.dumps(tree, indent=2)
+    except Exception:
+        pass
+    try:
+        fallback_text = page.evaluate(_ARIA_FALLBACK_JS)
+        if fallback_text and str(fallback_text).strip():
+            return str(fallback_text)
+    except Exception:
+        pass
+    return ""
+
+
 def scan_urls_with_playwright(
     urls: Sequence[str],
     config: Optional[ReconConfig] = None,
@@ -444,7 +686,8 @@ def scan_urls_with_playwright(
     artifacts_dir: Optional[Union[str, Path]] = None,
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     """
-    Launch Playwright, visit each URL, capture DOM/ARIA locators, XHR/JSON endpoints,
+    Launch Playwright, visit each URL (and optional shallow same-origin links), capture
+    DOM/ARIA locators (including iframes), XHR/JSON endpoints with request/response keys,
     guard signals, and optional screenshots/ARIA snapshots, and return
     (blueprint_105sf_doc, raw_page_scans).
     """
@@ -489,6 +732,10 @@ def scan_urls_with_playwright(
         (art_root / "aria").mkdir(parents=True, exist_ok=True)
 
     page_scans: List[Dict[str, Any]] = []
+    max_pages = max(len(normalized_urls), int(cfg.max_pages))
+    crawl_depth = max(0, int(cfg.crawl_depth))
+    queue: deque[Tuple[str, int]] = deque((u, 0) for u in normalized_urls)
+    queued_or_visited: set[str] = {u.rstrip("/") for u in normalized_urls}
 
     with sync_pw_ctx_factory() as pw:
         try:
@@ -512,7 +759,10 @@ def scan_urls_with_playwright(
 
         context = browser.new_context(**ctx_kwargs)
         try:
-            for idx, target_url in enumerate(normalized_urls, start=1):
+            idx = 0
+            while queue and len(page_scans) < max_pages:
+                target_url, current_depth = queue.popleft()
+                idx += 1
                 page = context.new_page()
                 captured_endpoints: List[Dict[str, Any]] = []
                 rate_limited = False
@@ -539,6 +789,7 @@ def scan_urls_with_playwright(
                                             sample_keys = [str(k) for k in list(payload[0].keys())[:20]]
                                     except Exception:
                                         sample_keys = []
+                                req_keys = _extract_request_keys(req, str(resp.url))
                                 captured_endpoints.append({
                                     "method": str(req.method or "GET").upper(),
                                     "url": str(resp.url),
@@ -546,6 +797,7 @@ def scan_urls_with_playwright(
                                     "http_status": status,
                                     "content_type": ctype[:120],
                                     "is_json": is_json,
+                                    "request_keys_json": json.dumps(req_keys),
                                     "sample_keys_json": json.dumps(sample_keys),
                                 })
                     except Exception:
@@ -563,12 +815,45 @@ def scan_urls_with_playwright(
                     dom_data = page.evaluate(_DOM_RECON_JS, cfg.max_elements_per_page)
                 except Exception as exc:
                     page.close()
+                    if current_depth > 0:
+                        continue
                     raise PlaywrightLibraryError(
                         ERR_PLAYWRIGHT_RECON_NAVIGATION_FAILED,
                         f"Failed scanning {target_url}: {exc}",
                     ) from exc
 
+                elements: List[Dict[str, Any]] = list(dom_data.get("elements", []))
                 guards: List[Dict[str, Any]] = list(dom_data.get("guards", []))
+
+                # Optional iframe DOM scanning
+                if cfg.scan_iframes and len(elements) < cfg.max_elements_per_page:
+                    for frame in page.frames:
+                        if frame == page.main_frame:
+                            continue
+                        f_url = str(frame.url or "")
+                        if not f_url or f_url.startswith("about:"):
+                            continue
+                        remaining = cfg.max_elements_per_page - len(elements)
+                        if remaining <= 0:
+                            break
+                        try:
+                            frame_data = frame.evaluate(_DOM_RECON_JS, remaining)
+                            for fe in frame_data.get("elements", []):
+                                fe["frame_url"] = f_url[:300]
+                                elements.append(fe)
+                            for fg in frame_data.get("guards", []):
+                                guards.append(fg)
+                        except Exception:
+                            continue
+
+                # Optional shallow same-origin link discovery
+                if current_depth < crawl_depth:
+                    for discovered_url in dom_data.get("same_origin_links", []):
+                        norm_disc = str(discovered_url).rstrip("/")
+                        if norm_disc and norm_disc not in queued_or_visited:
+                            queued_or_visited.add(norm_disc)
+                            queue.append((str(discovered_url), current_depth + 1))
+
                 if any(h in final_url.lower() for h in _AUTH_HINTS) and final_url.rstrip("/") != target_url.rstrip("/"):
                     guards.append({
                         "signal_type": "auth_redirect",
@@ -598,12 +883,13 @@ def scan_urls_with_playwright(
 
                 if art_root and cfg.capture_aria_snapshot:
                     aria_path = art_root / "aria" / f"{slug}.txt"
-                    try:
-                        snap = page.locator("body").aria_snapshot()
-                        aria_path.write_text(str(snap), encoding="utf-8")
-                        aria_rel = f"aria/{slug}.txt"
-                    except Exception:
-                        aria_rel = ""
+                    aria_text = _capture_aria_snapshot_text(page)
+                    if aria_text:
+                        try:
+                            aria_path.write_text(aria_text, encoding="utf-8")
+                            aria_rel = f"aria/{slug}.txt"
+                        except Exception:
+                            aria_rel = ""
 
                 page.close()
 
@@ -617,7 +903,7 @@ def scan_urls_with_playwright(
                     "aria_snapshot_file": aria_rel,
                     "screenshot_file": screenshot_rel,
                     "scanned_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "elements": dom_data.get("elements", []),
+                    "elements": elements,
                     "endpoints": captured_endpoints,
                     "guard_signals": guards,
                 })

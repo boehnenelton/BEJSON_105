@@ -68,12 +68,12 @@ class TestPlaywrightRecipes(unittest.TestCase):
     def test_run_playwright_recipe_dispatches_validated_doc(self, mock_runner) -> None:
         mock_runner.return_value = {"status": "ok"}
         recipe_doc = create_playwright_action_list_105a("sample_recipe")
-        with tempfile.TemporaryDirectory() as tmp_dir:
-            target = Path(tmp_dir) / "run_recipe.105a.bejson"
-            export_playwright_recipe(recipe_doc, target)
-            result = run_playwright_recipe(target, headless=True)
-            self.assertEqual(result, {"status": "ok"})
-            mock_runner.assert_called_once()
+        with tempfile.TemporaryDirectory() as recipe_temp_dir:
+            recipe_target_path = Path(recipe_temp_dir) / "run_recipe.105a.bejson"
+            export_playwright_recipe(recipe_doc, recipe_target_path)
+            recipe_dispatch_result = run_playwright_recipe(recipe_target_path, resume=False)
+            self.assertEqual(recipe_dispatch_result, {"status": "ok"})
+            mock_runner.assert_called_once_with(recipe_target_path, resume=False)
 
 
 class TestPlaywrightValidationOrder(unittest.TestCase):
