@@ -1,6 +1,6 @@
 """
-Name:           lib_bejson_CMS_mtv_validator.py
-Family:         CMS
+Name:           lib_bejson_IntegrityCMS_mtv_validator.py
+Family:         IntegrityCMS
 Module Purpose: Structural and schema validator for 105 CMS MTV packages, manifests,
                 entity tables, referential integrity links, and template bindings.
 Version:        100
@@ -30,7 +30,7 @@ for sibling_family_folder_name in ("Core", "CMS", "Taxonomies", "Tax_Scaffolds",
     if os.path.isdir(resolved_family_path) and resolved_family_path not in sys.path:
         sys.path.insert(0, resolved_family_path)
 
-import lib_bejson_CMS_mtv_core as mtv_core
+import lib_bejson_IntegrityCMS_mtv_core as mtv_core
 from lib_bejson_Core_bejson_core import bejson_core_load_file, bejson_core_get_field_map
 from lib_bejson_Core_mfdb_validator import mfdb_validator_validate_manifest, mfdb_validator_check_referential_integrity
 

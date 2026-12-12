@@ -1,5 +1,18 @@
 # libraries_105 Change Log (Unified 104 + 105 Parity Build)
 
+## 2026-12-12 - V5.9.25 PKG160: Core Batch Update API + Lib_PY/IntegrityCMS Family Sync
+- **Core (`Lib_PY/Core/lib_bejson_Core_mfdb_core.py`):** Added `mfdb_core_update_entity_record_batch_105()` for single-lock, pre-validated multi-field atomic batch updates (eliminating N-write churn and mid-update torn writes on FK errors) with `test_mfdb_batch_update_105.py` and recompiled `dist/bejson_core_bundle.py`.
+- **Family Rename & Shared Primitives (`Lib_PY/IntegrityCMS`):** Renamed `Lib_PY/CMS` -> `Lib_PY/IntegrityCMS` (and `lib_bejson_CMS_*` -> `lib_bejson_IntegrityCMS_*`, plus `BEJSON/` MFDB ledger parity); merged reusable `bejson_cms_promote_staging_dir`, `bejson_cms_sanitize_html`, `bejson_cms_safe_next_url`, and atomic staging `build_site.py` for downstream CMS projects.
+- **Zero-Regression Verification:** Core 235/235, IntegrityCMS 22/22, EBook 5/5, Taxonomies 39/39, Tax_Scaffolds 53/53, Graphics 13/13, Standards 115/115.
+
+## 2026-12-12 - V5.9.25 PKG159: BEHTML 1.0.1 Hardening Rebased onto PKG158 + Rulebook Proposal
+- **Security fix `Lib_PY/BEHTML/lib_bejson_BEHTML_render.py`:** `href`/`src` accepted any `content_ref`, so a `link`/`image` with `content_kind="text"` could emit `javascript:` URLs. Added allow-list `behtml_render_safe_url` (http, https, mailto, relative; else `#`) and a hard validator rule (`E_BEHTML_INVALID_URL`) for `javascript:`/`vbscript:`/`data:`/`file:` in link/image/media at any content kind.
+- **Render stacking fix:** default `flatten=True` places every element as a direct child of the stage at absolute coordinates so `z-index` is global (a z5 tooltip in a z1 card is no longer trapped under a z3 header). `flatten=False` keeps the legacy nested output. Added `data-depth`/`data-parent`; uses `BEHTML_RY_PX`.
+- **`core.update_element` + validator:** positional-only target (renaming via `element_id=` works, children follow), duplicate-id/missing-parent/parent-cycle checks; new `E_BEHTML_PARENT_CYCLE` (328) with a hard validator pass (cycles were silently dropped by render).
+- **Python/JS parity restored:** Lib_JS/BEHTML already carried the cycle and URL rules while Lib_PY/BEHTML was still 1.0.0; Python is now 1.0.1 and `tests/gen_parity_fixtures.py` -> `Lib_JS/BEHTML/tests/test_parity.js` passes 87/87. TS and SH BEHTML ports are not built (language gap).
+- **NEW `docs/BEHTML_RULEBOOK_PROPOSAL.md` (PROPOSED v0.1.0, not enacted)**, `docs/BEHTML_Z_RULES.md`, `docs/BEHTML_z_policy.example.json`, `Lib_PY/BEHTML/examples/build_showcase_105.py`.
+- Ledger (`BEJSON/105a.mfdb.bejson`): BEHTML error rows now PY 300-328 and JS 300-328, BEHTML version anchors, Library_Changes rows; `validate_mfdb_database(..., strict_fk=True).valid == True`. Core untouched.
+
 ## 2026-12-06 - V5.9.25 PKG145: Test Coverage & Quality Audit Remediation
 - **Hidden JS Family Failure Fixed (`Lib_JS/Canvas/tests/test_canvas_core.js`):** Updated stale `VERSION === '1.1.0'` assertion to `'1.2.0'` matching `lib_bejson_canvas_core.js`.
 - **New Security & Upgrade Test Coverage:** Added `Lib_PY/Core/tests/test_path_guard_suite.py`, `Lib_JS/Core/tests/test_path_guard_and_upgrade.js`, and `Lib_SH/Core/tests/test_path_guard_and_upgrade.sh` covering traversal/symlink/zip-slip confinement and `104 -> 105` / `104db -> 105db` / `105SF` upgrades.

@@ -3,12 +3,12 @@ Library:         lib_bejson_BEHTML_core.py
 Family:          BEHTML
 Module Purpose:  Spatial constants and math (X lanes, Y rows, Z layers), the standard Z layer table, element-type layer rules, rule policy (hard/soft/off) and element helpers.
 Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access via the Core field map.
-Version:         1.0.0
+Version:         1.0.1
 Release_Version: 320
-Date:            2026-11-13
+Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   07d3a127-1e31-4412-b06e-d4e77dbc29c4
+RELATIONAL_ID:   58e0fb00-13c9-45b8-a13f-8778fe3b1e79
 """
 
 import json
@@ -26,7 +26,10 @@ try:
         bejson_core_get_field_map,
     )
     from lib_bejson_BEHTML_bejson_errors import (
+        E_BEHTML_DUPLICATE_ELEMENT_ID,
         E_BEHTML_ELEMENT_NOT_FOUND,
+        E_BEHTML_PARENT_CYCLE,
+        E_BEHTML_PARENT_NOT_FOUND,
         E_BEHTML_INVALID_BEM_MODIFIER,
         E_BEHTML_INVALID_X_ADDRESS,
         E_BEHTML_INVALID_Y_INDEX,
@@ -49,7 +52,7 @@ except ImportError as exc:
     logging.critical("[BEHTML_CORE] FATAL: dependency unreachable: %s", exc)
     raise SystemExit(1)
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 class BEHTMLError(Exception):
@@ -487,9 +490,14 @@ def behtml_core_list_elements(doc: Dict[str, Any], parent_id_fk: Optional[str] =
     return result
 
 
-def behtml_core_update_element(doc: Dict[str, Any], element_id: str, policy: Optional[ZPolicy] = None,
+def behtml_core_update_element(doc: Dict[str, Any], element_id: str, /, policy: Optional[ZPolicy] = None,
                                check_collision: bool = True, **updates: Any) -> Dict[str, Any]:
-    """Update fields on an existing element via the Core field map with X/Y/Z re-validation."""
+    """
+    Update fields on an existing element via the Core field map with X/Y/Z re-validation.
+    element_id is positional-only, so element_id=... in updates renames the element
+    (duplicate ids are rejected and child parent_id_fk references follow the rename).
+    A new parent_id_fk must exist and must not create a cycle.
+    """
     policy = policy or behtml_core_build_z_policy()
     field_map, _idx, row = _find_element_row(doc, element_id)
     candidate = {name: row[pos] for name, pos in field_map.items()}
@@ -501,10 +509,28 @@ def behtml_core_update_element(doc: Dict[str, Any], element_id: str, policy: Opt
     behtml_core_validate_x_address(candidate["x_start"], candidate["x_span"])
     behtml_core_validate_y_start(candidate["y_start"])
     behtml_core_y_span_to_px(candidate["y_span"])
+    new_id = candidate["element_id"]
+    others = {r[field_map["element_id"]]: r[field_map["parent_id_fk"]] for r in doc.get("Values", []) if r is not row}
+    if new_id != element_id and new_id in others:
+        raise BEHTMLError(E_BEHTML_DUPLICATE_ELEMENT_ID, f"element_id {new_id!r} already exists")
+    parent = candidate["parent_id_fk"]
+    if parent is not None:
+        if parent != new_id and parent not in others:
+            raise BEHTMLError(E_BEHTML_PARENT_NOT_FOUND, f"parent_id_fk {parent!r} not found in document")
+        seen, cursor = set(), parent
+        while cursor is not None:
+            if cursor in (new_id, element_id) or cursor in seen:
+                raise BEHTMLError(E_BEHTML_PARENT_CYCLE, f"parent_id_fk {parent!r} creates a cycle through {new_id!r}")
+            seen.add(cursor)
+            cursor = others.get(cursor)
     if check_collision and policy.level("layer_collision") != SEVERITY_OFF:
         behtml_core_assert_z_free(doc, candidate, exclude_element_id=element_id)
     for key, val in updates.items():
         row[field_map[key]] = val
+    if new_id != element_id:
+        for other in doc.get("Values", []):
+            if other is not row and other[field_map["parent_id_fk"]] == element_id:
+                other[field_map["parent_id_fk"]] = new_id
     return candidate
 
 

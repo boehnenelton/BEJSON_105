@@ -85,6 +85,7 @@ from lib_bejson_Core_bejson_core import (
         bejson_core_get_field_map,
     bejson_core_add_record_105,
     bejson_core_write_cell,
+    bejson_core_transaction,
     bejson_core_delete_record,
     bejson_core_resolve_field_index,
     _bejson_core_find_row_by_uuid,
@@ -1508,6 +1509,59 @@ def mfdb_core_update_entity_record_105(
             notes="" if _success else "write_cell failed",
         )
 
+
+
+def mfdb_core_update_entity_record_batch_105(
+    manifest_path: str, entity_name: str, record_uuid: str, updates: Dict[str, Any],
+) -> dict:
+    """105-series, uuid-addressed multi-field atomic batch update.
+    Pre-validates every field name and FK target under a single ResilientPIDLock
+    before applying all cell writes in a single atomic disk flush (zero torn writes)."""
+    _t0 = time.monotonic()
+    _success = False
+    pending = [(k, v) for k, v in updates.items() if k != "record_uuid"]
+    entity_path = _get_entity_path(manifest_path, entity_name)
+    try:
+        with ResilientPIDLock(entity_path, timeout_seconds=10):
+            doc = _load_entity_doc(manifest_path, entity_name)
+            if doc.get("Format_Version") not in _105_SERIES:
+                raise MFDBCoreError(
+                    f"{entity_name} is {doc.get('Format_Version')!r}, not 105-series -- "
+                    f"use mfdb_core_update_entity_record() for 104-series entities",
+                    E_MFDB_CORE_INVALID_OPERATION,
+                )
+            if not pending:
+                _success = True
+                return doc
+            fields_by_name = {f["name"]: f for f in doc.get("Fields", []) if f.get("name")}
+            ref_integrity = _mfdb_ref_integrity_enabled(manifest_path)
+            resolved_ops = []
+            for field_name, new_value in pending:
+                field_def = fields_by_name.get(field_name)
+                if field_def is None:
+                    raise MFDBCoreError(
+                        f"Field '{field_name}' not in {entity_name}",
+                        E_MFDB_CORE_INVALID_OPERATION,
+                    )
+                if ref_integrity and field_def.get("fk_target_entity"):
+                    _mfdb_check_fk_write(manifest_path, entity_name, field_def, new_value)
+                resolved_ops.append((field_def["field_uuid"], new_value))
+
+            with bejson_core_transaction(doc):
+                for field_uuid, new_value in resolved_ops:
+                    bejson_core_write_cell(doc, record_uuid, field_uuid, new_value)
+                _write_entity_doc(doc, entity_path)
+        _success = True
+        return doc
+    finally:
+        _mfdb_meta_log(
+            manifest_path, "UPDATE_BATCH_105", entity_name,
+            field_name=",".join(k for k, _ in pending),
+            field_exists=True if _success else None,
+            row_index=None, success=_success,
+            duration_ms=int((time.monotonic() - _t0) * 1000),
+            notes="" if _success else "batch write_cell failed",
+        )
 
 def mfdb_core_delete_entity_record_105(manifest_path: str, entity_name: str, record_uuid: str, sync_count: bool = True) -> dict:
     """105-series, uuid-addressed delete (bejson_core_delete_record under

@@ -1,6 +1,6 @@
 # `lib_bejson_CMS` (Taxonomy-Driven MTV Scaffolding Engine)
 
-- **File Path**: `Lib_PY/CMS/README.md`
+- **File Path**: `Lib_PY/IntegrityCMS/README.md`
 - **Purpose**: The 105 Integrity Era MTV (Model-Template-View) Scaffolding Engine & Admin Dashboard.
 - **VERSION**: `1.0.0`
 - **Release_Version**: `300`
@@ -36,7 +36,7 @@ Traditional runtime CMS platforms tie database models, routing tables, and templ
 
 ```python
 from pathlib import Path
-from Lib_PY.CMS import MTVScaffoldSynthesizer, validate_mtv_project_scaffold
+from Lib_PY.IntegrityCMS import MTVScaffoldSynthesizer, validate_mtv_project_scaffold
 
 # 1. Instantiate Video Hub archetype
 target_dir = Path("./my_video_portal")
@@ -55,7 +55,7 @@ assert validation["passed"], validation["problems"]
 Launch the interactive administrative dashboard:
 
 ```bash
-python3 Lib_PY/CMS/web/Scaffold_Admin_Entry.py --port 5020
+python3 Lib_PY/IntegrityCMS/web/Scaffold_Admin_Entry.py --port 5020
 ```
 
 - Port 5020 (non-colliding with legacy runtime CMS ports).

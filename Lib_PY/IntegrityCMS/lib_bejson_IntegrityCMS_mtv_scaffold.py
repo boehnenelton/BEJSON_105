@@ -1,6 +1,6 @@
 """
-Name:           lib_bejson_CMS_mtv_scaffold.py
-Family:         CMS
+Name:           lib_bejson_IntegrityCMS_mtv_scaffold.py
+Family:         IntegrityCMS
 Module Purpose: Core MTV Scaffolding Engine: materializes Model (105 MFDB manifest & entity tables),
                 Template (13 canonical BEHTML 8-lane skeletons with field token binding),
                 and View (standalone zero-dependency build_site.py with polymorphic strategy renderers).
@@ -34,7 +34,7 @@ for sibling_family_folder_name in ("Core", "CMS", "Taxonomies", "Tax_Scaffolds",
     if os.path.isdir(resolved_family_path) and resolved_family_path not in sys.path:
         sys.path.insert(0, resolved_family_path)
 
-import lib_bejson_CMS_mtv_core as mtv_core
+import lib_bejson_IntegrityCMS_mtv_core as mtv_core
 from lib_bejson_Core_bejson_core import (
     bejson_core_atomic_write,
     bejson_core_load_file,
@@ -186,24 +186,45 @@ def execute_static_site_compilation():
         logger.error("MFDB manifest not found: %s", MANIFEST_FILE_PATH)
         sys.exit(1)
 
-    OUTPUT_DIST_DIRECTORY_PATH.mkdir(parents=True, exist_ok=True)
     manifest_data = bejson_load_file(MANIFEST_FILE_PATH)
+    staging_dir = OUTPUT_DIST_DIRECTORY_PATH.parent / f".build_staging_{os.getpid()}"
+    if staging_dir.exists():
+        shutil.rmtree(staging_dir)
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        # Copy static assets & css
+        css_source_path = TEMPLATES_DIRECTORY_PATH / "framework_core_layout.css"
+        css_target_dir = staging_dir / "static" / "css"
+        css_target_dir.mkdir(parents=True, exist_ok=True)
+        if css_source_path.exists():
+            shutil.copy2(css_source_path, css_target_dir / "framework_core_layout.css")
 
-    # Copy static assets & css
-    css_source_path = TEMPLATES_DIRECTORY_PATH / "framework_core_layout.css"
-    css_target_dir = OUTPUT_DIST_DIRECTORY_PATH / "static" / "css"
-    css_target_dir.mkdir(parents=True, exist_ok=True)
-    if css_source_path.exists():
-        shutil.copy2(css_source_path, css_target_dir / "framework_core_layout.css")
+        # Render master index
+        master_index_template_path = TEMPLATES_DIRECTORY_PATH / "scaffold_master_index.html"
+        if master_index_template_path.exists():
+            with open(master_index_template_path, "r", encoding="utf-8") as handle:
+                master_index_markup = handle.read()
+            with open(staging_dir / "index.html", "w", encoding="utf-8") as handle:
+                handle.write(master_index_markup)
+            logger.info("Compiled index.html at root.")
 
-    # Render master index
-    master_index_template_path = TEMPLATES_DIRECTORY_PATH / "scaffold_master_index.html"
-    if master_index_template_path.exists():
-        with open(master_index_template_path, "r", encoding="utf-8") as handle:
-            master_index_markup = handle.read()
-        with open(OUTPUT_DIST_DIRECTORY_PATH / "index.html", "w", encoding="utf-8") as handle:
-            handle.write(master_index_markup)
-        logger.info("Compiled index.html at root.")
+        backup_dir = OUTPUT_DIST_DIRECTORY_PATH.parent / f".build_backup_{os.getpid()}"
+        if backup_dir.exists():
+            shutil.rmtree(backup_dir)
+        had_live = OUTPUT_DIST_DIRECTORY_PATH.exists()
+        if had_live:
+            OUTPUT_DIST_DIRECTORY_PATH.rename(backup_dir)
+        try:
+            staging_dir.rename(OUTPUT_DIST_DIRECTORY_PATH)
+        except Exception:
+            if had_live and backup_dir.exists() and not OUTPUT_DIST_DIRECTORY_PATH.exists():
+                backup_dir.rename(OUTPUT_DIST_DIRECTORY_PATH)
+            raise
+        if backup_dir.exists():
+            shutil.rmtree(backup_dir, ignore_errors=True)
+    finally:
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir, ignore_errors=True)
 
     logger.info("Static build complete. Output written to %s", OUTPUT_DIST_DIRECTORY_PATH)
 

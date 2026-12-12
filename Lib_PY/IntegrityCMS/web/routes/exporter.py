@@ -19,7 +19,7 @@ CMS_DIR = CURRENT_DIR.parent.parent
 if str(CMS_DIR) not in sys.path:
     sys.path.insert(0, str(CMS_DIR))
 
-import lib_bejson_CMS_mtv_core as mtv_core
+import lib_bejson_IntegrityCMS_mtv_core as mtv_core
 
 logger = logging.getLogger(__name__)
 exporter_bp = Blueprint("exporter_bp", __name__)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Name:           Scaffold_Admin_Entry.py
-Family:         CMS
+Family:         IntegrityCMS
 Module Purpose: Lightweight Python/Flask server entry point running on port 5020
                 for the Taxonomy-Driven MTV Scaffolding Engine.
 Version:        101

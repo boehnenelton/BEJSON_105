@@ -1,6 +1,6 @@
 """
-Library:         lib_bejson_CMS_errors.py
-Family:          CMS
+Library:         lib_bejson_IntegrityCMS_errors.py
+Family:          IntegrityCMS
 Description:     Canonical error-code registry (680-689) for the CMS 105 library family.
 Version:         1.0.0
 Release_Version: 320

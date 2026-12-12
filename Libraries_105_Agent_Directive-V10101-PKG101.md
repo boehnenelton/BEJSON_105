@@ -319,7 +319,7 @@ Exports: `bejson_standards_export_logs(path, "json"|"ndjson"|"markdown"|"html", 
 | `BEJSONProvider`, `BEJSONBackend` | Pad-style paths/index schemas and file backend; their default root is the `{ADMIN_ROOT}` placeholder, so pass an explicit root |
 
 ### 8.6 Presentation Families
-`Lib_PY/Graphics` (isometric cube SVG, branded slides, row-per-frame animation, GIF/WebM/APNG/MP4 compilation, diagram loader), `Lib_PY/Canvas` (canvas config/frame-sequence 105a docs, HTML templates), `Lib_PY/CMS` (MTV scaffold/validator). Use them instead of rewriting renderers. They enforce the brand palette (white/black/`#DE2626`).
+`Lib_PY/Graphics` (isometric cube SVG, branded slides, row-per-frame animation, GIF/WebM/APNG/MP4 compilation, diagram loader), `Lib_PY/Canvas` (canvas config/frame-sequence 105a docs, HTML templates), `Lib_PY/IntegrityCMS` (MTV scaffold/validator). Use them instead of rewriting renderers. They enforce the brand palette (white/black/`#DE2626`).
 
 ---
 

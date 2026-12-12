@@ -1116,23 +1116,23 @@
     ],
     [
       "e66097f1-50d3-4a5d-9c80-2f7a3ef6fc86",
-      "CMS",
+      "IntegrityCMS",
       "PY",
-      "lib_bejson_CMS_mtv_core.py",
+      "lib_bejson_IntegrityCMS_mtv_core.py",
       "2026-11-12",
       "101: bejson_cms_resolve_confined_path + bejson_cms_validate_identifier (admin-server confinement)"
     ],
     [
       "0e067836-6beb-4cb6-8a6f-f47ea62f4e83",
-      "CMS",
+      "IntegrityCMS",
       "PY",
-      "lib_bejson_CMS_mtv_scaffold.py",
+      "lib_bejson_IntegrityCMS_mtv_scaffold.py",
       "2026-11-12",
       "101: bare-filename template guard; emitted build_site.py HTML-escapes tokens and URL-allowlists links"
     ],
     [
       "4fb7bdc4-e48d-4e6b-9d07-e5f4c7b1f686",
-      "CMS",
+      "IntegrityCMS",
       "PY",
       "Scaffold_Admin_Entry.py",
       "2026-11-12",
@@ -1140,7 +1140,7 @@
     ],
     [
       "34d13174-1733-4003-932e-4fa0e63b8ba9",
-      "CMS",
+      "IntegrityCMS",
       "PY",
       "routes/exporter.py",
       "2026-11-12",
@@ -1148,7 +1148,7 @@
     ],
     [
       "5e968f0e-d920-4c9a-b1ce-c9a8db977a10",
-      "CMS",
+      "IntegrityCMS",
       "PY",
       "routes/blueprints.py",
       "2026-11-12",
@@ -1156,7 +1156,7 @@
     ],
     [
       "56be5ae1-9fbb-4af7-9fcd-496f7d9ed0a5",
-      "CMS",
+      "IntegrityCMS",
       "PY",
       "routes/custom_builder.py",
       "2026-11-12",
@@ -1521,6 +1521,94 @@
       "Lib_PY/Metrics/tests/test_metrics_v2.py",
       "2026-12-11",
       "5.9.25 / PKG158 (v320): Hardened Lib_PY/Metrics/tests/test_metrics_v2.py (v2.2.1) Tier 1/2/3 invalid_rows assertions with _assert_no_non_throttle_invalid_rows to tolerate Android DVFS GATE_3_CPU_THROTTLE_DROP during tiny smoke runs while still failing on Gates 1/2/4/5 and non-throttle errors; aligned root LICENSE, package.json, and pyproject.toml to PolyForm-Noncommercial-1.0.0."
+    ],
+    [
+      "a1a78271-56e9-4b4f-8a69-889fb505352c",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_bejson_errors.py",
+      "2026-12-12",
+      "1.0.1: added E_BEHTML_PARENT_CYCLE (328)."
+    ],
+    [
+      "6dc7fc14-9bdf-4bfc-97be-2cf0a6e80d7f",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_core.py",
+      "2026-12-12",
+      "1.0.1: update_element positional-only target (rename works, children follow), duplicate-id, missing-parent and parent-cycle checks."
+    ],
+    [
+      "63d79fc1-5bed-4d22-8b70-24b66565061d",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_validator.py",
+      "2026-12-12",
+      "1.0.1: hard parent-cycle rule (328); javascript:/vbscript:/data:/file: rejected in link/image/media content_ref at every content_kind (315)."
+    ],
+    [
+      "9d46712e-0c07-491b-967e-83933bed21d6",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_render.py",
+      "2026-12-12",
+      "1.0.1: href/src allow-list (behtml_render_safe_url); flatten=True default so z-index is global; data-depth/data-parent; uses BEHTML_RY_PX."
+    ],
+    [
+      "cf74a67d-03ac-4dbb-a4f6-c7bc41a8550c",
+      "BEHTML",
+      "PY",
+      "tests/test_behtml_z_layers.py",
+      "2026-12-12",
+      "1.0.1: +5 hardening tests (URL, flat render, cycle, update integrity)."
+    ],
+    [
+      "ac41a017-c4e0-48ed-ba9e-390565823a4f",
+      "BEHTML",
+      "PY",
+      "tests/gen_parity_fixtures.py",
+      "2026-12-12",
+      "1.0.1: generates 84 cross-language fixtures."
+    ],
+    [
+      "ee1db4ae-1fd4-4a24-84cd-570daa5fee30",
+      "BEHTML",
+      "PY",
+      "examples/build_showcase_105.py",
+      "2026-12-12",
+      "1.0.1: layered dashboard built as a 105 doc and rendered by the library."
+    ],
+    [
+      "ffbab13a-222e-4327-8a7d-df6e8ba2a2f4",
+      "BEHTML",
+      "JS",
+      "lib_bejson_BEHTML_bejson_errors.js",
+      "2026-12-12",
+      "1.0.1: 300-328 registry, identical to Python (ledger rows added)."
+    ],
+    [
+      "7775ec5f-79e9-4274-aff9-68d30d5d017d",
+      "BEHTML",
+      "JS",
+      "lib_bejson_BEHTML_validator.js",
+      "2026-12-12",
+      "1.0.1: validator parity with Python (cycle rule, URL scheme rule)."
+    ],
+    [
+      "4cf32baf-5b6f-4218-8554-e03df82eb90a",
+      "BEHTML",
+      "JS",
+      "tests/test_parity.js",
+      "2026-12-12",
+      "1.0.1: replays Python fixtures (87 checks)."
+    ],
+    [
+      "8cda0e27-cbb6-419b-a210-14dfd9a35ec9",
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-12-12",
+      "5.9.25 / PKG159 (v320): BEHTML 1.0.1 Python hardening rebased onto PKG158; docs/BEHTML_RULEBOOK_PROPOSAL.md (proposed, not enacted); BEHTML JS error + version ledger rows."
     ]
   ]
 }

@@ -182,6 +182,24 @@
       "CURRENT_VERSION",
       "1.2.0",
       "Live anchor version from Lib_JS/Canvas_Flow/lib_bejson_Canvas_Flow_core.js (schemas, templates, validator, errors 650-660)."
+    ],
+    [
+      "bce87090-8e8f-4633-b769-9342fe67191d",
+      "VERSION",
+      "BEHTML",
+      "PY",
+      "CURRENT_VERSION",
+      "1.0.1",
+      "Live anchor version from lib_bejson_BEHTML_core VERSION (PY)"
+    ],
+    [
+      "b79b144b-ada8-4d81-90fe-c4e7fb571a98",
+      "VERSION",
+      "BEHTML",
+      "JS",
+      "CURRENT_VERSION",
+      "1.0.1",
+      "Live anchor version from lib_bejson_BEHTML_core VERSION (JS)"
     ]
   ]
 }

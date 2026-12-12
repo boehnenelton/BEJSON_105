@@ -4318,41 +4318,41 @@
       "f0db2c22-599b-4f4b-ac42-8ff33919c660",
       680,
       "E_CMS_VALIDATION_FAILED",
-      "CMS",
+      "IntegrityCMS",
       "PY",
-      "CMS (PY)"
+      "IntegrityCMS (PY)"
     ],
     [
       "d078564f-869f-4c66-b268-301404809a34",
       681,
       "E_CMS_ROUTE_NOT_FOUND",
-      "CMS",
+      "IntegrityCMS",
       "PY",
-      "CMS (PY)"
+      "IntegrityCMS (PY)"
     ],
     [
       "3713dba0-9296-4b89-bcdc-ab8056474a05",
       682,
       "E_CMS_AUTH_DENIED",
-      "CMS",
+      "IntegrityCMS",
       "PY",
-      "CMS (PY)"
+      "IntegrityCMS (PY)"
     ],
     [
       "7ac48b2a-4831-409c-92a2-d23e644accea",
       683,
       "E_CMS_TEMPLATE_ERROR",
-      "CMS",
+      "IntegrityCMS",
       "PY",
-      "CMS (PY)"
+      "IntegrityCMS (PY)"
     ],
     [
       "298f12fe-62f0-4249-bc6a-b7ec88f5015e",
       684,
       "E_CMS_PUBLISH_FAILED",
-      "CMS",
+      "IntegrityCMS",
       "PY",
-      "CMS (PY)"
+      "IntegrityCMS (PY)"
     ],
     [
       "ab2c6a69-a0da-4ca6-8bd7-add68b9b0787",
@@ -5097,6 +5097,246 @@
       "Metrics",
       "PY",
       "Metrics (PY)"
+    ],
+    [
+      "1761fbae-b859-44a2-8d4b-1a9ce9962f59",
+      300,
+      "E_BEHTML_NOT_BEJSON",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "44d4a460-cf86-457f-9ff3-f88b0a5e17b2",
+      301,
+      "E_BEHTML_SCHEMA_MISMATCH",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "0c13fd60-9c56-4efb-bd54-9837793ef2bb",
+      302,
+      "E_BEHTML_MISSING_ELEMENT_ID",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "5f071626-9f32-4e23-80ae-b59979a2269e",
+      303,
+      "E_BEHTML_DUPLICATE_ELEMENT_ID",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "2429f4a3-a207-4156-9366-384f8d2b0e35",
+      304,
+      "E_BEHTML_INVALID_Y_INDEX",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "77a89255-7773-41e4-b492-9c131531d321",
+      305,
+      "E_BEHTML_INVALID_X_ADDRESS",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "3b42a6c4-8b24-4bad-afe1-1873e20e16d9",
+      306,
+      "E_BEHTML_X_SPAN_OVERFLOW",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "f9acc7bb-4308-48ae-bcec-b4a4451360d6",
+      307,
+      "E_BEHTML_INVALID_Y_SPAN",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "88821b47-e41b-4b18-8116-89f3c36805bb",
+      308,
+      "E_BEHTML_MATRIX_SHATTERED",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "c4048997-582c-4da4-9270-65019edaabc9",
+      309,
+      "E_BEHTML_INVALID_ELEMENT_TYPE",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "2e933edb-36a8-44e9-aa14-bbf535aa6fe7",
+      310,
+      "E_BEHTML_PARENT_NOT_FOUND",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "4cdaa785-083c-4b77-9160-16e7cc363535",
+      311,
+      "E_BEHTML_INVALID_BEM_MODIFIER",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "1462ea53-52de-417e-815c-073ee1f24d84",
+      312,
+      "E_BEHTML_PALETTE_VIOLATION",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "17c4c6a3-3be2-499d-9acf-8a98bcdfc6bd",
+      313,
+      "E_BEHTML_ELEMENT_NOT_FOUND",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "a3167060-7b7b-4374-9b07-f11deca782f7",
+      314,
+      "E_BEHTML_INVALID_CONTENT_KIND",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "c3cdc224-ce40-4354-8f83-85289486b74a",
+      315,
+      "E_BEHTML_INVALID_URL",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "f63cf7fa-7da0-4821-863e-2a463dc9803d",
+      316,
+      "E_BEHTML_MISSING_FIELD_BINDING",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "c30eba24-50df-4718-9b3e-d525f6f9097c",
+      317,
+      "E_BEHTML_OVERLAP_DETECTED",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "dd86ce84-970b-49c9-850d-4751665d6f97",
+      318,
+      "E_BEHTML_RENDER_FAILED",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "1788515d-a849-478f-a023-3bdd080af5d2",
+      319,
+      "E_BEHTML_Z_INVALID_DEPTH",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "8c87037e-1401-4675-9e02-c5ae2962491b",
+      320,
+      "E_BEHTML_Z_LAYER_COLLISION",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "cf4da260-6350-4186-8f81-35641fc9a903",
+      321,
+      "W_BEHTML_Z_NESTING_NOT_ABOVE",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "543fef5f-c4b0-4c74-ab5d-7c9a09834d73",
+      322,
+      "W_BEHTML_Z_SEMANTIC_MISMATCH",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "ca177cd1-cfbc-463d-8a54-12c9233bc82a",
+      323,
+      "W_BEHTML_Z_SKIPPED_LAYER",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "e89ba3ae-6240-4ddd-af3b-1e3782568d2e",
+      324,
+      "W_BEHTML_Z_MISSING_SCRIM",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "93ad39a5-92b4-41e1-8316-8acd8101160b",
+      325,
+      "W_BEHTML_Z_LAYER_CROWDED",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "cd865ad7-2953-412a-87b7-6056d4b67ab7",
+      326,
+      "W_BEHTML_Z_HALF_CONTENT_MISMATCH",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "f972f31f-b587-41cd-940f-1ef23eb10e62",
+      327,
+      "W_BEHTML_Z_CHROME_SCROLLS",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
+    ],
+    [
+      "dcde2946-d731-432b-9239-7d633254ec66",
+      328,
+      "E_BEHTML_PARENT_CYCLE",
+      "BEHTML",
+      "PY",
+      "BEHTML (PY)"
+    ],
+    [
+      "d0e038cc-6440-4885-bbae-4817298551c3",
+      328,
+      "E_BEHTML_PARENT_CYCLE",
+      "BEHTML",
+      "JS",
+      "BEHTML (JS)"
     ]
   ]
 }

@@ -3,21 +3,23 @@ Library:         lib_bejson_BEHTML_render.py
 Family:          BEHTML
 Module Purpose:  Minimal Tri-Color HTML5 renderer for BEHTML 105 documents (8-lane X, Ry=32px Y, Rz=32px Z).
 Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access via the Core field map.
-Version:         1.0.0
+Version:         1.0.1
 Release_Version: 320
-Date:            2026-11-16
+Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   7c8a4b9e-2d13-4f88-a05b-1d2e3f4a5b6c
+RELATIONAL_ID:   003235be-970e-467e-a77c-bb30abb069cb
 """
 
 import html
+import re
 from typing import Any, Dict, List, Optional
 
 import lib_bejson_BEHTML_bootstrap  # noqa: F401 -- puts 105 Core on sys.path
 
 from lib_bejson_BEHTML_bejson_errors import E_BEHTML_RENDER_FAILED
 from lib_bejson_BEHTML_core import (
+    BEHTML_RY_PX,
     BEHTML_COLOR_ACCENT,
     BEHTML_COLOR_BLACK,
     BEHTML_COLOR_WHITE,
@@ -32,7 +34,7 @@ from lib_bejson_BEHTML_core import (
 )
 from lib_bejson_BEHTML_validator import behtml_validator_validate_document
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 _SEMANTIC_TAGS = {
     "header": "header",
@@ -47,8 +49,35 @@ _SEMANTIC_TAGS = {
 }
 
 
-def behtml_render_element_html(el: Dict[str, Any], children_html: str = "") -> str:
-    """Render one BEHTMLElement dict to deterministic positioned HTML."""
+_SCHEME_RE = re.compile(r"^([a-zA-Z][a-zA-Z0-9+.-]*):")
+_ALLOWED_SCHEMES = frozenset({"http", "https", "mailto"})
+
+
+def behtml_render_safe_url(value: Any) -> str:
+    """
+    Allow-list for href/src: http, https, mailto, or a relative path/fragment.
+    Anything else (javascript:, data:, vbscript:, file:, protocol-relative //host) becomes "#".
+    Whitespace and control characters are stripped before the check because browsers ignore them in a scheme.
+    """
+    raw = str(value or "")
+    probe = re.sub(r"[\x00-\x20]+", "", raw)
+    if not probe:
+        return "#"
+    if probe.startswith("//"):
+        return "#"
+    match = _SCHEME_RE.match(probe)
+    if match and match.group(1).lower() not in _ALLOWED_SCHEMES:
+        return "#"
+    return html.escape(raw.strip(), quote=True)
+
+
+def behtml_render_element_html(el: Dict[str, Any], children_html: str = "",
+                               geom: Optional[Dict[str, float]] = None) -> str:
+    """
+    Render one BEHTMLElement dict to deterministic positioned HTML.
+    geom (left_pct, width_pct, top_px) overrides the element's own box; the flat
+    renderer uses it to place children at absolute stage coordinates.
+    """
     eid = html.escape(str(el.get("element_id") or ""))
     etype = str(el.get("element_type") or "div")
     tag = _SEMANTIC_TAGS.get(etype, "div")
@@ -56,27 +85,42 @@ def behtml_render_element_html(el: Dict[str, Any], children_html: str = "") -> s
         el["x_start"], el["x_span"], el["y_span"], active=bool(el.get("is_active"))
     )
     classes.append(f"behtml-el--{html.escape(etype)}")
-    left_pct = behtml_core_x_span_to_percent(el["x_start"]) if el["x_start"] else 0.0
-    width_pct = behtml_core_x_span_to_percent(el["x_span"])
-    top_px = el["y_start"] * 32
+    if geom is None:
+        geom = {
+            "left": behtml_core_x_span_to_percent(el["x_start"]) if el["x_start"] else 0.0,
+            "width": behtml_core_x_span_to_percent(el["x_span"]),
+            "top": el["y_start"] * BEHTML_RY_PX,
+        }
     height_px = behtml_core_y_span_to_px(el["y_span"])
     z_css = behtml_core_z_css(el["z_layer"], el["z_half"])
     style = (
-        f"position:absolute;left:{left_pct}%;width:{width_pct}%;"
-        f"top:{top_px}px;height:{height_px}px;{z_css}"
+        f"position:absolute;left:{round(geom['left'], 4)}%;width:{round(geom['width'], 4)}%;"
+        f"top:{geom['top']}px;height:{height_px}px;{z_css}"
     )
+    depth = behtml_core_z_depth_px(el["z_layer"], el["z_half"])
     content = html.escape(str(el.get("content_ref") or ""))
     if tag == "img":
-        return f'<img id="{eid}" class="{" ".join(classes)}" src="{content}" alt="{eid}" style="{style}" />'
-    attrs = f'id="{eid}" class="{" ".join(classes)}" data-z="{el["z_layer"]}" style="{style}"'
+        return (f'<img id="{eid}" class="{" ".join(classes)}" src="{behtml_render_safe_url(el.get("content_ref"))}" '
+                f'alt="{eid}" data-depth="{depth}" style="{style}" />')
+    attrs = f'id="{eid}" class="{" ".join(classes)}" data-z="{el["z_layer"]}" data-depth="{depth}" style="{style}"'
+    if el.get("parent_id_fk"):
+        attrs += f' data-parent="{html.escape(str(el["parent_id_fk"]))}"'
     if tag == "a":
-        attrs += f' href="{content or "#"}"'
+        attrs += f' href="{behtml_render_safe_url(el.get("content_ref"))}"'
     return f"<{tag} {attrs}>{content}{children_html}</{tag}>"
 
 
 def behtml_render_document_html(doc: Dict[str, Any], title: str = "BEHTML Document",
-                                policy: Optional[ZPolicy] = None) -> str:
-    """Validate and render a BEHTML 105 document into a standalone Tri-Color HTML5 page."""
+                                policy: Optional[ZPolicy] = None, flatten: bool = True) -> str:
+    """
+    Validate and render a BEHTML 105 document into a standalone Tri-Color HTML5 page.
+
+    flatten=True (default): every element is a direct child of the stage, placed at absolute
+    coordinates (a child's lanes are relative to its parent's box, as in the validator's scope
+    rule). This keeps z-index meaningful across containers: a nested z5 tooltip is not trapped
+    under its z1 parent's stacking context, so it can still overlap a z3 header.
+    flatten=False: legacy nested DOM (a positioned parent with z-index traps its children).
+    """
     try:
         behtml_validator_validate_document(doc, policy=policy)
         elements = [behtml_core_row_to_dict(doc, row) for row in doc.get("Values", [])]
@@ -89,14 +133,33 @@ def behtml_render_document_html(doc: Dict[str, Any], title: str = "BEHTML Docume
     for el in elements:
         by_parent.setdefault(el.get("parent_id_fk"), []).append(el)
 
-    def render_branch(parent_id: Optional[str]) -> str:
-        items = sorted(
-            by_parent.get(parent_id, []),
-            key=lambda e: (behtml_core_z_depth_px(e["z_layer"], e["z_half"]), e["y_start"], e["x_start"]),
-        )
-        return "\n".join(behtml_render_element_html(item, render_branch(item["element_id"])) for item in items)
+    def order_key(e: Dict[str, Any]):
+        return (behtml_core_z_depth_px(e["z_layer"], e["z_half"]), e["y_start"], e["x_start"])
 
-    body_html = render_branch(None)
+    if flatten:
+        parts: List[str] = []
+
+        def place(parent_id: Optional[str], box: Optional[Dict[str, float]]) -> None:
+            for item in sorted(by_parent.get(parent_id, []), key=order_key):
+                own_left = behtml_core_x_span_to_percent(item["x_start"]) if item["x_start"] else 0.0
+                own_width = behtml_core_x_span_to_percent(item["x_span"])
+                if box is None:
+                    geom = {"left": own_left, "width": own_width, "top": item["y_start"] * BEHTML_RY_PX}
+                else:
+                    geom = {"left": box["left"] + own_left * box["width"] / 100.0,
+                            "width": own_width * box["width"] / 100.0,
+                            "top": box["top"] + item["y_start"] * BEHTML_RY_PX}
+                parts.append(behtml_render_element_html(item, geom=geom))
+                place(item["element_id"], geom)
+
+        place(None, None)
+        body_html = "\n".join(sorted(parts, key=lambda h: int(re.search(r'data-depth="(\d+)"', h).group(1))))
+    else:
+        def render_branch(parent_id: Optional[str]) -> str:
+            items = sorted(by_parent.get(parent_id, []), key=order_key)
+            return "\n".join(behtml_render_element_html(i, render_branch(i["element_id"])) for i in items)
+
+        body_html = render_branch(None)
     safe_title = html.escape(title)
     return (
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\" />\n"

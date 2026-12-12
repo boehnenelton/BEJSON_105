@@ -51,7 +51,7 @@
       "Errors",
       "data/errors.bejson",
       "Global cross-family error code map (read-only aggregate; each family's own errors file is the source of truth)",
-      633,
+      663,
       "2.2",
       null
     ],
@@ -60,7 +60,7 @@
       "Metadata",
       "data/metadata.bejson",
       "Library versioning AND governance rules hub (EAV-style: RECORD_TYPE is VERSION or RULE), keyed by LIBRARY_FAMILY + LANGUAGE + KEY. Includes the Core-parity, MFDB-is-part-of-Core, BEJSON acronym, and PMS-deprecation rules.",
-      16,
+      18,
       "3.3",
       null
     ],
@@ -69,7 +69,7 @@
       "Library_Changes",
       "data/library_changes.bejson",
       "Library change log, keyed by LIBRARY_FAMILY + LANGUAGE + LIBRARY_FILE",
-      186,
+      197,
       "2.2",
       null
     ],

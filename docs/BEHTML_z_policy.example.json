@@ -1,0 +1,16 @@
+{
+  "severity": {
+    "layer_collision": "hard",
+    "nesting_not_above": "soft",
+    "semantic_mismatch": "soft",
+    "skipped_layer": "soft",
+    "missing_scrim": "soft",
+    "layer_crowded": "soft",
+    "half_content_mismatch": "soft",
+    "chrome_scrolls": "soft"
+  },
+  "crowd_limit": 64,
+  "max_layer": 31,
+  "type_rules": { "button": [2, 2, 5] },
+  "half_types": ["scrim", "shadow", "focus_ring", "resize_handle", "reveal_control", "ide_control", "drag_handle"]
+}

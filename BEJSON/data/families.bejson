@@ -132,10 +132,10 @@
     ],
     [
       "a98175ff-8352-4a7c-b155-f07a2f7fe1db",
-      "CMS",
+      "IntegrityCMS",
       "PY",
       "false",
-      "Lib_PY/CMS",
+      "Lib_PY/IntegrityCMS",
       "Format 105 Taxonomy-Driven MTV Scaffolding Engine & Admin Dashboard (Model, Template, View with MFDB v1.40 and 13 canonical BEHTML 8-lane templates)."
     ],
     [

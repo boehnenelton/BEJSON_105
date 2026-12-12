@@ -3,15 +3,15 @@ Library:         lib_bejson_BEHTML_bejson_errors.py
 Family:          BEHTML
 Module Purpose:  BEHTML family error registry (300-329). Hard codes are E_, soft (advisory) codes are W_.
 Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access via the Core field map.
-Version:         1.0.0
+Version:         1.0.1
 Release_Version: 320
-Date:            2026-11-13
+Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   66fea4d3-225c-409c-96db-8f18ace29b24
+RELATIONAL_ID:   6faf351a-0ae6-4624-8575-d6aa57f8489b
 """
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 # ---------------------------------------------------------------------------
 # BEHTML (300-329) -- this family owns the whole range.
@@ -47,7 +47,9 @@ W_BEHTML_Z_LAYER_CROWDED       = 325  # more elements on one layer/scope than th
 W_BEHTML_Z_HALF_CONTENT_MISMATCH = 326  # half-layer holds something other than an attachment element
 W_BEHTML_Z_CHROME_SCROLLS      = 327  # docked chrome element carries the 'scroll' modifier
 
-# 328-329 reserved.
+E_BEHTML_PARENT_CYCLE          = 328  # parent_id_fk chain loops back on itself
+
+# 329 reserved.
 
 BEHTML_ERROR_NAMES = {
     value: name for name, value in dict(globals()).items()

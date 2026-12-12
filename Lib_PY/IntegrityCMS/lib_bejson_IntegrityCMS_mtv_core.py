@@ -1,6 +1,6 @@
 """
-Name:           lib_bejson_CMS_mtv_core.py
-Family:         CMS
+Name:           lib_bejson_IntegrityCMS_mtv_core.py
+Family:         IntegrityCMS
 Module Purpose: Foundational data contracts, Format 105 entity schemas, and pre-built
                 taxonomy archetypes for the Taxonomy-Driven MTV Scaffolding Engine.
 Version:        101
@@ -15,7 +15,12 @@ from __future__ import annotations
 
 import os
 import sys
+import html
+import os
 import re
+import shutil
+from pathlib import Path
+from html.parser import HTMLParser
 import uuid
 import logging
 from typing import Any, Dict, List, Optional, Tuple
@@ -399,3 +404,103 @@ def bejson_cms_list_archetypes() -> List[Dict[str, Any]]:
             "entity_names": [entity_dict["entity_name"] for entity_dict in archetype_definition["entities"]]
         })
     return summary_list
+
+
+_UNSAFE_HTML_TAGS = frozenset({"script", "iframe", "object", "embed", "style", "form", "meta", "base", "link"})
+_URL_ATTRS = frozenset({"href", "src", "action", "formaction", "poster"})
+_VOID_HTML_TAGS = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"})
+
+
+class _CMSSafeHTMLSanitizer(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self._parts: List[str] = []
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: List[tuple]) -> None:
+        lower = tag.lower()
+        if lower in _UNSAFE_HTML_TAGS:
+            if lower not in _VOID_HTML_TAGS:
+                self._skip_depth += 1
+            return
+        if self._skip_depth:
+            return
+        safe_attrs: List[str] = []
+        for attr_name, attr_val in attrs:
+            key = (attr_name or "").lower().strip()
+            if not key or key.startswith("on"):
+                continue
+            val = "" if attr_val is None else str(attr_val)
+            if key in _URL_ATTRS:
+                compact = re.sub(r"[\x00-\x20]+", "", val).lower()
+                if compact.startswith(("javascript:", "vbscript:", "data:", "file:")):
+                    continue
+            safe_attrs.append(f' {key}="{html.escape(val, quote=True)}"')
+        self._parts.append(f"<{lower}{''.join(safe_attrs)}>")
+
+    def handle_endtag(self, tag: str) -> None:
+        lower = tag.lower()
+        if lower in _UNSAFE_HTML_TAGS:
+            if lower not in _VOID_HTML_TAGS and self._skip_depth > 0:
+                self._skip_depth -= 1
+            return
+        if self._skip_depth or lower in _VOID_HTML_TAGS:
+            return
+        self._parts.append(f"</{lower}>")
+
+    def handle_data(self, data: str) -> None:
+        if not self._skip_depth:
+            self._parts.append(data)
+
+    def handle_entityref(self, name: str) -> None:
+        if not self._skip_depth:
+            self._parts.append(f"&{name};")
+
+    def handle_charref(self, name: str) -> None:
+        if not self._skip_depth:
+            self._parts.append(f"&#{name};")
+
+    def get_html(self) -> str:
+        return "".join(self._parts)
+
+
+def bejson_cms_sanitize_html(raw_html: str) -> str:
+    """Sanitizes untrusted HTML using stdlib HTMLParser (strips script/iframe/on*/unsafe URLs)."""
+    if not raw_html:
+        return ""
+    parser = _CMSSafeHTMLSanitizer()
+    parser.feed(str(raw_html))
+    parser.close()
+    return parser.get_html()
+
+
+def bejson_cms_safe_next_url(raw_url: str, default: str = "/") -> str:
+    """Validates a relative admin redirect URL, blocking protocol-relative, backslash, and control chars."""
+    candidate = str(raw_url or "").strip()
+    if not candidate or not candidate.startswith("/"):
+        return default
+    if candidate.startswith("//") or "\\" in candidate:
+        return default
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in candidate):
+        return default
+    return candidate
+
+
+def bejson_cms_promote_staging_dir(staging_dir: "Path", live_dir: "Path") -> None:
+    """Atomically swaps a completed build staging directory into live_dir with backup/rollback."""
+    staging_path = Path(staging_dir)
+    live_path = Path(live_dir)
+    backup_path = live_path.parent / f".{live_path.name}_backup_{os.getpid()}"
+    if backup_path.exists():
+        shutil.rmtree(backup_path)
+    had_live = live_path.exists()
+    if had_live:
+        live_path.rename(backup_path)
+    try:
+        staging_path.rename(live_path)
+    except Exception:
+        if had_live and backup_path.exists() and not live_path.exists():
+            backup_path.rename(live_path)
+        raise
+    if backup_path.exists():
+        shutil.rmtree(backup_path, ignore_errors=True)

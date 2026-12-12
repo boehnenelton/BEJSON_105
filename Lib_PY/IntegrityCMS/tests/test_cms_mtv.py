@@ -1,11 +1,11 @@
 """
 File Name : test_cms_mtv.py
-Rel. Path : Lib_PY/CMS/tests/test_cms_mtv.py
+Rel. Path : Lib_PY/IntegrityCMS/tests/test_cms_mtv.py
 Purpose   : Comprehensive unit tests for lib_bejson_CMS MTV Scaffolding Engine.
 VERSION   : 1.0.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID : 5b281f9a-6c3e-4d81-8720-31e9c8a02d41
-Run       : python3 Lib_PY/CMS/tests/test_cms_mtv.py
+Run       : python3 Lib_PY/IntegrityCMS/tests/test_cms_mtv.py
 """
 
 import os
@@ -25,9 +25,9 @@ for candidate_dir in (str(CMS_DIR), str(LIB_PY_DIR), str(LIB_PY_DIR / "Core")):
     if candidate_dir not in sys.path:
         sys.path.insert(0, candidate_dir)
 
-import lib_bejson_CMS_mtv_core as mtv_core
-import lib_bejson_CMS_mtv_scaffold as mtv_scaffold
-import lib_bejson_CMS_mtv_validator as mtv_validator
+import lib_bejson_IntegrityCMS_mtv_core as mtv_core
+import lib_bejson_IntegrityCMS_mtv_scaffold as mtv_scaffold
+import lib_bejson_IntegrityCMS_mtv_validator as mtv_validator
 
 
 class TestCMSMTVCore(unittest.TestCase):

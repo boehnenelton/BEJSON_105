@@ -3,15 +3,16 @@ Library:         lib_bejson_BEHTML_validator.py
 Family:          BEHTML
 Module Purpose:  Anti-Drift Auditor for BEHTML 105 documents: structure, X/Y spatial laws and the Z layer rules, each rule hard, soft or off per policy.
 Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access via the Core field map.
-Version:         1.0.0
+Version:         1.0.1
 Release_Version: 320
-Date:            2026-11-13
+Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   6aa6c7f5-8e3f-4622-a1e3-9b6e7aacd1f0
+RELATIONAL_ID:   382d18d2-d111-4261-9dd2-914c37d80916
 """
 
 import logging
+import re
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -28,6 +29,7 @@ try:
         E_BEHTML_MISSING_ELEMENT_ID,
         E_BEHTML_MISSING_FIELD_BINDING,
         E_BEHTML_NOT_BEJSON,
+        E_BEHTML_PARENT_CYCLE,
         E_BEHTML_PARENT_NOT_FOUND,
         E_BEHTML_SCHEMA_MISMATCH,
         behtml_errors_name_of,
@@ -64,8 +66,15 @@ except ImportError as exc:
     logging.critical("[BEHTML_VALIDATOR] FATAL: dependency unreachable: %s", exc)
     raise SystemExit(1)
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 _STRUCTURE_RULE = "structure"
+_URL_TYPES = frozenset({"link", "image", "media"})
+_DANGEROUS_SCHEME_RE = re.compile(r"^(javascript|vbscript|data|file):", re.IGNORECASE)
+
+
+def behtml_validator_is_dangerous_url(value: Any) -> bool:
+    """True for javascript:/vbscript:/data:/file: values. Browsers ignore whitespace and control chars inside a scheme, so strip them first."""
+    return bool(_DANGEROUS_SCHEME_RE.match(re.sub(r"[\x00-\x20]+", "", str(value or ""))))
 
 
 @dataclass(frozen=True)
@@ -168,6 +177,9 @@ def behtml_validator_audit_document(doc: Dict[str, Any], strict_types: bool = Fa
         elif ckind == "url" and not (cref.startswith(("https://", "http://", "/")) and not cref.lower().startswith("javascript:")):
             findings.append(_finding(E_BEHTML_INVALID_URL, _STRUCTURE_RULE, SEVERITY_HARD, eid,
                                      f"content_kind='url' requires http(s):// or / path, got '{cref}'"))
+        elif el.get("element_type") in _URL_TYPES and behtml_validator_is_dangerous_url(cref):
+            findings.append(_finding(E_BEHTML_INVALID_URL, _STRUCTURE_RULE, SEVERITY_HARD, eid,
+                                     f"'{el.get('element_type')}' content_ref uses a disallowed URL scheme: '{cref}'"))
         elif ckind == "field_binding" and not str(cref).strip():
             findings.append(_finding(E_BEHTML_MISSING_FIELD_BINDING, _STRUCTURE_RULE, SEVERITY_HARD, eid,
                                      "content_kind='field_binding' requires a non-empty content_ref"))
@@ -178,6 +190,20 @@ def behtml_validator_audit_document(doc: Dict[str, Any], strict_types: bool = Fa
         if parent is not None and parent not in elements:
             findings.append(_finding(E_BEHTML_PARENT_NOT_FOUND, _STRUCTURE_RULE, SEVERITY_HARD, el["element_id"],
                                      f"parent_id_fk '{parent}' not found in document"))
+
+    cyc_reported: Set[str] = set()
+    for el in ordered:
+        seen: List[str] = []
+        cursor: Optional[str] = el["element_id"]
+        while cursor is not None and cursor in elements and cursor not in seen:
+            seen.append(cursor)
+            cursor = elements[cursor].get("parent_id_fk")
+        if cursor is not None and cursor in seen and el["element_id"] in seen[seen.index(cursor):] \
+                and el["element_id"] not in cyc_reported:
+            loop = seen[seen.index(cursor):]
+            cyc_reported.update(loop)
+            findings.append(_finding(E_BEHTML_PARENT_CYCLE, _STRUCTURE_RULE, SEVERITY_HARD, el["element_id"],
+                                     f"parent_id_fk cycle: {' -> '.join(loop + [loop[0]])}"))
 
     def depth_of(el: Dict[str, Any]) -> int:
         return behtml_core_z_depth_px(el["z_layer"], el["z_half"])

@@ -1,12 +1,12 @@
 """
 File Name : test_cms_admin_security.py
-Rel. Path : Lib_PY/CMS/tests/test_cms_admin_security.py
+Rel. Path : Lib_PY/IntegrityCMS/tests/test_cms_admin_security.py
 Purpose   : Regression tests for the CMS MTV admin server hardening (output-root confinement,
             identifier validation, same-origin gate, escaped emitted site renderer).
 VERSION   : 1.0.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID : 0b7a6d52-4f1e-4c83-9a57-6d3e2f81c9a4
-Run       : python3 Lib_PY/CMS/tests/test_cms_admin_security.py
+Run       : python3 Lib_PY/IntegrityCMS/tests/test_cms_admin_security.py
 """
 
 import importlib.util
@@ -26,8 +26,8 @@ for candidate_dir in (str(CMS_DIR / "web"), str(CMS_DIR), str(LIB_PY_DIR), str(L
 
 logging.disable(logging.CRITICAL)  # keep expected-error tracebacks out of test output
 
-import lib_bejson_CMS_mtv_core as mtv_core
-import lib_bejson_CMS_mtv_scaffold as mtv_scaffold
+import lib_bejson_IntegrityCMS_mtv_core as mtv_core
+import lib_bejson_IntegrityCMS_mtv_scaffold as mtv_scaffold
 
 try:
     import flask  # noqa: F401

@@ -21,7 +21,8 @@ from lib_bejson_BEHTML_bejson_errors import (  # noqa: E402
     E_BEHTML_Z_INVALID_DEPTH, E_BEHTML_Z_LAYER_COLLISION, E_BEHTML_PARENT_NOT_FOUND,
     W_BEHTML_Z_CHROME_SCROLLS, W_BEHTML_Z_HALF_CONTENT_MISMATCH, W_BEHTML_Z_MISSING_SCRIM,
     W_BEHTML_Z_NESTING_NOT_ABOVE, W_BEHTML_Z_SEMANTIC_MISMATCH, W_BEHTML_Z_SKIPPED_LAYER,
-    W_BEHTML_Z_LAYER_CROWDED, E_BEHTML_SCHEMA_MISMATCH,
+    W_BEHTML_Z_LAYER_CROWDED, E_BEHTML_SCHEMA_MISMATCH, E_BEHTML_INVALID_URL, E_BEHTML_PARENT_CYCLE,
+    E_BEHTML_DUPLICATE_ELEMENT_ID,
 )
 from lib_bejson_BEHTML_bejson_schema import behtml_schema_new_document  # noqa: E402
 import lib_bejson_BEHTML_core as core  # noqa: E402
@@ -143,7 +144,7 @@ class Documents(unittest.TestCase):
             val.behtml_validator_validate_document(doc)
         self.assertEqual(ctx.exception.code, E_BEHTML_PARENT_NOT_FOUND)
         with self.assertRaises(core.BEHTMLError) as ctx:
-            val.behtml_validator_validate_document({"Format_Version": "105"})
+            val.behtml_validator_validate_document({"Format_Version": "104"})
         self.assertEqual(ctx.exception.code, E_BEHTML_SCHEMA_MISMATCH)
 
     def test_invalid_depth_in_file_is_hard_and_skips_other_z_rules(self):
@@ -230,6 +231,77 @@ class CrudAndRender(unittest.TestCase):
         self.assertIn("<!DOCTYPE html>", out)
         self.assertIn('id="btn1"', out)
         self.assertIn("z-index:64;", out)
+
+
+class Hardening(unittest.TestCase):
+    """Fixes from the integration check (1.0.1)."""
+    def _render(self, doc, **kw):
+        import lib_bejson_BEHTML_render as render
+        return render.behtml_render_document_html(doc, **kw)
+
+    def test_text_kind_javascript_url_rejected_and_neutralised(self):
+        doc = make_doc()
+        add(doc, "l", "link", 0, 0, 2, 1, content_ref="javascript:alert(1)", z_layer=2)
+        with self.assertRaises(core.BEHTMLError) as ctx:
+            val.behtml_validator_validate_document(doc)
+        self.assertEqual(ctx.exception.code, E_BEHTML_INVALID_URL)
+        # even if the validator is bypassed, render emits no dangerous href/src
+        import lib_bejson_BEHTML_render as render
+        for bad in ("javascript:alert(1)", " JaVa\tScRiPt:alert(1)", "data:text/html,x", "vbscript:x", "//evil.example/x", "file:///etc/passwd"):
+            self.assertEqual(render.behtml_render_safe_url(bad), "#", bad)
+        for ok in ("https://a.example/x?y=1&z=2", "/docs", "../up", "#frag", "mailto:a@b.c"):
+            self.assertNotEqual(render.behtml_render_safe_url(ok), "#", ok)
+
+    def test_rendered_page_has_no_dangerous_urls(self):
+        doc = make_doc()
+        add(doc, "i", "image", 0, 0, 2, 1, content_ref="javascript:alert(2)")
+        with self.assertRaises(core.BEHTMLError):
+            self._render(doc)
+
+    def test_flat_render_keeps_layers_global(self):
+        doc = make_doc()
+        add(doc, "card", "card", 5, 0, 4, 4)
+        add(doc, "tip", "tooltip", 0, 0, 1, 1, parent_id_fk="card", z_layer=5)
+        add(doc, "hdr", "header", 0, 0, 8, 1)
+        out = self._render(doc)
+        main = out.split("<main", 1)[1]
+        self.assertNotIn("</div></div>", main.replace("\n", ""))
+        self.assertEqual(main.count("<div"), 2)  # card and tip are siblings, not nested
+        self.assertIn('data-parent="card"', main)
+        # child box is parent-relative: card left 0% width 50% -> tip width 12.5% of 50% = 6.25%
+        self.assertIn("width:6.25%", main)
+        self.assertIn("top:160px", main)  # card top 160 + tip y 0
+        nested = self._render(doc, flatten=False).split("<main", 1)[1]
+        self.assertIn("</div></div>", nested.replace("\n", ""))
+
+    def test_parent_cycle_detected(self):
+        doc = make_doc()
+        add(doc, "a", "card", 0, 0, 2, 2)
+        add(doc, "b", "panel", 0, 4, 2, 2, z_layer=2, parent_id_fk="a")
+        from lib_bejson_Core_bejson_core import bejson_core_get_field_map
+        fm = bejson_core_get_field_map(doc)
+        doc["Values"][0][fm["parent_id_fk"]] = "b"  # bypass helper: a -> b -> a
+        with self.assertRaises(core.BEHTMLError) as ctx:
+            val.behtml_validator_validate_document(doc)
+        self.assertEqual(ctx.exception.code, E_BEHTML_PARENT_CYCLE)
+
+    def test_update_element_integrity(self):
+        doc = make_doc()
+        add(doc, "a", "card", 0, 0, 2, 2)
+        add(doc, "b", "card", 0, 4, 2, 2)
+        add(doc, "kid", "button", 0, 0, 1, 1, z_layer=2, parent_id_fk="b")
+        for kw, code in (({"parent_id_fk": "nope"}, E_BEHTML_PARENT_NOT_FOUND),
+                         ({"parent_id_fk": "b"}, E_BEHTML_PARENT_CYCLE),
+                         ({"element_id": "a"}, E_BEHTML_DUPLICATE_ELEMENT_ID)):
+            with self.assertRaises(core.BEHTMLError) as ctx:
+                core.behtml_core_update_element(doc, "b", **kw)
+            self.assertEqual(ctx.exception.code, code, kw)
+        with self.assertRaises(core.BEHTMLError) as ctx:  # kid -> b -> kid
+            core.behtml_core_update_element(doc, "b", parent_id_fk="kid")
+        self.assertEqual(ctx.exception.code, E_BEHTML_PARENT_CYCLE)
+        core.behtml_core_update_element(doc, "b", element_id="b2")  # rename works, child follows
+        self.assertEqual(core.behtml_core_get_element(doc, "kid")["parent_id_fk"], "b2")
+        self.assertEqual(val.behtml_validator_validate_document(doc), [])
 
 
 if __name__ == "__main__":
