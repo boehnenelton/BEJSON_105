@@ -200,6 +200,51 @@
       "CURRENT_VERSION",
       "1.0.1",
       "Live anchor version from lib_bejson_BEHTML_core VERSION (JS)"
+    ],
+    [
+      "67bd7bcc-7909-4b13-b387-635cb38e7486",
+      "RULE",
+      "Core",
+      "ALL",
+      "VERSION_ANCHOR_SEMANTIC",
+      "FAMILY_ENTRYPOINT_VERSION",
+      "metadata.bejson CURRENT_VERSION anchors track the family entrypoint module version (e.g. __init__.py, bejson_bejson.js, mfdb_validators.ts, be_core.sh), not max submodule version. Clarified in PKG161 (M6)."
+    ],
+    [
+      "47982673-0663-4279-bbba-103bc51d0674",
+      "DIST_HASH",
+      "Core",
+      "PY",
+      "dist/bejson_core_bundle.py",
+      "68689f40340837c88ee346d2c956f2b4de15ae2da79cc677c43258fb27cc8ea3",
+      "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.py verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
+    ],
+    [
+      "37b7cd6e-cfe1-4953-831b-d9eb90475d60",
+      "DIST_HASH",
+      "Core",
+      "JS",
+      "dist/bejson_core_bundle.js",
+      "9292cb9049f56667c006472af982ccbc9bf0882e4be8b011f1bd11ba88d0e2bc",
+      "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.js verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
+    ],
+    [
+      "a6eaa2b1-1001-43fe-ad9f-173530fb475c",
+      "DIST_HASH",
+      "Core",
+      "TS",
+      "dist/bejson_core_bundle.ts",
+      "8a2b74c06deef1b22e83f0dbeedfac94012eaf8dee443b4fc4d7e6230cd9c367",
+      "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.ts verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
+    ],
+    [
+      "6b259456-9fbc-4e4d-9d2d-4b914d52032f",
+      "DIST_HASH",
+      "Core",
+      "SH",
+      "dist/bejson_core_bundle.sh",
+      "165896220fd305c850ef04fb3b8010ce3915da3af3013632bcc24b97cad37890",
+      "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.sh verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
     ]
   ]
 }

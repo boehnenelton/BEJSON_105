@@ -5,9 +5,9 @@
  * Version:        2.0.7
  * Date:           2026-10-03
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  58dcb39b-5345-4633-a63a-5a262cfb4437
+ * RELATIONAL_ID:  d0e2e5be-74e6-4c4e-aad5-04c5ab0be3be
  * Release_Version: 320
  *
  * Changelog:
@@ -68,6 +68,7 @@ export {
   createManifest,
   registerEntity,
   unregisterEntity,
+  checkReferentialIntegrityAt,
   syncRecordCount,
   enableRefIntegrity,
   disableRefIntegrity,
@@ -88,3 +89,7 @@ export * from "./lib_bejson_Core_bejson_schema";
 // Legacy 104db (DEPRECATED) & Moved Nested_Core
 export * from "./lib_bejson_Core_legacy_validator";
 export * from "./lib_bejson_Core_legacy_core";
+
+export { bejson_path_guard_is_within_root, bejson_path_guard_resolve_confined } from "./lib_bejson_Core_bejson_path_guard";
+export { secure_zip_validate } from "./lib_bejson_Core_bejson_secure_zip";
+export { checkReferentialIntegrity } from "./lib_bejson_Core_mfdb_validators";

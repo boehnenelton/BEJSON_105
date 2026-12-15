@@ -15,7 +15,7 @@
 #   2.3.1 - 2026-10-30: Invalid-operation return code fix; explicit fk_on_delete:null is invalid (parity with PY/JS).
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # Format_Creator:  Elton Boehnen
-# RELATIONAL_ID:   f7b1b64e-9d1f-449b-90c1-dd1c232d6d78
+# RELATIONAL_ID:   551535b5-60e5-4698-b610-f40e61d6072e
 # Changelog 2.3.0 (2026-10-27): mfdb_core_discover recognises 105/105a/105 entity files (Parent_Hierarchy) as 'entity'; mfdb_core_add_entity_record refuses 105-series entities (E_MFDB_CORE_INVALID_OPERATION=54, nothing written). SH has no deep_verify/self_heal.
 # -----------------------------------------------------------------------------
 
@@ -208,6 +208,12 @@ __mfdb_core_resolve() {
     local file_path_rel="$2"
     local manifest_dir
     manifest_dir="$(cd "$(dirname "$manifest_path")" && pwd)"
+    if declare -F bejson_path_guard_is_within_root >/dev/null 2>&1; then
+        if ! bejson_path_guard_is_within_root "$file_path_rel" "$manifest_dir"; then
+            echo "E_MFDB_BIDIRECTIONAL_FAIL: Entity file_path escapes MFDB root: $file_path_rel" >&2
+            return "${E_MFDB_BIDIRECTIONAL_FAIL:-38}"
+        fi
+    fi
     realpath -m "$manifest_dir/$file_path_rel" 2>/dev/null || echo "$manifest_dir/$file_path_rel"
 }
 
@@ -1514,3 +1520,64 @@ mfdb_core_delete_entity_record_105() {
 export -f mfdb_core_enable_ref_integrity mfdb_core_disable_ref_integrity mfdb_core_is_ref_integrity_enabled
 export -f mfdb_core_check_fk_write mfdb_core_find_referencing_rows mfdb_core_check_entity_droppable
 export -f mfdb_core_add_entity_record_105 mfdb_core_update_entity_record_105 mfdb_core_delete_entity_record_105
+
+# Register an entity record in manifest; exits E_MFDB_CORE_DUPLICATE_ENTITY_NAME (57) on duplicate (H4 parity)
+mfdb_core_register_entity() {
+    local manifest_path="$1"
+    local entity_name="$2"
+    local file_path="$3"
+    local entity_desc="${4:-}"
+    if [[ ! -f "$manifest_path" ]]; then
+        echo "E_MFDB_CORE_MANIFEST_NOT_FOUND: $manifest_path" >&2
+        return "${E_MFDB_CORE_MANIFEST_NOT_FOUND:-50}"
+    fi
+    if jq -e --arg en "$entity_name" '
+        (.Format_Version == "105" or .Format_Version == "105a") as $is105 |
+        (([.Fields[].name] | index("entity_name")) + (if $is105 then 1 else 0 end)) as $idx |
+        any(.Values[]; .[$idx] == $en)
+    ' "$manifest_path" >/dev/null 2>&1; then
+        echo "E_MFDB_CORE_DUPLICATE_ENTITY_NAME: Entity '$entity_name' already registered" >&2
+        return "${E_MFDB_CORE_DUPLICATE_ENTITY_NAME:-57}"
+    fi
+    local rec_uuid
+    rec_uuid="$(cat /proc/sys/kernel/random/uuid 2>/dev/null || python3 -c 'import uuid; print(uuid.uuid4())')"
+    local tmp_out
+    tmp_out="$(mktemp "${manifest_path}.tmp.XXXXXX")"
+    jq --arg u "$rec_uuid" --arg en "$entity_name" --arg fp "$file_path" --arg desc "$entity_desc" '
+        (.Format_Version == "105" or .Format_Version == "105a") as $is105 |
+        (.Fields | map(
+            if .name == "entity_name" then $en
+            elif .name == "file_path" then $fp
+            elif .name == "description" then $desc
+            elif .name == "record_count" then 0
+            else null end
+        )) as $cells |
+        .Values += [(if $is105 then [$u] + $cells else $cells end)]
+    ' "$manifest_path" > "$tmp_out" && mv "$tmp_out" "$manifest_path"
+}
+export -f mfdb_core_register_entity
+
+mfdb_core_unregister_entity() {
+    local manifest_path="$1"
+    local entity_name="$2"
+    if [[ ! -f "$manifest_path" ]]; then
+        echo "E_MFDB_CORE_MANIFEST_NOT_FOUND: $manifest_path" >&2
+        return "${E_MFDB_CORE_MANIFEST_NOT_FOUND:-50}"
+    fi
+    if ! jq -e --arg en "$entity_name" '
+        (.Format_Version == "105" or .Format_Version == "105a") as $is105 |
+        (([.Fields[].name] | index("entity_name")) + (if $is105 then 1 else 0 end)) as $idx |
+        any(.Values[]; .[$idx] == $en)
+    ' "$manifest_path" >/dev/null 2>&1; then
+        echo "E_MFDB_CORE_ENTITY_NOT_FOUND: $entity_name" >&2
+        return "${E_MFDB_CORE_ENTITY_NOT_FOUND:-51}"
+    fi
+    local tmp_out
+    tmp_out="$(mktemp "${manifest_path}.tmp.XXXXXX")"
+    jq --arg en "$entity_name" '
+        (.Format_Version == "105" or .Format_Version == "105a") as $is105 |
+        (([.Fields[].name] | index("entity_name")) + (if $is105 then 1 else 0 end)) as $idx |
+        .Values |= map(select(.[$idx] != $en))
+    ' "$manifest_path" > "$tmp_out" && mv "$tmp_out" "$manifest_path"
+}
+export -f mfdb_core_unregister_entity

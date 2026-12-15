@@ -1609,6 +1609,22 @@
       "Ecosystem",
       "2026-12-12",
       "5.9.25 / PKG159 (v320): BEHTML 1.0.1 Python hardening rebased onto PKG158; docs/BEHTML_RULEBOOK_PROPOSAL.md (proposed, not enacted); BEHTML JS error + version ledger rows."
+    ],
+    [
+      "c780006b-3085-4ea5-ac13-b96f5418e94b",
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-12-14",
+      "5.9.25 / PKG161 (v320): Verified & remediated all 16 audit.md findings (H1-H6, M1-M8, L1-L2) across PY/JS/TS/SH; added 55-case spec-tier 4-language parity corpus, fail-closed preflight, zero-dep TS build, 4-way secure_zip/register_entity/abs_col/strict coercion/symlink confinement, gen_parity_constants.py, module_matrix.py, and recompiled dist bundles."
+    ],
+    [
+      "0b165697-bd9f-4748-a75c-2b79bd1e3092",
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-12-15",
+      "5.9.25 / PKG162 (v320): Closed re-audit findings N1-N3 and N6-N8 (holding REM-018 until verified). Executed 46/46 Core suites (593 cases: PY 18/336, JS 10/45, TS 9/130, SH 9/82; 0 zero-collection hits) + 3/3 conformance gates wired into run_tests.sh --all: 73/73 spec_seed differential parity cases across PY/JS/TS/SH (honest seed-tier coverage; report: dev/metrics/parity_report.105a.bejson, corpus_sha256=c9ef5390c01a), 81/81 constants (hash 8a78bf306731), 13/13 PARITY_4WAY modules. Ratified DECISION-01 (strict-by-default P4 coercion) in parity_contract.105a.bejson; fixed TS dist bundle namespace compilation/topological ordering, added TS dist compile+execute test & pinned all 4 dist SHA-256 hashes in metadata.bejson; removed dead isMulti branch in JS mfdb_validator; pruned stale merged log rows."
     ]
   ]
 }

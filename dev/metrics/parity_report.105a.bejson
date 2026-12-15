@@ -1,0 +1,141 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "ParityReport"
+  ],
+  "Fields": [
+    {
+      "name": "axis",
+      "type": "string",
+      "field_uuid": "b43726d1-657c-4939-8d0c-41bf5e337db4"
+    },
+    {
+      "name": "cases_total",
+      "type": "integer",
+      "field_uuid": "0875ad8e-3fb1-4929-ae94-3b8a1c64c240"
+    },
+    {
+      "name": "cases_passed",
+      "type": "integer",
+      "field_uuid": "7c2a3a6d-0088-4c09-ae9b-12701d81dd65"
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "field_uuid": "3e15b59c-6bf6-44fa-add7-37fef40973fa"
+    },
+    {
+      "name": "tier",
+      "type": "string",
+      "field_uuid": "ed5c8670-b679-43bb-9b66-785433f85472"
+    },
+    {
+      "name": "corpus_sha256",
+      "type": "string",
+      "field_uuid": "6a000d01-dbc0-4dd1-9f88-6a83ab75b366"
+    },
+    {
+      "name": "toolchain_summary",
+      "type": "string",
+      "field_uuid": "c14c5743-5887-406a-bd79-476754dc48b0"
+    },
+    {
+      "name": "dist_bundle_hashes",
+      "type": "string",
+      "field_uuid": "ef6e1444-751c-48a4-99db-e9a792ede8e4"
+    },
+    {
+      "name": "timestamp_utc",
+      "type": "string",
+      "field_uuid": "e9cacc16-18de-47f8-9bab-81228458cdf5"
+    }
+  ],
+  "Values": [
+    [
+      "73555e45-bb3f-4766-a3b3-d8775ab9b9b1",
+      "P2",
+      3,
+      3,
+      "PASS",
+      "spec_seed",
+      "c9ef5390c01ac9013d416d9811c7a626dca878ddd8079dc759c647c0b2158b6c",
+      "py=Python 3.14.8; node=v26.12.1; tsc=Version 5.4.5; jq=jq-1.8.2; bash=GNU bash, version 5.3.20(1)-release (aarch64-unknown-linux-android)",
+      "dist/bejson_core_bundle.js=9292cb9049f56667; dist/bejson_core_bundle.py=68689f40340837c8; dist/bejson_core_bundle.sh=165896220fd305c8; dist/bejson_core_bundle.ts=8a2b74c06deef1b2",
+      "2026-12-15T09:52:27Z"
+    ],
+    [
+      "9b31af63-05fc-4e02-ae8c-c1fd1242a437",
+      "P3",
+      11,
+      11,
+      "PASS",
+      "spec_seed",
+      "c9ef5390c01ac9013d416d9811c7a626dca878ddd8079dc759c647c0b2158b6c",
+      "py=Python 3.14.8; node=v26.12.1; tsc=Version 5.4.5; jq=jq-1.8.2; bash=GNU bash, version 5.3.20(1)-release (aarch64-unknown-linux-android)",
+      "dist/bejson_core_bundle.js=9292cb9049f56667; dist/bejson_core_bundle.py=68689f40340837c8; dist/bejson_core_bundle.sh=165896220fd305c8; dist/bejson_core_bundle.ts=8a2b74c06deef1b2",
+      "2026-12-15T09:52:27Z"
+    ],
+    [
+      "19030d7a-065a-4e1d-86ce-c206fd9eec55",
+      "P4",
+      41,
+      41,
+      "PASS",
+      "spec_seed",
+      "c9ef5390c01ac9013d416d9811c7a626dca878ddd8079dc759c647c0b2158b6c",
+      "py=Python 3.14.8; node=v26.12.1; tsc=Version 5.4.5; jq=jq-1.8.2; bash=GNU bash, version 5.3.20(1)-release (aarch64-unknown-linux-android)",
+      "dist/bejson_core_bundle.js=9292cb9049f56667; dist/bejson_core_bundle.py=68689f40340837c8; dist/bejson_core_bundle.sh=165896220fd305c8; dist/bejson_core_bundle.ts=8a2b74c06deef1b2",
+      "2026-12-15T09:52:27Z"
+    ],
+    [
+      "00fa3c02-3642-4edc-9529-4f54aa7ca3aa",
+      "P5",
+      4,
+      4,
+      "PASS",
+      "spec_seed",
+      "c9ef5390c01ac9013d416d9811c7a626dca878ddd8079dc759c647c0b2158b6c",
+      "py=Python 3.14.8; node=v26.12.1; tsc=Version 5.4.5; jq=jq-1.8.2; bash=GNU bash, version 5.3.20(1)-release (aarch64-unknown-linux-android)",
+      "dist/bejson_core_bundle.js=9292cb9049f56667; dist/bejson_core_bundle.py=68689f40340837c8; dist/bejson_core_bundle.sh=165896220fd305c8; dist/bejson_core_bundle.ts=8a2b74c06deef1b2",
+      "2026-12-15T09:52:27Z"
+    ],
+    [
+      "d33f36f5-8189-4a9a-b7a9-ced2a00f13c9",
+      "P6",
+      4,
+      4,
+      "PASS",
+      "spec_seed",
+      "c9ef5390c01ac9013d416d9811c7a626dca878ddd8079dc759c647c0b2158b6c",
+      "py=Python 3.14.8; node=v26.12.1; tsc=Version 5.4.5; jq=jq-1.8.2; bash=GNU bash, version 5.3.20(1)-release (aarch64-unknown-linux-android)",
+      "dist/bejson_core_bundle.js=9292cb9049f56667; dist/bejson_core_bundle.py=68689f40340837c8; dist/bejson_core_bundle.sh=165896220fd305c8; dist/bejson_core_bundle.ts=8a2b74c06deef1b2",
+      "2026-12-15T09:52:27Z"
+    ],
+    [
+      "81fe1c74-e70d-4bcd-ae10-3fefca91ce17",
+      "P7",
+      8,
+      8,
+      "PASS",
+      "spec_seed",
+      "c9ef5390c01ac9013d416d9811c7a626dca878ddd8079dc759c647c0b2158b6c",
+      "py=Python 3.14.8; node=v26.12.1; tsc=Version 5.4.5; jq=jq-1.8.2; bash=GNU bash, version 5.3.20(1)-release (aarch64-unknown-linux-android)",
+      "dist/bejson_core_bundle.js=9292cb9049f56667; dist/bejson_core_bundle.py=68689f40340837c8; dist/bejson_core_bundle.sh=165896220fd305c8; dist/bejson_core_bundle.ts=8a2b74c06deef1b2",
+      "2026-12-15T09:52:27Z"
+    ],
+    [
+      "669099e1-f615-45a7-891d-0f8f28e2f92a",
+      "P8",
+      2,
+      2,
+      "PASS",
+      "spec_seed",
+      "c9ef5390c01ac9013d416d9811c7a626dca878ddd8079dc759c647c0b2158b6c",
+      "py=Python 3.14.8; node=v26.12.1; tsc=Version 5.4.5; jq=jq-1.8.2; bash=GNU bash, version 5.3.20(1)-release (aarch64-unknown-linux-android)",
+      "dist/bejson_core_bundle.js=9292cb9049f56667; dist/bejson_core_bundle.py=68689f40340837c8; dist/bejson_core_bundle.sh=165896220fd305c8; dist/bejson_core_bundle.ts=8a2b74c06deef1b2",
+      "2026-12-15T09:52:27Z"
+    ]
+  ]
+}

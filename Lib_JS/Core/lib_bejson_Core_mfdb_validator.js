@@ -15,7 +15,7 @@
  *   2.2.0 - 2026-10-30: Added mfdb_validator_check_referential_integrity (standalone FK audit, PY/TS/SH parity, verified on a shared corpus); Network_Role validation; strict-FK errors carry the numeric FK code.  Absolute file_path / Parent_Hierarchy treated as escaping the root.
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   9124b97c-b024-4a3b-8fd2-1041c70adc83
+ * RELATIONAL_ID:   8a3d61dd-9d55-4963-8d8a-426e49ae4eff
  */
 
 'use strict';
@@ -127,15 +127,9 @@ function _rowsAsDicts(doc) {
   const names = (doc.Fields || []).map(f => f.name);
   const fmt = doc.Format_Version;
   if (['105', '105a'].includes(fmt)) {
-    const isMulti = false;
-    const offset = isMulti ? 2 : 1;
-    const dataNames = isMulti ? names.slice(1) : names;
     return (doc.Values || []).map(row => {
-      const d = Object.fromEntries(dataNames.map((n, i) => [n, row[offset + i]]));
-      d.record_uuid = isMulti ? row[1] : row[0];
-      if (isMulti) {
-        d.Record_Type_Parent = row[0];
-      }
+      const d = Object.fromEntries(names.map((n, i) => [n, row[1 + i]]));
+      d.record_uuid = row[0];
       return d;
     });
   }
@@ -533,7 +527,7 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
     const fkFields = (edoc.Fields || []).filter(f => f.fk_target_entity);
     if (fkFields.length === 0) continue;
 
-    const uuidCol = false ? 1 : 0;
+    const uuidCol = 0;
     const fieldNames = (edoc.Fields || []).map(f => f.name);
 
     for (const fkField of fkFields) {
@@ -571,7 +565,7 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
         continue;
       }
 
-      const targetUuidCol = false ? 1 : 0;
+      const targetUuidCol = 0;
       const targetUuids = new Set(
         (targetDoc.Values || []).filter(row => row.length > targetUuidCol).map(row => row[targetUuidCol])
       );
@@ -579,7 +573,7 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
       const col = fieldNames.indexOf(fkField.name);
       if (col === -1) continue;
       // 105db: Fields[0] is Record_Type_Parent at row col 0; Fields[i>=1] at i+1.
-      const absCol = false ? (col === 0 ? 0 : col + 1) : col + 1;
+      const absCol = col + 1;
 
       for (const row of edoc.Values || []) {
         if (row.length <= absCol) continue;

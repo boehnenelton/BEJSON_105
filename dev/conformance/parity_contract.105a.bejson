@@ -1,0 +1,263 @@
+{
+  "Format": "BEJSON",
+  "Format_Version": "105a",
+  "Format_Creator": "Elton Boehnen",
+  "Records_Type": [
+    "ParityContract"
+  ],
+  "Fields": [
+    {
+      "name": "axis",
+      "type": "string",
+      "field_uuid": "bcf7fc95-7dfb-45d7-a95f-4236efa0e965"
+    },
+    {
+      "name": "format_variant",
+      "type": "string",
+      "field_uuid": "12506b7d-7560-4d9e-96d8-95800d664000"
+    },
+    {
+      "name": "operation",
+      "type": "string",
+      "field_uuid": "31796eb5-158a-49c6-8e0f-086db1c71465"
+    },
+    {
+      "name": "entrypoint_py",
+      "type": "string",
+      "field_uuid": "eab324be-3246-4261-9814-8d96556f72c8"
+    },
+    {
+      "name": "entrypoint_js",
+      "type": "string",
+      "field_uuid": "a48dd550-c7dc-4a84-9ad7-0342afb70716"
+    },
+    {
+      "name": "entrypoint_ts",
+      "type": "string",
+      "field_uuid": "ac4ec86a-3c0e-49f9-aafe-1e3a1fcd0cf4"
+    },
+    {
+      "name": "entrypoint_sh",
+      "type": "string",
+      "field_uuid": "da3424d3-6070-4ba3-84be-5556fa636dc8"
+    },
+    {
+      "name": "in_scope",
+      "type": "boolean",
+      "field_uuid": "fdabf026-306e-49db-aa1f-4f025a4026b3"
+    },
+    {
+      "name": "exclusion_reason",
+      "type": "string",
+      "field_uuid": "c6db6623-3b0b-4745-9049-14e1ace1491b"
+    },
+    {
+      "name": "exclusion_owner",
+      "type": "string",
+      "field_uuid": "e2ec92ca-7aaf-4636-b1c2-40b134224ead"
+    },
+    {
+      "name": "exclusion_expiry",
+      "type": "string",
+      "field_uuid": "19bbea63-040d-4654-bb76-514a7c48a483"
+    }
+  ],
+  "Values": [
+    [
+      "099da23c-ca9e-4368-b1ce-9c038589328c",
+      "P1",
+      "ALL",
+      "error_constants_81",
+      "lib_bejson_Core_bejson_errors.py",
+      "lib_bejson_Core_bejson_errors.js",
+      "lib_bejson_Core_bejson_errors.ts",
+      "lib_bejson_Core_bejson_errors.sh",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "7bcbd7dc-d15f-45e8-8270-6bb4c50c9d60",
+      "P2",
+      "105/105a/105SF",
+      "register_unregister_entity_dup57",
+      "mfdb_core_register_entity",
+      "mfdb_core_register_entity",
+      "registerEntity",
+      "mfdb_core_register_entity",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "ce3b14dd-8879-43ec-a332-e034d7156e75",
+      "P3",
+      "105/105a",
+      "abs_col_resolver",
+      "bejson_core_abs_col",
+      "bejson_core_abs_col",
+      "absCol",
+      "bejson_core_abs_col",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "465cf97c-12d5-4709-934b-1afa917adc4c",
+      "P3",
+      "104db",
+      "legacy_upgrade_only",
+      "lib_bejson_Core_legacy_core.py",
+      "lib_bejson_Core_legacy_core.js",
+      "lib_bejson_Core_legacy_core.ts",
+      "lib_bejson_Core_legacy_core.sh",
+      false,
+      "104db/105db deprecated in PKG151; parity scoped to legacy upgrade/validation path only",
+      "Elton Boehnen",
+      "2027-06-30"
+    ],
+    [
+      "1b899d59-3180-4187-b903-637f03e01197",
+      "P4",
+      "105/105a/105SF",
+      "strict_cell_coercion_null_undef_inf",
+      "bejson_core_coerce_value",
+      "bejson_core_coerce_value",
+      "coerceValue",
+      "bejson_core_coerce_value",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "041d788f-2b1c-4346-bf1e-9000d564159a",
+      "P5",
+      "105/105a",
+      "get_field_index_minus_one_and_or_throw",
+      "bejson_core_get_field_index",
+      "bejson_core_get_field_index",
+      "getFieldIndex",
+      "bejson_core_get_field_index",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "bdf9ad00-a581-43cf-9bd4-51f8a8396596",
+      "P5",
+      "105/105a",
+      "check_referential_integrity_at_path",
+      "mfdb_validator_check_referential_integrity",
+      "mfdb_validator_check_referential_integrity",
+      "checkReferentialIntegrityAt",
+      "mfdb_validator_check_referential_integrity",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "17cfbab5-fbb2-4c25-a662-7969dd1de5d2",
+      "P6",
+      "ALL",
+      "module_bejson_secure_zip",
+      "lib_bejson_Core_bejson_secure_zip.py",
+      "lib_bejson_Core_bejson_secure_zip.js",
+      "lib_bejson_Core_bejson_secure_zip.ts",
+      "lib_bejson_Core_bejson_secure_zip.sh",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "0e2dd634-8a82-462f-b276-f6a8f6634b81",
+      "P6",
+      "ALL",
+      "module_bejson_parse",
+      "lib_bejson_Core_bejson_parse.py",
+      "lib_bejson_Core_bejson_parse.js",
+      "parse (in bejson_core.ts)",
+      "lib_bejson_Core_bejson_parse.sh",
+      false,
+      "TS exposes parse() directly in lib_bejson_Core_bejson_core.ts rather than a separate bejson_parse file",
+      "Elton Boehnen",
+      "2027-06-30"
+    ],
+    [
+      "5100e8ba-91f1-4401-af1c-c10f3e0d02ea",
+      "P7",
+      "105/105a",
+      "path_confinement_symlinks_and_io",
+      "bejson_path_guard_is_within_root",
+      "bejson_path_guard_is_within_root",
+      "bejson_path_guard_is_within_root",
+      "bejson_path_guard_is_within_root",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "f9cc051f-60eb-4092-a554-bea7e8b81ec6",
+      "P8",
+      "105/105a/105SF",
+      "known_versions_and_fk_on_delete_codegen",
+      "tools/gen_parity_constants.py",
+      "tools/gen_parity_constants.py",
+      "tools/gen_parity_constants.py",
+      "tools/gen_parity_constants.py",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "2c56b925-6fe6-49c5-bfca-6eaff98713cf",
+      "P9",
+      "105/105a/105SF",
+      "dist_bundle_source_equivalence",
+      "dist/bejson_core_bundle.py",
+      "dist/bejson_core_bundle.js",
+      "dist/bejson_core_bundle.ts",
+      "dist/bejson_core_bundle.sh",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "370e034d-033f-4d05-aa5b-41226c4ef32a",
+      "P10",
+      "ALL",
+      "ledger_4lang_governance_and_anchors",
+      "BEJSON/data/errors.bejson",
+      "BEJSON/data/errors.bejson",
+      "BEJSON/data/errors.bejson",
+      "BEJSON/data/errors.bejson",
+      true,
+      "",
+      "",
+      ""
+    ],
+    [
+      "a54fa358-63cb-4146-bd52-e60516d4ba02",
+      "DECISION-01",
+      "105/105a/105SF",
+      "strict_coercion_policy_ratified",
+      "bejson_core_coerce_value",
+      "bejson_core_coerce_value",
+      "coerceValue",
+      "bejson_core_coerce_value",
+      true,
+      "RATIFIED (2026-12-15): Strict-by-default P4 coercion rejects implicit string->number/integer and bool->integer/number conversions across PY/JS/TS/SH.",
+      "Elton Boehnen",
+      "PERMANENT"
+    ]
+  ]
+}

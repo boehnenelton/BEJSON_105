@@ -1,3 +1,4 @@
+if [[ -z "${BASH_VERSINFO:-}" || "${BASH_VERSINFO[0]}" -lt 4 ]]; then echo "ERROR: Lib_SH/Core requires Bash >= 4.0" >&2; return 78 2>/dev/null || exit 78; fi
 # @bejson:mod id=be_core
 # -----------------------------------------------------------------------------
 # Library:         lib_bejson_Core_be_core.sh
@@ -13,7 +14,7 @@
 # Date:            2026-10-02
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # Format_Creator:  Elton Boehnen
-# RELATIONAL_ID:   1e0a5e4b-5374-4134-8f9a-53eef2953897
+# RELATIONAL_ID:   432757e3-afee-46be-94d5-0e7e8c2527d7
 # -----------------------------------------------------------------------------
 
 # Echoes the root path: ADMIN_ROOT, or BEJSON_STORAGE_ROOT when ADMIN_ROOT is unset.

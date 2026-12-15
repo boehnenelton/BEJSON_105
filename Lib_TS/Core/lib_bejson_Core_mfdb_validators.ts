@@ -11,9 +11,9 @@
  * Version:        2.4.0
  * Date:           2026-10-30
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  b106d1bf-5140-4064-9536-198f061a7cca
+ * RELATIONAL_ID:  24d57395-9681-4d78-9c71-be1a814768a9
  * Release_Version: 320
  *
  * Changelog:
@@ -417,6 +417,14 @@ export function checkReferentialIntegrity(
 
   const docsByName = new Map<string, BEJSONDocument>();
   for (const rec of records) {
+    if (!entityDocs.has(rec.file_path)) {
+      findings.push({
+        code: E.ENTITY_FILE_NOT_FOUND,
+        entity: rec.entity_name,
+        detail: `${rec.entity_name}: entity not loaded (${rec.file_path})`,
+      });
+      continue;
+    }
     const doc = entityDocs.get(rec.file_path) as BEJSONDocument | undefined;
     if (doc) docsByName.set(rec.entity_name, doc);
   }
@@ -427,8 +435,7 @@ export function checkReferentialIntegrity(
     const fkFields = doc.Fields.filter((f) => f.fk_target_entity);
     if (fkFields.length === 0) continue;
 
-    const isMulti = false;
-    const uuidCol = isMulti ? 1 : 0;
+    const uuidCol = 0;
     const fieldNames = doc.Fields.map((f) => f.name);
 
     for (const fkField of fkFields) {
@@ -464,7 +471,7 @@ export function checkReferentialIntegrity(
       const col = fieldNames.indexOf(fkField.name);
       if (col === -1) continue;
       // 105: Fields[0] is Record_Type_Parent at row col 0; Fields[i>=1] at i+1.
-      const absCol = isMulti ? (col === 0 ? 0 : col + 1) : col + 1;
+      const absCol = col + 1;
 
       for (const row of doc.Values) {
         if (row.length <= absCol) continue;

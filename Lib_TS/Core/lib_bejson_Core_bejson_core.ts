@@ -11,9 +11,9 @@
  * Version:        2.3.0
  * Date:           2026-10-28
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  aa092777-2d42-4a58-a243-0358dfcb6f04
+ * RELATIONAL_ID:  9b5d6fd1-be6c-4e92-972c-336aa94e41c2
  * Release_Version: 320
  *
  * CHANGE (2026-08-08): LIB-C5 -- _keyCache was a single slot, same
@@ -135,7 +135,15 @@ export function serialize(doc: BEJSONDocument, indent: number = 2): string {
  */
 export function getFieldIndex(doc: BEJSONDocument, name: string): number {
   _assertDoc(doc);
-  const idx = bejson_core_get_field_index(doc, name);   // self-maintaining cache
+  return bejson_core_get_field_index(doc, name);
+}
+
+/**
+ * Throwing variant of getFieldIndex (canonical parity across PY/JS/TS/SH).
+ */
+export function getFieldIndexOrThrow(doc: BEJSONDocument, name: string): number {
+  _assertDoc(doc);
+  const idx = bejson_core_get_field_index(doc, name);
   if (idx === -1) {
     throw new BEJSONCoreError(
       BEJSON_CORE_CODES.FIELD_NOT_FOUND,
@@ -146,12 +154,10 @@ export function getFieldIndex(doc: BEJSONDocument, name: string): number {
 }
 
 /**
- * Non-throwing parity helper matching Python/JS/Bash `get_field_index`:
- * returns the 0-based index of `name` in `doc.Fields`, or `-1` if absent.
+ * @deprecated Use `getFieldIndex()` directly (now returns -1 on miss in all 4 languages).
  */
 export function getFieldIndexOrMinusOne(doc: BEJSONDocument, name: string): number {
-  _assertDoc(doc);
-  return bejson_core_get_field_index(doc, name);
+  return getFieldIndex(doc, name);
 }
 
 export function getFieldNames(doc: BEJSONDocument): string[] {
@@ -191,7 +197,7 @@ export function getFieldValue(
 ): BEJSONValue {
   _assertDoc(doc);
   _assertIndex(doc, index);
-  const fi = getFieldIndex(doc, fieldName);
+  const fi = getFieldIndexOrThrow(doc, fieldName);
   return doc.Values[index][fi];
 }
 
@@ -335,7 +341,7 @@ export function setFieldValue(
   _assertDoc(doc);
   _assert104Series(doc, "setFieldValue");
   _assertIndex(doc, index);
-  const fi = getFieldIndex(doc, fieldName);
+  const fi = getFieldIndexOrThrow(doc, fieldName);
   const coerced = _coerceValue(value, doc.Fields[fi].type);
   const newRow = [...doc.Values[index]];
   newRow[fi] = coerced;
@@ -554,21 +560,39 @@ function _cloneWith(doc: BEJSONDocument, overrides: Partial<BEJSONDocument>): BE
   return Object.assign({}, doc, overrides);
 }
 
-function _coerceValue(value: any, fieldType: string): BEJSONValue {
-  if (value === null || value === undefined) return null;
-  if (fieldType === "string") return String(value);
-  if (fieldType === "integer" || fieldType === "number") {
-    const num = fieldType === "integer" ? parseInt(value, 10) : parseFloat(value);
-    if (isNaN(num)) throw new BEJSONCoreError(BEJSON_CORE_CODES.WRITE_TYPE_MISMATCH, "Coercion failed.");
-    return num;
+export function coerceValue(value: any, fieldType: string): BEJSONValue {
+  if (value === null) return null;
+  if (value === undefined) {
+    throw new BEJSONCoreError(BEJSON_CORE_CODES.WRITE_TYPE_MISMATCH, "Missing cell (undefined).");
+  }
+  if (fieldType === "string") {
+    if (typeof value === "string") return value;
+    throw new BEJSONCoreError(BEJSON_CORE_CODES.WRITE_TYPE_MISMATCH, "Expected string.");
+  }
+  if (fieldType === "integer") {
+    if (typeof value === "number" && Number.isInteger(value)) return value;
+    throw new BEJSONCoreError(BEJSON_CORE_CODES.WRITE_TYPE_MISMATCH, "Expected integer.");
+  }
+  if (fieldType === "number") {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    throw new BEJSONCoreError(BEJSON_CORE_CODES.WRITE_TYPE_MISMATCH, "Expected finite number.");
   }
   if (fieldType === "boolean") {
     if (typeof value === "boolean") return value;
-    if (String(value).toLowerCase() === "true") return true;
-    if (String(value).toLowerCase() === "false") return false;
-    throw new BEJSONCoreError(BEJSON_CORE_CODES.WRITE_TYPE_MISMATCH, "Coercion failed.");
+    throw new BEJSONCoreError(BEJSON_CORE_CODES.WRITE_TYPE_MISMATCH, "Expected boolean.");
+  }
+  if (fieldType === "array") {
+    if (Array.isArray(value)) return value as BEJSONValue;
+    throw new BEJSONCoreError(BEJSON_CORE_CODES.WRITE_TYPE_MISMATCH, "Expected array.");
+  }
+  if (fieldType === "object") {
+    if (typeof value === "object" && !Array.isArray(value)) return value as BEJSONValue;
+    throw new BEJSONCoreError(BEJSON_CORE_CODES.WRITE_TYPE_MISMATCH, "Expected object.");
   }
   return value as BEJSONValue;
+}
+function _coerceValue(value: any, fieldType: string): BEJSONValue {
+  return coerceValue(value, fieldType);
 }
 
 // ===========================================================================

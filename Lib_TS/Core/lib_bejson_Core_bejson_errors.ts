@@ -7,7 +7,7 @@
  * Release_Version: 320
  * Date:            2026-12-06
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
- * RELATIONAL_ID:   dc4ef924-2203-445a-a418-ee189dfbdc6c
+ * RELATIONAL_ID:   b0d74e5f-bb19-494e-9991-5cd3355e6c06
  * License:         PolyForm-Noncommercial-1.0.0
  */
 export * from "./lib_bejson_Core_bejson_types";
@@ -90,3 +90,8 @@ export const E_NESTING_VALIDATION_FAILED = 136;
 export const E_NESTING_FIELD_MAP_FAILED = 137;
 export const E_NESTING_QUERY_INVALID_PATH = 138;
 export const E_NESTING_QUERY_EMPTY_PATH = 139;
+
+export const E_SF_ENTITY_KEY_MISMATCH = 86;
+export const E_SF_INVALID_ENTITY_NAME = 87;
+export const E_SF_DUPLICATE_RECORD_UUID = 88;
+export const E_SF_DEPRECATED_DB_REDIRECT = 89;

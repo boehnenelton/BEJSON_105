@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": [],
+    "esModuleInterop": false,
+    "outDir": "./.ts_build"
+  },
+  "include": [
+    "node.d.ts",
+    "index.ts",
+    "lib_bejson_Core_*.ts",
+    "tests/*.ts"
+  ]
+}

@@ -433,13 +433,63 @@ def _rewrite_ts_module_body(
                     out_lines.append(f"import {alias} = {dep_id}.{orig};")
         return "\n".join(out_lines)
 
-    return _TS_IMPORT_STMT_RE.sub(_replace, text)
+    out = _TS_IMPORT_STMT_RE.sub(_replace, text)
+    # Remove local `import X = ns.X;` when the same module also has `export type X =`
+    reexported_types = set(re.findall(r"^export\s+type\s+([A-Za-z0-9_]+)\s*=", out, flags=re.M))
+    if reexported_types:
+        out = re.sub(
+            r"^import\s+([A-Za-z0-9_]+)\s*=\s*[^;]+;$",
+            lambda m: f"// [dedup-reexport] {m.group(0)}" if m.group(1) in reexported_types else m.group(0),
+            out,
+            flags=re.M,
+        )
+    # Rewrite bare `export { a as b, c };` (invalid inside TS namespace: TS1194)
+    nonlocal_exports: List[str] = []
+    def _bare_export(m: re.Match) -> str:
+        items = [x.strip() for x in m.group(1).split(",") if x.strip()]
+        res = []
+        for it in items:
+            parts = re.split(r"\s+as\s+", it)
+            orig = parts[0].strip()
+            alias = parts[1].strip() if len(parts) > 1 else orig
+            if alias == orig:
+                nonlocal_exports.append(orig)
+                res.append(f"// [namespace-exported] {orig}")
+            else:
+                res.append(f"export const {alias} = {orig};")
+        return "\n".join(res)
+    out = re.sub(r"^export\s*\{([^}]+)\}\s*;?$", _bare_export, out, flags=re.M)
+    for sym in nonlocal_exports:
+        out = re.sub(rf"^(function|const|let|class|interface|type)\s+{re.escape(sym)}\b", r"export \1 " + sym, out, count=1, flags=re.M)
+    return out
 
 
 def build_ts_bundle_text(
     modules: Dict[str, Tuple[Path, List[str], str]],
     order: List[str],
 ) -> str:
+    # Topological sort based on local `./lib_bejson_Core_*` imports so namespaces initialize after their deps
+    ts_deps: Dict[str, List[str]] = {}
+    for mid in order:
+        _, _, mtxt = modules[mid]
+        found = re.findall(r'from\s+["\']\./(?:lib_bejson_Core_)?([A-Za-z0-9_]+?)(?:\.ts)?["\']', mtxt)
+        ts_deps[mid] = [d for d in found if d in modules and d != mid]
+    sorted_order: List[str] = []
+    visiting: Set[str] = set()
+    visited: Set[str] = set()
+    def _dfs(n: str) -> None:
+        if n in visited or n in visiting:
+            return
+        visiting.add(n)
+        for d in ts_deps.get(n, []):
+            _dfs(d)
+        visiting.discard(n)
+        visited.add(n)
+        sorted_order.append(n)
+    for mid in ["bejson_errors", "bejson_types", "bejson_field_map", "bejson_path_guard"] + order:
+        if mid in modules:
+            _dfs(mid)
+    order = sorted_order
     included_mods = set(order)
     ext_imports: List[str] = []
     rendered_namespaces: List[Tuple[str, str, str]] = []
@@ -484,6 +534,22 @@ def build_ts_bundle_text(
             "export const getFieldIndex = bejson_core.getFieldIndex;",
             "export const getFieldIndexOrMinusOne = bejson_core.getFieldIndexOrMinusOne;",
             "export const getRecordCount = bejson_core.getRecordCount;",
+            "export const absCol = bejson_field_map.absCol;",
+            "export const coerceValue = bejson_core.coerceValue;",
+            "export const getFieldIndexOrThrow = bejson_core.getFieldIndexOrThrow;",
+        ])
+    if "mfdb_core" in included_mods:
+        lines.extend([
+            "export const registerEntity = mfdb_core.registerEntity;",
+            "export const unregisterEntity = mfdb_core.unregisterEntity;",
+        ])
+    if "bejson_path_guard" in included_mods:
+        lines.extend([
+            "export const bejson_path_guard_is_within_root = bejson_path_guard.bejson_path_guard_is_within_root;",
+        ])
+    if "bejson_secure_zip" in included_mods:
+        lines.extend([
+            "export const secure_zip_validate = bejson_secure_zip.secure_zip_validate;",
         ])
     if "bejson_core_105" in included_mods:
         lines.extend([

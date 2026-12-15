@@ -10,9 +10,9 @@
 # Version:        2.2.0
 # Date:           2026-10-27
 # Author:         Elton Boehnen
-# Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+# Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
-# RELATIONAL_ID:  f99adedf-cd95-4db3-b5d7-8361c0e778d1
+# RELATIONAL_ID:  fcff8a77-bfc1-4cfd-b6a7-820b38534eff
 # Release_Version: 320
 #
 # Changelog:
@@ -494,3 +494,57 @@ bejson_core_create_105sf() {
     sf_core_create_document "$@"
 }
 
+
+# Public absolute Values-row column for Fields[field_idx] (P3 parity)
+bejson_core_abs_col() {
+    local doc_json="$1"
+    local field_idx="$2"
+    local fmt
+    fmt="$(jq -r '.Format_Version // ""' <<< "$doc_json")"
+    if [[ "$fmt" == "105" || "$fmt" == "105a" ]]; then
+        echo $(( field_idx + 1 ))
+    else
+        echo $(( field_idx ))
+    fi
+}
+export -f bejson_core_abs_col
+
+# Strict cell type check/coercion (P4 parity; exits E_TYPE_MISMATCH=8 on mismatch)
+bejson_core_coerce_value() {
+    local val_json="$1"
+    local field_type="$2"
+    if [[ -z "$val_json" || "$val_json" == "undefined" ]]; then
+        echo "E_TYPE_MISMATCH: missing cell (undefined)" >&2
+        return "${E_TYPE_MISMATCH:-8}"
+    fi
+    if jq -e --arg t "$field_type" '
+        if . == null then true
+        elif $t == "string" then (type == "string")
+        elif $t == "integer" then (type == "number") and (. == floor) and (isinfinite | not) and (isnan | not)
+        elif $t == "number" then (type == "number") and (isinfinite | not) and (isnan | not)
+        elif $t == "boolean" then (type == "boolean")
+        elif $t == "array" then (type == "array")
+        elif $t == "object" then (type == "object")
+        else true end
+    ' <<< "$val_json" >/dev/null 2>&1; then
+        jq -c '.' <<< "$val_json"
+        return 0
+    else
+        echo "E_TYPE_MISMATCH: expected $field_type" >&2
+        return "${E_TYPE_MISMATCH:-8}"
+    fi
+}
+export -f bejson_core_coerce_value
+
+bejson_core_get_field_index_or_throw() {
+    local doc_json="$1"
+    local field_name="$2"
+    local idx
+    idx="$(bejson_core_get_field_index "$doc_json" "$field_name")"
+    if [[ "$idx" == "-1" || -z "$idx" ]]; then
+        echo "E_CORE_FIELD_NOT_FOUND: $field_name" >&2
+        return "${E_CORE_FIELD_NOT_FOUND:-23}"
+    fi
+    echo "$idx"
+}
+export -f bejson_core_get_field_index_or_throw

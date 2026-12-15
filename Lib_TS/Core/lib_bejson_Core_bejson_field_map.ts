@@ -6,9 +6,9 @@
  * Version:        2.4.1
  * Date:           2026-10-09
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  5619d35e-6240-4fd8-ba9b-92301df52c55
+ * RELATIONAL_ID:  302c60e6-1569-4690-9fd6-9d3642c84ca9
  * Release_Version: 320
  *
  * Changelog:
@@ -64,6 +64,12 @@ let _CACHE: WeakMap<object, _Entry> = new WeakMap();
  * Record_Type_Parent at column 0, Fields[i>=1] at i + 1 (only the inserted
  * record_uuid column shifts them). 104-series: i.
  */
+export function absCol(doc: BEJSONDocument, i: number): number {
+    const v = doc.Format_Version;
+    return _105_SERIES.indexOf(v as string) !== -1 ? i + 1 : i;
+}
+export const bejson_core_abs_col = absCol;
+
 function _absCol(doc: BEJSONDocument, i: number): number {
     const v = doc.Format_Version;
     

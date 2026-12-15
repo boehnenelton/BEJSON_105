@@ -6,9 +6,9 @@
  * Version:        2.4.0
  * Date:           2026-07-18
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  2ab7e745-3545-49f1-a562-3a486671dcb3
+ * RELATIONAL_ID:  8a0e2248-cdd6-490f-8381-e51d9b370535
  * Release_Version: 320
  *
  * Changelog:

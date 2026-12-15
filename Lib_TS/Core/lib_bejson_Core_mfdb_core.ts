@@ -8,9 +8,9 @@
  * Changelog:
  *   2.3.5 - 2026-10-30: explicit fk_on_delete:null is invalid; only an absent key defaults to restrict (parity with PY/JS).
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  8646974e-867a-4302-b97d-b5f04ba9c329
+ * RELATIONAL_ID:  8eb20ee6-cc97-4639-b0b1-78e657e2c098
  * Release_Version: 320
  *
  * FIX (2026-10-03): registerEntity() now defaults record_count to 0 instead
@@ -67,6 +67,7 @@ import {
   appendRecord,
   deleteRecord,
   getFieldIndex,
+  getFieldIndexOrThrow,
   setFieldValue,
   createEmpty105a,
   createEmpty105,
@@ -190,7 +191,7 @@ export function syncRecordCount(
   const idx = _findEntityIndex(manifest, entityName);
 
   try {
-    getFieldIndex(manifest, "record_count");
+    getFieldIndexOrThrow(manifest, "record_count");
   } catch {
     throw new MFDBCoreError(
       E.RECORD_COUNT_SYNC_FAILED,
@@ -929,4 +930,35 @@ export function deleteRecord105WithIntegrity(
   const latestTarget = updatedMap.get(entityName) ?? targetDoc;
   updatedMap.set(entityName, _deleteRecord105(latestTarget, recordUuid));
   return updatedMap;
+}
+
+/**
+ * Path-taking wrapper around pure checkReferentialIntegrity() for 4-language corpus parity (M2).
+ * Enforces path confinement via bejson_path_guard_is_within_root before reading any entity file.
+ */
+export function checkReferentialIntegrityAt(manifestPath: string): Array<{ code: number; entity: string; detail: string }> {
+  const { checkReferentialIntegrity } = require("./lib_bejson_Core_mfdb_validators");
+  const { bejson_path_guard_is_within_root } = require("./lib_bejson_Core_bejson_path_guard");
+  const absManifest = path.resolve(manifestPath);
+  const rootDir = path.dirname(absManifest);
+  const manifest = JSON.parse(fs.readFileSync(absManifest, "utf8")) as BEJSONDocument;
+  const entityDocs = new Map<string, unknown>();
+  const fpIdx = getFieldIndex(manifest, "file_path");
+  const rowOffset = (manifest.Format_Version === "105" || manifest.Format_Version === "105a") ? 1 : 0;
+  if (fpIdx >= 0 && Array.isArray(manifest.Values)) {
+    for (const row of manifest.Values) {
+      const fp = row[fpIdx + rowOffset];
+      if (typeof fp !== "string" || !fp) continue;
+      if (!bejson_path_guard_is_within_root(fp, rootDir)) continue;
+      const absEnt = path.resolve(rootDir, fp);
+      if (fs.existsSync(absEnt)) {
+        try {
+          entityDocs.set(fp, JSON.parse(fs.readFileSync(absEnt, "utf8")));
+        } catch {
+          // Unreadable entity remains absent from Map -> checkReferentialIntegrity emits code 33
+        }
+      }
+    }
+  }
+  return checkReferentialIntegrity(manifest, entityDocs);
 }

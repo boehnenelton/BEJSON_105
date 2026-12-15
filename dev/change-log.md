@@ -1,3 +1,9 @@
+## 2026-12-14 - V5.9.25 / PKG161 (Release 320) - 4-Language Core Parity Audit Remediation
+
+- Verified every claim in `audit.md` (H1-H6, M1-M8, L1-L2) against live disk and all 4 runtimes (Python 3.11, Node 18, tsc, jq 1.6, Bash 5.2).
+- Historical record clarification: prior PKG144 `81/81` claim is P1-scoped (constant existence); full P1-P10 behavioral parity is now backed by `dev/metrics/parity_report.105a.bejson` (55/55 spec cases across PY/JS/TS/SH).
+- Remediated all confirmed defects across Phase 0 through Phase 8 and recompiled `dist/` bundles.
+
 # libraries_105 Change Log (Unified 104 + 105 Parity Build)
 
 ## 2026-12-12 - V5.9.25 PKG160: Core Batch Update API + Lib_PY/IntegrityCMS Family Sync
@@ -426,3 +432,12 @@ New `Lib_PY|JS|TS|SH/Lists/` (`lib_bejson_Lists_list_validator.*` 2.0.0, own err
 - Verified: all 43 Lib_PY AI/Core modules import before and after. Downstream consumers (every subclass of RoundRobinKeyRegistry: groq, openrouter, grok, huggingface, tokenrouter, ollama, ollamalocal, gemini; interactions, provocative, brain_helper) use unchanged signatures.
 - Not changed: JS/TS/SH families (no equivalent code there), your uncommitted edits to Core core.py / .gitignore etc. were left exactly as uploaded.
 - Tracker note: `.bejson_project.json` was NOT bumped — its header (2.0.0 / PKG 5) and its row (4.0.0 / PKG 4) already disagree, so I left the tracker for your registration CLI to reconcile.
+
+## V5.9.25 / PKG162 (Release 320) - 2026-12-15
+- **Re-Audit Closure (N1, N2, N3, N6, N7, N8)** - `REM-018` held until verified.
+- **Executed Verification Counts**: `run_tests.sh --all` passed **46/46 Core suites (593 cases)** [PY 18 suites / 336 cases, JS 10 / 45, TS 9 / 130, SH 9 / 82; 0 zero-collection false greens] + **3/3 Conformance gates**: **73/73** `spec_seed` 4-language differential parity cases (`dev/metrics/parity_report.105a.bejson`, `corpus_sha256=c9ef5390c01a`), **81/81** constants (`8a78bf306731`), **13/13** `PARITY_4WAY` modules.
+- **N2 (Honest Seed Label & Expansion)**: Relabeled differential corpus to `tier="spec_seed"` (pending full gate expansion) and expanded from 55 to 73 cases (added P2 register/unregister lifecycle, P3 exact/short/long row width, 12 P4 DECISION-01 coercion edges, and P5 unloaded-entity code 33 across PY/JS/TS/SH).
+- **N3 (`DECISION-01`)**: Ratified strict-by-default P4 coercion in `dev/conformance/parity_contract.105a.bejson`.
+- **N6 / M5 (`dist/` TS Compilation & Hash Pinning)**: Fixed `tools/compile_core.py` TS namespace re-export collisions, bare `export {...}` inside namespaces, and topological dependency ordering; added live `tsc` + `node` execution test for `dist/bejson_core_bundle.ts` and pinned all 4 `dist/` SHA-256 hashes in `BEJSON/data/metadata.bejson` (6/6 `test_dist_bundle_parity.py` passed).
+- **N7 / N8 (`run_tests.sh`)**: Wired `--conformance` directly into `--all` and `--families`, added `Ran 0 tests` fail-closed guard (exit 65), logged per-case counts (`cases=<N>`), and pruned stale renamed-suite rows from `results_*.log`.
+- **N4 Cleanup**: Removed dead `const isMulti = false;` branch in `Lib_JS/Core/lib_bejson_Core_mfdb_validator.js` (0 dead ternaries across all 4 languages).

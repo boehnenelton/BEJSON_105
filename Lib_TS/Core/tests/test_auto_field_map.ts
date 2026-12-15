@@ -12,7 +12,7 @@
  * Release_Version: 320
  */
 import * as assert from "assert";
-import { parse, getFieldIndex } from "../lib_bejson_Core_bejson_core";
+import { parse, getFieldIndex, getFieldIndexOrThrow } from "../lib_bejson_Core_bejson_core";
 import { writeCell } from "../lib_bejson_Core_bejson_core_105";
 import {
   bejson_core_get_field_map, bejson_core_get_field_index, bejson_core_get_field_map_105,
@@ -51,7 +51,8 @@ t("105a byNameRow carries the record_uuid offset (col 0 = record_uuid)", () => {
 t("getFieldIndex (throwing core API) uses the cache, still throws on miss", () => {
   const d = parse(j105());
   assert.strictEqual(getFieldIndex(d, "b"), 1);
-  assert.throws(() => getFieldIndex(d, "nope"));
+  assert.strictEqual(getFieldIndex(d, "nope"), -1);
+  assert.throws(() => getFieldIndexOrThrow(d, "nope"));
 });
 t("immutable 105 mutations return docs whose first lookup just works", () => {
   const d = parse(j105());

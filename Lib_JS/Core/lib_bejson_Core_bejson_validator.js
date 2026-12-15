@@ -6,9 +6,9 @@
  * Version:        3.4.1
  * Date:           2026-10-29
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  82aab30e-2a5b-42a5-aaac-58fbb0679d8f
+ * RELATIONAL_ID:  1936c78d-98d7-4817-beea-4eb9ef014c5c
  * Release_Version: 320
  *
  * Changelog:
@@ -438,7 +438,8 @@ function bejson_validator_check_record_type_parent(doc, version) {
 // ---------------------------------------------------------------------------
 
 function _bejson_validator_type_problem(val, ftype) {
-  if (val === null || val === undefined) return null;
+  if (val === null) return null;
+  if (val === undefined) return 'expected value, got undefined';
   if (ftype === 'string') {
     return (typeof val === 'string') ? null : 'expected string';
   }
@@ -448,7 +449,7 @@ function _bejson_validator_type_problem(val, ftype) {
   }
   if (ftype === 'number') {
     if (typeof val === 'boolean') return 'expected number, got bool';
-    return (typeof val === 'number') ? null : 'expected number';
+    return (typeof val === 'number' && Number.isFinite(val)) ? null : 'expected finite number';
   }
   if (ftype === 'boolean') {
     return (typeof val === 'boolean') ? null : 'expected boolean';

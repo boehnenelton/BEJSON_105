@@ -2,7 +2,7 @@
 /**
  * Library:        lib_bejson_Core_bejson_core_105.ts
  * Family:         Core
- * RELATIONAL_ID:  a9caed05-7dd1-42de-879c-6fd442e31ce2
+ * RELATIONAL_ID:  235d82a2-1e56-4c2a-a74e-53b72a5c3d5b
  * Description:    Format_Version 105/105a ("Integrity Era") functions.
  *                 TypeScript parity port of lib_bejson_Core_bejson_core.py's
  *                 3.3.0 UUID features (Phase 2 UUID addressing, Phase 4 upgrade
@@ -57,7 +57,7 @@
  * Version:        1.4.0
  * Date:           2026-10-28
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  f1e8690a-3a00-404f-88a0-90853d24d6ed
  * Release_Version: 320
@@ -79,6 +79,7 @@
  *           code unchanged at 84) per lib_bejson_Core_bejson_types.ts v2.7.0.
  */
 
+import * as nodeCrypto from "crypto";
 import {
   BEJSONDocument,
   BEJSONField,
@@ -132,7 +133,7 @@ function _uuid4(): string {
   // crypto.randomUUID is available in Node 16.7+ and all evergreen browsers,
   // matching this file's existing use of the global `crypto` object
   // (crypto.subtle, crypto.getRandomValues) elsewhere in the Core family.
-  return crypto.randomUUID();
+  return nodeCrypto.randomUUID();
 }
 function _findRowByUuid(doc: BEJSONDocument, recordUuid: string): number {
   const col = _uuidCol(doc);

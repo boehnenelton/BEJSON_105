@@ -14,9 +14,9 @@
 # Changelog:
 #   2.5.0 - 2026-10-30: Network_Role validation (code 30); manifest errors carry codes; entity Format_Version 105 in the JSON summary; explicit fk_on_delete:null is invalid (parity with PY/JS).  Two-phase flow like the reference: manifest-level errors (null/duplicate/escape/missing file) end validation before entity checks; exact root-escape test; [33] on escape.
 # Author:         Elton Boehnen
-# Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+# Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
-# RELATIONAL_ID:  dcc4fdda-c268-4578-a208-4799c7dfed34
+# RELATIONAL_ID:  ec86eaf7-7b2a-4240-853f-2c469dde5d03
 # Release_Version: 320
 #
 # FEATURE (2026-10-27, 2.4.0): MFDB spec Level 1/2/3 now ENFORCED (port of PY

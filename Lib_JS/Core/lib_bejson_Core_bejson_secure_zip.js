@@ -13,7 +13,7 @@
  * Date:            2026-10-02
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   8b945567-cf2e-4cad-83a7-3867b6779486
+ * RELATIONAL_ID:   fb8a3404-f22e-4dc1-889c-597b38601f1c
  */
 
 'use strict';
@@ -81,6 +81,19 @@ function secure_zip_validate(zip, targetDir) {
 
         if (!entryPath.startsWith(targetPath + sep) && entryPath !== targetPath) {
             throw new Error(`Zip Slip detected: "${entryName}" attempts to escape target directory`);
+        }
+        // In Node.js, also verify symlink-resolved containment via bejson_path_guard
+        if (_nodePath && typeof require !== 'undefined') {
+            try {
+                const _pg = require('./lib_bejson_Core_bejson_path_guard.js');
+                if (_pg && typeof _pg.bejson_path_guard_is_within_root === 'function') {
+                    if (!_pg.bejson_path_guard_is_within_root(entryName, targetDir)) {
+                        throw new Error(`Zip Slip (symlink escape): "${entryName}" escapes target directory`);
+                    }
+                }
+            } catch (e) {
+                if (e && String(e.message || '').includes('Zip Slip')) throw e;
+            }
         }
     });
     return true;

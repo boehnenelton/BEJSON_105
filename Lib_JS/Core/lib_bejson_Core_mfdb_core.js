@@ -6,9 +6,9 @@
  * Version:        2.4.3
  * Date:           2026-10-12
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  44ae7de0-072c-4d68-b56c-0d84de6c7e08
+ * RELATIONAL_ID:  92630a41-3ea7-4829-9ec5-d6fad6e91bf0
  * Release_Version: 320
  *
  * CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-catch
@@ -77,7 +77,7 @@ const {
 const {
   _loadJson,
   _rowsAsDicts,
-  _resolveEntityPath,
+  _resolveEntityPath: _rawResolveEntityPath,
   _fileExists
 } = MFDB_VALIDATOR;
 
@@ -176,6 +176,16 @@ function mfdb_core_create_manifest(dbName, options = {}) {
   return doc;
 }
 
+function _resolveEntityPath(manifestPath, filePathRel) {
+  const _pg = require("./lib_bejson_Core_bejson_path_guard");
+  const _p = require('path');
+  const _mDir = _p.dirname(_p.resolve(manifestPath));
+  if (!_pg.bejson_path_guard_is_within_root(filePathRel, _mDir)) {
+    throw new MFDBCoreError(`Entity file_path escapes MFDB root: ${filePathRel}`, 38);
+  }
+  return _rawResolveEntityPath(manifestPath, filePathRel);
+}
+
 function mfdb_core_register_entity(manifestPath, record) {
   if (!_fileExists(manifestPath)) {
     throw new MFDBCoreError(`Manifest not found: ${manifestPath}`, E_MFDB_CORE_MANIFEST_NOT_FOUND);
@@ -195,6 +205,23 @@ function mfdb_core_register_entity(manifestPath, record) {
   }));
 
   doc.Values.push(row);
+  _writeBejson(manifestPath, doc);
+  return true;
+}
+
+
+function mfdb_core_unregister_entity(manifestPath, entityName) {
+  if (!_fileExists(manifestPath)) {
+    throw new MFDBCoreError(`Manifest not found: ${manifestPath}`, E_MFDB_CORE_MANIFEST_NOT_FOUND);
+  }
+  const doc = _loadJson(manifestPath);
+  const enIdx = doc.Fields.findIndex(f => f.name === 'entity_name');
+  const off = (doc.Format_Version === '105' || doc.Format_Version === '105a') ? 1 : 0;
+  const before = doc.Values.length;
+  doc.Values = doc.Values.filter(r => !(enIdx >= 0 && r[enIdx + off] === entityName));
+  if (doc.Values.length === before) {
+    throw new MFDBCoreError(`Entity '${entityName}' not found in manifest`, E_MFDB_CORE_ENTITY_NOT_FOUND);
+  }
   _writeBejson(manifestPath, doc);
   return true;
 }
@@ -867,7 +894,7 @@ function mfdb_core_find_referencing_rows(manifestPath, targetEntity, targetUuid)
     if (!_MFDB_105_SERIES.includes(doc.Format_Version)) continue;
     const fks = _riFkFields(doc).filter(f => f.fk_target_entity === targetEntity);
     if (!fks.length) continue;
-    const uuidCol = false ? 1 : 0;
+    const uuidCol = 0;
     for (const fk of fks) {
       let col;
       try { col = core.bejson_core_resolve_field_index(doc, fk.name); } catch (e) { continue; }
@@ -889,7 +916,7 @@ function mfdb_core_check_entity_droppable(manifestPath, entityName) {
     try { doc = _riLoadEntityDoc(manifestPath, other); } catch (e) { continue; }
     const fks = _riFkFields(doc).filter(f => f.fk_target_entity === entityName);
     if (!fks.length) continue;
-    const uuidCol = false ? 1 : 0;
+    const uuidCol = 0;
     for (const fk of fks) {
       for (const row of (doc.Values || [])) {
         if (row.length > uuidCol) out.push({ entity: other, field: fk.name, record_uuid: row[uuidCol] });
@@ -1295,13 +1322,14 @@ function mfdb_core_deep_verify(manifestPath) {
         }
 
         for (let j = 0; j < fields.length; j++) {
-          const col = core._bejson_core_abs_col ? core._bejson_core_abs_col(entityDoc, j) : (is105 ? (false ? (j === 0 ? 0 : j + 1) : j + 1) : j);
+          const col = core.bejson_core_abs_col(entityDoc, j);
           const val = row[col];
-          if (val === null || val === undefined) continue;
+          if (val === null) continue;
+          if (val === undefined) { findings.push({ entity: entityName, warning: 'TYPE_MISMATCH', row: i, field: fields[j].name, expected: fields[j].type, actual: 'undefined' }); continue; }
           const fType = fields[j].type;
           if (fType === 'integer' && (!Number.isInteger(val) || typeof val !== 'number')) {
             findings.push({ entity: entityName, warning: 'TYPE_MISMATCH', row: i, field: fields[j].name, expected: 'integer', actual: typeof val });
-          } else if (fType === 'number' && (typeof val !== 'number' || Number.isNaN(val))) {
+          } else if (fType === 'number' && (typeof val !== 'number' || !Number.isFinite(val))) {
             findings.push({ entity: entityName, warning: 'TYPE_MISMATCH', row: i, field: fields[j].name, expected: 'number', actual: typeof val });
           } else if (fType === 'boolean' && typeof val !== 'boolean') {
             findings.push({ entity: entityName, warning: 'TYPE_MISMATCH', row: i, field: fields[j].name, expected: 'boolean', actual: typeof val });
@@ -1401,6 +1429,7 @@ const exports_ = {
   mfdb_core_load_entity,
   mfdb_core_add_entity_record,
   mfdb_core_register_entity,
+  mfdb_core_unregister_entity,
   mfdb_core_sync_count,
   mfdb_core_sync_all_counts,
   mfdb_core_init_entity_file,

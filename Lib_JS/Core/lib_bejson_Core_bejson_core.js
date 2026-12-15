@@ -11,9 +11,9 @@
  * Version:        3.6.0
  * Date:           2026-10-27
  * Author:         Elton Boehnen
- * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
+ * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  50cfa89c-6797-43dc-80ef-9b50abac4519
+ * RELATIONAL_ID:  fbdec215-6b17-41bb-a3ba-b11fe180cb40
  * Release_Version: 320
  *
  * CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-catch
@@ -287,6 +287,10 @@ function _bejson_hide(doc, key, value) {
  * record_uuid column: Fields[0] -> 0, Fields[i>=1] -> i + 1.
  * (A flat "+2" for 105db mis-addresses every data field by one column.)
  */
+function bejson_core_abs_col(doc, fieldIdx) {
+    const v = doc && doc.Format_Version;
+    return _105_SERIES.includes(v) ? fieldIdx + 1 : fieldIdx;
+}
 function _bejson_abs_col(doc, fieldIdx) {
     const v = doc.Format_Version;
     
@@ -372,6 +376,14 @@ function bejson_core_get_field_map(doc) {
  * Returns the positional index of a field name using the cache.
  * Returns -1 on miss (consistent with JS/PY; TS core throws -- see audit FM4).
  */
+function bejson_core_get_field_index_or_throw(doc, fieldName) {
+    const idx = bejson_core_get_field_index(doc, fieldName);
+    if (idx === -1) {
+        throw new BEJSONCoreError(`Field not found: ${fieldName}`, BEJSON_ERRORS.E_CORE_FIELD_NOT_FOUND !== undefined ? BEJSON_ERRORS.E_CORE_FIELD_NOT_FOUND : 23);
+    }
+    return idx;
+}
+
 function bejson_core_get_field_index(doc, fieldName) {
     const fieldMap = bejson_core_get_field_map(doc);
     const idx = Object.prototype.hasOwnProperty.call(fieldMap, fieldName) ? fieldMap[fieldName] : undefined;
@@ -446,7 +458,7 @@ function _bejson_require_105(doc, fn) {
 
 /** Row index of record_uuid, or null. */
 function bejson_core_find_row_by_uuid(doc, recordUuid) {
-    const uuidCol = false ? 1 : 0;
+    const uuidCol = 0;
     const vals = doc.Values || [];
     for (let i = 0; i < vals.length; i++) {
         if (vals[i].length > uuidCol && vals[i][uuidCol] === recordUuid) return i;
@@ -484,17 +496,30 @@ function _getTypeProblem(val, type) {
             return V._bejson_validator_type_problem(val, type);
         }
     } catch (_) {}
-    if (val === null || val === undefined) return null;
+    if (val === null) return null;
+    if (val === undefined) return 'expected value, got undefined';
     if (type === 'string') return typeof val === 'string' ? null : 'expected string';
     if (type === 'integer') return (typeof val === 'number' && Number.isInteger(val) && typeof val !== 'boolean') ? null : 'expected integer';
     if (type === 'number') {
         if (typeof val === 'boolean') return 'expected number, got bool';
-        return typeof val === 'number' ? null : 'expected number';
+        return (typeof val === 'number' && Number.isFinite(val)) ? null : 'expected finite number';
     }
     if (type === 'boolean') return typeof val === 'boolean' ? null : 'expected boolean';
     if (type === 'array') return Array.isArray(val) ? null : 'expected array';
     if (type === 'object') return (typeof val === 'object' && !Array.isArray(val)) ? null : 'expected object';
     return null;
+}
+
+function bejson_core_coerce_value(val, fieldType) {
+    if (val === null) return null;
+    const problem = _getTypeProblem(val, fieldType);
+    if (problem) {
+        throw new BEJSONCoreError(
+            `E_TYPE_MISMATCH: coerce (${fieldType}): ${problem}`,
+            BEJSON_ERRORS.E_TYPE_MISMATCH !== undefined ? BEJSON_ERRORS.E_TYPE_MISMATCH : 8
+        );
+    }
+    return val;
 }
 
 function _bejson_core_check_value_type(field, value, where) {
@@ -1094,6 +1119,9 @@ const CoreExports = {
     bejson_core_get_field_cache,
     bejson_core_warm,
     bejson_core_get_field_index,
+    bejson_core_get_field_index_or_throw,
+    bejson_core_abs_col,
+    bejson_core_coerce_value,
     bejson_core_clear_field_map_cache,
     bejson_core_serialize,
     // 104 CRUD

@@ -1,6 +1,6 @@
 # BEJSON Core (`BEJSON_Core`)
 
-**A zero-dependency, Git-diffable, flat-file relational database and validated positional JSON format with 4-language parity across Python, JavaScript, TypeScript, and POSIX Bash.**
+**A zero-dependency, Git-diffable, flat-file relational database and validated positional JSON format with 4-language parity across Python, JavaScript, TypeScript, and Bash 4.4+/5.x.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
 [![Enterprise Support](https://img.shields.io/badge/Support-Enterprise_Available-blue.svg)](ENTERPRISE.md)
@@ -19,7 +19,7 @@ Most lightweight data tools force an awkward trade-off:
 - **Multi-File Relational Integrity (MFDB v1.40):** Coordinates multiple entity `.bejson` files via a manifest with enforced foreign keys (`_fk`) and deterministic `ON DELETE CASCADE`, `RESTRICT` (with cycle protection), and `SET NULL`.
 - **Integrity Era Format 105:** System-minted `record_uuid` (UUIDv4 at column 0), per-column `field_uuid`, and optional per-row SHA-256 tamper digests.
 - **Crash-Safe POSIX Atomicity:** Two-phase staged writes (`.tmp.<pid>` -> `fsync` -> atomic `rename`) plus stale-lock recovery (`ResilientPIDLock`).
-- **True Zero Dependencies, 4 Native Runtimes:** Identical validation, error codes, and MFDB behavior across **Python 3.10+**, **JavaScript (Node/ES2022)**, **TypeScript 5.x**, and **POSIX Bash 4.4/5.x** (`jq` only for Bash).
+- **True Zero Dependencies, 4 Native Runtimes:** Identical validation, error codes, and MFDB behavior across **Python 3.10+**, **JavaScript (Node/ES2022)**, **TypeScript 5.x**, and **Bash 4.4+/5.x (non-POSIX; requires Bash >= 4.0)** (`jq` only for Bash).
 
 ---
 

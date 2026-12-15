@@ -13,7 +13,7 @@
  * Date:            2026-10-02
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   2547acaa-16b7-45ac-9f83-88033f69040c
+ * RELATIONAL_ID:   a971eab2-c91d-438a-abe6-22dfef674f40
  */
 
 import * as fs from "fs";
@@ -655,7 +655,7 @@ export function bejsonCoreChunkingMfdbDetectSchema(doc: ChunkedDocument): string
  */
 export function bejsonCoreChunkingMfdbCheckVersion(
   doc: ChunkedDocument,
-  knownVersions: string[] = ["1.40", "1.40", "1.38"]
+  knownVersions: string[] = ["1.40"]
 ): string | null {
   const mfdbVersion = (doc as any).MFDB_Version;
   if (mfdbVersion === undefined || mfdbVersion === null) return null;
