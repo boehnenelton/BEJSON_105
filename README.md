@@ -21,6 +21,13 @@ Most lightweight data tools force an awkward trade-off:
 - **Crash-Safe POSIX Atomicity:** Two-phase staged writes (`.tmp.<pid>` -> `fsync` -> atomic `rename`) plus stale-lock recovery (`ResilientPIDLock`).
 - **True Zero Dependencies, 4 Native Runtimes:** Identical validation, error codes, and MFDB behavior across **Python 3.10+**, **JavaScript (Node/ES2022)**, **TypeScript 5.x**, and **Bash 4.4+/5.x (non-POSIX; requires Bash >= 4.0)** (`jq` only for Bash).
 
+### Why Positional Matrices Beat Repeated Object Keys
+
+| JSON Is Killing AI | How BEJSON Optimizes AI Attention & Token Costs |
+| :---: | :---: |
+| [![JSON is killing AI](https://img.youtube.com/vi/2ABI0mKUAZY/hqdefault.jpg)](https://youtu.be/2ABI0mKUAZY) | [![How BEJSON optimizes AI attention and Token costs](https://img.youtube.com/vi/PfOMOQgFXx8/hqdefault.jpg)](https://youtu.be/PfOMOQgFXx8) |
+| [Watch: JSON is killing AI](https://youtu.be/2ABI0mKUAZY) | [Watch: How BEJSON optimizes AI attention and Token costs](https://youtu.be/PfOMOQgFXx8) |
+
 ---
 
 ## Repository Layout
@@ -158,6 +165,14 @@ python3 tools/compile_core.py --lang ts --only bejson_core,bejson_validators -o 
 - [`docs/BEJSON_Crash_Course_105-V5.md`](docs/BEJSON_Crash_Course_105-V5.md) - Authoritative BEJSON 105, 105SF, and MFDB 1.40 crash course
 - [`docs/FORMAT_VS_ARCHITECTURE.md`](docs/FORMAT_VS_ARCHITECTURE.md) — File formats vs. MFDB orchestration layer
 - [`dev/conformance/README.md`](dev/conformance/README.md) — Cross-language validator and foreign-key conformance harness
+
+### Video Walkthroughs
+
+[![BEJSON AI Native Database (BEJSON_105)](https://img.youtube.com/vi/oEiUp6pABGo/hqdefault.jpg)](https://youtu.be/oEiUp6pABGo)
+
+- **BEJSON AI Native Database (`BEJSON_105`):** [https://youtu.be/oEiUp6pABGo](https://youtu.be/oEiUp6pABGo)
+- **How BEJSON Optimizes AI Attention and Token Costs:** [https://youtu.be/PfOMOQgFXx8](https://youtu.be/PfOMOQgFXx8)
+- **JSON Is Killing AI:** [https://youtu.be/2ABI0mKUAZY](https://youtu.be/2ABI0mKUAZY)
 
 ---
 
