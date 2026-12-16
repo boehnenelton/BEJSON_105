@@ -46,6 +46,10 @@ from lib_bejson_Browser_browser_errors import (
     ERR_BROWSER_UNKNOWN_VERB,
     BrowserLibraryError,
 )
+from lib_bejson_Browser_browser_humanize import (
+    BrowserHumanizer,
+    browser_humanize_profile_from_config,
+)
 from lib_bejson_Browser_browser_schemas import create_playwright_action_list_105a
 from lib_bejson_Browser_browser_validator import validate_browser_playbook
 
@@ -313,6 +317,8 @@ async def run_browser_playbook_async(
     user_agent_setting = config_dict.get("user_agent") or None
     storage_state_setting = config_dict.get("storage_state_path") or None
     auto_attach_setting = bool(config_dict.get("auto_attach_monitor", True))
+    humanize_enabled = bool(config_dict.get("humanize_enabled", True))
+    humanize_profile = browser_humanize_profile_from_config(config_dict)
 
     # 6. Execute actions within a single BrowserSession
     async with BrowserSession(
@@ -325,6 +331,16 @@ async def run_browser_playbook_async(
         auto_attach_monitor=auto_attach_setting,
     ) as session:
         page = session.page
+        humanizer: Optional[BrowserHumanizer] = (
+            BrowserHumanizer(
+                page,
+                profile=humanize_profile,
+                viewport_width=viewport_width,
+                viewport_height=viewport_height,
+            )
+            if humanize_enabled
+            else None
+        )
 
         # Track the most recent completed navigation URL for session restoration on resume
         last_completed_nav_url: Optional[str] = None
@@ -363,10 +379,15 @@ async def run_browser_playbook_async(
             interpolated_artifact_path = _interpolate_string(artifact_path_raw, session_variables)
 
             try:
+                if humanizer is not None:
+                    await humanizer.maybe_trigger_focus_loss()
+
                 # Verb dispatch
                 if raw_verb == "goto":
                     target_url = interpolated_locator_val if interpolated_locator_val else interpolated_payload
                     await page.goto(target_url, timeout=timeout_ms)
+                    if humanizer is not None:
+                        await humanizer.idle_wander()
 
                 elif raw_verb == "click":
                     locator = _resolve_page_locator(page, raw_strategy, interpolated_locator_val)
@@ -375,7 +396,10 @@ async def run_browser_playbook_async(
                             ERR_BROWSER_LOCATOR_NOT_FOUND,
                             f"Step {step_index}: click action requires a valid locator"
                         )
-                    await locator.click(timeout=timeout_ms)
+                    if humanizer is not None:
+                        await humanizer.click_locator(locator, timeout_ms=timeout_ms)
+                    else:
+                        await locator.click(timeout=timeout_ms)
 
                 elif raw_verb == "fill":
                     locator = _resolve_page_locator(page, raw_strategy, interpolated_locator_val)
@@ -384,7 +408,10 @@ async def run_browser_playbook_async(
                             ERR_BROWSER_LOCATOR_NOT_FOUND,
                             f"Step {step_index}: fill action requires a valid locator"
                         )
-                    await locator.fill(interpolated_payload, timeout=timeout_ms)
+                    if humanizer is not None:
+                        await humanizer.fill_locator(locator, interpolated_payload, timeout_ms=timeout_ms)
+                    else:
+                        await locator.fill(interpolated_payload, timeout=timeout_ms)
 
                 elif raw_verb == "select":
                     locator = _resolve_page_locator(page, raw_strategy, interpolated_locator_val)
@@ -393,11 +420,16 @@ async def run_browser_playbook_async(
                             ERR_BROWSER_LOCATOR_NOT_FOUND,
                             f"Step {step_index}: select action requires a valid locator"
                         )
-                    await locator.select_option(interpolated_payload, timeout=timeout_ms)
+                    if humanizer is not None:
+                        await humanizer.select_locator(locator, interpolated_payload, timeout_ms=timeout_ms)
+                    else:
+                        await locator.select_option(interpolated_payload, timeout=timeout_ms)
 
                 elif raw_verb == "press":
                     locator = _resolve_page_locator(page, raw_strategy, interpolated_locator_val)
-                    if locator is not None:
+                    if humanizer is not None:
+                        await humanizer.press_key(interpolated_payload, locator=locator, timeout_ms=timeout_ms)
+                    elif locator is not None:
                         await locator.press(interpolated_payload, timeout=timeout_ms)
                     else:
                         await page.keyboard.press(interpolated_payload)
@@ -473,7 +505,9 @@ async def run_browser_playbook_async(
 
                 # Post-step settling pause
                 if wait_after_ms > 0:
-                    await page.wait_for_timeout(wait_after_ms)
+                    actual_wait_ms = humanizer.settle_ms(wait_after_ms) if humanizer is not None else wait_after_ms
+                    if actual_wait_ms > 0:
+                        await page.wait_for_timeout(actual_wait_ms)
 
                 # Mark step success and persist atomically
                 current_row[field_map["is_completed"]] = True

@@ -55,6 +55,16 @@ from lib_bejson_Browser_browser_validator import (
     validate_playwright_barrier,
     validate_playwright_playbook,
 )
+from lib_bejson_Browser_browser_humanize import (
+    BrowserHumanizePoint,
+    BrowserHumanizeProfile,
+    BrowserHumanizer,
+    browser_humanize_create_rng,
+    browser_humanize_mouse_path,
+    browser_humanize_profile_from_config,
+    browser_humanize_sample_click_offset,
+    browser_humanize_sample_delay_ms,
+)
 from lib_bejson_Browser_browser_core import (
     BrowserActionList,
     BrowserPlaybookBuilder,
@@ -97,6 +107,14 @@ __all__ = [
     "validate_playwright_barrier",
     "validate_playwright_action_list",
     "validate_playwright_playbook",
+    "BrowserHumanizePoint",
+    "BrowserHumanizeProfile",
+    "BrowserHumanizer",
+    "browser_humanize_profile_from_config",
+    "browser_humanize_create_rng",
+    "browser_humanize_sample_delay_ms",
+    "browser_humanize_sample_click_offset",
+    "browser_humanize_mouse_path",
     "BrowserSession",
     "run_with_browser",
     "run_browser_playbook",
