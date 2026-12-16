@@ -7,6 +7,21 @@
 
 ---
 
+## Table of Contents
+
+- [Why BEJSON Core?](#why-bejson-core)
+- [Repository Layout](#repository-layout)
+- [Quick Start](#quick-start)
+- [Running the Test Suites](#running-the-test-suites)
+- [Single-File Compilation (`tools/compile_core.py`)](#single-file-compilation-toolscompile_corepy)
+- [Enterprise Support & Security](#enterprise-support--security)
+- [Documentation](#documentation)
+- [Video Walkthroughs](#video-walkthroughs)
+- [Author & License](#author--license)
+- [Changelog](#changelog)
+
+---
+
 ## Why BEJSON Core?
 
 Most lightweight data tools force an awkward trade-off:
