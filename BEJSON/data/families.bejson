@@ -144,7 +144,7 @@
       "PY",
       "true",
       "Lib_PY/AI_Core",
-      "3-Tier Multi-AI Provider Gateway (Gemini REST & Interactions, model catalog, config-gated tooling, plugin registry, validator, profiles). Error block 200-249 in lib_bejson_AI_Core_errors.py."
+      "3-Tier Multi-AI Provider Gateway (Gemini REST & Interactions, model catalog, config-gated tooling, plugin registry, validator, profiles). Error block 200-249 in lib_bejson_AI_Core_errors.py. | 1.0.0 (2026-12-18): + client_geminiagents (Managed Agents SSE client; parity with talk radio agentClient.ts)."
     ],
     [
       "1abf0082-acf9-44da-ae32-8c223af78e88",
@@ -265,6 +265,14 @@
       "true",
       "Lib_JS/BEHTML",
       "8-lane deterministic spatial layout compiler, validator, and bootstrap. Error block 300-329 in lib_bejson_BEHTML_bejson_errors.py."
+    ],
+    [
+      "3f4af5f5-d5c2-49bb-bb4c-08d1f1ec20df",
+      "AI_Core",
+      "TS",
+      "true",
+      "Lib_TS/AI_Core",
+      "TypeScript parity of Lib_PY/AI_Core (errors, models, core_bridge, features_common, profiles, profile_extensions, profiles_agents, pipeline) plus Node-only lib_bejson_AI_Core_local_guard.ts (SSRF-safe fetch, loopback request guard, redaction; not exported from the browser-safe barrel). Error block 200-249 (51/51 constants match Py). Promoted from remix-ai-talk-radio. Subset only: no dispatcher/router/clients/registries/vault/key_rotator/context_bubble ports yet."
     ]
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": [],
+    "outDir": "./.ts_build"
+  },
+  "include": ["node.d.ts", "node_net.d.ts", "index.ts", "lib_bejson_AI_Core_*.ts", "tests/*.ts"]
+}

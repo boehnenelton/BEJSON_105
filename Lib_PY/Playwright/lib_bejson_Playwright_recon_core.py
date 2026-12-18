@@ -764,6 +764,12 @@ def scan_urls_with_playwright(
                 target_url, current_depth = queue.popleft()
                 idx += 1
                 page = context.new_page()
+                try:
+                    from lib_bejson_Browser_browser_core import _attach_monitor_live_feed as _recon_attach_monitor
+
+                    _recon_attach_monitor(page, ensure_running=True)
+                except Exception:
+                    pass
                 captured_endpoints: List[Dict[str, Any]] = []
                 rate_limited = False
 

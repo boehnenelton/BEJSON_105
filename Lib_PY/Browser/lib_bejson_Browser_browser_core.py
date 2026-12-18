@@ -56,20 +56,146 @@ from lib_bejson_Browser_browser_validator import validate_browser_playbook
 logger: logging.Logger = logging.getLogger("BrowserPlaybookCore")
 
 
-def _attach_monitor_live_feed(page: Any) -> bool:
+def resolve_playwright_monitor_root() -> Optional[Path]:
+    """Resolve PLAYWRIGHT_MONITOR_ROOT dynamically from env, $DEFINITIONS_FILE, or relative sibling."""
+    env_monitor_root = os.environ.get("PLAYWRIGHT_MONITOR_ROOT", "").strip()
+    if env_monitor_root and os.path.isdir(env_monitor_root):
+        return Path(env_monitor_root).resolve()
+
+    definitions_file_str = os.environ.get("DEFINITIONS_FILE", "").strip()
+    if definitions_file_str and os.path.isfile(definitions_file_str):
+        try:
+            defs_payload = json.loads(Path(definitions_file_str).read_text(encoding="utf-8"))
+            defs_field_map = {
+                str(field_entry.get("name", "")): col_offset
+                for col_offset, field_entry in enumerate(defs_payload.get("Fields") or [])
+                if isinstance(field_entry, dict)
+            }
+            name_col_idx = defs_field_map.get("Name")
+            value_col_idx = defs_field_map.get("Value")
+            if name_col_idx is not None and value_col_idx is not None:
+                for def_row in defs_payload.get("Values") or []:
+                    if (
+                        isinstance(def_row, list)
+                        and max(name_col_idx, value_col_idx) < len(def_row)
+                        and def_row[name_col_idx] == "PLAYWRIGHT_MONITOR_ROOT"
+                    ):
+                        candidate_dir = str(def_row[value_col_idx] or "").strip()
+                        if candidate_dir and os.path.isdir(candidate_dir):
+                            return Path(candidate_dir).resolve()
+        except Exception as exc:
+            logger.debug("Could not read PLAYWRIGHT_MONITOR_ROOT from DEFINITIONS_FILE: %s", exc)
+
+    for ancestor_index in (2, 3):
+        try:
+            sibling_candidate = Path(__file__).resolve().parents[ancestor_index] / "playwright_monitor"
+            if sibling_candidate.is_dir() and (sibling_candidate / "feed_helper.py").is_file():
+                return sibling_candidate.resolve()
+        except IndexError:
+            break
+    return None
+
+
+def _is_monitor_port_listening(monitor_host: str, monitor_port: int) -> bool:
+    """Return True if Playwright monitor TCP listener responds on monitor_host:monitor_port."""
+    import socket
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe_socket:
+            probe_socket.settimeout(0.25)
+            return probe_socket.connect_ex((monitor_host, monitor_port)) == 0
+    except OSError:
+        return False
+
+
+def ensure_playwright_monitor_running(open_browser: bool = False) -> Dict[str, Any]:
     """
-    Safely resolves and attaches the Playwright monitor live feed to a page.
-    Honors $PLAYWRIGHT_MONITOR_ROOT and forces active feed attachment so
-    live monitoring is always operational even during raw core driver execution.
+    Check whether playwright_monitor is running on loopback and start it via
+    server_manager.py if stopped (unless PLAYWRIGHT_MONITOR_AUTOSTART is disabled).
+    """
+    autostart_flag = os.environ.get("PLAYWRIGHT_MONITOR_AUTOSTART", "true").strip().lower()
+    if autostart_flag in ("0", "false", "no", "off"):
+        return {"running": False, "started": False, "skipped": True, "reason": "autostart_disabled"}
+
+    monitor_root = resolve_playwright_monitor_root()
+    if monitor_root is None:
+        return {"running": False, "started": False, "skipped": True, "reason": "monitor_root_not_found"}
+
+    monitor_host = "127.0.0.1"
+    try:
+        monitor_port = int(os.environ.get("PLAYWRIGHT_MONITOR_PORT", "5075"))
+    except ValueError:
+        monitor_port = 5075
+
+    if _is_monitor_port_listening(monitor_host, monitor_port):
+        return {
+            "running": True,
+            "started": False,
+            "monitor_root": str(monitor_root),
+            "port": monitor_port,
+        }
+
+    server_manager_script = monitor_root / "server_manager.py"
+    if not server_manager_script.is_file():
+        return {
+            "running": False,
+            "started": False,
+            "monitor_root": str(monitor_root),
+            "reason": "server_manager_missing",
+        }
+
+    import subprocess
+
+    cmd_args = [sys.executable, str(server_manager_script), "--start"]
+    if not open_browser:
+        cmd_args.append("--no-browser")
+    child_env = dict(os.environ)
+    child_env["PYTHONDONTWRITEBYTECODE"] = "1"
+    child_env["PLAYWRIGHT_MONITOR_ROOT"] = str(monitor_root)
+
+    try:
+        subprocess.run(
+            cmd_args,
+            cwd=str(monitor_root),
+            env=child_env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=False,
+        )
+    except Exception as exc:
+        logger.debug("Playwright monitor autostart invocation failed: %s", exc)
+        return {"running": False, "started": False, "error": str(exc)}
+
+    now_listening = _is_monitor_port_listening(monitor_host, monitor_port)
+    return {
+        "running": now_listening,
+        "started": now_listening,
+        "monitor_root": str(monitor_root),
+        "port": monitor_port,
+    }
+
+
+def _attach_monitor_live_feed(page: Any, ensure_running: bool = True) -> bool:
+    """
+    Ensure playwright_monitor is running (when enabled) and attach the live feed
+    to the active Playwright page.
     """
     try:
-        monitor_root = os.environ.get(
-            "PLAYWRIGHT_MONITOR_ROOT",
-            "/storage/emulated/0/Admin/System/playwright_monitor"
-        )
-        if os.path.isdir(monitor_root) and monitor_root not in sys.path:
-            sys.path.insert(0, monitor_root)
-        from feed_helper import attach_live_feed  # type: ignore
+        if ensure_running:
+            ensure_playwright_monitor_running(open_browser=False)
+        monitor_root = resolve_playwright_monitor_root()
+        if monitor_root is None:
+            return False
+        monitor_root_str = str(monitor_root)
+        if monitor_root_str not in sys.path:
+            sys.path.insert(0, monitor_root_str)
+        from feed_helper import attach_live_feed, set_feed_active  # type: ignore
+
+        try:
+            set_feed_active(True, note="auto-attached by BrowserCore")
+        except Exception:
+            pass
         attach_live_feed(page, force=True)
         logger.info("Playwright monitor live feed successfully auto-attached to page.")
         return True

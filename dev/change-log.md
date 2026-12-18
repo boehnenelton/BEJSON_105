@@ -1,3 +1,15 @@
+## 2026-12-18 - V5.9.25 / PKG169 (Release 320) - Rebase of Steps 1-3 onto libraries_105_1
+
+Base: `libraries_105_1.zip` (Pulsator, Playwright promo/hackernews, `tooling_sandbox`, `canvas_preview`). PKG166-168 were built on the earlier `libraries_105.zip` and are superseded by this package.
+
+- **Added (identical to PKG168):** `Lib_TS/AI_Core/` (9 promoted modules, `local_guard`, typings, tsconfig, 123 TS checks) and `Lib_PY/AI_Core/lib_bejson_AI_Core_client_geminiagents.py` with 35 tests and TS-reference golden vectors (114 cases).
+- **Merged:** `AI_Core/__init__.py` 2.2.1 -> 2.2.2 (exports only), `AI_Core` README/ARCHITECTURE one line each, freeze manifest rebuilt with `freeze_manifest_write`, `families.bejson` (+ AI_Core/TS, PY note), `library_changes.bejson` (+3), manifest counts, `dev/security-notes.md` (Py local_guard findings), `generated_parity_constants.json` regenerated.
+- **DIVERGENCE BETWEEN YOUR TWO UPLOADS (not resolved here, needs your decision):**
+  - `libraries_105.zip` is newer for `AI_Core/__init__.py` (2.3.0, 12-16), `dispatcher` (2.3.0, 12-16 vs 2.2.0, 12-05) and `tooling_registry` (2.0.2, 12-16 vs 2.0.1, 11-19), and still has `renderer_canvas` (1.0.0).
+  - `libraries_105_1.zip` is newer for `Playwright_recipes` (1.2.0, 12-16 vs 1.1.0) and has `canvas_preview` (1.1.0, wired 14 times into its dispatcher), `tooling_sandbox`, Pulsator, Playwright promo/hackernews.
+  - This package keeps the `libraries_105_1` side of every conflict.
+- **Pre-existing in libraries_105_1 (unchanged by this package):** `test_all_disk_families_registered_in_families_bejson` fails; the sandbox also lacks `jq` (SH bundle test).
+
 ## 2026-12-14 - V5.9.25 / PKG161 (Release 320) - 4-Language Core Parity Audit Remediation
 
 - Verified every claim in `audit.md` (H1-H6, M1-M8, L1-L2) against live disk and all 4 runtimes (Python 3.11, Node 18, tsc, jq 1.6, Bash 5.2).
