@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_event_loop.py | Multi-session asynchronous event loop orchestrator, tool-cycle coordinator, shielded cancellation, and signal shutdown | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import asyncio
@@ -93,8 +94,17 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         try:
             self.session_manager.get_session(session_uuid)
             return True
-        except Exception:
+        except (FileNotFoundError, KeyError):
             return False
+        except Exception as exc:
+            # Distinguish expected "not found" AgentErrors from storage corruption
+            msg = str(exc).lower()
+            if "not found" in msg or "unknown session" in msg or "no session" in msg:
+                return False
+            logging.getLogger(__name__).error(
+                "Corrupt or unreadable session state for %s: %s", session_uuid, exc
+            )
+            raise
 
     def _hydrate_messages_from_turns(self, session_uuid: str) -> List[ProviderMessage]:
         try:
@@ -106,8 +116,13 @@ class MultiSessionOrchestrator(OrchestratorInterface):
             return []
         try:
             shards = shard_store.load_shards(session_uuid, "TURNS")
-        except Exception:
+        except FileNotFoundError:
             return []
+        except Exception as exc:
+            logging.getLogger(__name__).error(
+                "Failed to load TURNS shards for session %s: %s", session_uuid, exc
+            )
+            raise
         hydrated: List[ProviderMessage] = []
         for doc in shards:
             from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map
@@ -152,32 +167,46 @@ class MultiSessionOrchestrator(OrchestratorInterface):
         self._session_messages.setdefault(actual_uuid, [])
         return ctx
 
+    def _session_lock(self, session_uuid: str) -> asyncio.Lock:
+        locks = getattr(self, "_session_turn_locks", None)
+        if locks is None:
+            locks = {}
+            self._session_turn_locks = locks
+        lk = locks.get(session_uuid)
+        if lk is None:
+            lk = asyncio.Lock()
+            locks[session_uuid] = lk
+        return lk
+
     async def cancel_turn(self, session_uuid: str) -> bool:
-        task = self._active_turn_tasks.get(session_uuid)
-        if task is None or task.done():
-            return False
-        task.cancel()
+        async with self._session_lock(session_uuid):
+            task = self._active_turn_tasks.get(session_uuid)
+            if task is None or task.done():
+                return False
+            task.cancel()
         with contextlib.suppress(asyncio.CancelledError, Exception):
             await task
         return True
 
     async def run_turn(self, session_uuid: str, prompt_text: str,
                        capability_token: str = "") -> TurnOutcome:
-        if self._shutting_down:
-            raise AgentError("orchestrator is shutting down", E_AGENT_SHUTDOWN_IN_PROGRESS)
-        existing_task = self._active_turn_tasks.get(session_uuid)
-        if existing_task is not None and not existing_task.done():
-            raise AgentError(f"session {session_uuid} already has a turn in progress", E_AGENT_TURN_IN_PROGRESS)
+        async with self._session_lock(session_uuid):
+            if self._shutting_down:
+                raise AgentError("orchestrator is shutting down", E_AGENT_SHUTDOWN_IN_PROGRESS)
+            existing_task = self._active_turn_tasks.get(session_uuid)
+            if existing_task is not None and not existing_task.done():
+                raise AgentError(f"session {session_uuid} already has a turn in progress", E_AGENT_TURN_IN_PROGRESS)
 
-        turn_task = asyncio.create_task(
-            self._execute_turn_lifecycle(session_uuid, prompt_text, capability_token)
-        )
-        self._active_turn_tasks[session_uuid] = turn_task
+            turn_task = asyncio.create_task(
+                self._execute_turn_lifecycle(session_uuid, prompt_text, capability_token)
+            )
+            self._active_turn_tasks[session_uuid] = turn_task
         try:
             return await turn_task
         finally:
-            if self._active_turn_tasks.get(session_uuid) is turn_task:
-                self._active_turn_tasks.pop(session_uuid, None)
+            async with self._session_lock(session_uuid):
+                if self._active_turn_tasks.get(session_uuid) is turn_task:
+                    self._active_turn_tasks.pop(session_uuid, None)
 
     async def _safe_recover_to_idle(self, session_uuid: str, via_state: str) -> None:
         try:

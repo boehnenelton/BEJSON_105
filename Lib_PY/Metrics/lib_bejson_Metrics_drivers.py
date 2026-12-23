@@ -228,7 +228,16 @@ class BEJSON105aDriver(BaseFormatDriver):
         return {k: v for k, v in doc.items() if not k.startswith("_")}
 
     def write_prepared_mode_a(self, prepared: Dict[str, Any], path: Path) -> None:
-        path.write_text(json.dumps(prepared, separators=(",", ":")), encoding="utf-8")
+        tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+        try:
+            with tmp.open("w", encoding="utf-8") as fh:
+                fh.write(json.dumps(prepared, separators=(",", ":")))
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp, path)
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            raise
 
     def write_prepared_mode_b(
         self,
@@ -455,11 +464,19 @@ class CSVDriver(BaseFormatDriver):
         return out
 
     def write_mode_a(self, dataset: CanonicalDataset, path: Path) -> None:
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            writer = csv.writer(fh)
-            writer.writerow([n for n, _ in dataset.fields])
-            for row in dataset.rows:
-                writer.writerow(["" if v is None else v for v in row])
+        tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+        try:
+            with tmp.open("w", encoding="utf-8", newline="") as fh:
+                writer = csv.writer(fh)
+                writer.writerow([n for n, _ in dataset.fields])
+                for row in dataset.rows:
+                    writer.writerow(["" if v is None else v for v in row])
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp, path)
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            raise
 
     def read_mode_a(self, path: Path, fields: Sequence[Tuple[str, str]]) -> List[List[Any]]:
         rows: List[List[Any]] = []

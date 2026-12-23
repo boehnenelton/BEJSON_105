@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_config.py | Modular config loader: flat setting rows, subsystem/component enable booleans, implementation paths | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Setting names: subsystem.<subsystem>.enabled | component.<subsystem>.<component>.enabled | component.<subsystem>.<component>.implementation
 """
@@ -6,9 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Mapping, Optional
 
-from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_constants import (
-    GATE_DISCRIMINATOR_FIELD, KNOWN_DISCRIMINATORS, get_gate_descriptor,
-)
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_constants import get_gate_descriptor
 from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_HUD_CAPABILITY_UNSUPPORTED, EXIT_SCHEMA_VALIDATION_FAILURE, AgentError,
 )

@@ -3,12 +3,12 @@
  * Family:          BEHTML
  * Module Purpose:  BEHTML family error registry (300-329), identical to the Python registry. Hard codes E_, soft codes W_.
  * Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access by field name (field map), never by position.
- * Version:         1.0.1
+ * Version:         1.1.1
  * Release_Version: 320
- * Date:            2026-12-07
+ * Date:            2026-12-18
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   11126edb-2f4c-4ed3-ba67-abf1d21d0b68
+ * RELATIONAL_ID:   df26c6e7-9dba-44ea-a7ee-481275edcc8e
  */
 "use strict";
 
@@ -23,7 +23,7 @@ const BEHTML_ERRORS = Object.freeze({
   E_BEHTML_Z_INVALID_DEPTH: 319, E_BEHTML_Z_LAYER_COLLISION: 320,
   W_BEHTML_Z_NESTING_NOT_ABOVE: 321, W_BEHTML_Z_SEMANTIC_MISMATCH: 322, W_BEHTML_Z_SKIPPED_LAYER: 323,
   W_BEHTML_Z_MISSING_SCRIM: 324, W_BEHTML_Z_LAYER_CROWDED: 325, W_BEHTML_Z_HALF_CONTENT_MISMATCH: 326,
-  W_BEHTML_Z_CHROME_SCROLLS: 327, E_BEHTML_PARENT_CYCLE: 328
+  W_BEHTML_Z_CHROME_SCROLLS: 327, E_BEHTML_PARENT_CYCLE: 328, E_BEHTML_LIMIT_EXCEEDED: 329
 });
 const BEHTML_ERROR_NAMES = Object.freeze(Object.fromEntries(Object.entries(BEHTML_ERRORS).map(([k, v]) => [v, k])));
 function behtml_errors_name_of(code) { return BEHTML_ERROR_NAMES[code] || "UNKNOWN"; }

@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_provider_composer.py | Builds the Tier 4 provider stack by resolving components through the config-gated router | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from dataclasses import dataclass

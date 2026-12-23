@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 atomic_file_writer.py | Atomic replace: temp file in same dir, fsync, os.replace, directory fsync, mode preserved | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import contextlib

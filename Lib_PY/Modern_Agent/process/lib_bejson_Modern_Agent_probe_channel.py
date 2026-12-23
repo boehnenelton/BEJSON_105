@@ -1,11 +1,12 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_probe_channel.py | Null-delimited shell state probe on a dedicated pipe fd (not stdout) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Single concern: build the wrapper, own the pipe, parse the record. Never spawns the process.
 """
 import asyncio
 import os
 import secrets
-from typing import Dict, Optional
+from typing import Dict
 
 from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     ProbeChannelInterface, ProbeHandleInterface, ProbeState,

@@ -1,6 +1,6 @@
 # Enterprise Support & Commercial Services
 
-`BEJSON_Core` is open-source under the [MIT License](LICENSE) so engineering teams can evaluate, audit, and deploy it without licensing friction. For organizations running BEJSON 105 and MFDB v1.40 in regulated, air-gapped, or mission-critical environments, commercial support and engineering services are available directly from the author.
+`BEJSON_Core` is open-source under the [PolyForm Noncommercial License 1.0.0](LICENSE) so engineering teams can evaluate, audit, and deploy it without licensing friction. For organizations running BEJSON 105 and MFDB v1.40 in regulated, air-gapped, or mission-critical environments, commercial support and engineering services are available directly from the author.
 
 ## Why Enterprises Adopt BEJSON Core
 
@@ -11,7 +11,7 @@
 
 ## Support Tiers
 
-| Capability | Community (MIT) | Enterprise Support | Dedicated / Custom |
+| Capability | Community (PolyForm Noncommercial) | Enterprise Support | Dedicated / Custom |
 |---|---|---|---|
 | Core 4-Language Runtimes + MFDB v1.40 | Included | Included | Included |
 | Public Issue Tracker & Discussions | Best-effort | Priority Triage | Dedicated Channel |

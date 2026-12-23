@@ -74,10 +74,34 @@ Residual risks:
 - **Archives:** secure archives live only in secure_archive_dir (0700, files 0600) and are refused if the file kind mismatches (E257/E260). Pruning is off unless archive_keep_periods is set and deletes only files whose name AND header prove they are this log's archives. Archive and prune settings are per process (not persisted): a process that starts without them neither archives nor prunes.
 - **Crash semantics:** archives are written before the live file is committed, so a crash leaves duplicates that the next run removes, never missing rows. Overflow past the row cap is archived first; if that fails nothing is written.
 
-# Security Notes: AI_Core local_guard Py/TS parity review (2026-12-16)
+# Security Notes: BEHTML adversarial passes (2026-12-07 and 2026-12-12; fixed in V5.9.25 PKG166, BEHTML 1.1.0)
 
-Found while porting `lib_bejson_AI_Core_local_guard.py` to TypeScript. Py was NOT modified (Step 2 scope).
+| ID | Sev | Area | Finding | Status |
+|---|---|---|---|---|
+| BEH-1 | High | `lib_bejson_BEHTML_render.py` | `link`/`image` `content_ref` with `content_kind="text"` rendered into `href`/`src` unchecked: `javascript:alert(1)` (also with embedded tab/space) executed on click. | fixed (1.0.1): render allow-list + hard validator rule |
+| BEH-2 | Med | render | Nested output let a parent's `z-index` stacking context trap children. | fixed (1.0.1): flat stacking default |
+| BEH-3 | Med | `core.update_element` / validator | `parent_id_fk` self-reference or cycle accepted; render dropped looped elements; missing parent accepted. | fixed (1.0.1): E328 + hard cycle pass |
+| BEH-4 | Low | `core.update_element` | `element_id=` collided with the positional parameter: ids could not be renamed. | fixed (1.0.1) |
+| RT-01 | High | validator collision rule (PY, JS) | Per-cell occupancy loop: `y_span=2,000,000` 7.2 s (Python); `3,000,000` not finished in 15 s (JS); `1e13` never returned. | fixed: sweep + `max_rows`; `RedTeam.test_rt01_*`, JS `RT-01` |
+| RT-02 | Med | validator cycle pass | List-membership chain walk: 1,500-deep 3.5 s, 4,000-deep over 30 s. | fixed: O(n) walk |
+| RT-03 | Med | render (PY) | Parent chain deeper than about 900 raised uncaught `RecursionError`. | fixed: iterative traversal, depth limit, E318 |
+| RT-04 | Med | validator (PY, JS) | No type enforcement: raw `TypeError` in Python, silent pass in JS for list/dict/int ids. | fixed: E301 field-type findings |
+| RT-05 | Med | URL handling (PY, JS) | `/\evil.example`, `\\evil.example`, text-kind `//evil.example` passed validation and rendered into `href`/`src`. | fixed: validator E315 + render `#` |
+| RT-06 | Low | JS parity | Prototype-named element types and policy keys diverged from Python. | fixed: null-prototype tables; parity fixtures |
+| RT-07 | Low | policy | Value types and ranges unchecked (`half_types:"scrim"` became a character set). | fixed |
+| RT-08 | Info | bootstrap | Environment variables choose a directory placed on `sys.path` (sibling Core tried first). | accepted: trusted-environment assumption |
+| RT-09 | Med | validator | UI redress: same-depth elements in different scopes could render at identical coordinates; children could overflow containers. | fixed: `absolute_collision`, `containment`, `behtml_core_untrusted_policy()` |
+| RT-10 | Info | PY/JS numerics | JSON `2.0` is a float in Python (rejected) and the integer 2 in JS (accepted). | fixed in 1.1.1 (RT2-02); Core 105 check stays stricter |
 
-- **Py functional bug (fail-closed):** `hostname_of` runs `urlsplit("//" + host)`, which cannot parse a bare IPv6 literal. `is_loopback_host("::1")` and `enforce_loopback_bind("::1")` therefore refuse the standard IPv6 loopback bind, and `check_local_request` rejects `Origin: http://[::1]:PORT` because it passes the unbracketed `origin_parts.hostname` back through `hostname_of`. Refusals only (no bypass). Fix: test the string with `ipaddress.ip_address` before header parsing. TS port already does this.
-- **Py SSRF classifier is looser than the TS one (`is_public_address`, Python 3.12.3):** `64:ff9b::7f00:1` (NAT64 embedding of 127.0.0.1) and `64:ff9b::808:808` return True; `fec0::1`, `1::1`, `::8.8.8.8`, `192.88.99.1` and `3fff::1` return True. A NAT64 egress path could turn the first into a loopback/private connection. Results also depend on the Python minor version because `is_global` tables change between releases. Suggested hardening: mirror the TS rule (IPv6 allow-only 2000::/3 minus reserved sub-ranges; refuse NAT64 and 6to4 outright).
-- **Radio `urlPrefetch.ts` (source of the port):** pinned `lookup` returned a scalar address, which breaks on Node >= 20 when `autoSelectFamily` calls lookup with `{all:true}`; IPv6 checks were string-prefix based. Both fixed in the TS port. The radio app still carries the old copy until it is switched to import AI_Core local_guard.
+# Security Notes: BEHTML red-team round 2 (2026-12-18, V5.9.25 PKG167, BEHTML 1.1.1)
+
+| ID | Sev | Area | Finding | Status |
+|---|---|---|---|---|
+| RT2-01 | Med/High | validator absolute-collision sweep (PY, JS) | Many x-disjoint, y-overlapping boxes in different scopes cost O(n^2) comparisons with no findings to trigger the pair cap: 4,680 elements 1.3 s, 37k elements minutes. | fixed: shared `max_collision_work` budget, hard `limits` finding; `RedTeamRound2.test_rt2_01_*`, JS `RT2-01` |
+| RT2-02 | Med | PY/JS numerics | JSON `2.0`: Python rejected, JS accepted (was RT-10). | fixed: integral floats == ints in the BEHTML layer, normalised; Core 105 check unchanged |
+| RT2-03 | Low | PY/JS whitespace | `strip()` vs `trim()` disagree on `\x1f`, `\x85`, U+FEFF (field_binding emptiness, modifier tokens). | fixed: explicit shared whitespace set |
+| RT2-04 | Med | field list (PY, JS) | Duplicate field names were accepted (last wins: a hidden second `element_id` column); a field named `__proto__` was dropped in JS only, changing the expected row length. | fixed: Fields validation + null-prototype maps; fixtures `fields_*`, `proto_fields` |
+| RT2-05 | Low | authoring (PY) | `update_element` accepted `y_span=10**13` and list-typed fields that the validator rejects. | fixed: shared `behtml_core_check_element_fields` |
+| RT2-06 | Low | PY/JS | Non-string render title raised a raw `AttributeError`; a hand-built policy object gave an opaque error. | fixed: `str(title)`; policy type check (E301) |
+| RT2-07 | Info | input size | Very long strings (ids, `content_ref`) are linear to validate/render; size caps belong to the caller. | accepted |
+

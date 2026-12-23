@@ -1,7 +1,9 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_engine_hud_bus_async.py | Thread-safe bounded ring TelemetryBusEngine with HudRedactor, MappingProxyType payloads, and drop-accounted gap markers (I14/H7) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | a53884b7-3efd-4270-8dd0-0f8d78950002
 """
 from __future__ import annotations
+import logging
 
 import asyncio
 import datetime
@@ -175,7 +177,10 @@ class AsyncRingTelemetryBusEngine(TelemetryBusInterface):
             try:
                 callback(ev)
             except Exception:
-                pass
+                logging.getLogger(__name__).exception(
+                    "HUD bus subscriber %s raised during pre-attach replay of %s",
+                    sub_id, getattr(ev, "event_type", "unknown"),
+                )
         return sub_id
 
     def unsubscribe(self, subscription_id: str) -> None:
@@ -217,7 +222,10 @@ class AsyncRingTelemetryBusEngine(TelemetryBusInterface):
                 try:
                     cb(ev)
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).exception(
+                        "HUD bus subscriber raised during drain of %s",
+                        getattr(ev, "event_type", "unknown"),
+                    )
         return len(batch)
 
     async def drain(self) -> None:

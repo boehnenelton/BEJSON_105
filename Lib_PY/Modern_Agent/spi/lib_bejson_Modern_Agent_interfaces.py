@@ -1,10 +1,19 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_interfaces.py | Abstract interfaces for every Phase 1 storage component; callers depend on these, never on concrete classes | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, AsyncContextManager, List, Sequence, Awaitable, Callable, Set, Tuple, Optional
+from typing import (
+    Any,
+    AsyncContextManager,
+    List,
+    Sequence,
+    Set,
+    Tuple,
+    Optional,
+)
 
 VERSION = 10102
 

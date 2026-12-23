@@ -2,7 +2,7 @@
 
 **A zero-dependency, Git-diffable, flat-file relational database and validated positional JSON format with 4-language parity across Python, JavaScript, TypeScript, and Bash 4.4+/5.x.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-black.svg)](LICENSE)
 [![Enterprise Support](https://img.shields.io/badge/Support-Enterprise_Available-blue.svg)](ENTERPRISE.md)
 
 ---
@@ -62,7 +62,7 @@ BEJSON_Core/
 ├── ENTERPRISE.md         # Enterprise support tiers & commercial services
 ├── SUPPORT.md            # Community vs. commercial support routing
 ├── SECURITY.md           # Vulnerability disclosure & security controls
-└── LICENSE               # MIT License
+└── LICENSE               # PolyForm Noncommercial 1.0.0 License
 ```
 
 ---
@@ -194,8 +194,9 @@ python3 tools/compile_core.py --lang ts --only bejson_core,bejson_validators -o 
 ## Author & License
 
 Created by **Elton Boehnen** (`boehnenelton2024@gmail.com` · `github.com/boehnenelton`).  
-Released under the [MIT License](LICENSE).
+Released under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 ## Changelog
+- **2026-12-22 (PKG165)**: Completed cross-layer drift audit remediation (synced metadata.bejson version anchors & dist hashes, aligned PolyForm Noncommercial 1.0.0 license docs, repointed moved demo paths, wired error governance into run_tests.sh, backfilled Release_Version: 320 headers).
 - **2026-12-02 (PKG139)**: Re-pinned AI_Extensions plugin hashes, regenerated AI_Core freeze manifest, restored .gitignore/.github/tools, standardized bejson_project.json.
 - **2026-12-01 (PKG138)**: Synced refactored Libraries_105 from FinalVerified; updated non-310 Release_Version headers to 311 (201 files), preserved 310 (109 files).

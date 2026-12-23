@@ -1627,28 +1627,180 @@
       "5.9.25 / PKG162 (v320): Closed re-audit findings N1-N3 and N6-N8 (holding REM-018 until verified). Executed 46/46 Core suites (593 cases: PY 18/336, JS 10/45, TS 9/130, SH 9/82; 0 zero-collection hits) + 3/3 conformance gates wired into run_tests.sh --all: 73/73 spec_seed differential parity cases across PY/JS/TS/SH (honest seed-tier coverage; report: dev/metrics/parity_report.105a.bejson, corpus_sha256=c9ef5390c01a), 81/81 constants (hash 8a78bf306731), 13/13 PARITY_4WAY modules. Ratified DECISION-01 (strict-by-default P4 coercion) in parity_contract.105a.bejson; fixed TS dist bundle namespace compilation/topological ordering, added TS dist compile+execute test & pinned all 4 dist SHA-256 hashes in metadata.bejson; removed dead isMulti branch in JS mfdb_validator; pruned stale merged log rows."
     ],
     [
-      "8533bc40-0b90-4b2f-960b-29f9cbc390a3",
-      "AI_Core",
-      "TS",
-      "Family",
-      "2026-12-18",
-      "5.9.25 / PKG169 (v320): Promoted TS AI_Core parity suite (9 modules) from remix-ai-talk-radio into Lib_TS/AI_Core; headers synced 311->320; core_bridge 3.0.0->3.0.1 (strict TS7022 annotation fix); tsconfig.json, node.d.ts, tests/test_ai_core_smoke.ts (13/13). 51/51 error and 12/12 model constants match Lib_PY/AI_Core."
-    ],
-    [
-      "c2dd6ec4-1041-4bb9-8632-386a0fe5353e",
-      "AI_Core",
-      "TS",
-      "Library",
-      "2026-12-18",
-      "5.9.25 / PKG169 (v320): NEW lib_bejson_AI_Core_local_guard.ts 1.0.0 (TS parity of Py local_guard): is_public_address, validate_fetch_url, safe_fetch_text (address pinned at connect incl. Node>=20 lookup {all:true}, every redirect re-validated), loopback/request guards, redaction, filenames. node_net.d.ts; 110 tests; Py/TS parity on 127 shared decisions, TS never looser."
-    ],
-    [
-      "e8920f9c-d893-4051-8127-9664d904dd71",
-      "AI_Core",
+      "2c64f74a-e6ec-4545-ac75-ae6c333f708c",
+      "BEHTML",
       "PY",
-      "Library",
+      "lib_bejson_BEHTML_bejson_errors.py",
+      "2026-12-17",
+      "1.1.0: added E_BEHTML_LIMIT_EXCEEDED (329); 300-329 fully allocated."
+    ],
+    [
+      "6cc3545b-f1ef-4846-92a7-4f9e76f0c5d5",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_core.py",
+      "2026-12-17",
+      "1.1.0: strict policy validation; limits max_rows/max_nesting_depth/max_elements; rules absolute_collision, containment, limits; behtml_core_untrusted_policy; add_element type and row-limit checks."
+    ],
+    [
+      "c42dd794-5b89-4235-9b3d-2bb6425ebbf2",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_validator.py",
+      "2026-12-17",
+      "1.1.0: field-type enforcement, row-shape check, O(n) cycle pass, sweep collisions (every pair, capped 1000), absolute-geometry collision and containment, limits, backslash and // URLs rejected, hostile-input failures become hard BEHTMLError."
+    ],
+    [
+      "89d55ec6-fa46-4383-be31-9be95bcecbea",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_render.py",
+      "2026-12-17",
+      "1.1.0: iterative traversal, safe_url rejects backslashes and //, render failures reported as E318."
+    ],
+    [
+      "00910d39-8cac-4219-aef4-b3166c3f5ae5",
+      "BEHTML",
+      "PY",
+      "tests/test_behtml_z_layers.py",
+      "2026-12-17",
+      "1.1.0: +10 RedTeam regression tests (36 total)."
+    ],
+    [
+      "3d4a96d5-441a-4602-979c-b1f41a8bbe06",
+      "BEHTML",
+      "PY",
+      "tests/gen_parity_fixtures.py",
+      "2026-12-17",
+      "1.1.0: red-team inputs, untrusted/limit policies, 19 policy-error cases (723 fixtures)."
+    ],
+    [
+      "87e4c460-6b4c-4ea4-92d9-7049da0bd761",
+      "BEHTML",
+      "JS",
+      "lib_bejson_BEHTML_bejson_errors.js",
+      "2026-12-17",
+      "1.1.0: +E_BEHTML_LIMIT_EXCEEDED (329)."
+    ],
+    [
+      "2c0be636-1cd3-44c7-899f-d79692a527b9",
+      "BEHTML",
+      "JS",
+      "lib_bejson_BEHTML_core.js",
+      "2026-12-17",
+      "1.1.0: policy validation parity, null-prototype tables, untrusted preset, new rules."
+    ],
+    [
+      "15d3cd65-11e2-4c3f-9a6b-d40f991a399b",
+      "BEHTML",
+      "JS",
+      "lib_bejson_BEHTML_validator.js",
+      "2026-12-17",
+      "1.1.0: parity rewrite (sweep collisions, BigInt absolute geometry, type checks, limits, O(n) cycles)."
+    ],
+    [
+      "94002b42-67c1-416a-9b8b-238e70e320db",
+      "BEHTML",
+      "JS",
+      "tests/test_parity.js",
+      "2026-12-17",
+      "1.1.0: replays 723 fixtures + red-team regressions (732 tests)."
+    ],
+    [
+      "17642c14-cc17-4b6d-b6b4-9219736314d7",
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-12-17",
+      "5.9.25 / PKG166 (v320): BEHTML 1.1.0 red-team fixes RT-01..RT-09 (Python + JS) rebased onto PKG165; rulebook proposal v0.2.0."
+    ],
+    [
+      "76d31def-ff16-4dc2-b3d3-523b60e67aa8",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_core.py",
       "2026-12-18",
-      "5.9.25 / PKG169 (v320): NEW lib_bejson_AI_Core_client_geminiagents.py 1.0.0: Gemini Managed Agents client (build_agent_payload, parse_sse_stream/parse_agent_event verified on 114 TS-reference golden cases, collect_agent_run, GeminiAgentsClient with idle/total/cancel watchdogs, optional ssl_context). 35 tests incl. TLS. __init__ 2.2.2 exports; freeze manifest rebuilt."
+      "1.1.1: integral floats accepted as integers (2.0 == 2) and normalised on read/write; shared authoring checks (types + row limit) for add_element and update_element; max_collision_work policy key; exact whitespace set BEHTML_WS_CHARS."
+    ],
+    [
+      "70f9964e-46ec-414e-a9ac-49f0e7dfc900",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_validator.py",
+      "2026-12-18",
+      "1.1.1: collision work budget (hard limits finding instead of a quadratic stall), Fields validation (unique non-empty string names), policy type check, whitespace parity, normalised rows."
+    ],
+    [
+      "dbf3a852-2261-458f-89de-8fb88032f361",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_render.py",
+      "2026-12-18",
+      "1.1.1: non-string title no longer raises a raw AttributeError."
+    ],
+    [
+      "c9820b3f-c9e8-49ac-88d1-58aa3432b820",
+      "BEHTML",
+      "PY",
+      "lib_bejson_BEHTML_bejson_errors.py",
+      "2026-12-18",
+      "1.1.1: header/version only (no new codes)."
+    ],
+    [
+      "e3b68ab4-7d06-4938-8660-d729a03257d2",
+      "BEHTML",
+      "PY",
+      "tests/test_behtml_z_layers.py",
+      "2026-12-18",
+      "1.1.1: +7 RedTeamRound2 tests (43 total)."
+    ],
+    [
+      "654ceba8-0f6c-424a-b5d5-f4fdcf2555f6",
+      "BEHTML",
+      "PY",
+      "tests/gen_parity_fixtures.py",
+      "2026-12-18",
+      "1.1.1: round-2 inputs (floats, whitespace, __proto__/duplicate fields, work budget) -> 1,256 fixtures."
+    ],
+    [
+      "39d398b2-112f-4327-8f2d-ffeb46d39915",
+      "BEHTML",
+      "JS",
+      "lib_bejson_BEHTML_core.js",
+      "2026-12-18",
+      "1.1.1: null-prototype field maps, max_collision_work, exact whitespace strip, untrusted preset budget."
+    ],
+    [
+      "83b3d491-7bcf-4142-aed3-26ca9ef3373d",
+      "BEHTML",
+      "JS",
+      "lib_bejson_BEHTML_validator.js",
+      "2026-12-18",
+      "1.1.1: Fields validation, work budget, whitespace parity, policy shape check, null-prototype rows."
+    ],
+    [
+      "ae146c73-8668-42e6-b1ec-b9c28abf8fec",
+      "BEHTML",
+      "JS",
+      "lib_bejson_BEHTML_bejson_errors.js",
+      "2026-12-18",
+      "1.1.1: header/version only (no new codes)."
+    ],
+    [
+      "d0785993-0927-4393-a072-92a790b1a02c",
+      "BEHTML",
+      "JS",
+      "tests/test_parity.js",
+      "2026-12-18",
+      "1.1.1: replays 1,256 fixtures + round-2 regressions (1,270 tests)."
+    ],
+    [
+      "fe3a2ea6-2a6e-493e-bcb5-3d709d5a5d50",
+      "Core",
+      "ALL",
+      "Ecosystem",
+      "2026-12-18",
+      "5.9.25 / PKG167 (v320): BEHTML 1.1.1 red-team round 2: collision work budget, JSON number/whitespace/field-name parity, authoring-path checks."
     ]
   ]
 }

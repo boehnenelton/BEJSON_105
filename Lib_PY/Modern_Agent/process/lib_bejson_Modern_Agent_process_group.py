@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_process_group.py | POSIX process-group supervisor: spawn, single waiter, group termination, escapee sweep | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Collaborators (inspector, probe channel, recorder) are injected through interfaces.
 """
@@ -9,7 +10,7 @@ import logging
 import os
 import signal
 import time
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_ESCAPEE_UNVERIFIED, E_AGENT_PROBE_STATE_LOST, E_AGENT_PROCESS_SPAWN_FAIL,

@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_action_tags.py | Strict, fail-closed XML action-tag tokenizer for providers without native tools (exec, read_file, write_file, list_dir) | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 6d1c2a54-3f5e-4b57-9c0e-7a2f9d3b8e41
 Rules (REPORT Rev 2 section 5): only top-level tags in the model's own narrative count; fenced code, blockquotes,
 inline code and <tool_output> blocks are inert; CDATA payloads are literal; no entity decoding; any malformed,

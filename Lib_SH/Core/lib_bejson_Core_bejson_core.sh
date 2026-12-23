@@ -110,39 +110,67 @@ resilient_lock_acquire() {
     local target="$1"
     local lock_dir="${target}.lockdir"
     local meta="${lock_dir}/lock_meta.json"
+    local reclaim_guard="${lock_dir}.reclaim"
     local timeout="${2:-10}"
     local start
     start=$(date +%s)
-    
+
     while true; do
         if mkdir "$lock_dir" 2>/dev/null; then
-            # Lock acquired — write PID metadata
-            printf '{"pid": %d, "timestamp": %d}\n' "$$" "$(date +%s)" > "$meta"
+            # Lock acquired — write PID + unique token atomically
+            local token="$$-${RANDOM}-$(date +%s%N 2>/dev/null || date +%s)"
+            local tmp_meta="${meta}.tmp.$$"
+            printf '{"pid": %d, "timestamp": %d, "token": "%s"}\n' "$$" "$(date +%s)" "$token" > "$tmp_meta"
+            mv -f "$tmp_meta" "$meta" 2>/dev/null || true
             return 0
         fi
-        
-        # Check for dead-process orphan
+
+        # Check for dead-process orphan under atomic reclaim guard
         if [[ -f "$meta" ]]; then
-            local pid
-            pid=$(jq -r '.pid // empty' "$meta" 2>/dev/null)
-            if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then
-                # Safe reclamation: owner process is dead
-                rm -rf "$lock_dir" 2>/dev/null
-                continue
+            local obs_pid obs_tok
+            obs_pid=$(jq -r '.pid // empty' "$meta" 2>/dev/null)
+            obs_tok=$(jq -r '.token // empty' "$meta" 2>/dev/null)
+            if [[ -n "$obs_pid" ]] && ! kill -0 "$obs_pid" 2>/dev/null; then
+                if mkdir "$reclaim_guard" 2>/dev/null; then
+                    local cur_pid cur_tok
+                    cur_pid=$(jq -r '.pid // empty' "$meta" 2>/dev/null)
+                    cur_tok=$(jq -r '.token // empty' "$meta" 2>/dev/null)
+                    if [[ "$cur_pid" == "$obs_pid" && "$cur_tok" == "$obs_tok" ]] && ! kill -0 "$cur_pid" 2>/dev/null; then
+                        local tomb="${lock_dir}.stale-$$-${RANDOM}"
+                        if mv "$lock_dir" "$tomb" 2>/dev/null; then
+                            rm -rf "$tomb" 2>/dev/null
+                        fi
+                    fi
+                    rmdir "$reclaim_guard" 2>/dev/null || true
+                    continue
+                fi
             fi
         fi
-        
+
         if [[ $(($(date +%s) - start)) -ge $timeout ]]; then
             return 53  # E_MFDB_CORE_LOCK_FAILED
         fi
-        sleep 0.2
+        sleep 0.1
     done
 }
 
 resilient_lock_release() {
     local target="$1"
     local lock_dir="${target}.lockdir"
-    [[ -d "$lock_dir" ]] && rm -rf "$lock_dir" 2>/dev/null
+    local meta="${lock_dir}/lock_meta.json"
+    if [[ -d "$lock_dir" ]]; then
+        if [[ -f "$meta" ]]; then
+            local owner_pid
+            owner_pid=$(jq -r '.pid // empty' "$meta" 2>/dev/null)
+            if [[ -n "$owner_pid" && "$owner_pid" != "$$" ]]; then
+                return 0
+            fi
+        fi
+        local tomb="${lock_dir}.rel-$$-${RANDOM}"
+        if mv "$lock_dir" "$tomb" 2>/dev/null; then
+            rm -rf "$tomb" 2>/dev/null
+        fi
+    fi
     return 0
 }
 

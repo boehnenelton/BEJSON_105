@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_provider_transport.py | Zero-SDK REST provider transport with header-only auth, query-leak guard, bounded streaming, retry/backoff, and circuit breaker | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import asyncio
@@ -11,7 +12,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (

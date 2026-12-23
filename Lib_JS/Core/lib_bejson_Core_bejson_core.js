@@ -456,12 +456,33 @@ function _bejson_require_105(doc, fn) {
     }
 }
 
-/** Row index of record_uuid, or null. */
-function bejson_core_find_row_by_uuid(doc, recordUuid) {
-    const uuidCol = 0;
+function _bejson_get_uuid_row_index(doc) {
     const vals = doc.Values || [];
+    const existing = doc._bejson_uuid_index;
+    if (existing && existing.len === vals.length && existing.map instanceof Map) {
+        return existing.map;
+    }
+    const map = new Map();
     for (let i = 0; i < vals.length; i++) {
-        if (vals[i].length > uuidCol && vals[i][uuidCol] === recordUuid) return i;
+        if (vals[i] && vals[i].length > 0) map.set(vals[i][0], i);
+    }
+    _bejson_hide(doc, "_bejson_uuid_index", { len: vals.length, map });
+    return map;
+}
+
+/** Row index of record_uuid, or null (O(1) via lazy hidden Map index). */
+function bejson_core_find_row_by_uuid(doc, recordUuid) {
+    const vals = doc.Values || [];
+    const map = _bejson_get_uuid_row_index(doc);
+    let pos = map.get(recordUuid);
+    if (pos !== undefined && pos < vals.length && vals[pos] && vals[pos][0] === recordUuid) {
+        return pos;
+    }
+    // Fallback rebuild if Values was mutated directly outside Core helpers
+    _bejson_hide(doc, "_bejson_uuid_index", null);
+    pos = _bejson_get_uuid_row_index(doc).get(recordUuid);
+    if (pos !== undefined && pos < vals.length && vals[pos] && vals[pos][0] === recordUuid) {
+        return pos;
     }
     return null;
 }
@@ -654,6 +675,7 @@ function bejson_core_delete_record(doc, recordUuid) {
         throw new BEJSONCoreError(`E_RECORD_NOT_FOUND: unknown record_uuid ${JSON.stringify(recordUuid)}`, _E_RECORD_NOT_FOUND);
     }
     doc.Values.splice(row, 1);
+    _bejson_hide(doc, "_bejson_uuid_index", null);
 }
 
 

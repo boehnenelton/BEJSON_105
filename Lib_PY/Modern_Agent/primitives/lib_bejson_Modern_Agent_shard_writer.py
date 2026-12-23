@@ -1,10 +1,11 @@
 """
+Release_Version: 320
 shard_writer.py | Per-session append shards: row cap, seal, hash chain, blob spill, bounded commit cost | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Optional
+from typing import List
 
 from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_SHARD_CHAIN_BROKEN, E_AGENT_SHARD_SEAL_VIOLATION, AgentError,

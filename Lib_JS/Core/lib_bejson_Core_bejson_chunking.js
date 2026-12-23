@@ -327,13 +327,28 @@ function _calculateChunkHash(filePath) {
 /**
  * Writes Session_Is_Mounted and Mount_Path headers into a chunk document on disk.
  */
+function _atomicWriteFileSync(targetPath, content) {
+  const tmpPath = `${targetPath}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`;
+  const fd = fs.openSync(tmpPath, "w");
+  try {
+    fs.writeFileSync(fd, content, "utf8");
+    fs.fsyncSync(fd);
+  } catch (err) {
+    try { fs.closeSync(fd); } catch (_) {}
+    try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (_) {}
+    throw err;
+  }
+  fs.closeSync(fd);
+  fs.renameSync(tmpPath, targetPath);
+}
+
 function _setChunkDocHeaders(chunkDocPath, isMounted, mountPath) {
   try {
     const doc = JSON.parse(fs.readFileSync(chunkDocPath, "utf8"));
     doc["Session_Is_Mounted"] = !!isMounted;
     delete doc["Is_Mounted"]; // Session_Is_Mounted is the only document-level mount flag
     doc["Mount_Path"] = mountPath;
-    fs.writeFileSync(chunkDocPath, JSON.stringify(doc, null, 2), "utf8");
+    _atomicWriteFileSync(chunkDocPath, JSON.stringify(doc, null, 2));
   } catch (e) {
     console.warn(`[MFDB140] Could not update chunk doc headers: ${e.message}`);
   }
@@ -357,7 +372,30 @@ class MFDB140Archive {
     const lockFile    = path.join(targetDir, LOCK_FILE_140);
     const manifestOut = path.join(targetDir, MFDB_MANIFEST_FILENAME);
     const currentHash = _calculateChunkHash(chunkAbs);
+    const guardDir    = `${path.resolve(targetDir)}.mfdb140_mount_guard`;
+    fs.mkdirSync(path.dirname(guardDir), { recursive: true });
+    let guardAcquired = false;
+    const deadline = Date.now() + 10000;
+    while (!guardAcquired) {
+      try {
+        fs.mkdirSync(guardDir);
+        guardAcquired = true;
+      } catch (err) {
+        if (err && err.code !== "EEXIST") throw err;
+        if (Date.now() >= deadline) {
+          throw new Error(`Timed out acquiring mount guard lock for ${targetDir}`);
+        }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      }
+    }
+    try {
+      return MFDB140Archive._mountLocked(chunkAbs, targetDir, lockFile, manifestOut, currentHash, { force, sticky });
+    } finally {
+      try { fs.rmdirSync(guardDir); } catch (_) {}
+    }
+  }
 
+  static _mountLocked(chunkAbs, targetDir, lockFile, manifestOut, currentHash, { force = false, sticky = true } = {}) {
     // Sticky reuse
     if (sticky && fs.existsSync(lockFile) && fs.existsSync(manifestOut)) {
       try {
@@ -406,7 +444,7 @@ class MFDB140Archive {
       chunk_doc_path:  chunkAbs,
       workspace_dir:   path.resolve(targetDir),
     };
-    fs.writeFileSync(lockFile, JSON.stringify(lockData, null, 2), "utf8");
+    _atomicWriteFileSync(lockFile, JSON.stringify(lockData, null, 2));
 
     // Activate Is_Mounted / Mount_Path headers
     _setChunkDocHeaders(chunkAbs, true, path.resolve(targetDir));
@@ -460,7 +498,7 @@ class MFDB140Archive {
     // Update lock hash; keep Is_Mounted=True until explicit unmount
     const newHash = _calculateChunkHash(destPath);
     lockData.original_hash = newHash;
-    fs.writeFileSync(lockFile, JSON.stringify(lockData, null, 2), "utf8");
+    _atomicWriteFileSync(lockFile, JSON.stringify(lockData, null, 2));
     _setChunkDocHeaders(destPath, true, path.resolve(mountDir));
 
     return destPath;

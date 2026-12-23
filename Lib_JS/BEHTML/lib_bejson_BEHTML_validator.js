@@ -3,115 +3,257 @@
  * Family:          BEHTML
  * Module Purpose:  Anti-Drift Auditor (JS parity port): structure, X/Y laws and the Z layer rules, each rule hard, soft or off per policy.
  * Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access by field name (field map), never by position.
- * Version:         1.0.1
+ * Version:         1.1.1
  * Release_Version: 320
- * Date:            2026-12-07
+ * Date:            2026-12-18
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   5afdbc1d-e4f4-4b7d-9328-f96bf700ecff
+ * RELATIONAL_ID:   b6dac6f3-4add-42d4-9787-d70c65da8f8a
  */
 "use strict";
 
 const { BEHTML_ERRORS: E, behtml_errors_name_of } = require("./lib_bejson_BEHTML_bejson_errors.js");
 const C = require("./lib_bejson_BEHTML_core.js");
 
-const STRUCTURE = "structure", URL_TYPES = new Set(["link", "image", "media"]);
+const STRUCTURE = "structure", FIELD_TYPE = "field_type", URL_TYPES = new Set(["link", "image", "media"]);
 const DANGEROUS = /^(javascript|vbscript|data|file):/i;
+const _hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
-function behtml_validator_is_dangerous_url(v) { return DANGEROUS.test(String(v == null ? "" : v).replace(/[\x00-\x20]+/g, "")); }
+/** javascript:/vbscript:/data:/file:, a leading "//", or any backslash (browsers read "\" as "/"). */
+function behtml_validator_is_dangerous_url(v) {
+  const probe = String(v == null ? "" : v).replace(/[\x00-\x20]+/g, "");
+  return probe.includes("\\") || probe.startsWith("//") || DANGEROUS.test(probe);
+}
 function _finding(code, rule, severity, element_id, message) { return { code, name: behtml_errors_name_of(code), rule, severity, element_id, message }; }
+function _short(v, n = 60) { let t; try { t = JSON.stringify(v); } catch (_) { t = String(v); } if (t === undefined) t = String(v); return t.length <= n ? t : t.slice(0, n) + "..."; }
+const _isInt = v => typeof v === "number" && Number.isInteger(v);
 
 /** Container checks (the 105 Core validator is not re-run in JS; run it in Python or the JS Core when needed). */
 function behtml_validator_validate_container(doc) {
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) throw new C.BEHTMLError(E.E_BEHTML_NOT_BEJSON, "doc must be an object");
-  if (!["105", "105a"].includes(doc.Format_Version)) throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, `Format_Version must be one of 105,105a, got ${JSON.stringify(doc.Format_Version)}`);
+  if (!["105", "105a"].includes(doc.Format_Version)) throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, `Format_Version must be one of 105,105a, got ${_short(doc.Format_Version)}`);
   if (JSON.stringify(doc.Records_Type) !== JSON.stringify(["BEHTMLElement"])) throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, `Records_Type must be ["BEHTMLElement"]`);
+  if (doc.Values !== undefined && !Array.isArray(doc.Values)) throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, "Values must be a list");
+  if (!Array.isArray(doc.Fields) || !doc.Fields.length) throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, "Fields must be a non-empty list");
+  const seen = new Set();
+  for (const entry of doc.Fields) {
+    const name = entry !== null && typeof entry === "object" && !Array.isArray(entry) ? entry.name : undefined;
+    if (typeof name !== "string" || !name) throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, `every field needs a non-empty string name, got ${_short(entry)}`);
+    if (seen.has(name)) throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, `duplicate field name ${_short(name)}: a hidden second column would make different readers see different values`);
+    seen.add(name);
+  }
 }
 
-function behtml_validator_audit_document(doc, { strict_types = false, policy = null } = {}) {
-  policy = policy || C.behtml_core_build_z_policy();
-  behtml_validator_validate_container(doc);
-  if (!Object.keys(C.behtml_core_get_field_map(doc)).length) throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, "document has no Fields");
-  const findings = [], elements = new Map(), ordered = [], goodXY = new Set(), goodZ = new Set();
-  const zAdd = (rule, id, msg) => { const lv = policy.level(rule); if (lv !== C.SEVERITY_OFF) findings.push(_finding(C.BEHTML_Z_RULES[rule][0], rule, lv, id, msg)); };
-  const depthOf = el => C.behtml_core_z_depth_px(el.z_layer, el.z_half);
-  const asInt = v => v;
+function _fieldTypeProblems(el) {
+  const bad = [];
+  for (const n of ["element_type", "content_kind", "parent_id_fk", "content_ref", "bem_modifiers"]) if (el[n] !== null && el[n] !== undefined && typeof el[n] !== "string") bad.push(n);
+  if (el.is_active !== null && el.is_active !== undefined && typeof el.is_active !== "boolean") bad.push("is_active");
+  return bad;
+}
 
-  for (const row of doc.Values || []) {
-    const el = C.behtml_core_row_to_dict(doc, row), eid = el.element_id;
-    if (!eid) { findings.push(_finding(E.E_BEHTML_MISSING_ELEMENT_ID, STRUCTURE, C.SEVERITY_HARD, null, "record missing element_id")); continue; }
-    if (elements.has(eid)) { findings.push(_finding(E.E_BEHTML_DUPLICATE_ELEMENT_ID, STRUCTURE, C.SEVERITY_HARD, eid, `duplicate element_id: ${eid}`)); continue; }
-    elements.set(eid, el); ordered.push(el);
-    if (!C.BEHTML_KNOWN_ELEMENT_TYPES.has(el.element_type))
-      findings.push(_finding(E.E_BEHTML_INVALID_ELEMENT_TYPE, "element_type", strict_types ? C.SEVERITY_HARD : C.SEVERITY_SOFT, eid, `unrecognized element_type '${el.element_type}'`));
-    try { C.behtml_core_validate_x_address(asInt(el.x_start), asInt(el.x_span)); C.behtml_core_y_span_to_px(el.y_span); C.behtml_core_validate_y_start(el.y_start); goodXY.add(eid); }
-    catch (e) { if (!(e instanceof C.BEHTMLError)) throw e; findings.push(_finding(e.code, STRUCTURE, C.SEVERITY_HARD, eid, e.detail)); }
-    try { C.behtml_core_z_validate(el.z_layer, el.z_half, policy.max_layer); goodZ.add(eid); }
-    catch (e) { if (!(e instanceof C.BEHTMLError)) throw e; zAdd("invalid_depth", eid, e.detail); }
-
-    const ckind = el.content_kind, cref = el.content_ref == null ? "" : String(el.content_ref);
-    if (!C.BEHTML_KNOWN_CONTENT_KINDS.includes(ckind)) findings.push(_finding(E.E_BEHTML_INVALID_CONTENT_KIND, STRUCTURE, C.SEVERITY_HARD, eid, `content_kind '${ckind}' not in ${C.BEHTML_KNOWN_CONTENT_KINDS}`));
-    else if (ckind === "url" && !((cref.startsWith("https://") || cref.startsWith("http://") || cref.startsWith("/")) && !cref.toLowerCase().startsWith("javascript:")))
-      findings.push(_finding(E.E_BEHTML_INVALID_URL, STRUCTURE, C.SEVERITY_HARD, eid, `content_kind='url' requires http(s):// or / path, got '${cref}'`));
-    else if (URL_TYPES.has(el.element_type) && behtml_validator_is_dangerous_url(cref))
-      findings.push(_finding(E.E_BEHTML_INVALID_URL, STRUCTURE, C.SEVERITY_HARD, eid, `'${el.element_type}' content_ref uses a disallowed URL scheme: '${cref}'`));
-    else if (ckind === "field_binding" && !cref.trim())
-      findings.push(_finding(E.E_BEHTML_MISSING_FIELD_BINDING, STRUCTURE, C.SEVERITY_HARD, eid, "content_kind='field_binding' requires a non-empty content_ref"));
-  }
-
-  for (const el of ordered) { const p = el.parent_id_fk; if (p != null && !elements.has(p)) findings.push(_finding(E.E_BEHTML_PARENT_NOT_FOUND, STRUCTURE, C.SEVERITY_HARD, el.element_id, `parent_id_fk '${p}' not found in document`)); }
-
-  const cycReported = new Set();
-  for (const el of ordered) {
-    const seen = []; let cur = el.element_id;
-    while (cur != null && elements.has(cur) && !seen.includes(cur)) { seen.push(cur); cur = elements.get(cur).parent_id_fk == null ? null : elements.get(cur).parent_id_fk; }
-    if (cur != null && seen.includes(cur) && seen.slice(seen.indexOf(cur)).includes(el.element_id) && !cycReported.has(el.element_id)) {
-      const loop = seen.slice(seen.indexOf(cur)); loop.forEach(i => cycReported.add(i));
-      findings.push(_finding(E.E_BEHTML_PARENT_CYCLE, STRUCTURE, C.SEVERITY_HARD, el.element_id, `parent_id_fk cycle: ${[...loop, loop[0]].join(" -> ")}`));
-    }
-  }
-
-  const key = (scope, d) => `${scope === null || scope === undefined ? "\u0000" : scope}|${d}`;
-  const scrims = new Set(), groups = new Map();
-  for (const el of ordered) if (goodZ.has(el.element_id)) {
-    const d = depthOf(el), k = key(el.parent_id_fk, d);
-    if (!groups.has(k)) groups.set(k, { scope: el.parent_id_fk, depth: d, ids: [] });
-    groups.get(k).ids.push(el.element_id);
-    if (el.element_type === C.BEHTML_SCRIM_TYPE) scrims.add(k);
-  }
-  for (const el of ordered) {
-    const eid = el.element_id; if (!goodZ.has(eid)) continue;
-    const etype = el.element_type, layer = el.z_layer, half = el.z_half, depth = depthOf(el);
-    if (half) { if (!policy.half_types.has(etype)) zAdd("half_content_mismatch", eid, `'${etype}' sits on half-layer ${depth}px; half-layers hold attachments (${[...policy.half_types].sort().join(", ")})`); }
-    else {
-      if (policy.half_types.has(etype)) zAdd("semantic_mismatch", eid, `attachment '${etype}' sits on full layer z${layer}; use a half-layer`);
-      const r = policy.type_rules[etype];
-      if (r && !(r[1] <= layer && layer <= r[2])) zAdd("semantic_mismatch", eid, `'${etype}' is on z${layer} (${C.behtml_core_layer_name(layer)}); allowed z${r[1]}-z${r[2]}`);
-    }
-    const parent = el.parent_id_fk ? elements.get(el.parent_id_fk) : undefined;
-    if (parent && goodZ.has(parent.element_id)) {
-      const gap = depth - depthOf(parent);
-      if (gap <= 0) zAdd("nesting_not_above", eid, `depth ${depth}px is not above container '${parent.element_id}' (${depthOf(parent)}px)`);
-      else if (!half && gap > C.BEHTML_RZ_PX) zAdd("skipped_layer", eid, `${gap}px above container '${parent.element_id}' skips ${Math.floor(gap / C.BEHTML_RZ_PX) - 1} layer(s)`);
-    }
-    if (C.BEHTML_MODAL_TYPES.includes(etype) && !half && layer >= 1 && !scrims.has(key(el.parent_id_fk, depth - C.BEHTML_RZ_HALF_PX)))
-      zAdd("missing_scrim", eid, `'${etype}' at ${depth}px has no scrim at ${depth - C.BEHTML_RZ_HALF_PX}px`);
-    if (C.BEHTML_CHROME_TYPES.includes(etype) && String(el.bem_modifiers || "").split(",").map(t => t.trim()).includes("scroll"))
-      zAdd("chrome_scrolls", eid, `docked chrome '${etype}' carries the 'scroll' modifier`);
-  }
-  for (const g of groups.values()) if (g.ids.length > policy.crowd_limit) zAdd("layer_crowded", null, `${g.ids.length} elements at ${g.depth}px in scope ${JSON.stringify(g.scope)} (limit ${policy.crowd_limit})`);
-
-  if (policy.level("layer_collision") !== C.SEVERITY_OFF) {
-    const owners = new Map(), reported = new Set();
-    for (const el of ordered) {
-      const eid = el.element_id; if (!goodZ.has(eid) || !goodXY.has(eid)) continue;
-      const d = depthOf(el);
-      for (let dx = 0; dx < el.x_span; dx++) for (let dy = 0; dy < el.y_span; dy++) {
-        const k = `${key(el.parent_id_fk, d)}|${el.x_start + dx}|${el.y_start + dy}`, other = owners.has(k) ? owners.get(k) : (owners.set(k, eid), eid);
-        if (other !== eid) { const pair = [other, eid].sort().join("\u0001"); if (!reported.has(pair)) { reported.add(pair); zAdd("layer_collision", eid, `overlaps '${other}' on the same layer (${d}px) at x=${el.x_start + dx}, y=${el.y_start + dy}`); } }
+/** items: [doc_index, y_top, y_bottom_exclusive, x_geometry]; returns [pairs [earlier, later], truncated]. `work` is a shared {budget, used, over} counter. */
+function _sweepPairs(items, xOverlap, cap, work) {
+  const ordered = items.slice().sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[0] - b[0]));
+  const pairs = [];
+  for (let i = 0; i < ordered.length; i++) {
+    const a = ordered[i];
+    for (let j = i + 1; j < ordered.length; j++) {
+      const b = ordered[j];
+      if (b[1] >= a[2]) break;
+      if (work) { work.used += 1; if (work.used > work.budget) { work.over = true; return [pairs, true]; } }
+      if (xOverlap(a[3], b[3])) {
+        pairs.push([Math.min(a[0], b[0]), Math.max(a[0], b[0])]);
+        if (pairs.length >= cap) return [pairs, true];
       }
     }
   }
+  return [pairs, false];
+}
+
+function behtml_validator_audit_document(doc, { strict_types = false, policy = null } = {}) {
+  try { return _audit(doc, strict_types, policy || C.behtml_core_build_z_policy()); }
+  catch (e) {
+    if (e instanceof C.BEHTMLError) throw e;
+    throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, `validator could not process the document (${e && e.constructor ? e.constructor.name : "Error"})`);
+  }
+}
+
+function _audit(doc, strict_types, policy) {
+  if (!policy || typeof policy.level !== "function") throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, "policy must be built with behtml_core_build_z_policy() or behtml_core_untrusted_policy()");
+  behtml_validator_validate_container(doc);
+  const fieldMap = C.behtml_core_get_field_map(doc), positions = Object.entries(fieldMap);
+  if (!positions.length) throw new C.BEHTMLError(E.E_BEHTML_SCHEMA_MISMATCH, "document has no Fields");
+  const rowLen = Math.max(...positions.map(([, p]) => p)) + 1;
+  const findings = [];
+  const zAdd = (rule, id, msg, code = null) => { const lv = policy.level(rule); if (lv !== C.SEVERITY_OFF) findings.push(_finding(code !== null ? code : C.BEHTML_Z_RULES[rule][0], rule, lv, id, msg)); };
+
+  const values = doc.Values || [];
+  if (values.length > policy.max_elements) {
+    if (policy.level("limits") === C.SEVERITY_HARD) throw new C.BEHTMLError(E.E_BEHTML_LIMIT_EXCEEDED, `${values.length} elements exceeds max_elements (${policy.max_elements})`);
+    zAdd("limits", null, `${values.length} elements exceeds max_elements (${policy.max_elements})`);
+  }
+
+  const elements = new Map(), ordered = [], indexOf = new Map(), typedBad = new Set(), goodXY = new Set(), goodZ = new Set();
+  const depthOf = el => C.behtml_core_z_depth_px(el.z_layer, el.z_half);
+  const parentOf = el => (typeof el.parent_id_fk === "string" ? el.parent_id_fk : null);
+
+  // ---- Pass 1 ----
+  for (const row of values) {
+    if (!Array.isArray(row) || row.length !== rowLen) { findings.push(_finding(E.E_BEHTML_SCHEMA_MISMATCH, STRUCTURE, C.SEVERITY_HARD, null, `row must be a list of ${rowLen} cells, got ${_short(row)}`)); continue; }
+    const el = Object.create(null); for (const [n, p] of positions) el[n] = row[p];
+    const eid = el.element_id;
+    if (eid === null || eid === undefined || eid === "") { findings.push(_finding(E.E_BEHTML_MISSING_ELEMENT_ID, STRUCTURE, C.SEVERITY_HARD, null, `record missing element_id: ${_short(el, 80)}`)); continue; }
+    if (typeof eid !== "string") { findings.push(_finding(E.E_BEHTML_SCHEMA_MISMATCH, FIELD_TYPE, C.SEVERITY_HARD, null, `element_id must be a string, got ${_short(eid)}`)); continue; }
+    if (elements.has(eid)) { findings.push(_finding(E.E_BEHTML_DUPLICATE_ELEMENT_ID, STRUCTURE, C.SEVERITY_HARD, eid, `duplicate element_id: ${_short(eid)}`)); continue; }
+    elements.set(eid, el); indexOf.set(eid, ordered.length); ordered.push(el);
+
+    const problems = _fieldTypeProblems(el);
+    if (problems.length) { typedBad.add(eid); findings.push(_finding(E.E_BEHTML_SCHEMA_MISMATCH, FIELD_TYPE, C.SEVERITY_HARD, eid, `field(s) with the wrong type: ${problems.join(", ")}`)); continue; }
+
+    const etype = el.element_type;
+    if (!C.BEHTML_KNOWN_ELEMENT_TYPES.has(etype)) findings.push(_finding(E.E_BEHTML_INVALID_ELEMENT_TYPE, "element_type", strict_types ? C.SEVERITY_HARD : C.SEVERITY_SOFT, eid, `unrecognized element_type ${_short(etype)}`));
+    try {
+      C.behtml_core_validate_x_address(el.x_start, el.x_span); C.behtml_core_y_span_to_px(el.y_span); C.behtml_core_validate_y_start(el.y_start);
+      let skip = false;
+      if (el.y_start + el.y_span > policy.max_rows) {
+        const lv = policy.level("limits");
+        if (lv !== C.SEVERITY_OFF) findings.push(_finding(E.E_BEHTML_INVALID_Y_SPAN, "limits", lv, eid, `y_start + y_span (${el.y_start + el.y_span}) exceeds max_rows (${policy.max_rows})`));
+        if (lv === C.SEVERITY_HARD) skip = true;
+      }
+      if (!skip) goodXY.add(eid);
+    } catch (e) { if (!(e instanceof C.BEHTMLError)) throw e; findings.push(_finding(e.code, STRUCTURE, C.SEVERITY_HARD, eid, e.detail)); }
+    try { C.behtml_core_z_validate(el.z_layer, el.z_half, policy.max_layer); goodZ.add(eid); }
+    catch (e) { if (!(e instanceof C.BEHTMLError)) throw e; zAdd("invalid_depth", eid, e.detail); }
+
+    const ckind = el.content_kind, cref = el.content_ref == null ? "" : el.content_ref;
+    if (!C.BEHTML_KNOWN_CONTENT_KINDS.includes(ckind)) findings.push(_finding(E.E_BEHTML_INVALID_CONTENT_KIND, STRUCTURE, C.SEVERITY_HARD, eid, `content_kind ${_short(ckind)} not in ${C.BEHTML_KNOWN_CONTENT_KINDS}`));
+    else if (ckind === "url" && !((cref.startsWith("https://") || cref.startsWith("http://") || cref.startsWith("/")) && !cref.startsWith("//") && !behtml_validator_is_dangerous_url(cref)))
+      findings.push(_finding(E.E_BEHTML_INVALID_URL, STRUCTURE, C.SEVERITY_HARD, eid, `content_kind='url' requires http(s):// or a single-slash path with no backslash, got ${_short(cref)}`));
+    else if (URL_TYPES.has(etype) && behtml_validator_is_dangerous_url(cref))
+      findings.push(_finding(E.E_BEHTML_INVALID_URL, STRUCTURE, C.SEVERITY_HARD, eid, `'${etype}' content_ref uses a disallowed scheme or a backslash: ${_short(cref)}`));
+    else if (ckind === "field_binding" && !C.behtml_core_strip(cref))
+      findings.push(_finding(E.E_BEHTML_MISSING_FIELD_BINDING, STRUCTURE, C.SEVERITY_HARD, eid, "content_kind='field_binding' requires a non-empty content_ref"));
+  }
+
+  // ---- Pass 2: parents ----
+  for (const el of ordered) { const p = parentOf(el); if (p !== null && !elements.has(p)) findings.push(_finding(E.E_BEHTML_PARENT_NOT_FOUND, STRUCTURE, C.SEVERITY_HARD, el.element_id, `parent_id_fk ${_short(p)} not found in document`)); }
+
+  // ---- Pass 2b: cycles, O(n) ----
+  const state = new Map(), cycleNodes = new Set();
+  for (const el of ordered) {
+    const start = el.element_id; if (state.has(start)) continue;
+    const path = []; let cur = start;
+    while (cur !== null && elements.has(cur) && !state.has(cur)) { state.set(cur, 1); path.push(cur); cur = parentOf(elements.get(cur)); }
+    if (cur !== null && elements.has(cur) && state.get(cur) === 1) {
+      let loop = path.slice(path.indexOf(cur));
+      let first = loop[0]; for (const n of loop) if (indexOf.get(n) < indexOf.get(first)) first = n;
+      const k = loop.indexOf(first); loop = loop.slice(k).concat(loop.slice(0, k));
+      loop.forEach(n => cycleNodes.add(n));
+      findings.push(_finding(E.E_BEHTML_PARENT_CYCLE, STRUCTURE, C.SEVERITY_HARD, first, `parent_id_fk cycle: ${[...loop, loop[0]].join(" -> ")}`));
+    }
+    for (const n of path) state.set(n, 2);
+  }
+
+  // ---- Pass 2c: nesting depth ----
+  const depth = new Map();
+  for (const el of ordered) {
+    const chain = []; let cur = el.element_id, base;
+    for (;;) {
+      if (depth.has(cur)) { base = depth.get(cur); break; }
+      if (cycleNodes.has(cur) || !elements.has(cur)) { base = null; break; }
+      chain.push(cur);
+      const nxt = parentOf(elements.get(cur));
+      if (nxt === null) { base = -1; break; }
+      cur = nxt;
+    }
+    for (let i = chain.length - 1; i >= 0; i--) { if (base === null) depth.set(chain[i], null); else { base += 1; depth.set(chain[i], base); } }
+  }
+  const tooDeep = ordered.filter(el => (depth.get(el.element_id) || 0) > policy.max_nesting_depth).map(el => el.element_id);
+  if (tooDeep.length) zAdd("limits", tooDeep[0], `nesting depth ${depth.get(tooDeep[0])} exceeds max_nesting_depth (${policy.max_nesting_depth}); ${tooDeep.length} element(s) too deep`);
+
+  // ---- Pass 3: Z rules ----
+  const gkey = (scope, d) => JSON.stringify([scope, d]);
+  const scrims = new Set(), groups = new Map();
+  for (const el of ordered) if (goodZ.has(el.element_id) && !typedBad.has(el.element_id)) {
+    const d = depthOf(el), k = gkey(parentOf(el), d);
+    if (!groups.has(k)) groups.set(k, { scope: parentOf(el), depth: d, members: [] });
+    groups.get(k).members.push(el);
+    if (el.element_type === C.BEHTML_SCRIM_TYPE) scrims.add(k);
+  }
+  for (const el of ordered) {
+    const eid = el.element_id; if (!goodZ.has(eid) || typedBad.has(eid)) continue;
+    const etype = el.element_type, layer = el.z_layer, half = el.z_half, d = depthOf(el);
+    if (half) { if (!policy.half_types.has(etype)) zAdd("half_content_mismatch", eid, `${_short(etype)} sits on half-layer ${d}px; half-layers hold attachments (${[...policy.half_types].sort().join(", ")})`); }
+    else {
+      if (policy.half_types.has(etype)) zAdd("semantic_mismatch", eid, `attachment ${_short(etype)} sits on full layer z${layer}; use a half-layer`);
+      const r = _hasOwn(policy.type_rules, etype) ? policy.type_rules[etype] : null;
+      if (r && !(r[1] <= layer && layer <= r[2])) zAdd("semantic_mismatch", eid, `${_short(etype)} is on z${layer} (${C.behtml_core_layer_name(layer)}); allowed z${r[1]}-z${r[2]}`);
+    }
+    const pid = parentOf(el), parent = pid ? elements.get(pid) : undefined;
+    if (parent && goodZ.has(parent.element_id) && !typedBad.has(parent.element_id)) {
+      const gap = d - depthOf(parent);
+      if (gap <= 0) zAdd("nesting_not_above", eid, `depth ${d}px is not above container ${_short(parent.element_id)} (${depthOf(parent)}px)`);
+      else if (!half && gap > C.BEHTML_RZ_PX) zAdd("skipped_layer", eid, `${gap}px above container ${_short(parent.element_id)} skips ${Math.floor(gap / C.BEHTML_RZ_PX) - 1} layer(s)`);
+    }
+    if (C.BEHTML_MODAL_TYPES.includes(etype) && !half && layer >= 1 && !scrims.has(gkey(pid, d - C.BEHTML_RZ_HALF_PX)))
+      zAdd("missing_scrim", eid, `${_short(etype)} at ${d}px has no scrim at ${d - C.BEHTML_RZ_HALF_PX}px`);
+    if (C.BEHTML_CHROME_TYPES.includes(etype) && String(el.bem_modifiers || "").split(",").map(t => C.behtml_core_strip(t)).includes("scroll")) zAdd("chrome_scrolls", eid, `docked chrome ${_short(etype)} carries the 'scroll' modifier`);
+  }
+  for (const g of groups.values()) if (g.members.length > policy.crowd_limit) zAdd("layer_crowded", null, `${g.members.length} elements at ${g.depth}px in scope ${_short(g.scope)} (limit ${policy.crowd_limit})`);
+
+  // ---- Pass 4: collisions (sweep) ----
+  const cap = C.BEHTML_COLLISION_REPORT_CAP;
+  const work = policy.level("limits") !== C.SEVERITY_OFF ? { budget: policy.max_collision_work, used: 0, over: false } : null;
+  const emitPairs = (rule, pairs, truncated, describe) => {
+    pairs.slice().sort((p, q) => (p[1] - q[1]) || (p[0] - q[0])).forEach(([f, l]) => zAdd(rule, ordered[l].element_id, describe(ordered[f], ordered[l])));
+    if (truncated && !(work && work.over)) zAdd(rule, null, `collision report truncated after ${cap} pairs`);
+  };
+  if (policy.level("layer_collision") !== C.SEVERITY_OFF) {
+    const all = []; let anyTrunc = false;
+    for (const g of groups.values()) {
+      const items = g.members.filter(m => goodXY.has(m.element_id)).map(m => [indexOf.get(m.element_id), m.y_start, m.y_start + m.y_span, [m.x_start, m.x_start + m.x_span]]);
+      if (items.length < 2) continue;
+      const [pairs, trunc] = _sweepPairs(items, (p, q) => p[0] < q[1] && q[0] < p[1], cap - all.length, work);
+      for (const p of pairs) all.push(p);
+      if (trunc || all.length >= cap) { anyTrunc = true; break; }
+    }
+    emitPairs("layer_collision", all, anyTrunc, (a, b) => `overlaps ${_short(a.element_id)} on the same layer (${depthOf(a)}px) at x=${Math.max(a.x_start, b.x_start)}, y=${Math.max(a.y_start, b.y_start)}`);
+  }
+  const wantAbs = policy.level("absolute_collision") !== C.SEVERITY_OFF, wantContain = policy.level("containment") !== C.SEVERITY_OFF;
+  if (wantAbs || wantContain) {
+    const geom = new Map(), LANES = BigInt(C.BEHTML_X_LANES);
+    const resolvable = ordered.filter(e => depth.get(e.element_id) != null && goodXY.has(e.element_id))
+      .sort((a, b) => (depth.get(a.element_id) - depth.get(b.element_id)) || (indexOf.get(a.element_id) - indexOf.get(b.element_id)));
+    for (const el of resolvable) {
+      const eid = el.element_id, pid = parentOf(el);
+      if (pid === null) geom.set(eid, [BigInt(el.x_start), BigInt(el.x_span), LANES, el.y_start, el.y_span]);
+      else if (geom.has(pid)) {
+        const [pln, pwn, pden, ptop, prows] = geom.get(pid);
+        geom.set(eid, [LANES * pln + BigInt(el.x_start) * pwn, BigInt(el.x_span) * pwn, LANES * pden, ptop + el.y_start, el.y_span]);
+        if (wantContain && el.y_start + el.y_span > prows) zAdd("containment", eid, `rows ${el.y_start}-${el.y_start + el.y_span} overflow container ${_short(pid)} (${prows} rows)`);
+      }
+    }
+    if (wantAbs) {
+      const byDepth = new Map();
+      for (const el of ordered) {
+        const eid = el.element_id;
+        if (geom.has(eid) && goodZ.has(eid) && !typedBad.has(eid)) {
+          const [ln, wn, den, top, rows] = geom.get(eid), d = depthOf(el);
+          if (!byDepth.has(d)) byDepth.set(d, []);
+          byDepth.get(d).push([indexOf.get(eid), top, top + rows, [ln, wn, den, parentOf(el)]]);
+        }
+      }
+      const absX = (p, q) => p[3] === q[3] ? false : (p[0] * q[2] < (q[0] + q[1]) * p[2] && q[0] * p[2] < (p[0] + p[1]) * q[2]);
+      const all = []; let trunc = false;
+      for (const d of [...byDepth.keys()].sort((a, b) => a - b)) {
+        const [pairs, t] = _sweepPairs(byDepth.get(d), absX, cap - all.length, work);
+        for (const p of pairs) all.push(p);
+        if (t || all.length >= cap) { trunc = true; break; }
+      }
+      emitPairs("absolute_collision", all, trunc, (a) => `renders over ${_short(a.element_id)} at the same depth (${depthOf(a)}px) in a different scope`);
+    }
+  }
+  if (work && work.over) zAdd("limits", null, `collision analysis stopped after ${policy.max_collision_work} comparisons (max_collision_work): the document is too complex to verify; reduce overlapping same-depth boxes or raise the limit`);
   return findings;
 }
 

@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_hud_replay.py | Registered BEJSON 105a hud_replay ledger writer and deterministic replay driver (D14/I14/§8.3/§11.9) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 0131a383-dc86-41bc-a17b-84594a4f96d9
 """
 from __future__ import annotations

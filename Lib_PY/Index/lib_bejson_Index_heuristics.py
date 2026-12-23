@@ -11,9 +11,14 @@ Release_Version: 320
 
 import collections
 import logging
-from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import (
+    Any,
+    Dict,
+    List,
+    Set,
+    Tuple,
+)
 
 from .lib_bejson_Index_core import (
     GROUP_SUMMARY_FIELDS,

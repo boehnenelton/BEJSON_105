@@ -8,6 +8,7 @@
  *                 writes execute exclusively via lib_bejson_Canvas_Diagrammer_core
  *                 (which delegates to Core BEJSON, MFDB, and Chunking libraries).
  * Version:        1.0.1
+ * Release_Version: 320
  * Date Created:   2026-11-27
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen

@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 schema_registry.py | Loader for config/schema_registry.105a.bejson (single canonical entity/field registry) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from pathlib import Path

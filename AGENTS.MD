@@ -94,7 +94,7 @@ python3 Lib_PY/Core/cli/CLI_Doc_Chunker/tests/test_flask_hardening.py   # needs 
 ```
 TypeScript tests are compiled, not just type-checked: `cd Lib_TS/Core && tsc --target es2020 --module commonjs --moduleResolution node10 --skipLibCheck --strict --types node --outDir /tmp/ts_out index.ts tests/*.ts` (needs `@types/node`), then run each `/tmp/ts_out/tests/*.js` from inside `/tmp/ts_out/tests`.
 
-Run the relevant suite before reporting a change complete. Last full run (2026-11-12, V5.9.5-PKG118, Python 3.13 / Node 22 / Bash 5 + jq / tsc 5): **50 of 50 test entry points exit 0** (Python 19, JS 10, Bash 9, TS strict compile + 9 compiled test files).
+Run the relevant suite before reporting a change complete. Last recorded run (2026-12-23, V5.9.25-PKG169, Termux Python / Node / Bash + jq / tsc): Python Core **15 suites (302 cases) passed, 3 failed** (`test_dist_bundle_hashes_match_metadata_pins`, `test_four_language_core_parity_constants_zero_drift`, Termux `test_unwritable_meta_does_not_leak_lock`); JS Core `test_mfdb_spec_levels_suite.js` **15/15** + `test_phase6_ref_integrity.js` **15/15**; Bash Core `test_mfdb_spec_levels.sh` **23/23**; TS `tsc --noEmit` blocked by missing `@types/node` (`TS2688`). Previous full run (2026-11-12, V5.9.5-PKG118): **50 of 50 test entry points exit 0**.
 
 ## 9. Gotchas
 - `mfdb_core_add_entity_record_105`: **Python returns the entity doc** (new uuid = `doc["Values"][-1][0]`); **JS returns `{ record_uuid, doc }`**. Do not assume the Python shape in JS.

@@ -7,6 +7,7 @@ Description:   Generates an automated Playwright action playbook line-by-line,
                validates against the Two-Tier Barrier Validator, and executes
                with Playwright Live Monitor auto-attachment.
 Version:       1.0.0
+Release_Version: 320
 Date:          2026-11-25
 Author:        Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID: bb208fbc-6695-4a6c-85c2-6f3d7430472e
@@ -17,11 +18,8 @@ Runtime:       Python >= 3.10
 from __future__ import annotations
 
 import argparse
-import json
 import logging
-import os
 import sys
-import tempfile
 from pathlib import Path
 
 # Self-locating relative import
@@ -34,15 +32,8 @@ CORE_DIR = SCRIPT_DIR.parent / "Core"
 if str(CORE_DIR) not in sys.path:
     sys.path.insert(0, str(CORE_DIR))
 
-from lib_bejson_Browser_browser_core import (
-    BrowserSession,
-    PlaywrightActionList,
-    run_browser_playbook,
-)
-from lib_bejson_Browser_browser_validator import (
-    validate_browser_barrier,
-    validate_playwright_barrier,
-)
+from lib_bejson_Browser_browser_core import PlaywrightActionList
+from lib_bejson_Browser_browser_validator import validate_playwright_barrier
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("generate_bejson_105_playwright")

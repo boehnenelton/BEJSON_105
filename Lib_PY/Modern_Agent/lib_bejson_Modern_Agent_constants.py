@@ -1,8 +1,14 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_constants.py | Centralized constants, defaults, and configuration gate discriminators | 10107 | 2026-11-23 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | ff143cf9-a631-48d6-bdf4-4f6a35f25302
 """
 from dataclasses import dataclass
-from typing import Any, Dict, FrozenSet, Mapping, Optional, Tuple
+from typing import (
+    Dict,
+    FrozenSet,
+    Optional,
+    Tuple,
+)
 
 VERSION = 10107
 RELATIONAL_ID = "dc7399cf-13a6-48f2-8869-e39c8e12a534"

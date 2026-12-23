@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_hud_controller.py | RenderScheduler (<=10 Hz, injectable clock) & HudController (hot-swap, rollback, logging bridge, confirmation degrade) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9f2efb23-763b-4fdc-a916-f554d291d0f4
 """
 from __future__ import annotations
@@ -146,12 +147,18 @@ class HudController:
         self._sub_id: Optional[str] = None
         self._running = False
         self._quit_requested = False
+        self._bg_tasks: set = set()
+
+    def _spawn_tracked_command(self, cmd: HudCommand) -> None:
+        task = asyncio.create_task(self.handle_command(cmd))
+        self._bg_tasks.add(task)
+        task.add_done_callback(self._bg_tasks.discard)
 
     def _schedule_interrupt_cancel(self) -> None:
         if self._loop is not None and not self._loop.is_closed():
             try:
                 self._loop.call_soon_threadsafe(
-                    lambda: asyncio.create_task(self.handle_command(HudCommand("cancel_turn", {})))
+                    self._spawn_tracked_command, HudCommand("cancel_turn", {})
                 )
             except RuntimeError:
                 pass

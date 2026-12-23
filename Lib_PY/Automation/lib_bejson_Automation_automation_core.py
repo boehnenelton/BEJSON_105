@@ -18,6 +18,7 @@ License:        PolyForm Noncommercial License 1.0.0
 from __future__ import annotations
 
 import ast
+import operator
 from dataclasses import dataclass, field
 import hashlib
 import importlib
@@ -29,7 +30,15 @@ import shlex
 import subprocess
 import sys
 import time
-from typing import Any, Callable, Dict, Final, List, Optional, Tuple, Union
+from typing import (
+    Any,
+    Dict,
+    Final,
+    List,
+    Optional,
+    Tuple,
+    Union,
+)
 import uuid
 
 # Self-locating ecosystem import resolution
@@ -38,23 +47,15 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from lib_bejson_Automation_automation_errors import (
-    EXIT_BUSY,
-    EXIT_CYCLE_DETECTED,
     EXIT_OK,
     EXIT_PARTIAL_FAILURE,
     EXIT_PATH_FAILURE,
     EXIT_SCHEMA_FAILURE,
-    EXIT_THRESHOLD_EXCEEDED,
-    EXIT_TIMEOUT_EXHAUSTED,
     AutomationCycleError,
     AutomationFSMError,
     AutomationSchemaValidationError,
-    AutomationThresholdExceededError,
-    AutomationTimeoutError,
 )
 from lib_bejson_Automation_automation_schemas import (
-    AUTOMATION_FRAMEWORK_REGISTRY_FIELDS,
-    AUTOMATION_FSM_MANIFEST_FIELDS,
     build_field_map_105,
     create_empty_framework_registry_105a,
     create_empty_fsm_manifest_105a,
@@ -354,117 +355,109 @@ class BEJSONAutomationFSM:
         else:
             raise ValueError(f"Unknown dispatch mode: {mode}")
 
+    _AST_UNARY_OPS = {
+        ast.Not: operator.not_,
+        ast.USub: operator.neg,
+        ast.UAdd: operator.pos,
+    }
+    _AST_BIN_OPS = {
+        ast.Add: operator.add,
+        ast.Sub: operator.sub,
+        ast.Mult: operator.mul,
+        ast.Div: operator.truediv,
+        ast.FloorDiv: operator.floordiv,
+        ast.Mod: operator.mod,
+    }
+    _AST_CMP_OPS = {
+        ast.Eq: operator.eq,
+        ast.NotEq: operator.ne,
+        ast.Lt: operator.lt,
+        ast.LtE: operator.le,
+        ast.Gt: operator.gt,
+        ast.GtE: operator.ge,
+        ast.In: lambda a, b: a in b,
+        ast.NotIn: lambda a, b: a not in b,
+        ast.Is: operator.is_,
+        ast.IsNot: operator.is_not,
+    }
+    _AST_LITERALS = {
+        "true": True, "false": False, "null": None,
+        "True": True, "False": False, "None": None,
+    }
+
+    @staticmethod
+    def _eval_ctx_attribute(node: ast.Attribute, scope: Dict[str, Any]) -> Any:
+        if node.attr.startswith("_"):
+            raise ValueError("Underscore attributes forbidden")
+        ctx = scope.get("ctx")
+        if isinstance(ctx, FSMExecutionContext) and hasattr(ast, "unparse"):
+            allowed = {
+                "ctx.staged_asset_path.stat().st_size": lambda c: c.staged_asset_path.stat().st_size if c.staged_asset_path.exists() else 0,
+                "ctx.staged_asset_path.name": lambda c: c.staged_asset_path.name,
+                "ctx.current_iteration": lambda c: c.current_iteration,
+                "ctx.pipeline_identifier": lambda c: c.pipeline_identifier,
+                "ctx.custom_state": lambda c: c.custom_state,
+            }
+            getter = allowed.get(ast.unparse(node))
+            if getter is not None:
+                return getter(ctx)
+        raise ValueError(f"Attribute traversal forbidden: {node.attr}")
+
     @staticmethod
     def _safe_ast_eval_expr(node: ast.AST, scope: Dict[str, Any]) -> Any:
+        ev = BEJSONAutomationFSM._safe_ast_eval_expr
         if isinstance(node, ast.Expression):
-            return BEJSONAutomationFSM._safe_ast_eval_expr(node.body, scope)
+            return ev(node.body, scope)
         if isinstance(node, ast.Constant):
             return node.value
         if isinstance(node, ast.Name):
             if node.id.startswith("_"):
                 raise ValueError(f"Disallowed identifier: {node.id}")
-            literals = {"true": True, "false": False, "null": None, "True": True, "False": False, "None": None}
-            if node.id in literals:
-                return literals[node.id]
+            if node.id in BEJSONAutomationFSM._AST_LITERALS:
+                return BEJSONAutomationFSM._AST_LITERALS[node.id]
             if node.id in scope:
                 return scope[node.id]
             raise ValueError(f"Unknown identifier: {node.id}")
         if isinstance(node, ast.Dict):
-            return {
-                BEJSONAutomationFSM._safe_ast_eval_expr(k, scope): BEJSONAutomationFSM._safe_ast_eval_expr(v, scope)
-                for k, v in zip(node.keys, node.values)
-                if k is not None
-            }
+            return {ev(k, scope): ev(v, scope) for k, v in zip(node.keys, node.values) if k is not None}
         if isinstance(node, (ast.List, ast.Tuple)):
-            items = [BEJSONAutomationFSM._safe_ast_eval_expr(e, scope) for e in node.elts]
+            items = [ev(e, scope) for e in node.elts]
             return tuple(items) if isinstance(node, ast.Tuple) else items
         if isinstance(node, ast.Subscript):
-            target_val = BEJSONAutomationFSM._safe_ast_eval_expr(node.value, scope)
-            key_val = BEJSONAutomationFSM._safe_ast_eval_expr(node.slice, scope)
-            return target_val[key_val]
+            return ev(node.value, scope)[ev(node.slice, scope)]
         if isinstance(node, ast.UnaryOp):
-            operand = BEJSONAutomationFSM._safe_ast_eval_expr(node.operand, scope)
-            if isinstance(node.op, ast.Not):
-                return not operand
-            if isinstance(node.op, ast.USub):
-                return -operand
-            if isinstance(node.op, ast.UAdd):
-                return +operand
-            raise ValueError("Disallowed unary operator")
+            fn = BEJSONAutomationFSM._AST_UNARY_OPS.get(type(node.op))
+            if fn is None:
+                raise ValueError("Disallowed unary operator")
+            return fn(ev(node.operand, scope))
         if isinstance(node, ast.BinOp):
-            left = BEJSONAutomationFSM._safe_ast_eval_expr(node.left, scope)
-            right = BEJSONAutomationFSM._safe_ast_eval_expr(node.right, scope)
-            if isinstance(node.op, ast.Add):
-                return left + right
-            if isinstance(node.op, ast.Sub):
-                return left - right
-            if isinstance(node.op, ast.Mult):
-                return left * right
-            if isinstance(node.op, ast.Div):
-                return left / right
-            if isinstance(node.op, ast.FloorDiv):
-                return left // right
-            if isinstance(node.op, ast.Mod):
-                return left % right
-            raise ValueError("Disallowed binary operator")
+            fn = BEJSONAutomationFSM._AST_BIN_OPS.get(type(node.op))
+            if fn is None:
+                raise ValueError("Disallowed binary operator")
+            return fn(ev(node.left, scope), ev(node.right, scope))
         if isinstance(node, ast.BoolOp):
             if isinstance(node.op, ast.And):
-                return all(bool(BEJSONAutomationFSM._safe_ast_eval_expr(v, scope)) for v in node.values)
+                return all(bool(ev(v, scope)) for v in node.values)
             if isinstance(node.op, ast.Or):
-                return any(bool(BEJSONAutomationFSM._safe_ast_eval_expr(v, scope)) for v in node.values)
+                return any(bool(ev(v, scope)) for v in node.values)
             raise ValueError("Disallowed boolean operator")
         if isinstance(node, ast.Compare):
-            left = BEJSONAutomationFSM._safe_ast_eval_expr(node.left, scope)
+            left = ev(node.left, scope)
             for op, comp in zip(node.ops, node.comparators):
-                right = BEJSONAutomationFSM._safe_ast_eval_expr(comp, scope)
-                if isinstance(op, ast.Eq):
-                    ok = left == right
-                elif isinstance(op, ast.NotEq):
-                    ok = left != right
-                elif isinstance(op, ast.Lt):
-                    ok = left < right
-                elif isinstance(op, ast.LtE):
-                    ok = left <= right
-                elif isinstance(op, ast.Gt):
-                    ok = left > right
-                elif isinstance(op, ast.GtE):
-                    ok = left >= right
-                elif isinstance(op, ast.In):
-                    ok = left in right
-                elif isinstance(op, ast.NotIn):
-                    ok = left not in right
-                elif isinstance(op, ast.Is):
-                    ok = left is right
-                elif isinstance(op, ast.IsNot):
-                    ok = left is not right
-                else:
+                fn = BEJSONAutomationFSM._AST_CMP_OPS.get(type(op))
+                if fn is None:
                     raise ValueError("Disallowed comparison operator")
-                if not ok:
+                right = ev(comp, scope)
+                if not fn(left, right):
                     return False
                 left = right
             return True
         if isinstance(node, ast.Attribute):
-            if node.attr.startswith("_"):
-                raise ValueError("Underscore attributes forbidden")
-            ctx = scope.get("ctx")
-            if isinstance(ctx, FSMExecutionContext):
-                src = ast.unparse(node) if hasattr(ast, "unparse") else ""
-                if src == "ctx.staged_asset_path.stat().st_size":
-                    return ctx.staged_asset_path.stat().st_size if ctx.staged_asset_path.exists() else 0
-                if src == "ctx.staged_asset_path.name":
-                    return ctx.staged_asset_path.name
-                if src == "ctx.current_iteration":
-                    return ctx.current_iteration
-                if src == "ctx.pipeline_identifier":
-                    return ctx.pipeline_identifier
-                if src == "ctx.custom_state":
-                    return ctx.custom_state
-            raise ValueError(f"Attribute traversal forbidden: {node.attr}")
+            return BEJSONAutomationFSM._eval_ctx_attribute(node, scope)
         if isinstance(node, ast.Call):
             ctx = scope.get("ctx")
-            if isinstance(ctx, FSMExecutionContext) and hasattr(ast, "unparse"):
-                if ast.unparse(node) == "ctx.staged_asset_path.stat()":
-                    return ctx.staged_asset_path.stat()
+            if isinstance(ctx, FSMExecutionContext) and hasattr(ast, "unparse") and ast.unparse(node) == "ctx.staged_asset_path.stat()":
+                return ctx.staged_asset_path.stat()
             raise ValueError("Arbitrary function calls forbidden in inline block/predicate")
         raise ValueError(f"Disallowed AST expression node: {type(node).__name__}")
 

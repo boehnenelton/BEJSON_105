@@ -17,7 +17,6 @@ Release_Version: 320
 
 from __future__ import annotations
 
-import uuid
 from typing import Any, Dict, Final, List
 
 # Canonical BEJSON 105a Schema Fields for Pipeline FSM State Manifest

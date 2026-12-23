@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_slot_sessions.py | Active Slot 2: In-process session switching, read-only TURNS hydration, compact_session feature-detection (D13) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from __future__ import annotations
@@ -18,7 +19,13 @@ from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import EngineHea
 VERSION = 10109
 
 
-def hydrate_turns_readonly(storage_stack: Any, session_uuid: str, data_root: Optional[Path] = None) -> Tuple[Tuple[str, str, str], ...]:
+from functools import lru_cache as _lru_cache
+
+@_lru_cache(maxsize=256)
+def _read_immutable_blob_cached(blob_path_str: str) -> str:
+    return Path(blob_path_str).read_text(encoding="utf-8", errors="replace")
+
+def hydrate_turns_readonly(storage_stack: Any, session_uuid: str, data_root: Optional[Path] = None, max_turns: int = 200) -> Tuple[Tuple[str, str, str], ...]:
     """Read-only TURNS shard hydration with optional blob spill lookup (D13)."""
     if storage_stack is None or not session_uuid:
         return ()
@@ -42,16 +49,20 @@ def hydrate_turns_readonly(storage_stack: Any, session_uuid: str, data_root: Opt
             text = str(row[text_i]) if text_i is not None and text_i < len(row) else ""
             blob_sha = str(row[blob_i]) if blob_i is not None and blob_i < len(row) else ""
             ts_raw = str(row[ts_i]) if ts_i is not None and ts_i < len(row) else ""
-            if not text and blob_sha:
-                blob_path = base_data / "sessions" / session_uuid / "blobs" / blob_sha
-                if blob_path.is_file():
-                    try:
-                        text = blob_path.read_text(encoding="utf-8", errors="replace")
-                    except Exception:
-                        text = f"<blob:{blob_sha[:8]}>"
             hhmmss = ts_raw.split("T", 1)[1][:8] if "T" in ts_raw else (ts_raw[:8] or "00:00:00")
-            entries.append((role, hhmmss, text))
-    return tuple(entries)
+            entries.append((role, hhmmss, text, blob_sha))
+    window = entries[-max_turns:] if max_turns and max_turns > 0 else entries
+    hydrated: List[Tuple[str, str, str]] = []
+    for role, hhmmss, text, blob_sha in window:
+        if not text and blob_sha:
+            blob_path = base_data / "sessions" / session_uuid / "blobs" / blob_sha
+            if blob_path.is_file():
+                try:
+                    text = _read_immutable_blob_cached(str(blob_path))
+                except Exception:
+                    text = f"<blob:{blob_sha[:8]}>"
+        hydrated.append((role, hhmmss, text))
+    return tuple(hydrated)
 
 
 class SessionsSlotEngine(HudPanelSlotInterface):

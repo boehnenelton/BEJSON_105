@@ -144,8 +144,28 @@ def bejson_index_write_atomic(target_path: Path, doc: Dict[str, Any]) -> None:
     target_path.parent.mkdir(parents=True, exist_ok=True)
     serializable = {k: v for k, v in doc.items() if not k.startswith("_")}
     lock = _get_path_lock(target_path)
+    _pid_lock_cm = None
+    try:
+        core_dir = _resolve_libraries_105_core()
+        if core_dir is not None and str(core_dir) not in sys.path:
+            sys.path.insert(0, str(core_dir))
+        from lib_bejson_Core_bejson_core import ResilientPIDLock
+        _pid_lock_cm = ResilientPIDLock(str(target_path), timeout_seconds=10)
+    except Exception:
+        _pid_lock_cm = None
 
     with lock:
+        if _pid_lock_cm is not None:
+            _pid_lock_cm.__enter__()
+        try:
+            _bejson_index_write_atomic_inner(target_path, serializable)
+        finally:
+            if _pid_lock_cm is not None:
+                _pid_lock_cm.__exit__(None, None, None)
+
+
+def _bejson_index_write_atomic_inner(target_path: Path, serializable: Dict[str, Any]) -> None:
+    if True:
         fd, tmp_name = tempfile.mkstemp(
             prefix=f".{target_path.name}.",
             dir=str(target_path.parent),

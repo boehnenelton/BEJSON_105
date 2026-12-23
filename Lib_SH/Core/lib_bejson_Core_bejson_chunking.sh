@@ -181,8 +181,8 @@ bejson_core_chunking_create_chunked_105a() {
         prune_expr+=(-o -name "$d" -type d -prune)
     done
 
-    local values_json="[]"
-    local first=1
+    local rows_tmp
+    rows_tmp=$(mktemp)
     local file_path
     while IFS= read -r -d '' file_path; do
         local ext="${file_path##*.}"
@@ -218,8 +218,7 @@ bejson_core_chunking_create_chunked_105a() {
         local file_name
         file_name=$(basename -- "$file_path")
 
-        local row
-        row=$(jq -n \
+        jq -nc \
             --arg name "$file_name" \
             --arg ext "$ext" \
             --arg content "$content" \
@@ -227,17 +226,10 @@ bejson_core_chunking_create_chunked_105a() {
             --arg hash "$file_hash" \
             --arg rel "$rel_path" \
             --argjson is_bin "$is_bin" \
-            '[$name, $ext, $content, $version, $hash, $rel, $is_bin, false]')
-
-        if [[ $first -eq 1 ]]; then
-            values_json="[$row]"
-            first=0
-        else
-            values_json=$(printf '%s' "$values_json" | jq --argjson row "$row" '. + [$row]')
-        fi
+            '[$name, $ext, $content, $version, $hash, $rel, $is_bin, false]' >> "$rows_tmp"
     done < <(find "$target_path" \( "${prune_expr[@]:1}" \) -o -type f -print0 2>/dev/null)
 
-    jq -n \
+    jq -s \
         --argjson fields '[
             {"name":"File_Name","type":"string"},
             {"name":"File_Extension","type":"string"},
@@ -248,7 +240,6 @@ bejson_core_chunking_create_chunked_105a() {
             {"name":"Is_Binary","type":"boolean"},
             {"name":"Is_Mounted","type":"boolean"}
         ]' \
-        --argjson values "$values_json" \
         --arg date "$(bejson_core_chunking_get_timestamp | cut -c1-10)" \
         --arg package_version "$package_version" \
         '{
@@ -264,8 +255,9 @@ bejson_core_chunking_create_chunked_105a() {
             "Package_Version": $package_version,
             "Records_Type": ["105_Chunk"],
             "Fields": $fields,
-            "Values": $values
-        }'
+            "Values": .
+        }' "$rows_tmp"
+    rm -f "$rows_tmp"
 }
 
 # bejson_core_chunking_unchunk_chunked_105a <doc_json> <output_dir>
@@ -278,20 +270,8 @@ bejson_core_chunking_unchunk_chunked_105a() {
     out_root=$(cd "$output_dir" && pwd)
 
     local count=0
-    local n
-    n=$(printf '%s' "$doc_json" | jq '.Values | length')
-    local i
-    for (( i=0; i<n; i++ )); do
-        local rel_path is_binary content
-        rel_path=$(printf '%s' "$doc_json" | jq -r ".Values[$i][5]")
-        is_binary=$(printf '%s' "$doc_json" | jq -r ".Values[$i][6]")
-        # jq -j (no auto-appended trailing newline) + sentinel byte, so any
-        # trailing newline(s) that are part of the actual file content survive
-        # the command substitution instead of being stripped (see the mirrored
-        # fix in bejson_core_chunking_create_chunked_105a).
-        content=$(printf '%s' "$doc_json" | jq -j ".Values[$i][2]"; printf '\003')
-        content="${content%$'\003'}"
-
+    local rel_path is_binary content
+    while IFS= read -r -d '' rel_path && IFS= read -r -d '' is_binary && IFS= read -r -d '' content; do
         [[ -z "$rel_path" || "$rel_path" == "null" ]] && continue
 
         local target_file="$out_root/$rel_path"
@@ -302,7 +282,7 @@ bejson_core_chunking_unchunk_chunked_105a() {
             printf '%s' "$content" > "$target_file"
         fi
         count=$((count + 1))
-    done
+    done < <(printf '%s' "$doc_json" | jq -j '.Values[]? | (.[5] // ""), "\u0000", ((.[6] // false) | tostring), "\u0000", (.[2] // ""), "\u0000"')
 
     echo "$count"
 }
@@ -446,13 +426,45 @@ mfdb140_archive_mount() {
     local current_hash
     current_hash=$(_mfdb140_calc_hash "$chunk_abs")
 
+    # Atomic parent-directory mount guard prevents concurrent TOCTOU mount/rm -rf races
+    local target_parent target_base mount_guard
+    target_parent=$(dirname -- "$target_dir")
+    target_base=$(basename -- "$target_dir")
+    mkdir -p "$target_parent"
+    mount_guard="${target_parent}/.${target_base}.mfdb140_mount_guard"
+    local _guard_acquired=0 _guard_attempts=0
+    while (( _guard_attempts < 100 )); do
+        if mkdir "$mount_guard" 2>/dev/null; then
+            printf '%s\n' "$$" > "$mount_guard/pid"
+            _guard_acquired=1
+            break
+        fi
+        if [[ -f "$mount_guard/pid" ]]; then
+            local _gpid
+            _gpid=$(cat "$mount_guard/pid" 2>/dev/null)
+            if [[ -n "$_gpid" && "$_gpid" =~ ^[0-9]+$ ]] && ! kill -0 "$_gpid" 2>/dev/null; then
+                rm -rf "$mount_guard" 2>/dev/null || true
+                continue
+            fi
+        fi
+        sleep 0.1
+        _guard_attempts=$((_guard_attempts + 1))
+    done
+    if [[ "$_guard_acquired" -ne 1 ]]; then
+        echo "[MFDB140] ERROR: timed out waiting for mount guard on $target_dir" >&2
+        return 1
+    fi
+
     # Sticky reuse
     if [[ "$sticky" -eq 1 && -f "$lock_file" && -f "$manifest_out" ]]; then
         local stored_hash
         stored_hash=$(jq -r '.original_hash // ""' "$lock_file" 2>/dev/null)
         if [[ "$stored_hash" == "$current_hash" ]]; then
             if mfdb_validator_validate_database "$manifest_out" >/dev/null 2>&1; then
-                echo "$(realpath "$manifest_out")"
+                local _resolved_manifest
+                _resolved_manifest=$(realpath "$manifest_out")
+                rm -rf "$mount_guard" 2>/dev/null || true
+                echo "$_resolved_manifest"
                 return 0
             fi
         fi
@@ -463,6 +475,7 @@ mfdb140_archive_mount() {
         local lock_pid
         lock_pid=$(jq -r '.pid // ""' "$lock_file" 2>/dev/null)
         if [[ "$lock_pid" != "$$" ]]; then
+            rm -rf "$mount_guard" 2>/dev/null || true
             echo "[MFDB140] ERROR: workspace locked by PID $lock_pid. Pass force=1 to override." >&2
             return 1
         fi
@@ -476,16 +489,20 @@ mfdb140_archive_mount() {
     count=$(bejson_core_chunking_unchunk_chunked_105a "$(cat "$chunk_abs")" "$target_dir")
     if [[ "${count:-0}" -eq 0 ]]; then
         rm -rf "$target_dir"
+        rm -rf "$mount_guard" 2>/dev/null || true
         echo "[MFDB140] ERROR: unchunk produced zero files." >&2; return 1
     fi
     if [[ ! -f "$manifest_out" ]]; then
         rm -rf "$target_dir"
+        rm -rf "$mount_guard" 2>/dev/null || true
         echo "[MFDB140] ERROR: $BEJSON_MFDB_MANIFEST missing after unchunk." >&2; return 1
     fi
 
     # Write session lock
     local workspace_abs
     workspace_abs=$(realpath "$target_dir")
+    local _tmp_lock
+    _tmp_lock="$(mktemp "${lock_file}.XXXXXX")"
     jq -n \
         --argjson pid "$$" \
         --arg mt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
@@ -493,9 +510,10 @@ mfdb140_archive_mount() {
         --arg cdp "$chunk_abs" \
         --arg wd "$workspace_abs" \
         '{pid:$pid, mounted_at:$mt, original_hash:$oh, chunk_doc_path:$cdp, workspace_dir:$wd}' \
-        > "$lock_file"
+        > "$_tmp_lock" && mv -f "$_tmp_lock" "$lock_file" || { rm -f "$_tmp_lock"; rm -rf "$mount_guard" 2>/dev/null || true; return 1; }
 
     _mfdb140_set_chunk_doc_headers "$chunk_abs" true "$workspace_abs"
+    rm -rf "$mount_guard" 2>/dev/null || true
     echo "$manifest_out"
     return 0
 }

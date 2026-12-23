@@ -7,10 +7,31 @@
     "missing_scrim": "soft",
     "layer_crowded": "soft",
     "half_content_mismatch": "soft",
-    "chrome_scrolls": "soft"
+    "chrome_scrolls": "soft",
+    "absolute_collision": "soft",
+    "containment": "soft",
+    "limits": "hard"
   },
   "crowd_limit": 64,
   "max_layer": 31,
-  "type_rules": { "button": [2, 2, 5] },
-  "half_types": ["scrim", "shadow", "focus_ring", "resize_handle", "reveal_control", "ide_control", "drag_handle"]
+  "type_rules": {
+    "button": [
+      2,
+      2,
+      5
+    ]
+  },
+  "half_types": [
+    "scrim",
+    "shadow",
+    "focus_ring",
+    "resize_handle",
+    "reveal_control",
+    "ide_control",
+    "drag_handle"
+  ],
+  "max_rows": 4096,
+  "max_nesting_depth": 64,
+  "max_elements": 20000,
+  "max_collision_work": 20000000
 }

@@ -1,8 +1,9 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_engine_switcher.py | Turn-boundary engine switch coordinator enforcing IDLE quiescence, preflight health_check(), atomic router swap, and old-engine teardown | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import inspect
-from typing import Any, Optional
+from typing import Any
 
 from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
     E_AGENT_ENGINE_SWITCH_FAILED, E_AGENT_TURN_IN_PROGRESS, AgentError,

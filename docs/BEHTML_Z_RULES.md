@@ -46,3 +46,16 @@ Every rule can be set to `hard`, `soft` or `off`; type ranges, half types, crowd
 
 ## Extended set (optional, not implemented)
 Circumference/central-point anchors, wall fills (void as solid faces), true 3D rendering, nested-cube grouping. Intended as an external library that attaches to Standard layers and never changes them. Error codes 328-329 are reserved.
+
+
+## 1.1.0 additions (red-team hardening)
+| Rule id | Code | Default | Meaning |
+|---|---|---|---|
+| absolute_collision | E320 | soft | same depth, different scope, overlapping absolute boxes |
+| containment | E307 | soft | child rows overflow the parent's rows |
+| limits | E329 / E307 | hard | element count, nesting depth (E329), rows (E307) |
+
+New policy keys: `max_rows` (4096), `max_nesting_depth` (64), `max_elements` (20000). `behtml_core_untrusted_policy()` makes absolute_collision, containment, nesting_not_above and limits hard with tighter limits. Collision now reports every overlapping pair (cap 1000). Full text: `BEHTML_RULEBOOK_PROPOSAL.md` (proposed, not enacted).
+
+## 1.1.1 additions (red-team round 2)
+`max_collision_work` (default 20,000,000): comparisons the two collision rules may spend per audit; exceeding it is a hard `limits` finding (E329). `2` and `2.0` are the same number; `Fields` must have unique non-empty string names; one explicit whitespace set is used for `field_binding` and modifier tokens. Full text: `BEHTML_RULEBOOK_PROPOSAL.md` v0.3.0 (proposed, not enacted).

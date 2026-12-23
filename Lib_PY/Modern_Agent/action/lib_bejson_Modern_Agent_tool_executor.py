@@ -1,8 +1,8 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_tool_executor.py | Unified tool executor: consumes single-use Gatekeeper decision before dispatching bash or confined filesystem actions | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import time
-from pathlib import Path
 from typing import Mapping
 
 from Lib_PY.Modern_Agent.action.lib_bejson_Modern_Agent_gatekeeper import resolve_confined_path
@@ -130,7 +130,16 @@ class DefaultToolExecutor(ToolExecutorInterface):
             duration_ms = int((time.monotonic() - started_monotonic) * 1000)
             if not target.is_file():
                 return ToolExecutionResult(output_text=f"error: file not found: {target.name}", exit_code=1, duration_ms=duration_ms)
-            return ToolExecutionResult(output_text=target.read_text(encoding="utf-8", errors="replace"), exit_code=0, duration_ms=duration_ms)
+            max_bytes = int(args.get("max_bytes") or 2_097_152)
+            def _read_bounded() -> str:
+                with target.open("rb") as _fh:
+                    chunk = _fh.read(max_bytes + 1)
+                truncated = len(chunk) > max_bytes
+                text = chunk[:max_bytes].decode("utf-8", errors="replace")
+                return text + ("\n... [truncated]" if truncated else "")
+            content = await asyncio.to_thread(_read_bounded)
+            duration_ms = int((time.monotonic() - started_monotonic) * 1000)
+            return ToolExecutionResult(output_text=content, exit_code=0, duration_ms=duration_ms)
 
         if tool_name == "write_file":
             target = resolve_confined_path(

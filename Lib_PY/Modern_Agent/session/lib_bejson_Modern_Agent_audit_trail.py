@@ -1,18 +1,22 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_audit_trail.py | Write-ahead intent, outcome logging, and derived revert-lock engine | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Single concern: durable audit persistence and derived revert-lock computation.
 """
 from datetime import datetime, timezone
 from typing import List, Set
 
-from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
-    E_AGENT_REVERT_LOCK_VIOLATION, AgentError,
-)
 from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map
 from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
-    AUDIT_PHASE_COMPLETED, AUDIT_PHASE_INTENT, AUDIT_PHASE_UNKNOWN,
-    AuditCompletionRequest, AuditIntentRequest, AuditTrailInterface, SchemaRegistryInterface,
-    ShardStoreInterface, SIDE_EFFECT_MUTATING, SIDE_EFFECT_UNKNOWN,
+    AUDIT_PHASE_INTENT,
+    AUDIT_PHASE_UNKNOWN,
+    AuditCompletionRequest,
+    AuditIntentRequest,
+    AuditTrailInterface,
+    SchemaRegistryInterface,
+    ShardStoreInterface,
+    SIDE_EFFECT_MUTATING,
+    SIDE_EFFECT_UNKNOWN,
 )
 
 VERSION = 10102

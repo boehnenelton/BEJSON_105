@@ -125,45 +125,36 @@ _nesting_fields_signature() {
 _nesting_quick_validate_104() {
     local doc_json="$1"
     local validation_error_code=$E_NESTING_VALIDATION_FAILED
-
-    echo "$doc_json" | jq -e 'type == "object"' > /dev/null 2>&1 || {
-        echo "invalid|E${E_NESTING_NOT_BEJSON}: not an object"; return 1; }
-
-    # Missing mandatory keys → not BEJSON, skip silently
-    local has_all_mandatory_keys
-    has_all_mandatory_keys=$(echo "$doc_json" | jq -r '
-        . as $d
-        | ["Format","Format_Version","Format_Creator","Records_Type","Fields","Values"]
-        | all(.[]; . as $k | $d | has($k))' 2>/dev/null)
-    [[ "$has_all_mandatory_keys" != "true" ]] && { echo "invalid|"; return 1; }
-
-    local format_value version_value
-    format_value=$(echo "$doc_json" | jq -r '.Format')
-    version_value=$(echo "$doc_json" | jq -r '.Format_Version')
-    [[ "$format_value" != "BEJSON" ]]                  && { echo "invalid|"; return 1; }
-    [[ "$version_value" != "$_NESTING_VALID_VERSION" ]] && { echo "invalid|"; return 1; }
-
-    local validation_errors=""
-    local format_creator_value records_type_check
-    format_creator_value=$(echo "$doc_json" | jq -r '.Format_Creator')
-    [[ "$format_creator_value" != "Elton Boehnen" ]] && \
-        validation_errors+="E${validation_error_code}: Format_Creator must be 'Elton Boehnen';"
-
-    records_type_check=$(echo "$doc_json" | jq '.Records_Type | if type=="array" and length==1 and (.[0]|type)=="string" then 1 else 0 end')
-    [[ "$records_type_check" != "1" ]] && \
-        validation_errors+="E${validation_error_code}: Records_Type must be a single-string array;"
-
-    # Positional integrity
-    local field_count
-    field_count=$(echo "$doc_json" | jq '.Fields | length')
-    local bad_rows
-    local expected_len=$((field_count + 1))
-    bad_rows=$(echo "$doc_json" | jq -r --argjson fc "$expected_len" '
-        .Values | to_entries[] | select(.value | length != $fc) |
-        "E'$validation_error_code': row \(.key) has \(.value|length) values, expected \($fc)"')
-    [[ -n "$bad_rows" ]] && validation_errors+="${bad_rows};"
-
-    if [[ -z "$validation_errors" ]]; then echo "valid"; else echo "invalid|${validation_errors%;}"; fi
+    local result
+    result=$(printf '%s' "$doc_json" | jq -r \
+        --arg ver "$_NESTING_VALID_VERSION" \
+        --arg ec "$validation_error_code" \
+        --arg not_bejson "$E_NESTING_NOT_BEJSON" '
+        if type != "object" then
+            "invalid|E" + $not_bejson + ": not an object"
+        elif (. as $doc | ["Format","Format_Version","Format_Creator","Records_Type","Fields","Values"]
+              | all(.[]; . as $k | ($doc | has($k))) | not) then
+            "invalid|"
+        elif .Format != "BEJSON" or .Format_Version != $ver then
+            "invalid|"
+        else
+            (
+                (if .Format_Creator != "Elton Boehnen" then ["E" + $ec + ": Format_Creator must be Elton Boehnen"] else [] end)
+                + (if (.Records_Type | (type == "array" and length == 1 and (.[0] | type) == "string")) then [] else ["E" + $ec + ": Records_Type must be a single-string array"] end)
+                + (((.Fields | length) + 1) as $fc |
+                   [.Values | to_entries[] | select(.value | length != $fc) |
+                    "E" + $ec + ": row \(.key) has \(.value | length) values, expected \($fc)"])
+            ) as $errs |
+            if ($errs | length) == 0 then "valid"
+            else "invalid|" + ($errs | join(";"))
+            end
+        end
+    ' 2>/dev/null) || {
+        echo "invalid|E${E_NESTING_NOT_BEJSON}: not an object"
+        return 1
+    }
+    echo "$result"
+    [[ "$result" == "valid" ]]
 }
 
 # Convention check relating the nested Records_Type name to the parent field name; prints a warning or nothing.

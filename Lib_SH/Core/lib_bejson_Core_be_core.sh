@@ -58,11 +58,14 @@ bec_core_save_state() {
     mkdir -p "$(dirname "$state_file")"
     touch "$state_file"
     
-    if grep -q "^${key}=" "$state_file"; then
-        sed -i "s|^${key}=.*|${key}=${value}|" "$state_file"
-    else
-        echo "${key}=${value}" >> "$state_file"
-    fi
+    local tmp_state
+    tmp_state="$(mktemp "${state_file}.XXXXXX")"
+    awk -v k="$key" -v v="$value" '
+        BEGIN { found = 0 }
+        index($0, k "=") == 1 { print k "=" v; found = 1; next }
+        { print }
+        END { if (!found) print k "=" v }
+    ' "$state_file" > "$tmp_state" && mv -f "$tmp_state" "$state_file" || { rm -f "$tmp_state"; return 1; }
 }
 
 # Prints the value stored for a key in a manager state file.

@@ -1,8 +1,8 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_containment.py | Subprocess containment: scrubbed environment, ulimit/sandbox wrapping, and availability detection | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import shutil
-from typing import Dict, Mapping
 
 from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import E_AGENT_CONTAINMENT_UNAVAILABLE, AgentError
 from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import ContainmentInterface, ProcessRequest

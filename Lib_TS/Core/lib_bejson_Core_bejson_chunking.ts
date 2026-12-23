@@ -380,13 +380,28 @@ function _calculateChunkHash(filePath: string): string {
 /**
  * Writes Session_Is_Mounted and Mount_Path headers into a chunk document on disk.
  */
+function _atomicWriteFileSync(targetPath: string, content: string): void {
+  const tmpPath = `${targetPath}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`;
+  const fd = fs.openSync(tmpPath, "w");
+  try {
+    fs.writeFileSync(fd, content, "utf8");
+    fs.fsyncSync(fd);
+  } catch (err) {
+    try { fs.closeSync(fd); } catch (_) {}
+    try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (_) {}
+    throw err;
+  }
+  fs.closeSync(fd);
+  fs.renameSync(tmpPath, targetPath);
+}
+
 function _setChunkDocHeaders(chunkDocPath: string, isMounted: boolean, mountPath: string): void {
   try {
     const doc = JSON.parse(fs.readFileSync(chunkDocPath, "utf8")) as ChunkedDocument;
     doc["Session_Is_Mounted"] = !!isMounted;
     delete (doc as any)["Is_Mounted"]; // Session_Is_Mounted is the only document-level mount flag
     doc["Mount_Path"] = mountPath;
-    fs.writeFileSync(chunkDocPath, JSON.stringify(doc, null, 2), "utf8");
+    _atomicWriteFileSync(chunkDocPath, JSON.stringify(doc, null, 2));
   } catch (e: any) {
     console.warn(`[MFDB140] Could not update chunk doc headers: ${e.message}`);
   }
@@ -456,7 +471,7 @@ export class MFDB140Archive {
       chunk_doc_path: chunkAbs,
       workspace_dir:  path.resolve(targetDir),
     };
-    fs.writeFileSync(lockFile, JSON.stringify(lockData, null, 2), "utf8");
+    _atomicWriteFileSync(lockFile, JSON.stringify(lockData, null, 2));
     _setChunkDocHeaders(chunkAbs, true, path.resolve(targetDir));
     return path.resolve(manifestOut);
   }
@@ -502,7 +517,7 @@ export class MFDB140Archive {
 
     const newHash = _calculateChunkHash(destPath);
     lockData.original_hash = newHash;
-    fs.writeFileSync(lockFile, JSON.stringify(lockData, null, 2), "utf8");
+    _atomicWriteFileSync(lockFile, JSON.stringify(lockData, null, 2));
     _setChunkDocHeaders(destPath, true, path.resolve(mountDir));
     return destPath;
   }

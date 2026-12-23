@@ -47,7 +47,6 @@ from lib_bejson_Core_bejson_core import (
     bejson_core_define_field,
     bejson_core_load_file,
 )
-from lib_bejson_Core_bejson_validator import validate_bejson
 from lib_bejson_Metrics_datasets import (
     DEFAULT_RANDOM_SEED,
     CanonicalDataset,
@@ -58,7 +57,6 @@ from lib_bejson_Metrics_datasets import (
 from lib_bejson_Metrics_drivers import (
     BaseFormatDriver,
     SQLiteDriver,
-    atomic_write_bytes,
     get_available_drivers,
     get_detected_optional_drivers,
 )

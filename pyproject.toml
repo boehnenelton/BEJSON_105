@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bejson-core"
-version = "1.0.0"
+version = "5.9.25"
 description = "Zero-dependency, polyglot (Python/JS/TS/Bash) flat-file relational database and validated positional JSON format (BEJSON 105 & MFDB v1.40)."
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -515,6 +515,8 @@ class _StreamWatchdog:
         total_seconds: float,
         cancel_check: Optional[Callable[[], bool]],
     ) -> None:
+        self._lock = threading.Lock()
+        self._stopped = False
         self.reason: Optional[str] = None
         self._socket = raw_socket
         self._idle = idle_seconds
@@ -528,16 +530,24 @@ class _StreamWatchdog:
         self._thread.start()
 
     def touch(self) -> None:
-        self._last_activity = time.monotonic()
+        with self._lock:
+            self._last_activity = time.monotonic()
 
     def stop(self) -> None:
+        with self._lock:
+            self._stopped = True
+            self._socket = None
         self._stop.set()
 
     def _trip(self, reason: str) -> None:
-        self.reason = reason
-        if self._socket is not None:
+        with self._lock:
+            if self._stopped:
+                return
+            self.reason = reason
+            sock = self._socket
+        if sock is not None:
             try:
-                self._socket.shutdown(socket.SHUT_RDWR)
+                sock.shutdown(socket.SHUT_RDWR)
             except OSError:
                 pass
 
@@ -556,7 +566,9 @@ class _StreamWatchdog:
             if now - self._started >= self._total:
                 self._trip("total")
                 return
-            if now - self._last_activity >= self._idle:
+            with self._lock:
+                last_act = self._last_activity
+            if now - last_act >= self._idle:
                 self._trip("idle")
                 return
 

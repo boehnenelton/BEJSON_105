@@ -3,18 +3,27 @@
  * Family:          BEHTML
  * Module Purpose:  Z-axis constants and math, standard layer table, element-type layer rules and the hard/soft/off rule policy (parity with the Python core).
  * Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access by field name (field map), never by position.
- * Version:         1.0.1
+ * Version:         1.1.1
  * Release_Version: 320
- * Date:            2026-12-07
+ * Date:            2026-12-18
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   75e1945e-5f86-4f5e-8713-3b38b16d3914
+ * RELATIONAL_ID:   8e5476cc-5fa3-4067-9b71-0417f23b5ebc
  */
 "use strict";
 
 const { BEHTML_ERRORS: E } = require("./lib_bejson_BEHTML_bejson_errors.js");
 
 const BEHTML_RY_PX = 32, BEHTML_RZ_PX = 32, BEHTML_RZ_HALF_PX = 16, BEHTML_X_LANES = 8, BEHTML_Z_MAX_LAYER = 31;
+const BEHTML_MAX_ROWS = 4096, BEHTML_MAX_NESTING_DEPTH = 64, BEHTML_MAX_ELEMENTS = 20000, BEHTML_COLLISION_REPORT_CAP = 1000, BEHTML_MAX_LAYER_CEILING = 255, BEHTML_COLLISION_WORK_BUDGET = 20000000;
+// Whitespace for field_binding / modifier tokens: the exact set Python str.strip and JS trim agree on.
+const BEHTML_WS_CHARS = " \t\n\v\f\r\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000";
+function behtml_core_strip(text) {
+  const t = String(text); let a = 0, b = t.length;
+  while (a < b && BEHTML_WS_CHARS.includes(t[a])) a++;
+  while (b > a && BEHTML_WS_CHARS.includes(t[b - 1])) b--;
+  return t.slice(a, b);
+}
 const SEVERITY_HARD = "hard", SEVERITY_SOFT = "soft", SEVERITY_OFF = "off";
 
 class BEHTMLError extends Error {
@@ -82,46 +91,86 @@ const BEHTML_Z_RULES = Object.freeze({
   nesting_not_above: [E.W_BEHTML_Z_NESTING_NOT_ABOVE, SEVERITY_SOFT], semantic_mismatch: [E.W_BEHTML_Z_SEMANTIC_MISMATCH, SEVERITY_SOFT],
   skipped_layer: [E.W_BEHTML_Z_SKIPPED_LAYER, SEVERITY_SOFT], missing_scrim: [E.W_BEHTML_Z_MISSING_SCRIM, SEVERITY_SOFT],
   layer_crowded: [E.W_BEHTML_Z_LAYER_CROWDED, SEVERITY_SOFT], half_content_mismatch: [E.W_BEHTML_Z_HALF_CONTENT_MISMATCH, SEVERITY_SOFT],
-  chrome_scrolls: [E.W_BEHTML_Z_CHROME_SCROLLS, SEVERITY_SOFT]
+  chrome_scrolls: [E.W_BEHTML_Z_CHROME_SCROLLS, SEVERITY_SOFT],
+  absolute_collision: [E.E_BEHTML_Z_LAYER_COLLISION, SEVERITY_SOFT], containment: [E.E_BEHTML_INVALID_Y_SPAN, SEVERITY_SOFT],
+  limits: [E.E_BEHTML_LIMIT_EXCEEDED, SEVERITY_HARD]
 });
 
-/** Same override keys and error behaviour as behtml_core_build_z_policy in Python. */
+const _hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const _isPlainObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
+function _policyInt(name, v, lo, hi) {
+  if (typeof v !== "number" || !Number.isInteger(v) || v < lo || v > hi) throw new Error(`policy ${name} must be an integer ${lo}-${hi}, got ${JSON.stringify(v)}`);
+  return v;
+}
+
+/** Same override keys, ranges and error behaviour as behtml_core_build_z_policy in Python (typos and bad types throw). */
 function behtml_core_build_z_policy(overrides = {}) {
-  const unknown = Object.keys(overrides || {}).filter(k => !["severity", "crowd_limit", "max_layer", "type_rules", "half_types"].includes(k));
+  if (!_isPlainObject(overrides)) throw new Error("policy overrides must be an object");
+  const allowed = ["severity", "crowd_limit", "max_layer", "max_rows", "max_nesting_depth", "max_elements", "max_collision_work", "type_rules", "half_types"];
+  const unknown = Object.keys(overrides).filter(k => !allowed.includes(k));
   if (unknown.length) throw new Error(`unknown Z policy keys: ${unknown.sort()}`);
+  const type_rules = Object.create(null);
+  for (const [k, v] of Object.entries(BEHTML_Z_TYPE_RULES)) type_rules[k] = v;
   const policy = {
-    severity: Object.fromEntries(Object.entries(BEHTML_Z_RULES).map(([id, [, sev]]) => [id, sev])),
-    crowd_limit: 64, max_layer: BEHTML_Z_MAX_LAYER, type_rules: { ...BEHTML_Z_TYPE_RULES }, half_types: new Set(BEHTML_Z_HALF_TYPES),
-    level(rule) { return this.severity[rule] || SEVERITY_OFF; }
+    severity: Object.assign(Object.create(null), Object.fromEntries(Object.entries(BEHTML_Z_RULES).map(([id, [, sev]]) => [id, sev]))),
+    crowd_limit: 64, max_layer: BEHTML_Z_MAX_LAYER, max_rows: BEHTML_MAX_ROWS, max_nesting_depth: BEHTML_MAX_NESTING_DEPTH,
+    max_elements: BEHTML_MAX_ELEMENTS, max_collision_work: BEHTML_COLLISION_WORK_BUDGET, type_rules, half_types: new Set(BEHTML_Z_HALF_TYPES),
+    level(rule) { return _hasOwn(this.severity, rule) ? this.severity[rule] : SEVERITY_OFF; }
   };
-  for (const [id, sev] of Object.entries((overrides || {}).severity || {})) {
-    if (!(id in BEHTML_Z_RULES)) throw new Error(`unknown Z rule id: ${JSON.stringify(id)}`);
+  const sevOver = overrides.severity || {};
+  if (!_isPlainObject(sevOver)) throw new Error("policy severity must be an object");
+  for (const [id, sev] of Object.entries(sevOver)) {
+    if (!_hasOwn(BEHTML_Z_RULES, id)) throw new Error(`unknown Z rule id: ${JSON.stringify(id)}`);
     if (![SEVERITY_HARD, SEVERITY_SOFT, SEVERITY_OFF].includes(sev)) throw new Error(`severity for ${JSON.stringify(id)} must be hard|soft|off, got ${JSON.stringify(sev)}`);
     policy.severity[id] = sev;
   }
-  if ("crowd_limit" in overrides) policy.crowd_limit = Math.trunc(Number(overrides.crowd_limit));
-  if ("max_layer" in overrides) policy.max_layer = Math.trunc(Number(overrides.max_layer));
-  for (const [t, triple] of Object.entries(overrides.type_rules || {})) policy.type_rules[t] = triple.map(v => Math.trunc(Number(v)));
-  if ("half_types" in overrides) policy.half_types = new Set(overrides.half_types);
+  if ("crowd_limit" in overrides) policy.crowd_limit = _policyInt("crowd_limit", overrides.crowd_limit, 1, 1000000);
+  if ("max_layer" in overrides) policy.max_layer = _policyInt("max_layer", overrides.max_layer, 0, BEHTML_MAX_LAYER_CEILING);
+  if ("max_rows" in overrides) policy.max_rows = _policyInt("max_rows", overrides.max_rows, 1, 65535);
+  if ("max_nesting_depth" in overrides) policy.max_nesting_depth = _policyInt("max_nesting_depth", overrides.max_nesting_depth, 1, 1024);
+  if ("max_elements" in overrides) policy.max_elements = _policyInt("max_elements", overrides.max_elements, 1, 1000000);
+  if ("max_collision_work" in overrides) policy.max_collision_work = _policyInt("max_collision_work", overrides.max_collision_work, 1000, 1000000000);
+  const typeOver = overrides.type_rules || {};
+  if (!_isPlainObject(typeOver)) throw new Error("policy type_rules must be an object");
+  for (const [t, triple] of Object.entries(typeOver)) {
+    if (!Array.isArray(triple) || triple.length !== 3) throw new Error(`type_rules[${JSON.stringify(t)}] must be [default, min, max]`);
+    const [d, lo, hi] = triple.map(v => _policyInt(`type_rules[${JSON.stringify(t)}]`, v, 0, BEHTML_MAX_LAYER_CEILING));
+    if (lo > hi) throw new Error(`type_rules[${JSON.stringify(t)}] min ${lo} exceeds max ${hi}`);
+    policy.type_rules[t] = [d, lo, hi];
+  }
+  if ("half_types" in overrides) {
+    const h = overrides.half_types;
+    if (!Array.isArray(h) || !h.every(t => typeof t === "string")) throw new Error("policy half_types must be a list of strings (not a bare string)");
+    policy.half_types = new Set(h);
+  }
   return policy;
 }
-function behtml_core_default_layer(element_type, policy = behtml_core_build_z_policy()) { const r = policy.type_rules[element_type]; return r ? r[0] : 1; }
+
+/** Preset for untrusted authors: UI-redress and layering rules hard, tight limits. Extra overrides merge on top. */
+function behtml_core_untrusted_policy(overrides = {}) {
+  const base = { severity: { absolute_collision: SEVERITY_HARD, containment: SEVERITY_HARD, nesting_not_above: SEVERITY_HARD, limits: SEVERITY_HARD },
+                 max_elements: 5000, max_nesting_depth: 16, max_rows: 1024, max_collision_work: 5000000 };
+  const merged = { ...base, ...Object.fromEntries(Object.entries(overrides).filter(([k]) => k !== "severity")) };
+  merged.severity = { ...base.severity, ...(overrides.severity || {}) };
+  return behtml_core_build_z_policy(merged);
+}
+function behtml_core_default_layer(element_type, policy = behtml_core_build_z_policy()) { const r = _hasOwn(policy.type_rules, element_type) ? policy.type_rules[element_type] : null; return r ? r[0] : 1; }
 
 /** Field map by name from the document's own Fields (no positional literals). */
 function behtml_core_get_field_map(doc) {
   // 105/105a rows are [record_uuid, ...Fields], so every field position shifts by one (same as the Python Core).
-  const off = doc.Format_Version === "105" || doc.Format_Version === "105a" ? 1 : 0, m = {};
+  const off = doc.Format_Version === "105" || doc.Format_Version === "105a" ? 1 : 0, m = Object.create(null);
   if (off) m.record_uuid = 0;
   (doc.Fields || []).forEach((f, i) => { m[f.name] = i + off; });
   return m;
 }
-function behtml_core_row_to_dict(doc, row) { const m = behtml_core_get_field_map(doc), o = {}; for (const [n, i] of Object.entries(m)) o[n] = row[i]; return o; }
+function behtml_core_row_to_dict(doc, row) { const m = behtml_core_get_field_map(doc), o = Object.create(null); for (const [n, i] of Object.entries(m)) o[n] = row[i]; return o; }
 
 module.exports = {
-  BEHTML_RY_PX, BEHTML_RZ_PX, BEHTML_RZ_HALF_PX, BEHTML_X_LANES, BEHTML_Z_MAX_LAYER, SEVERITY_HARD, SEVERITY_SOFT, SEVERITY_OFF,
+  BEHTML_RY_PX, BEHTML_RZ_PX, BEHTML_RZ_HALF_PX, BEHTML_X_LANES, BEHTML_Z_MAX_LAYER, BEHTML_MAX_ROWS, BEHTML_MAX_NESTING_DEPTH, BEHTML_MAX_ELEMENTS, BEHTML_COLLISION_REPORT_CAP, BEHTML_COLLISION_WORK_BUDGET, BEHTML_WS_CHARS, behtml_core_strip, SEVERITY_HARD, SEVERITY_SOFT, SEVERITY_OFF,
   BEHTMLError, BEHTML_Z_LAYERS, BEHTML_Z_TYPE_RULES, BEHTML_Z_HALF_TYPES, BEHTML_MODAL_TYPES, BEHTML_CHROME_TYPES, BEHTML_SCRIM_TYPE,
   BEHTML_KNOWN_CONTENT_KINDS, BEHTML_KNOWN_ELEMENT_TYPES, BEHTML_Z_RULES,
   behtml_core_layer_name, behtml_core_z_validate, behtml_core_z_depth_px, behtml_core_z_from_depth_px, behtml_core_z_index, behtml_core_z_css,
   behtml_core_z_scrim_slot, behtml_core_validate_x_address, behtml_core_validate_y_start, behtml_core_y_span_to_px,
-  behtml_core_build_z_policy, behtml_core_default_layer, behtml_core_get_field_map, behtml_core_row_to_dict
+  behtml_core_build_z_policy, behtml_core_untrusted_policy, behtml_core_default_layer, behtml_core_get_field_map, behtml_core_row_to_dict
 };

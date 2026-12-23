@@ -23,7 +23,12 @@ import sqlite3
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import (
+    Any,
+    Dict,
+    Optional,
+    Sequence,
+)
 
 if sys.version_info < (3, 10):
     raise RuntimeError("Python 3.10+ is required.")

@@ -63,8 +63,6 @@ from lib_bejson_Metrics_drivers import (
     JSONDriver,
     JSONLDriver,
     SQLiteDriver,
-    TOMLDriver,
-    atomic_write_bytes,
     get_available_drivers,
     get_detected_optional_drivers,
     validate_primitive_rows,

@@ -1,3 +1,4 @@
+// Release_Version: 320
 // @bejson:mod id=bejson_core_105 deps=bejson_core,bejson_field_map,bejson_types,bejson_validators
 /**
  * Library:        lib_bejson_Core_bejson_core_105.ts

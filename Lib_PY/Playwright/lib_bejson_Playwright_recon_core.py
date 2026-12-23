@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import tempfile
@@ -48,6 +49,22 @@ from lib_bejson_Playwright_recon_schemas import (
     build_recon_blueprint_from_scan,
 )
 from lib_bejson_Playwright_recon_validator import validate_recon_blueprint
+
+logger: logging.Logger = logging.getLogger("bejson.playwright.recon.core")
+
+
+def _redact_url_for_log(raw_url: str) -> str:
+    """Strip userinfo, query string, and fragment before writing URLs to logs."""
+    try:
+        parsed = urlparse(str(raw_url or ""))
+        if not parsed.scheme or not parsed.netloc:
+            return str(raw_url or "").split("?", 1)[0].split("#", 1)[0][:120]
+        hostname = parsed.hostname or ""
+        netloc = f"{hostname}:{parsed.port}" if parsed.port else hostname
+        return f"{parsed.scheme}://{netloc}{parsed.path}"
+    except Exception:
+        return "<unparseable-url>"
+
 
 _INTERACTIVE_TAGS = frozenset({"a", "button", "input", "textarea", "select", "form"})
 _CAPTCHA_HINTS = ("recaptcha", "hcaptcha", "challenges.cloudflare.com", "turnstile", "arkoselabs", "funcaptcha")
@@ -623,8 +640,12 @@ def _extract_request_keys(req: Any, url_str: str) -> List[str]:
             if tag not in seen and len(keys) < 25:
                 seen.add(tag)
                 keys.append(tag)
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug(
+            "Query-key extraction failed for %s: %s",
+            _redact_url_for_log(url_str),
+            type(exc).__name__,
+        )
     try:
         post_data = req.post_data
         if isinstance(post_data, str) and post_data.strip():
@@ -649,33 +670,43 @@ def _extract_request_keys(req: Any, url_str: str) -> List[str]:
                     if tag not in seen and len(keys) < 35:
                         seen.add(tag)
                         keys.append(tag)
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug(
+            "POST-body key extraction failed for %s: %s",
+            _redact_url_for_log(url_str),
+            type(exc).__name__,
+        )
     return keys
 
 
 def _capture_aria_snapshot_text(page: Any) -> str:
     """Capture an accessibility tree snapshot using 3-tier fallback for cross-version Playwright compatibility."""
+    tier_errors: List[str] = []
     try:
         snap = page.locator("body").aria_snapshot()
         if snap and str(snap).strip():
             return str(snap)
-    except Exception:
-        pass
+    except Exception as exc:
+        tier_errors.append(f"aria_snapshot:{type(exc).__name__}")
+        logger.debug("ARIA tier-1 (locator.aria_snapshot) failed: %s", type(exc).__name__)
     try:
         accessibility_api = getattr(page, "accessibility", None)
         if accessibility_api is not None:
             tree = accessibility_api.snapshot()
             if tree:
                 return json.dumps(tree, indent=2)
-    except Exception:
-        pass
+    except Exception as exc:
+        tier_errors.append(f"accessibility.snapshot:{type(exc).__name__}")
+        logger.debug("ARIA tier-2 (page.accessibility.snapshot) failed: %s", type(exc).__name__)
     try:
         fallback_text = page.evaluate(_ARIA_FALLBACK_JS)
         if fallback_text and str(fallback_text).strip():
             return str(fallback_text)
-    except Exception:
-        pass
+    except Exception as exc:
+        tier_errors.append(f"js_fallback:{type(exc).__name__}")
+        logger.debug("ARIA tier-3 (JS fallback) failed: %s", type(exc).__name__)
+    if tier_errors:
+        logger.warning("All ARIA snapshot tiers failed (%s); returning empty snapshot.", ", ".join(tier_errors))
     return ""
 
 
@@ -768,13 +799,19 @@ def scan_urls_with_playwright(
                     from lib_bejson_Browser_browser_core import _attach_monitor_live_feed as _recon_attach_monitor
 
                     _recon_attach_monitor(page, ensure_running=True)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning(
+                        "Playwright monitor live-feed attach failed for %s: %s",
+                        _redact_url_for_log(target_url),
+                        type(exc).__name__,
+                    )
                 captured_endpoints: List[Dict[str, Any]] = []
+                network_capture_errors = 0
+                skipped_iframes = 0
                 rate_limited = False
 
                 def _on_response(resp: Any) -> None:
-                    nonlocal rate_limited
+                    nonlocal rate_limited, network_capture_errors
                     try:
                         status = int(resp.status)
                         if status == 429:
@@ -793,7 +830,12 @@ def scan_urls_with_playwright(
                                             sample_keys = [str(k) for k in list(payload.keys())[:20]]
                                         elif isinstance(payload, list) and payload and isinstance(payload[0], dict):
                                             sample_keys = [str(k) for k in list(payload[0].keys())[:20]]
-                                    except Exception:
+                                    except Exception as json_exc:
+                                        logger.debug(
+                                            "JSON payload key inspection skipped for %s: %s",
+                                            _redact_url_for_log(str(resp.url)),
+                                            type(json_exc).__name__,
+                                        )
                                         sample_keys = []
                                 req_keys = _extract_request_keys(req, str(resp.url))
                                 captured_endpoints.append({
@@ -806,8 +848,13 @@ def scan_urls_with_playwright(
                                     "request_keys_json": json.dumps(req_keys),
                                     "sample_keys_json": json.dumps(sample_keys),
                                 })
-                    except Exception:
-                        pass
+                    except Exception as resp_exc:
+                        network_capture_errors += 1
+                        logger.debug(
+                            "Network response capture error during scan of %s: %s",
+                            _redact_url_for_log(target_url),
+                            type(resp_exc).__name__,
+                        )
 
                 page.on("response", _on_response)
                 try:
@@ -822,6 +869,12 @@ def scan_urls_with_playwright(
                 except Exception as exc:
                     page.close()
                     if current_depth > 0:
+                        logger.warning(
+                            "Skipping crawled URL at depth=%d (%s): %s",
+                            current_depth,
+                            _redact_url_for_log(target_url),
+                            type(exc).__name__,
+                        )
                         continue
                     raise PlaywrightLibraryError(
                         ERR_PLAYWRIGHT_RECON_NAVIGATION_FAILED,
@@ -849,8 +902,23 @@ def scan_urls_with_playwright(
                                 elements.append(fe)
                             for fg in frame_data.get("guards", []):
                                 guards.append(fg)
-                        except Exception:
+                        except Exception as frame_exc:
+                            skipped_iframes += 1
+                            logger.debug(
+                                "Iframe scan skipped (%s on %s): %s",
+                                _redact_url_for_log(f_url),
+                                _redact_url_for_log(target_url),
+                                type(frame_exc).__name__,
+                            )
                             continue
+
+                if network_capture_errors or skipped_iframes:
+                    logger.debug(
+                        "Page scan telemetry for %s: network_capture_errors=%d skipped_iframes=%d",
+                        _redact_url_for_log(final_url),
+                        network_capture_errors,
+                        skipped_iframes,
+                    )
 
                 # Optional shallow same-origin link discovery
                 if current_depth < crawl_depth:

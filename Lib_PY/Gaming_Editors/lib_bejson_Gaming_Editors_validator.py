@@ -26,7 +26,14 @@ import re
 import sys
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from typing import (
+    Any,
+    Dict,
+    List,
+    Set,
+    Tuple,
+    Union,
+)
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 for _fam in ("Core", "Standards", "Taxonomies", "Graphics", "Gaming_Editors"):

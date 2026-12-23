@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 core_bootstrap.py | Locates the vendored libraries_105 Core relative to this file and exposes its public API | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import sys

@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_gatekeeper.py | Unified security gatekeeper: shlex risk classifier, symlink-resolved path confinement, confirmation dispatch, capability token enforcement, and single-use bypass guard | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 import asyncio
@@ -9,17 +10,31 @@ from pathlib import Path
 from typing import Awaitable, Callable, Dict, Optional, Tuple
 
 from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
-    E_AGENT_CONFIRMATION_DECLINED, E_AGENT_DELEGATION_ESCALATION,
-    E_AGENT_GATEKEEPER_DENIED, E_AGENT_GATE_BYPASS,
-    E_AGENT_PATH_CONFINEMENT_VIOLATION, E_AGENT_UNKNOWN_TOOL, AgentError,
+    E_AGENT_CONFIRMATION_DECLINED,
+    E_AGENT_DELEGATION_ESCALATION,
+    E_AGENT_GATEKEEPER_DENIED,
+    E_AGENT_GATE_BYPASS,
+    E_AGENT_UNKNOWN_TOOL,
+    AgentError,
 )
 from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
-    ActionRequest, AuthorizationDecision, CapabilityTokenInterface,
-    CONFIRMATION_APPROVED, CONFIRMATION_DECLINED, CONFIRMATION_NOT_REQUIRED,
-    CONFIRMATION_TIMEOUT, ConfirmationDispatcherInterface, GatekeeperInterface,
-    RISK_LEVEL_CRITICAL, RISK_LEVEL_HIGH, RISK_LEVEL_LOW, RISK_LEVEL_MEDIUM,
-    RISK_LEVEL_ORDER, RISK_LEVEL_READ_ONLY, RiskAssessment,
-    SIDE_EFFECT_MUTATING, SIDE_EFFECT_READ_ONLY, SURFACE_BASH_SHELL,
+    ActionRequest,
+    AuthorizationDecision,
+    CapabilityTokenInterface,
+    CONFIRMATION_APPROVED,
+    CONFIRMATION_DECLINED,
+    CONFIRMATION_NOT_REQUIRED,
+    CONFIRMATION_TIMEOUT,
+    ConfirmationDispatcherInterface,
+    GatekeeperInterface,
+    RISK_LEVEL_CRITICAL,
+    RISK_LEVEL_HIGH,
+    RISK_LEVEL_MEDIUM,
+    RISK_LEVEL_READ_ONLY,
+    RiskAssessment,
+    SIDE_EFFECT_MUTATING,
+    SIDE_EFFECT_READ_ONLY,
+    SURFACE_BASH_SHELL,
     SURFACE_FILE_SYSTEM,
 )
 

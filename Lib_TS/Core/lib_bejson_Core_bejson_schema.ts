@@ -30,9 +30,18 @@ export const BEJSONSchema = {
      * Extracts the schema (structure) from a BEJSON document.
      */
     extract(doc: BEJSONDocument): BEJSONDocument {
-        const schema = JSON.parse(JSON.stringify(doc)) as BEJSONDocument;
+        const schema: Record<string, unknown> = {};
+        for (const key of Object.keys(doc || {})) {
+            if (key === "Values") continue;
+            const val = (doc as unknown as Record<string, unknown>)[key];
+            if (key === "Fields" && Array.isArray(val)) {
+                schema.Fields = val.map((f) => (f && typeof f === "object" ? { ...(f as Record<string, unknown>) } : f));
+            } else {
+                schema[key] = (val && typeof val === "object") ? JSON.parse(JSON.stringify(val)) : val;
+            }
+        }
         schema.Values = [];
-        return schema;
+        return schema as unknown as BEJSONDocument;
     },
 
     /**

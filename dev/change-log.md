@@ -1,22 +1,50 @@
-## 2026-12-18 - V5.9.25 / PKG169 (Release 320) - Rebase of Steps 1-3 onto libraries_105_1
+## 2026-12-23 - V5.9.25 / PKG169 (Release 320) - Pulsator Eradication
 
-Base: `libraries_105_1.zip` (Pulsator, Playwright promo/hackernews, `tooling_sandbox`, `canvas_preview`). PKG166-168 were built on the earlier `libraries_105.zip` and are superseded by this package.
+- Removed `Lib_PY/Pulsator/`, `Lib_PY/AI_Extensions/pre_pulsator_inbox/`, `Lib_PY/AI_Extensions/tool_pulsator_ops/`, and `Lib_PY/AI_Extensions/tests/test_ai_extensions_pulsator.py` (11 files total).
+- Removed `pre_pulsator_inbox` from expected discovered extensions in `Lib_PY/AI_Core/tests/test_ai_core_plugins_validator_bridge.py`.
 
-- **Added (identical to PKG168):** `Lib_TS/AI_Core/` (9 promoted modules, `local_guard`, typings, tsconfig, 123 TS checks) and `Lib_PY/AI_Core/lib_bejson_AI_Core_client_geminiagents.py` with 35 tests and TS-reference golden vectors (114 cases).
-- **Merged:** `AI_Core/__init__.py` 2.2.1 -> 2.2.2 (exports only), `AI_Core` README/ARCHITECTURE one line each, freeze manifest rebuilt with `freeze_manifest_write`, `families.bejson` (+ AI_Core/TS, PY note), `library_changes.bejson` (+3), manifest counts, `dev/security-notes.md` (Py local_guard findings), `generated_parity_constants.json` regenerated.
-- **DIVERGENCE BETWEEN YOUR TWO UPLOADS (not resolved here, needs your decision):**
-  - `libraries_105.zip` is newer for `AI_Core/__init__.py` (2.3.0, 12-16), `dispatcher` (2.3.0, 12-16 vs 2.2.0, 12-05) and `tooling_registry` (2.0.2, 12-16 vs 2.0.1, 11-19), and still has `renderer_canvas` (1.0.0).
-  - `libraries_105_1.zip` is newer for `Playwright_recipes` (1.2.0, 12-16 vs 1.1.0) and has `canvas_preview` (1.1.0, wired 14 times into its dispatcher), `tooling_sandbox`, Pulsator, Playwright promo/hackernews.
-  - This package keeps the `libraries_105_1` side of every conflict.
-- **Pre-existing in libraries_105_1 (unchanged by this package):** `test_all_disk_families_registered_in_families_bejson` fails; the sandbox also lacks `jq` (SH bundle test).
+## 2026-12-23 - V5.9.25 / PKG168 (Release 320) - Non-Downgrading Merge from parchedlib
 
-## 2026-12-14 - V5.9.25 / PKG161 (Release 320) - 4-Language Core Parity Audit Remediation
+- Merged forward non-regressing changes from `/storage/emulated/0/parchedlib/libraries_105` (PKG165 drift audit remediation) into official PKG167 without downgrading any PKG166/PKG167 security, atomicity, or feature updates.
+- Backfilled `Release_Version: 320` headers on 108 header-only files and 24 mixed files (preserving official code logic).
+- Aligned `README.md` and `ENTERPRISE.md` to PolyForm Noncommercial License 1.0.0; bumped `package.json` and `pyproject.toml` to `5.9.25`.
+- Wired `error_governance` (`Lib_PY/Core/tests/test_error_governance_and_ledger_parity.py`) into `run_tests.sh`.
+- Preserved all 41 official-only files (`Lib_PY/Pulsator/*`, `Lib_TS/AI_Core/*`, `Lib_PY/AI_Extensions/*`, `client_geminiagents.py`, `Playwright_promo_*`), BEHTML 1.1.1 red-team fixes, Core atomic writes/`_UUID_INDEX_CACHE`, and Gemini REST retry loop.
+
+## 2026-12-18 - V5.9.25 / PKG167 (Release 320) - BEHTML 1.1.1 Red-Team Round 2 (Python + JS)
+- **RT2-01 (Med/High) quadratic collision sweep:** x-disjoint, y-overlapping boxes in different scopes made the absolute-collision sweep O(n^2) (4,680 elements 1.3 s; a 37k-element tree ran for minutes). Both collision rules now share a deterministic comparison budget (`max_collision_work`, default 20,000,000, range 1,000-1,000,000,000); exceeding it is a hard `limits` finding (E329) and stops the analysis (37,448-element attack tree: 4.1 s Python, 0.9 s JS). `limits` off disables the budget. Untrusted preset: 5,000,000.
+- **RT2-02 numeric parity (was RT-10/P-10):** JSON has one number type, so `2` and `2.0` are the same value in the BEHTML layer in both languages (coordinates, layers, policy integers); integral floats are normalised to ints on read and write so no `64.0` reaches CSS. Known, intentional difference: Python's Core 105 check (`core_check=True`, immutable Core) still requires integer-typed cells.
+- **RT2-03 whitespace parity:** `field_binding` emptiness and modifier tokens use one explicit whitespace set (`BEHTML_WS_CHARS`: Unicode Zs, tab, newline, VT, FF, CR, U+2028/2029). Python `strip()` and JS `trim()` disagreed on `\x1f`, `\x85` and U+FEFF.
+- **RT2-04 field list:** `Fields` must be a non-empty list of unique, non-empty string names (a duplicate column could hide a second value from other readers); JS field maps and rows are null-prototype so a field named `__proto__` is ordinary data (it used to be dropped, shifting the expected row length).
+- **RT2-05 authoring paths:** `add_element` and `update_element` share the validator's type and row-limit checks (`update_element` previously accepted `y_span=10**13` and list-typed fields).
+- **RT2-06:** non-string render title no longer raises a raw `AttributeError`; a policy that was not built by the library is refused with E301 (Python and JS).
+- **Verification:** Python 43/43, JS 1,270/1,270 (1,256 fixtures incl. 23 policy-error cases), governance parity tests, `gen_parity_constants.py --check`, ledger `strict_fk` valid. Core untouched (byte-identical to the PKG165 tree).
+
+## 2026-12-17 - V5.9.25 / PKG166 (Release 320) - BEHTML 1.1.0 Red-Team Fixes (Python + JS), merged onto PKG165
+- **RT-01 (High) validator DoS:** collision detection used a per-cell map (`y_span=2,000,000` took 7.2 s in Python and never finished in JS). Replaced with a sort-and-sweep in both languages; rows limited by `max_rows` (4,096, E307). Every overlapping pair is now reported, capped at 1,000 with a truncation finding.
+- **RT-02/03:** cycle pass is O(n) (was cubic); nesting depth limited (`max_nesting_depth` 64, E329); render traversal is iterative (no `RecursionError`); render failures are `E318`.
+- **RT-04:** field types enforced (E301): list/dict ids and types no longer crash Python or pass silently in JS; malformed rows are findings; unexpected failures on a hostile document become a hard `BEHTMLError`.
+- **RT-05:** backslash URLs and `//host` are rejected by the validator (E315) and neutralised by the renderer.
+- **RT-06/07:** JS lookups use null-prototype tables (`constructor`, `toString`, `__proto__` are plain data); policy values are validated (types, ranges, bare-string `half_types` rejected); new limit keys.
+- **RT-09:** new rules `absolute_collision` and `containment` (soft; hard in `behtml_core_untrusted_policy()`) and `limits`; new code `E_BEHTML_LIMIT_EXCEEDED` (329), which fills 300-329.
+- **Verification:** Python 36/36, JS 732/732 (723 fixtures incl. 19 policy-error cases), governance parity 4/4, ledger `validate_mfdb_database(..., strict_fk=True).valid == True`; mutation check fails 76 and 21 JS parity tests when containment or `//` rules are disabled.
+- **Core untouched** (byte-identical to the uploaded PKG165 tree). Ledger: error 329 rows (PY, JS), BEHTML version anchors 1.1.0, Library_Changes rows.
+- **Docs:** `docs/BEHTML_RULEBOOK_PROPOSAL.md` v0.2.0 (PROPOSED, not enacted), `docs/BEHTML_Z_RULES.md`, `docs/BEHTML_z_policy.example.json` updated. Open: TS and SH BEHTML ports; rulebook P-10 (JSON `2.0` is a float in Python, an integer in JS).
 
 - Verified every claim in `audit.md` (H1-H6, M1-M8, L1-L2) against live disk and all 4 runtimes (Python 3.11, Node 18, tsc, jq 1.6, Bash 5.2).
 - Historical record clarification: prior PKG144 `81/81` claim is P1-scoped (constant existence); full P1-P10 behavioral parity is now backed by `dev/metrics/parity_report.105a.bejson` (55/55 spec cases across PY/JS/TS/SH).
 - Remediated all confirmed defects across Phase 0 through Phase 8 and recompiled `dist/` bundles.
 
 # libraries_105 Change Log (Unified 104 + 105 Parity Build)
+
+
+- Verified every claim in `audit.md` (H1-H6, M1-M8, L1-L2) against live disk and all 4 runtimes (Python 3.11, Node 18, tsc, jq 1.6, Bash 5.2).
+- Historical record clarification: prior PKG144 `81/81` claim is P1-scoped (constant existence); full P1-P10 behavioral parity is now backed by `dev/metrics/parity_report.105a.bejson` (55/55 spec cases across PY/JS/TS/SH).
+- Remediated all confirmed defects across Phase 0 through Phase 8 and recompiled `dist/` bundles.
+
+# libraries_105 Change Log (Unified 104 + 105 Parity Build)
+
+## 2026-12-14 - V5.9.25 / PKG161 (Release 320) - 4-Language Core Parity Audit Remediation
 
 ## 2026-12-12 - V5.9.25 PKG160: Core Batch Update API + Lib_PY/IntegrityCMS Family Sync
 - **Core (`Lib_PY/Core/lib_bejson_Core_mfdb_core.py`):** Added `mfdb_core_update_entity_record_batch_105()` for single-lock, pre-validated multi-field atomic batch updates (eliminating N-write churn and mid-update torn writes on FK errors) with `test_mfdb_batch_update_105.py` and recompiled `dist/bejson_core_bundle.py`.

@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_hud_formatting.py | Zero-drift ANSI-aware display width, clipping, padding, and Law 3 feedback formatting (M1) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 """
 from __future__ import annotations
@@ -6,12 +7,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_hud_interfaces import (
-    FEEDBACK_KIND_ERROR,
-    FEEDBACK_KIND_INFO,
-    FEEDBACK_KIND_SUCCESS,
-    HudFeedbackBanner,
-)
+from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_hud_interfaces import FEEDBACK_KIND_ERROR, FEEDBACK_KIND_SUCCESS, HudFeedbackBanner
 
 VERSION = 10109
 

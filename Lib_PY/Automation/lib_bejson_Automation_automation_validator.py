@@ -18,25 +18,22 @@ Release_Version: 320
 from __future__ import annotations
 
 import hashlib
-import json
 import logging
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import (
+    Any,
+    Dict,
+    List,
+    Set,
+    Tuple,
+)
 
 _SELF_DIR = Path(__file__).resolve().parent
 if str(_SELF_DIR) not in sys.path:
     sys.path.insert(0, str(_SELF_DIR))
 
-from lib_bejson_Automation_automation_errors import (
-    AutomationCycleError,
-    AutomationSchemaValidationError,
-)
-from lib_bejson_Automation_automation_schemas import (
-    AUTOMATION_FSM_MANIFEST_FIELDS,
-    AUTOMATION_FRAMEWORK_REGISTRY_FIELDS,
-    build_field_map_105,
-)
+from lib_bejson_Automation_automation_schemas import build_field_map_105
 
 _CORE_DIR = Path(__file__).resolve().parent.parent / "Core"
 if str(_CORE_DIR) not in sys.path:

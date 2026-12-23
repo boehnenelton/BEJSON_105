@@ -330,6 +330,7 @@ run_conformance() {
     "parity_corpus:tools/run_parity_corpus.py"
     "parity_constants:tools/gen_parity_constants.py --check"
     "module_matrix:tools/module_matrix.py"
+    "error_governance:Lib_PY/Core/tests/test_error_governance_and_ledger_parity.py"
   )
   local entry name cmd t0 tmp_out rc c
   for entry in "${gates[@]}"; do

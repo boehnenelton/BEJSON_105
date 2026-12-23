@@ -22,7 +22,16 @@ const BEJSONSchema = {
      * Works for 104, 104a and 104db documents (a 104db schema keeps its Record_Type_Parent columns).
      */
     extract: function(doc) {
-        const schema = JSON.parse(JSON.stringify(doc));
+        const schema = {};
+        for (const key of Object.keys(doc || {})) {
+            if (key === "Values") continue;
+            if (key === "Fields" && Array.isArray(doc.Fields)) {
+                schema.Fields = doc.Fields.map((f) => (f && typeof f === "object" ? { ...f } : f));
+            } else {
+                const val = doc[key];
+                schema[key] = (val && typeof val === "object") ? JSON.parse(JSON.stringify(val)) : val;
+            }
+        }
         schema.Values = [];
         return schema;
     },

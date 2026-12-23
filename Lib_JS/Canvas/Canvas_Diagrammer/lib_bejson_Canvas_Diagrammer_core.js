@@ -8,6 +8,7 @@
  *                 lib_bejson_Core_mfdb_core, and lib_bejson_Core_bejson_chunking
  *                 (MFDB140Archive session lock & atomic commit).
  * Version:        1.0.2
+ * Release_Version: 320
  * Date Created:   2026-11-27
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen

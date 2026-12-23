@@ -92,13 +92,15 @@ mfdb_archive_mount() {
     local hash
     hash=$(sha256sum "$archive_path" | awk '{print $1}')
     
+    local _tmp_lock
+    _tmp_lock="$(mktemp "${lock_file}.XXXXXX")"
     jq -n \
         --arg pid "$$" \
         --arg path "$(realpath "$archive_path")" \
         --arg hash "$hash" \
         --arg time "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
         '{pid: $pid|tonumber, archive_path: $path, original_hash: $hash, mounted_at: $time}' \
-        > "$lock_file"
+        > "$_tmp_lock" && mv -f "$_tmp_lock" "$lock_file" || { rm -f "$_tmp_lock"; return 1; }
 
     echo "$(realpath "$target_dir/105a.mfdb.bejson")"
 }
@@ -984,7 +986,7 @@ mfdb_core_enable_debug() {
                     {"name":"notes","type":"string","field_uuid":"60000001-0000-4000-8000-000000000010"}
                 ],
                 "Values":[]
-            }' > "$meta_abs"
+            }' > "${meta_abs}.$$.tmp" && mv -f "${meta_abs}.$$.tmp" "$meta_abs" || { rm -f "${meta_abs}.$$.tmp"; return 1; }
 
         # Register entity in manifest
         local already

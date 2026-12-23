@@ -15,16 +15,8 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
-from .lib_bejson_Index_core import (
-    GROUP_SUMMARY_FIELDS,
-    IMAGE_INDEX_FIELDS,
-    SCHEMA_STANDARD_ID,
-    bejson_index_validate_file,
-)
-from .lib_bejson_Index_heuristics import (
-    build_h1_bejson_documents,
-    cluster_h1_perceptual,
-)
+from .lib_bejson_Index_core import SCHEMA_STANDARD_ID, bejson_index_validate_file
+from .lib_bejson_Index_heuristics import build_h1_bejson_documents
 from .lib_bejson_Index_metadata import (
     SUPPORTED_EXTENSIONS,
     ImageMetadataRecord,

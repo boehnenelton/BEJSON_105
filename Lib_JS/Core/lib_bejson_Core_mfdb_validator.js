@@ -519,6 +519,7 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
     }
   }
 
+  const _targetUuidCache = new Map();
   for (const [entityName, edoc] of Object.entries(entityDocs)) {
     if (!['105', '105a'].includes(edoc.Format_Version)) {
       continue; // legacy entity: no FK schema possible, nothing to check
@@ -528,7 +529,7 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
     if (fkFields.length === 0) continue;
 
     const uuidCol = 0;
-    const fieldNames = (edoc.Fields || []).map(f => f.name);
+    const fieldIndexMap = new Map((edoc.Fields || []).map((f, i) => [f.name, i]));
 
     for (const fkField of fkFields) {
       const target = fkField.fk_target_entity;
@@ -565,13 +566,17 @@ function mfdb_validator_check_referential_integrity(manifestPath) {
         continue;
       }
 
-      const targetUuidCol = 0;
-      const targetUuids = new Set(
-        (targetDoc.Values || []).filter(row => row.length > targetUuidCol).map(row => row[targetUuidCol])
-      );
+      let targetUuids = _targetUuidCache.get(target);
+      if (!targetUuids) {
+        targetUuids = new Set();
+        for (const trow of targetDoc.Values || []) {
+          if (trow.length > 0) targetUuids.add(trow[0]);
+        }
+        _targetUuidCache.set(target, targetUuids);
+      }
 
-      const col = fieldNames.indexOf(fkField.name);
-      if (col === -1) continue;
+      const col = fieldIndexMap.get(fkField.name);
+      if (col === undefined) continue;
       // 105db: Fields[0] is Record_Type_Parent at row col 0; Fields[i>=1] at i+1.
       const absCol = col + 1;
 

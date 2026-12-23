@@ -1,4 +1,5 @@
 """
+Release_Version: 320
 lib_bejson_Modern_Agent_reconciliation.py | Startup reconciliation engine: stale tmp files, broken chains, crash repair | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Single concern: deterministic crash recovery and startup reconciliation per spec 9.1.
 """
@@ -10,9 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Set
 
-from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import (
-    E_AGENT_RECONCILE_FAILED, E_AGENT_SIDE_EFFECT_OUTCOME_UNKNOWN, AgentError,
-)
+from Lib_PY.Modern_Agent.lib_bejson_Modern_Agent_errors import AgentError
 from Lib_PY.Modern_Agent.primitives.lib_bejson_Modern_Agent_core_bootstrap import core_get_field_map
 from Lib_PY.Modern_Agent.spi.lib_bejson_Modern_Agent_interfaces import (
     AUDIT_PHASE_COMPLETED, AUDIT_PHASE_INTENT, AUDIT_PHASE_UNKNOWN,

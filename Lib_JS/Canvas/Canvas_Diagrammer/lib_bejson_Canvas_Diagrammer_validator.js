@@ -5,6 +5,7 @@
  *                 packages and in-memory diagram models. Delegates base checks
  *                 to Core BEJSON & MFDB validators and uses O(1) Field Map Cache.
  * Version:        1.0.1
+ * Release_Version: 320
  * Date Created:   2026-11-27
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
