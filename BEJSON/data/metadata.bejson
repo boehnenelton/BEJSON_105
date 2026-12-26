@@ -216,7 +216,7 @@
       "Core",
       "PY",
       "dist/bejson_core_bundle.py",
-      "68689f40340837c88ee346d2c956f2b4de15ae2da79cc677c43258fb27cc8ea3",
+      "184b22e950a37b57e6175c249bf0883edeb3df1b310267baebe353b868af9c14",
       "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.py verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
     ],
     [
@@ -225,7 +225,7 @@
       "Core",
       "JS",
       "dist/bejson_core_bundle.js",
-      "9292cb9049f56667c006472af982ccbc9bf0882e4be8b011f1bd11ba88d0e2bc",
+      "7e7f53928b88ea8886ca0f75772ec3dd817f6df7148b0824dda1147d1b7810bd",
       "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.js verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
     ],
     [
@@ -234,7 +234,7 @@
       "Core",
       "TS",
       "dist/bejson_core_bundle.ts",
-      "8a2b74c06deef1b22e83f0dbeedfac94012eaf8dee443b4fc4d7e6230cd9c367",
+      "73e97a07a5645e3bfae355c52dd194475f827e6f9122e46036f5337298ad1172",
       "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.ts verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
     ],
     [
@@ -243,7 +243,7 @@
       "Core",
       "SH",
       "dist/bejson_core_bundle.sh",
-      "165896220fd305c850ef04fb3b8010ce3915da3af3013632bcc24b97cad37890",
+      "87373b7aa473d971f04a757f790673c3e9d9a328033a82f867791bb03159a81f",
       "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.sh verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
     ]
   ]

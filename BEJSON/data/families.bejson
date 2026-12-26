@@ -273,6 +273,14 @@
       "true",
       "Lib_TS/AI_Core",
       "TypeScript parity of Lib_PY/AI_Core (errors, models, core_bridge, features_common, profiles, profile_extensions, profiles_agents, pipeline) plus Node-only lib_bejson_AI_Core_local_guard.ts (SSRF-safe fetch, loopback request guard, redaction; not exported from the browser-safe barrel). Error block 200-249 (51/51 constants match Py). Promoted from remix-ai-talk-radio. Subset only: no dispatcher/router/clients/registries/vault/key_rotator/context_bubble ports yet."
+    ],
+    [
+      "7e7cda47-c941-42fe-81b7-bf401cb3d508",
+      "CLI_Ext",
+      "PY",
+      "false",
+      "Lib_PY/CLI_Ext",
+      "CLI extension family (lib_bejson_cli_ext_core, lib_bejson_cli_ext_grid) delegating all BEJSON reads/writes, ResilientPIDLock, validation, and atomic persistence through Core."
     ]
   ]
 }
