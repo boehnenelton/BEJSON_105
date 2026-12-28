@@ -281,6 +281,22 @@
       "false",
       "Lib_PY/CLI_Ext",
       "CLI extension family (lib_bejson_cli_ext_core, lib_bejson_cli_ext_grid) delegating all BEJSON reads/writes, ResilientPIDLock, validation, and atomic persistence through Core."
+    ],
+    [
+      "70b08ccb-24b9-4ab4-9a12-22b8cbae6b6f",
+      "AI_Decisions",
+      "PY",
+      "true",
+      "Lib_PY/AI_Decisions",
+      "Additive zero-dependency Gemini Decisions API (/v1beta/decisions) + stdlib Files API helper + peer DecisionDispatcher (opt-in AIPreprocessor, key-flag parity) & Decision_Router (800-829)."
+    ],
+    [
+      "55392d32-6251-4beb-ba29-9dd2c8abc82f",
+      "AI_Managed_Agents",
+      "PY",
+      "true",
+      "Lib_PY/AI_Managed_Agents",
+      "Additive zero-dependency Gemini Managed Agents (/v1beta/agents) CRUD + AGENTS.md/SKILL.md bundler + BEJSON 105 registry (830-849)."
     ]
   ]
 }

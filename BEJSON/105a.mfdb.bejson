@@ -51,7 +51,7 @@
       "Errors",
       "data/errors.bejson",
       "Global cross-family error code map (read-only aggregate; each family's own errors file is the source of truth)",
-      665,
+      698,
       "2.2",
       null
     ],
@@ -69,7 +69,7 @@
       "Library_Changes",
       "data/library_changes.bejson",
       "Library change log, keyed by LIBRARY_FAMILY + LANGUAGE + LIBRARY_FILE",
-      228,
+      231,
       "2.2",
       null
     ],
@@ -78,7 +78,7 @@
       "Families",
       "data/families.bejson",
       "Registry of every family x language combo and whether it has an owned error registry file \u2014 feeds the Reports dropdown and future CLI tooling",
-      31,
+      33,
       "1.1",
       null
     ],

@@ -1857,6 +1857,30 @@
       "Family-wide (Browser + Playwright)",
       "2026-12-28",
       "Standardized POL-CRED-002 headers (VERSION, Domains, RELATIONAL_ID) across 29 files, updated Playwright/agents.md & AGENTS.MD, synced 36/36 modules into Playwright_Tools/lib/ & Playwright_Recon_Tool/lib/ with test_lib_sync_drift.py."
+    ],
+    [
+      "24154870-4b20-49fd-affa-12680b408af3",
+      "AI_Decisions",
+      "PY",
+      "Lib_PY/AI_Decisions/*",
+      "2026-12-27",
+      "1.0.0: Added standalone zero-dependency Gemini Decisions API layer (800-819), stdlib Files API helper, BEJSON 105 rubrics/audit, and Decision_Router without altering AI_Core."
+    ],
+    [
+      "32210807-15af-4de8-bf81-1e6f0f643835",
+      "AI_Managed_Agents",
+      "PY",
+      "Lib_PY/AI_Managed_Agents/*",
+      "2026-12-27",
+      "1.0.0: Added standalone zero-dependency Gemini Managed Agents /v1beta/agents CRUD, AGENTS.md/SKILL.md bundler, and BEJSON 105 registry (830-842) delegating SSE to AI_Core."
+    ],
+    [
+      "5ec555e5-b3df-44e9-a589-d7c9656c02c4",
+      "AI_Decisions",
+      "PY",
+      "Lib_PY/AI_Decisions/lib_bejson_AI_Decisions_dispatcher.py",
+      "2026-12-27",
+      "1.1.0: Added peer DecisionDispatcher with opt-in AIPreprocessor binding (262,144 token window), health_check(), JITKeyHandler flag parity (paid_only/required_flags/excluded_flags, provider=geminirest), and backwards-compatible DecisionRouter subclass."
     ]
   ]
 }
