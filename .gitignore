@@ -6,6 +6,8 @@ build/
 .venv/
 node_modules/
 dev/conformance/corpus/
+dev/metrics/logs/
+*.log
 .DS_Store
 *.tmp.*
 .lockdir/
