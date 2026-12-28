@@ -7,10 +7,13 @@ Date:           2026-12-12
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  7a9e2c41-8b3d-4f12-9e5a-202612120001
 Release_Version: 320
+Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
 """
 
 from __future__ import annotations
+
+VERSION = "1.1.0"
 
 import os
 import sys

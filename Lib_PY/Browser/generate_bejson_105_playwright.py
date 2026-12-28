@@ -6,16 +6,19 @@ Description:   Generates an automated Playwright action playbook line-by-line,
                row-by-row, record-by-record using BEJSON Format 105a schemas,
                validates against the Two-Tier Barrier Validator, and executes
                with Playwright Live Monitor auto-attachment.
-Version:       1.0.0
+Version:       1.1.0
 Release_Version: 320
-Date:          2026-11-25
+Date:          2026-12-28
 Author:        Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID: 8d1f2a3c-4b5e-4912-8871-3c2d1e0f9a8b
+RELATIONAL_ID: e1f2a3b4-5c6d-4789-a012-202612280219
+Domains:       [global, libraries_105, python]
 License:       PolyForm-Noncommercial-1.0.0
 Runtime:       Python >= 3.10
 """
 
 from __future__ import annotations
+
+VERSION = "1.1.0"
 
 import argparse
 import logging
@@ -32,6 +35,7 @@ CORE_DIR = SCRIPT_DIR.parent / "Core"
 if str(CORE_DIR) not in sys.path:
     sys.path.insert(0, str(CORE_DIR))
 
+from lib_bejson_Core_bejson_core import bejson_core_get_field_map
 from lib_bejson_Browser_browser_core import PlaywrightActionList
 from lib_bejson_Browser_browser_validator import validate_playwright_barrier
 
@@ -154,9 +158,10 @@ def main() -> None:
     out_dir = Path(args.output_dir).resolve() if args.output_dir else SCRIPT_DIR / "exports"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    print("=================================================")
-    print(" BEJSON 105 PLAYWRIGHT SCRIPT GENERATOR")
-    print("=================================================")
+    divider = "=" * 49
+    logger.info(divider)
+    logger.info("BEJSON 105 PLAYWRIGHT SCRIPT GENERATOR")
+    logger.info(divider)
 
     # 1. Build action list line-by-line
     script, playbook_path = build_exemplar_playwright_action_script(
@@ -164,38 +169,40 @@ def main() -> None:
         screenshot_path=args.screenshot,
         output_dir=out_dir,
     )
-    print(f"Action Count: {len(script.actions)} steps declared line-by-line")
+    logger.info("Action Count: %d steps declared line-by-line", len(script.actions))
 
     # 2. Save document atomically
     saved_path = script.save(playbook_path, validate_first=False)
-    print(f"Saved Playbook: {saved_path}")
+    logger.info("Saved Playbook: %s", saved_path)
 
     # 3. Two-Tier Barrier Validation Gate
     validation_res = validate_playwright_barrier(str(saved_path), is_file=True)
     if validation_res.valid:
-        print("✓ Two-Tier Barrier Gate PASSED (100% BEJSON 105a compliant)")
+        logger.info("Two-Tier Barrier Gate PASSED (BEJSON 105a compliant)")
     else:
-        print(f"✗ Validation FAILED: {validation_res.errors}")
+        logger.error("Validation FAILED: %s", validation_res.errors)
         sys.exit(30)
 
     # 4. Optional Live Execution
     if args.run:
-        print("-------------------------------------------------")
-        print(" Executing automated action list live...")
-        print(" Playwright Live Feed Monitor: AUTO-ATTACHED")
-        print("-------------------------------------------------")
+        logger.info("-" * 49)
+        logger.info("Executing automated action list live...")
+        logger.info("Playwright Live Feed Monitor: AUTO-ATTACHED")
+        logger.info("-" * 49)
         try:
             executed_doc = script.run(playbook_path=saved_path)
+            field_map = bejson_core_get_field_map(executed_doc)
+            is_completed_col = field_map["is_completed"]
             completed_steps = sum(
-                1 for row in executed_doc.get("Values", []) if row[11] is True  # is_completed column
+                1 for row in executed_doc.get("Values", []) if row[is_completed_col] is True
             )
-            print(f"✓ Execution Finished: {completed_steps}/{len(script.actions)} steps completed.")
+            logger.info("Execution Finished: %d/%d steps completed.", completed_steps, len(script.actions))
         except Exception as run_err:
-            print(f"✗ Execution encountered error: {run_err}")
+            logger.error("Execution encountered error: %s", run_err)
             sys.exit(1)
 
-    print("=================================================")
-    print(" Done.")
+    logger.info(divider)
+    logger.info("Done.")
 
 
 if __name__ == "__main__":

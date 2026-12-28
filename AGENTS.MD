@@ -91,6 +91,8 @@ bash    Lib_SH/Core/tests/test_mfdb_spec_levels.sh
 # added 2026-11-12
 python3 Lib_PY/IntegrityCMS/tests/test_cms_admin_security.py
 python3 Lib_PY/Core/cli/CLI_Doc_Chunker/tests/test_flask_hardening.py   # needs flask; stubs lib_bejson_utility
+# added 2026-12-28 (Browser/Playwright live E2E & vendored parity)
+BEJSON_RUN_LIVE_BROWSER=1 PYTHONDONTWRITEBYTECODE=1 python3 -B Lib_PY/Browser/tests/test_lib_bejson_Browser_core.py -v
 ```
 TypeScript tests are compiled, not just type-checked: `cd Lib_TS/Core && tsc --target es2020 --module commonjs --moduleResolution node10 --skipLibCheck --strict --types node --outDir /tmp/ts_out index.ts tests/*.ts` (needs `@types/node`), then run each `/tmp/ts_out/tests/*.js` from inside `/tmp/ts_out/tests`.
 

@@ -1,5 +1,17 @@
-"""Tests for Recon-to-Recipe auto-generator in lib_bejson_Playwright_playwright_recipes."""
+"""
+Library:        test_recon_to_recipe.py
+Family:         Playwright
+Description:    Tests for Recon-to-Recipe auto-generator in lib_bejson_Playwright_playwright_recipes.
+Version:        1.0.0
+Date:           2026-12-28
+Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:  41ca35b5-3ae2-4c8d-9663-470aa9b9a1a3
+Domains:        [global, libraries_105, python]
+License:        PolyForm-Noncommercial-1.0.0
+"""
 from __future__ import annotations
+
+VERSION = "1.0.0"
 
 import os
 import sys

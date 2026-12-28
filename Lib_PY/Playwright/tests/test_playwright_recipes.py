@@ -2,14 +2,17 @@
 Library:        test_playwright_recipes.py
 Family:         Playwright
 Description:    Unit tests for BEJSON 105a Playwright recipe schema import, export, and runner dispatch.
-Version:        1.0.0
-Date:           2026-11-26
+Version:        1.0.1
+Date:           2026-12-28
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:  9b5f4c21-3d02-4e8c-b726-202611260615
+RELATIONAL_ID:  c4a2e819-7d30-4b65-91f2-202612280214
+Domains:        [global, libraries_105, python]
 License:        PolyForm-Noncommercial-1.0.0
 """
 
 from __future__ import annotations
+
+VERSION = "1.0.1"
 
 import os
 import sys
@@ -20,8 +23,14 @@ from unittest.mock import patch
 
 _TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 _PKG_DIR = os.path.normpath(os.path.join(_TESTS_DIR, ".."))
-if _PKG_DIR not in sys.path:
-    sys.path.insert(0, _PKG_DIR)
+_LIB_PY_DIR = os.path.normpath(os.path.join(_PKG_DIR, ".."))
+for _sibling_path in (
+    os.path.join(_LIB_PY_DIR, "Core"),
+    os.path.join(_LIB_PY_DIR, "Browser"),
+    _PKG_DIR,
+):
+    if os.path.isdir(_sibling_path) and _sibling_path not in sys.path:
+        sys.path.insert(0, _sibling_path)
 
 from lib_bejson_Core_bejson_core import bejson_core_get_field_map
 from lib_bejson_Core_bejson_validator import validate_bejson

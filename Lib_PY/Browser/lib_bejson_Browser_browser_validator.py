@@ -2,15 +2,18 @@
 Library:        lib_bejson_Browser_browser_validator.py
 Family:         Browser
 Description:    Read-only two-tier structural and semantic validator for Browser Playbooks.
-Version:        1.0.0
-Date:           2026-11-21
+Version:        1.1.0
+Date:           2026-12-28
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:  2e9191d0-a6aa-4d90-97fb-226bb78a53a5
+RELATIONAL_ID:  a3b4c5d6-7e8f-4901-c234-202612280219
 Release_Version: 320
+Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
 """
 
 from __future__ import annotations
+
+VERSION = "1.1.0"
 
 import json
 import logging
@@ -105,94 +108,93 @@ def validate_browser_playbook(
     Read-only Two-Tier Barrier of Entry validator for BEJSON 105a Browser Playbooks.
     Never mutates files or documents on disk.
 
-    Tier 1 (Core Integrity Gate):
-      - Executes validate_bejson() to verify structural JSON envelope compliance.
-      - Executes bejson_core_verify_105_integrity() to ensure 105a record_uuid
-        and field_uuid invariants hold.
-
-    Tier 2 (Browser Semantic Gate):
+    Tier 1 (Browser Semantic Gate):
       - Resolves column offsets dynamically through bejson_core_get_field_map().
-      - Verifies action_verb belongs to the permitted enum.
+      - Verifies mandatory columns exist and action_verb belongs to the permitted enum.
       - Enforces that verbs targeting DOM nodes declare a non-empty locator_value.
       - Confirms locator_strategy is valid (css, role, text, testid, xpath, none).
       - Confirms timeout_ms is a strictly positive integer (> 0).
+
+    Tier 2 (Core Integrity Gate — runs only if Tier 1 passes):
+      - Executes validate_bejson() to verify structural JSON envelope compliance.
+      - Executes bejson_core_verify_105_integrity() to ensure 105a record_uuid
+        and field_uuid invariants hold.
     """
-    # -------------------------------------------------------------------------
-    # Tier 1: Foundational Core Family Barrier
-    # -------------------------------------------------------------------------
-    core_result: ValidationResult = validate_bejson(input_data, is_file=is_file)
-    if not core_result.valid:
-        core_result.errors.insert(
-            0,
-            f"[{ERR_BROWSER_SCHEMA_INVALID}] {ERROR_DESCRIPTIONS[ERR_BROWSER_SCHEMA_INVALID]}: "
-            f"Core validator rejected document ({len(core_result.errors)} errors)"
-        )
-        return core_result
+    result = ValidationResult()
 
     # Load document without mutation
     document: Dict[str, Any]
     if is_file or (isinstance(input_data, (str, Path)) and os.path.isfile(str(input_data))):
         try:
             with open(str(input_data), "r", encoding="utf-8") as file_handle:
-                document = json.load(file_handle)
+                loaded = json.load(file_handle)
         except Exception as read_exception:
-            core_result.add_error(
+            result.add_error(
                 f"[{ERR_BROWSER_SCHEMA_INVALID}] Failed to read playbook file: {read_exception}"
             )
-            return core_result
+            return result
     elif isinstance(input_data, dict):
-        document = input_data
+        loaded = input_data
     elif isinstance(input_data, str):
         try:
-            document = json.loads(input_data)
+            loaded = json.loads(input_data)
         except Exception as parse_exception:
-            core_result.add_error(
+            result.add_error(
                 f"[{ERR_BROWSER_SCHEMA_INVALID}] Failed to parse playbook JSON string: {parse_exception}"
             )
-            return core_result
+            return result
     else:
-        core_result.add_error(
+        result.add_error(
             f"[{ERR_BROWSER_SCHEMA_INVALID}] Unsupported input_data type: {type(input_data)}"
         )
-        return core_result
+        return result
 
-    # Tier 1.2: Strict 105-series integrity check
-    integrity_status = bejson_core_verify_105_integrity(document)
-    if not integrity_status.get("ok", False):
-        integrity_errors: List[str] = integrity_status.get("errors", [])
-        for err_msg in integrity_errors:
-            core_result.add_error(
-                f"[{ERR_BROWSER_SCHEMA_INVALID}] 105 Integrity failure: {err_msg}"
-            )
-        return core_result
+    if not isinstance(loaded, dict):
+        result.add_error(
+            f"[{ERR_BROWSER_SCHEMA_INVALID}] Playbook root must be a BEJSON object"
+        )
+        return result
+    document = loaded
 
     # -------------------------------------------------------------------------
-    # Tier 2: Browser Domain Semantic Barrier
+    # Tier 1: Browser Domain Semantic Barrier (matches Playwright validator)
     # -------------------------------------------------------------------------
     try:
         field_map = bejson_core_get_field_map(document)
     except Exception as map_exception:
-        core_result.add_error(
+        result.add_error(
             f"[{ERR_BROWSER_SCHEMA_INVALID}] Failed to build field map: {map_exception}"
         )
-        return core_result
+        return result
 
     # Verify all expected columns exist in schema
     for expected_column in REQUIRED_PLAYBOOK_FIELDS:
         if expected_column not in field_map:
-            core_result.add_error(
+            result.add_error(
                 f"[{ERR_BROWSER_SCHEMA_INVALID}] Missing mandatory column '{expected_column}' in playbook schema"
             )
 
-    if not core_result.valid:
-        return core_result
+    if not result.valid:
+        return result
 
     rows: List[List[Any]] = document.get("Values", [])
+    if not isinstance(rows, list):
+        result.add_error(
+            f"[{ERR_BROWSER_SCHEMA_INVALID}] Values must be a list"
+        )
+        return result
+
     for row_position, row_values in enumerate(rows):
+        if not isinstance(row_values, list):
+            result.add_error(
+                f"[{ERR_BROWSER_SCHEMA_INVALID}] Row {row_position}: row must be a list"
+            )
+            continue
+
         # 1. Action verb validation
         action_verb_raw = row_values[field_map["action_verb"]]
         if not isinstance(action_verb_raw, str):
-            core_result.add_error(
+            result.add_error(
                 f"[{ERR_BROWSER_SCHEMA_INVALID}] Row {row_position}: "
                 f"action_verb must be string, got {type(action_verb_raw).__name__}"
             )
@@ -200,7 +202,7 @@ def validate_browser_playbook(
 
         action_verb = action_verb_raw.strip()
         if action_verb not in ALLOWED_ACTION_VERBS:
-            core_result.add_error(
+            result.add_error(
                 f"[{ERR_BROWSER_UNKNOWN_VERB}] Row {row_position}: "
                 f"unrecognized action_verb '{action_verb}'. Permitted: {sorted(ALLOWED_ACTION_VERBS)}"
             )
@@ -209,7 +211,7 @@ def validate_browser_playbook(
         locator_strategy_raw = row_values[field_map["locator_strategy"]]
         locator_strategy = str(locator_strategy_raw).strip() if locator_strategy_raw is not None else ""
         if locator_strategy not in ALLOWED_LOCATOR_STRATEGIES:
-            core_result.add_error(
+            result.add_error(
                 f"[{ERR_BROWSER_SCHEMA_INVALID}] Row {row_position}: "
                 f"invalid locator_strategy '{locator_strategy}'. Permitted: {sorted(ALLOWED_LOCATOR_STRATEGIES)}"
             )
@@ -219,12 +221,12 @@ def validate_browser_playbook(
         locator_value = str(locator_value_raw).strip() if locator_value_raw is not None else ""
         if action_verb in DOM_TARGETING_VERBS:
             if not locator_value:
-                core_result.add_error(
+                result.add_error(
                     f"[{ERR_BROWSER_LOCATOR_NOT_FOUND}] Row {row_position}: "
                     f"action_verb '{action_verb}' targets DOM nodes but locator_value is empty"
                 )
             if locator_strategy == "none" and action_verb != "wait_for":
-                core_result.add_error(
+                result.add_error(
                     f"[{ERR_BROWSER_SCHEMA_INVALID}] Row {row_position}: "
                     f"action_verb '{action_verb}' targets DOM nodes but locator_strategy is 'none'"
                 )
@@ -232,11 +234,33 @@ def validate_browser_playbook(
         # 4. Timeout validation: positive integer
         timeout_raw = row_values[field_map["timeout_ms"]]
         if isinstance(timeout_raw, bool) or not isinstance(timeout_raw, int) or timeout_raw <= 0:
-            core_result.add_error(
+            result.add_error(
                 f"[{ERR_BROWSER_SCHEMA_INVALID}] Row {row_position}: "
                 f"timeout_ms must be a positive integer (>0), got {timeout_raw!r}"
             )
 
+    if not result.valid:
+        return result
+
+    # -------------------------------------------------------------------------
+    # Tier 2: Foundational Core Family Barrier (runs only if Tier 1 passes)
+    # -------------------------------------------------------------------------
+    core_result: ValidationResult = validate_bejson(document)
+    if not core_result.valid:
+        core_result.errors.insert(
+            0,
+            f"[{ERR_BROWSER_SCHEMA_INVALID}] {ERROR_DESCRIPTIONS[ERR_BROWSER_SCHEMA_INVALID]}: "
+            f"Core validator rejected document ({len(core_result.errors)} errors)"
+        )
+        return core_result
+
+    integrity_status = bejson_core_verify_105_integrity(document)
+    if not integrity_status.get("ok", False):
+        integrity_errors: List[str] = integrity_status.get("errors", [])
+        for err_msg in integrity_errors:
+            core_result.add_error(
+                f"[{ERR_BROWSER_SCHEMA_INVALID}] 105 Integrity failure: {err_msg}"
+            )
     return core_result
 
 

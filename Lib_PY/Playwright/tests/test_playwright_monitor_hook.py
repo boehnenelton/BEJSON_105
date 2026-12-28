@@ -1,5 +1,17 @@
-"""Tests for Playwright/Browser monitor check & autostart hook."""
+"""
+Library:        test_playwright_monitor_hook.py
+Family:         Playwright
+Description:    Tests for Playwright/Browser monitor check & autostart hook.
+Version:        1.0.0
+Date:           2026-12-28
+Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:  882ee977-e683-4272-aab3-112be5cc3381
+Domains:        [global, libraries_105, python]
+License:        PolyForm-Noncommercial-1.0.0
+"""
 from __future__ import annotations
+
+VERSION = "1.0.0"
 
 import os
 import sys

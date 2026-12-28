@@ -1801,6 +1801,62 @@
       "Ecosystem",
       "2026-12-18",
       "5.9.25 / PKG167 (v320): BEHTML 1.1.1 red-team round 2: collision work budget, JSON number/whitespace/field-name parity, authoring-path checks."
+    ],
+    [
+      "2b9ca216-59b2-424f-9cb9-69c13ae6a0a9",
+      "Browser",
+      "PY",
+      "lib_bejson_Browser_browser_core.py",
+      "2026-12-28",
+      "1.0.1: Wrapped PlaywrightActionList.save() in ResilientPIDLock with post-write re-validation, cleaned up auto-created tempfiles in run()/run_async(), standardized POL-CRED-002 headers."
+    ],
+    [
+      "a802992c-a80d-44a4-844f-6e396cb2b81e",
+      "Browser",
+      "PY",
+      "lib_bejson_Browser_browser_validator.py",
+      "2026-12-28",
+      "1.1.0: Aligned Tier 1/Tier 2 validation order to match Playwright (domain semantics first, Core second), standardized POL-CRED-002 headers."
+    ],
+    [
+      "4fa3b284-3468-44cb-b7ba-368e0c89e507",
+      "Browser",
+      "PY",
+      "generate_bejson_105_playwright.py",
+      "2026-12-28",
+      "1.1.0: Replaced 15 print() calls with logging, replaced row[11] with O(1) field-map lookup, standardized POL-CRED-002 headers."
+    ],
+    [
+      "093c2990-05b5-49f4-973e-603a5071c072",
+      "Playwright",
+      "PY",
+      "generate_bejson_105_playwright.py",
+      "2026-12-28",
+      "1.1.0: Converted duplicate 202-line script into thin delegating shim importing canonical Browser/generate_bejson_105_playwright.py."
+    ],
+    [
+      "0519dec9-b7b7-4819-80d8-5dc6d59375c7",
+      "Playwright",
+      "PY",
+      "tests/test_playwright_recipes.py",
+      "2026-12-28",
+      "1.0.1: Added sibling Core/Browser sys.path bootstrap so suite passes standalone without custom PYTHONPATH."
+    ],
+    [
+      "34004897-0de6-4892-9662-3416ee814316",
+      "Browser",
+      "PY",
+      "tests/test_lib_bejson_Browser_core.py",
+      "2026-12-28",
+      "1.0.1: Added lock-release and tempfile-cleanup regression tests; verified 13/13 including 4 live Chromium E2E tests under BEJSON_RUN_LIVE_BROWSER=1."
+    ],
+    [
+      "ad7c19fa-9708-4df2-be17-4be4edd7e342",
+      "Playwright",
+      "PY",
+      "Family-wide (Browser + Playwright)",
+      "2026-12-28",
+      "Standardized POL-CRED-002 headers (VERSION, Domains, RELATIONAL_ID) across 29 files, updated Playwright/agents.md & AGENTS.MD, synced 36/36 modules into Playwright_Tools/lib/ & Playwright_Recon_Tool/lib/ with test_lib_sync_drift.py."
     ]
   ]
 }

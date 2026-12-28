@@ -1,5 +1,17 @@
-"""Tests for lib_bejson_Playwright_hackernews."""
+"""
+Library:        test_playwright_hackernews.py
+Family:         Playwright
+Description:    Tests for lib_bejson_Playwright_hackernews.
+Version:        1.0.0
+Date:           2026-12-28
+Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
+RELATIONAL_ID:  31d48318-0400-4504-8bc0-ac7675aa5fc1
+Domains:        [global, libraries_105, python]
+License:        PolyForm-Noncommercial-1.0.0
+"""
 from __future__ import annotations
+
+VERSION = "1.0.0"
 
 import sys
 import tempfile

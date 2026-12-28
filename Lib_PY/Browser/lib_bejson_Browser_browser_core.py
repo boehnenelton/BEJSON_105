@@ -2,15 +2,18 @@
 Library:        lib_bejson_Browser_browser_core.py
 Family:         Browser
 Description:    Unified Playwright session driver and 105a row-by-row playbook execution engine.
-Version:        1.0.0
-Date:           2026-11-21
+Version:        1.0.1
+Date:           2026-12-28
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:  6fa0d0bc-2201-48e1-9891-9f7ee8051faa
+RELATIONAL_ID:  d7b3a910-4e52-4c8f-a134-202612280214
 Release_Version: 320
+Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
 """
 
 from __future__ import annotations
+
+VERSION = "1.0.1"
 
 import asyncio
 import concurrent.futures
@@ -40,6 +43,7 @@ for _family_name in ("Core", "Browser"):
         sys.path.insert(0, _family_path)
 
 from lib_bejson_Core_bejson_core import (
+    ResilientPIDLock,
     bejson_core_atomic_write,
     bejson_core_get_field_map,
 )
@@ -843,19 +847,39 @@ class PlaywrightActionList:
             )
         return res
 
-    def save(self, file_path: Union[str, Path], validate_first: bool = True) -> Path:
-        """Atomically saves the action list to a BEJSON 105a file."""
+    def save(
+        self,
+        file_path: Union[str, Path],
+        validate_first: bool = True,
+        lock_timeout_seconds: float = 10.0,
+    ) -> Path:
+        """Atomically saves the action list to a BEJSON 105a file under ResilientPIDLock."""
         if validate_first:
             self.validate(raise_on_error=True)
         doc = self.to_bejson_105a()
         target_path = Path(file_path).resolve()
         target_path.parent.mkdir(parents=True, exist_ok=True)
-        success = bejson_core_atomic_write(str(target_path), doc)
+        lock_path = str(target_path) + ".lock"
+        try:
+            with ResilientPIDLock(lock_path, timeout_seconds=lock_timeout_seconds):
+                success = bejson_core_atomic_write(str(target_path), doc)
+        except Exception as write_exception:
+            raise BrowserLibraryError(
+                ERR_BROWSER_IO_FAILURE,
+                f"Failed to atomically write action list to {target_path}: {write_exception}"
+            ) from write_exception
         if not success:
             raise BrowserLibraryError(
                 ERR_BROWSER_IO_FAILURE,
                 f"Failed to atomically write action list to {target_path}"
             )
+        if validate_first:
+            recheck = validate_browser_playbook(str(target_path), is_file=True)
+            if not recheck.valid:
+                raise BrowserLibraryError(
+                    ERR_BROWSER_SCHEMA_INVALID,
+                    f"Post-write validation failed for {target_path}: {'; '.join(recheck.errors)}"
+                )
         return target_path
 
     def run(
@@ -865,14 +889,23 @@ class PlaywrightActionList:
         resume: bool = True
     ) -> Dict[str, Any]:
         """Runs the action list using the synchronous Playwright runner."""
+        is_temp_playbook = False
         if playbook_path:
-            p = self.save(playbook_path)
+            target_playbook_path = self.save(playbook_path)
         else:
             import tempfile
-            tmp = tempfile.NamedTemporaryFile(suffix=".105a.bejson", delete=False)
-            tmp.close()
-            p = self.save(tmp.name)
-        return run_browser_playbook(p, vars_override=vars_override, resume=resume)
+            tmp_handle = tempfile.NamedTemporaryFile(suffix=".105a.bejson", delete=False)
+            tmp_handle.close()
+            is_temp_playbook = True
+            target_playbook_path = self.save(tmp_handle.name)
+        try:
+            return run_browser_playbook(target_playbook_path, vars_override=vars_override, resume=resume)
+        finally:
+            if is_temp_playbook:
+                try:
+                    target_playbook_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
     async def run_async(
         self,
@@ -881,14 +914,23 @@ class PlaywrightActionList:
         resume: bool = True
     ) -> Dict[str, Any]:
         """Runs the action list using the asynchronous Playwright runner."""
+        is_temp_playbook = False
         if playbook_path:
-            p = self.save(playbook_path)
+            target_playbook_path = self.save(playbook_path)
         else:
             import tempfile
-            tmp = tempfile.NamedTemporaryFile(suffix=".105a.bejson", delete=False)
-            tmp.close()
-            p = self.save(tmp.name)
-        return await run_browser_playbook_async(p, vars_override=vars_override, resume=resume)
+            tmp_handle = tempfile.NamedTemporaryFile(suffix=".105a.bejson", delete=False)
+            tmp_handle.close()
+            is_temp_playbook = True
+            target_playbook_path = self.save(tmp_handle.name)
+        try:
+            return await run_browser_playbook_async(target_playbook_path, vars_override=vars_override, resume=resume)
+        finally:
+            if is_temp_playbook:
+                try:
+                    target_playbook_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
 
 # Canonical Aliases
