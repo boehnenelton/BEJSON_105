@@ -2,20 +2,18 @@
 Library:        lib_bejson_Browser_browser_schemas.py
 Family:         Browser
 Description:    Canonical BEJSON 105a schema definitions and factories for Browser Playbooks.
-Version:        1.0.0
+Version:        1.1.0
 Date:           2026-11-21
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  3a0018f4-021b-4fda-bdf4-8e7619db51e7
 Release_Version: 320
-Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
 """
 
 from __future__ import annotations
 
-VERSION = "1.0.0"
-
 import os
+import json
 import sys
 import uuid
 from typing import Any, Dict, Final, List, Optional
@@ -86,13 +84,13 @@ BROWSER_ACTION_ROW_FIELDS: Final[List[Dict[str, str]]] = [
         "name": "action_verb",
         "type": "string",
         "field_uuid": "7ffb5389-b9ca-4743-83fc-e426eaae146a",
-        "description": "Browser action verb: goto, click, fill, select, press, wait_for, extract_text, extract_attr, screenshot, eval_js"
+        "description": "Browser action verb: goto, click, fill, select, press, wait_for, extract_text, extract_attr, screenshot, eval_js, aria_snapshot, assert_visible, assert_text, scroll, save_storage_state"
     },
     {
         "name": "locator_strategy",
         "type": "string",
         "field_uuid": "1ecab4f4-8332-494e-b219-3f772fe4fa8d",
-        "description": "Playwright selector strategy: css, role, text, testid, xpath, or none"
+        "description": "Playwright selector strategy: css, role, text, testid, xpath, label, placeholder, or none"
     },
     {
         "name": "locator_value",
@@ -151,6 +149,42 @@ BROWSER_ACTION_ROW_FIELDS: Final[List[Dict[str, str]]] = [
 ]
 
 
+# Optional extended fields appended only when explicitly requested or populated
+# so default 12-field BEJSON 105a playbooks remain 100% backward compatible.
+BROWSER_ACTION_OPTIONAL_FIELDS: Final[List[Dict[str, str]]] = [
+    {
+        "name": "fallback_locators",
+        "type": "string",
+        "field_uuid": "a4f8b2c1-7d3e-4b5f-9c12-6e8a1d4f0b21",
+        "description": "Optional JSON-encoded ordered array of fallback locator objects [{strategy, value}]"
+    },
+    {
+        "name": "is_optional",
+        "type": "boolean",
+        "field_uuid": "b5e9c3d2-8e4f-4c6a-8d23-7f9b2e5a1c32",
+        "description": "When true, locator-not-found or timeout errors skip the step cleanly instead of halting"
+    }
+]
+
+
+def _serialize_fallback_locators(raw_value: Any) -> str:
+    """Serialize a fallback locator list/tuple into a compact JSON string."""
+    if not raw_value:
+        return ""
+    if isinstance(raw_value, str):
+        return raw_value.strip()
+    if isinstance(raw_value, (list, tuple)):
+        cleaned = []
+        for entry in raw_value:
+            if isinstance(entry, dict):
+                strat = str(entry.get("strategy") or "").strip().lower()
+                val = str(entry.get("value") or "").strip()
+                if strat and strat != "none" and val:
+                    cleaned.append({"strategy": strat, "value": val})
+        return json.dumps(cleaned, ensure_ascii=False) if cleaned else ""
+    return ""
+
+
 def create_empty_playbook(name: str) -> Dict[str, Any]:
     """
     Emits a canonical, valid BEJSON 105a Browser Playbook document skeleton.
@@ -179,6 +213,7 @@ def create_playwright_action_list_105a(
     name: str,
     actions: Optional[List[Dict[str, Any]]] = None,
     config: Optional[Dict[str, Any]] = None,
+    include_extended_fields: Optional[bool] = None,
 ) -> Dict[str, Any]:
     """
     Constructs a full, canonical BEJSON 105a Playwright Action List / Playbook document.
@@ -186,10 +221,22 @@ def create_playwright_action_list_105a(
     - Column 0 is reserved for an immutable row-level UUIDv4 record_uuid.
     - Fields definition strictly omits record_uuid.
     - Sequential integer step_index beginning at 1.
+    - Appends optional extended fields (fallback_locators, is_optional) when requested
+      or when any action populates them, preserving 12-field compatibility otherwise.
     """
     playbook_doc = create_empty_playbook(name)
     if config:
         playbook_doc["Session_Config"].update(config)
+
+    use_extended = bool(include_extended_fields) if include_extended_fields is not None else False
+    if include_extended_fields is None and actions:
+        for act in actions:
+            if _serialize_fallback_locators(act.get("fallback_locators")) or bool(act.get("is_optional", False)):
+                use_extended = True
+                break
+
+    if use_extended:
+        playbook_doc["Fields"].extend(dict(field_def) for field_def in BROWSER_ACTION_OPTIONAL_FIELDS)
 
     if not actions:
         return playbook_doc
@@ -199,7 +246,12 @@ def create_playwright_action_list_105a(
         record_uuid = str(uuid.uuid4())
         step_index = int(act.get("step_index", idx))
         action_verb = str(act.get("action_verb", "")).strip()
-        locator_strategy = str(act.get("locator_strategy", "none" if action_verb in ("goto", "press", "eval_js") else "css")).strip()
+        default_strat = (
+            "none"
+            if action_verb in ("goto", "press", "eval_js", "aria_snapshot", "scroll", "save_storage_state")
+            else "css"
+        )
+        locator_strategy = str(act.get("locator_strategy", default_strat)).strip()
         locator_value = str(act.get("locator_value", "")).strip()
         input_payload = str(act.get("input_payload", "")).strip()
         timeout_ms = int(act.get("timeout_ms", 30000))
@@ -210,7 +262,7 @@ def create_playwright_action_list_105a(
         is_completed = bool(act.get("is_completed", False))
         error_code = int(act.get("error_code", 0))
 
-        row = [
+        row: List[Any] = [
             record_uuid,
             step_index,
             action_verb,
@@ -225,6 +277,9 @@ def create_playwright_action_list_105a(
             is_completed,
             error_code,
         ]
+        if use_extended:
+            row.append(_serialize_fallback_locators(act.get("fallback_locators")))
+            row.append(bool(act.get("is_optional", False)))
         rows.append(row)
 
     playbook_doc["Values"] = rows

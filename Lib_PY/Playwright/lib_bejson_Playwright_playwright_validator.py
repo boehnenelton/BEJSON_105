@@ -4,18 +4,15 @@ Family:         Playwright
 Description:    Read-only Two-Tier Validator for Playwright Action Lists. Tier 1 runs the Playwright
                 family's own semantic checks; only when Tier 1 passes does Tier 2 run the Core family
                 validator (validate_bejson + 105 integrity). All column lookups use the Core O(1) field map.
-Version:        1.1.0
+Version:        1.2.0
 Date:           2026-11-26
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  3e7a9c12-5b48-4d6f-8a21-202611260626
 Release_Version: 320
-Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
 """
 
 from __future__ import annotations
-
-VERSION = "1.1.0"
 
 import json
 import os
@@ -41,6 +38,7 @@ from lib_bejson_Browser_browser_validator import (
     REQUIRED_PLAYBOOK_FIELDS,
     validate_browser_barrier,
     validate_browser_playbook,
+    validate_playbook_rows,
 )
 from lib_bejson_Playwright_playwright_errors import (
     ERR_PLAYWRIGHT_LOCATOR_NOT_FOUND,
@@ -96,59 +94,14 @@ def _playwright_semantic_checks(document: Dict[str, Any], result: ValidationResu
     if not result.valid:
         return
 
-    rows: List[List[Any]] = document.get("Values", [])
-    if not isinstance(rows, list):
-        result.add_error(f"[{ERR_PLAYWRIGHT_SCHEMA_INVALID}] Values must be a list")
-        return
-
-    for row_position, row_values in enumerate(rows):
-        if not isinstance(row_values, list):
-            result.add_error(f"[{ERR_PLAYWRIGHT_SCHEMA_INVALID}] Row {row_position}: row must be a list")
-            continue
-
-        action_verb_raw = row_values[field_map["action_verb"]]
-        if not isinstance(action_verb_raw, str):
-            result.add_error(
-                f"[{ERR_PLAYWRIGHT_SCHEMA_INVALID}] Row {row_position}: "
-                f"action_verb must be string, got {type(action_verb_raw).__name__}"
-            )
-            continue
-        action_verb = action_verb_raw.strip()
-        if action_verb not in ALLOWED_ACTION_VERBS:
-            result.add_error(
-                f"[{ERR_PLAYWRIGHT_UNKNOWN_VERB}] Row {row_position}: "
-                f"unrecognized action_verb '{action_verb}'. Permitted: {sorted(ALLOWED_ACTION_VERBS)}"
-            )
-
-        locator_strategy_raw = row_values[field_map["locator_strategy"]]
-        locator_strategy = str(locator_strategy_raw).strip() if locator_strategy_raw is not None else ""
-        if locator_strategy not in ALLOWED_LOCATOR_STRATEGIES:
-            result.add_error(
-                f"[{ERR_PLAYWRIGHT_SCHEMA_INVALID}] Row {row_position}: "
-                f"invalid locator_strategy '{locator_strategy}'. Permitted: {sorted(ALLOWED_LOCATOR_STRATEGIES)}"
-            )
-
-        locator_value_raw = row_values[field_map["locator_value"]]
-        locator_value = str(locator_value_raw).strip() if locator_value_raw is not None else ""
-        if action_verb in DOM_TARGETING_VERBS:
-            if not locator_value:
-                result.add_error(
-                    f"[{ERR_PLAYWRIGHT_LOCATOR_NOT_FOUND}] Row {row_position}: "
-                    f"action_verb '{action_verb}' targets DOM nodes but locator_value is empty"
-                )
-            if locator_strategy == "none" and action_verb != "wait_for":
-                result.add_error(
-                    f"[{ERR_PLAYWRIGHT_SCHEMA_INVALID}] Row {row_position}: "
-                    f"action_verb '{action_verb}' targets DOM nodes but locator_strategy is 'none'"
-                )
-
-        timeout_raw = row_values[field_map["timeout_ms"]]
-        if isinstance(timeout_raw, bool) or not isinstance(timeout_raw, int) or timeout_raw <= 0:
-            result.add_error(
-                f"[{ERR_PLAYWRIGHT_SCHEMA_INVALID}] Row {row_position}: "
-                f"timeout_ms must be a positive integer (>0), got {timeout_raw!r}"
-            )
-
+    validate_playbook_rows(
+        document,
+        field_map,
+        result,
+        code_schema_invalid=ERR_PLAYWRIGHT_SCHEMA_INVALID,
+        code_unknown_verb=ERR_PLAYWRIGHT_UNKNOWN_VERB,
+        code_locator_not_found=ERR_PLAYWRIGHT_LOCATOR_NOT_FOUND,
+    )
 
 def validate_playwright_action_list(
     input_data: Union[str, Path, Dict[str, Any]],

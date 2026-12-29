@@ -2,18 +2,15 @@
 Library:        test_lib_bejson_Browser_core.py
 Family:         Browser
 Description:    Unit tests for BEJSON 105a Browser Playbook core, validator, and runner.
-Version:        1.0.1
-Date:           2026-12-28
+Version:        1.0.0
+Date:           2026-11-21
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
-RELATIONAL_ID:  e8c4b120-5f63-4d9a-b245-202612280215
+RELATIONAL_ID:  00f26a01-162d-4d14-8998-f213443f0f31
 Release_Version: 320
-Domains:        [global, libraries_105, python]
 License:        PolyForm-Noncommercial-1.0.0
 """
 
 from __future__ import annotations
-
-VERSION = "1.0.1"
 
 import json
 import os
@@ -468,6 +465,7 @@ class TestPlaywrightActionListOffline(unittest.TestCase):
         success = _attach_monitor_live_feed(dummy)
         self.assertIsInstance(success, bool)
 
+
     def test_save_releases_lock_and_revalidates(self) -> None:
         """Verifies save() holds ResilientPIDLock during write and leaves no .lock file."""
         target_file = self.temp_path / "locked_actions.105a.bejson"
@@ -482,11 +480,11 @@ class TestPlaywrightActionListOffline(unittest.TestCase):
 
         recorded_paths = []
 
-        def fake_runner(playbook_path, vars_override=None, resume=True):
+        def fake_runner(playbook_path, vars_override=None, resume=True, **kwargs):
             recorded_paths.append(Path(playbook_path))
             return {"status": "ok"}
 
-        def failing_runner(playbook_path, vars_override=None, resume=True):
+        def failing_runner(playbook_path, vars_override=None, resume=True, **kwargs):
             recorded_paths.append(Path(playbook_path))
             raise RuntimeError("boom")
 
@@ -500,6 +498,7 @@ class TestPlaywrightActionListOffline(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 script.run()
         self.assertFalse(recorded_paths[-1].exists())
+
 
 
 if __name__ == "__main__":
