@@ -11,3 +11,4 @@ dev/metrics/logs/
 .DS_Store
 *.tmp.*
 .lockdir/
+*.zip
