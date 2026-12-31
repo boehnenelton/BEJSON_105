@@ -5,11 +5,16 @@ Module Purpose: Core MTV Scaffolding Engine: materializes Model (105 MFDB manife
                 Template (13 canonical BEHTML 8-lane skeletons with field token binding),
                 and View (standalone zero-dependency build_site.py with polymorphic strategy renderers).
 Version:        101
-Release_Version: 320
+Release_Version: 350
 Date Created:   2026-11-06
 Changelog:      101 (2026-11-12) template names must be bare filenames; emitted build_site.py HTML-escapes tokens and URL-allowlists links
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  3ff5a347-6413-403a-9730-252e51a4e6ce
+Library:        lib_bejson_IntegrityCMS_mtv_scaffold.py
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

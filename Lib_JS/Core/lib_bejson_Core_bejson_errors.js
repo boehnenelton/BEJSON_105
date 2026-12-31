@@ -9,7 +9,7 @@
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  8a0e2248-cdd6-490f-8381-e51d9b370535
- * Release_Version: 320
+ * Release_Version: 350
  *
  * Changelog:
  *   2.4.0 - 2026-10-03: Added 105-series codes mirroring PY/SH registries:
@@ -23,6 +23,8 @@
  *           than moved, since there is nowhere in JS to move it to.
  *           MFDB codes (30-49, 50-72) remain here: MFDB is implemented
  *           as part of the Core family, not a separate family directory.
+ * Module Purpose: Unified error registry for BEJSON ecosystem.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 const BEJSON_ERRORS = {

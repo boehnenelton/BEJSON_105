@@ -4,11 +4,16 @@ Family:         IntegrityCMS
 Module Purpose: Foundational data contracts, Format 105 entity schemas, and pre-built
                 taxonomy archetypes for the Taxonomy-Driven MTV Scaffolding Engine.
 Version:        101
-Release_Version: 320
+Release_Version: 350
 Date Created:   2026-11-06
 Changelog:      101 (2026-11-12) added bejson_cms_resolve_confined_path / bejson_cms_validate_identifier (admin-server path confinement)
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  96f13b87-27e1-4bec-8d01-5b558b04d6b7
+Library:        lib_bejson_IntegrityCMS_mtv_core.py
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

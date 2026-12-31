@@ -5,12 +5,15 @@
  *                 packages and in-memory diagram models. Delegates base checks
  *                 to Core BEJSON & MFDB validators and uses O(1) Field Map Cache.
  * Version:        1.0.1
- * Release_Version: 320
+ * Release_Version: 350
  * Date Created:   2026-11-27
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  5c31e8b2-9d4f-4120-b67e-1a92c4d8f03e
  * License:        PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+ * Module Purpose: Authoritative validator for Canvas_Diagrammer BEJSON/mfdb140
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Date:           2026-12-30
  */
 
 (function () {

@@ -5,11 +5,11 @@ Family:          Metrics
 Module Purpose:  Standardized CLI Entrypoint for Tier 1, 2 & 3 Fair Benchmarks & HTML Rendering
 Architecture:    Zero-Dependency Stdlib CLI Runner (Termux ARM64 & Linux x86_64)
 Version:         2.2.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   8c6a2d0e-7f9b-4c1a-e63d-9a0b1c2d3e00
+RELATIONAL_ID:   6e04d5ce-4166-4e89-8ff5-fe1d65de1df6
 License:         PolyForm-Noncommercial-1.0.0
 """
 

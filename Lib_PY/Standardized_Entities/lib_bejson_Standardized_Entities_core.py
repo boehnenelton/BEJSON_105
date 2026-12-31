@@ -7,7 +7,15 @@ Date Created   : 2026-11-20
 Author Credit  : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License        : PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
 RELATIONAL_ID  : 8f4a2b10-7e3c-4a92-b816-1d9c3a0b4e52
-Release_Version: 320
+Release_Version: 350
+Library:        lib_bejson_Standardized_Entities_core.py
+Family:         Standardized_Entities
+Module Purpose: lib_bejson_Standardized_Entities_core module in Standardized_Entities family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  e5fdc5eb-6b66-47db-8cf4-109be615d401
 """
 from __future__ import annotations
 

@@ -3,11 +3,14 @@
  * Family:          Gaming_Editors (libraries_105)
  * Description:     Two-tier barrier of entry validator and Format 105a normalizer for Gaming_Editors in Node.js / JS.
  * Version:         1.1.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   da4fbe67-d2b7-4a3a-bbce-38e541617aa3
  * License:         PolyForm-Noncommercial-1.0.0
+ * Module Purpose: Two-tier barrier of entry validator and Format 105a normalizer for Gaming_Editors in Node.js / JS.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 "use strict";
 

@@ -9,7 +9,7 @@
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  302c60e6-1569-4690-9fd6-9d3642c84ca9
- * Release_Version: 320
+ * Release_Version: 350
  *
  * Changelog:
  *   2.4.0 - ONE self-maintaining cache for every lookup (mirrors Python core
@@ -29,6 +29,8 @@
  *           (byName + byUuid) for 105-series docs, mirroring Python's
  *           by_name/by_uuid cache. bejson_core_clear_field_map_cache() now
  *           clears both caches. Existing name-only API unchanged.
+ * Module Purpose: TypeScript implementation of the Field Map Cache.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 import { BEJSONDocument } from './lib_bejson_Core_bejson_types';

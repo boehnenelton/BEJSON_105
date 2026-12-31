@@ -3,11 +3,14 @@ Library:         lib_bejson_Standardized_Entities_errors.py
 Family:          Standardized_Entities
 Description:     Canonical error-code registry (770-779) for the Standardized_Entities 105 library family.
 Version:         1.0.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-24
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:   70adad89-87dd-4972-a60e-1c0322da9f04
 License:         PolyForm-Noncommercial-1.0.0
+Module Purpose: Canonical error-code registry (770-779) for the Standardized_Entities 105 library family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 from __future__ import annotations
 from typing import Dict

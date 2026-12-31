@@ -1,6 +1,14 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_constants.py | Centralized constants, defaults, and configuration gate discriminators | 10107 | 2026-11-23 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | ff143cf9-a631-48d6-bdf4-4f6a35f25302
+Library:        lib_bejson_Modern_Agent_constants.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_constants module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  79c95528-ec9c-49a5-85ef-e3cf82a212ce
 """
 from dataclasses import dataclass
 from typing import (

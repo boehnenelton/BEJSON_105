@@ -5,7 +5,15 @@ Purpose   : Taxonomies VALIDATOR: every check (set keys, members, definition fil
 VERSION   : 3.0.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID : 2725a1a9-951e-4fbb-b676-6d60b7932d16
-Release_Version: 320
+Release_Version: 350
+Library:        lib_bejson_Taxonomies_validator.py
+Family:         Taxonomies
+Module Purpose: lib_bejson_Taxonomies_validator module in Taxonomies family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  586f721b-280e-4a07-a3f6-17197afb7348
 """
 from __future__ import annotations
 

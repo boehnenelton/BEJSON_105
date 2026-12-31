@@ -7,7 +7,10 @@
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * License:        PolyForm-Noncommercial-1.0.0
  * RELATIONAL_ID:  7164e4c4-8f7e-4be1-a66f-279949717ef8
- * Release_Version: 320
+ * Release_Version: 350
+ * Module Purpose: BEJSON 105a Schema Definitions and O(1) Field Map Caching for Game Editors.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 
 'use strict';

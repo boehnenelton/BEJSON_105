@@ -7,11 +7,13 @@
  *                  do NOT start new projects with 104db — use BEJSON 105SF or MFDB 1.40.
  * Format_Scope:    104db (DEPRECATED) | Nested BEJSON (Legacy)
  * Version:         1.0.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-12-10
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
  * RELATIONAL_ID:   b1cc63de-ff0a-4e13-afb4-dc256173d82b
+ * Module Purpose: Legacy BEJSON 104db (DEPRECATED) CRUD engine and moved Nested_Core
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 'use strict';
 

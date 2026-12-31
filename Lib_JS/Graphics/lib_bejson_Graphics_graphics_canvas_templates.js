@@ -6,7 +6,11 @@
  * Version:        1.0.1
  * Changelog:      1.0.1 (2026-11-12) header: RELATIONAL_ID recency fingerprint added (code unchanged)
  * RELATIONAL_ID:  7d531a14-97b4-4a60-a119-0dea64be150c
- * Release_Version: 320
+ * Release_Version: 350
+ * Module Purpose: Blank-Slate Canvas Stage Templates in JavaScript for BEJSON 105a.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Date:           2026-12-30
+ * Format_Creator: Elton Boehnen
  */
 
 'use strict';

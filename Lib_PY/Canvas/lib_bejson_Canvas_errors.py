@@ -14,9 +14,12 @@ Date:           2026-11-22
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0
 RELATIONAL_ID:  8c3e1a90-4b72-4d19-9a55-2e6f0c11b3d4
-Release_Version: 320
+Release_Version: 350
 
 Range claim: 630-649 (open range >= 630 claimed for Canvas family; 650-669 claimed for Canvas_Flow).
+Module Purpose: Unified error registry for Canvas 105 Family (630-649).
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

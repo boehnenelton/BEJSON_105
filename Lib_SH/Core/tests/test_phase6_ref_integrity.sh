@@ -10,7 +10,7 @@ trap 'rm -rf "${_CLEANUP_DIRS[@]:-}"' EXIT
 # Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
 # RELATIONAL_ID:  bec3c72c-1430-4f40-b2c3-52034c5dbe36
-# Release_Version: 320
+# Release_Version: 350
 #
 # Run: bash Lib_SH/Core/tests/test_phase6_ref_integrity.sh
 
@@ -39,7 +39,7 @@ mk_entity() {
     local file="$1" rt="$2" fields="$3"
     jq -n --arg rt "$rt" --argjson f "$fields" '
       {Format:"BEJSON",Format_Version:"105",Format_Creator:"Elton Boehnen",Parent_Hierarchy:"mfdb.bejson",Records_Type:[$rt],
-       Fields:($f | map(. + {field_uuid: ("fu-" + .name + "-" + $rt)})),Values:[]}' > "$DIR/$file"
+       Fields:($f | to_entries | map(.value + {field_uuid: ("30000000-0000-4000-8000-" + (("000000000000" + ((.key + 1) | tostring))[-12:]))})),Values:[]}' > "$DIR/$file"
 }
 # build <book_on_delete> <review_on_delete> <note_on_delete>
 build() {

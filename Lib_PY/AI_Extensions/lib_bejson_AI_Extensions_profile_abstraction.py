@@ -6,7 +6,7 @@ Module Purpose:  Profile execution abstraction for multi-environment dispatch (c
                  resilient pre-parser output sanitization. Never mutates the 105 profile; parser execution is
                  delegated to the profile runtime (approval-gated). Stdlib only.
 Version:         1.0.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -17,6 +17,7 @@ Changelog:
           dispatch now calls ai_profiles_run_parser from lib_bejson_AI_Extensions_profile_runtime (the 104
           gemini_profiles_run_parser import and its ImportError fallback are gone); function names unchanged;
           RELATIONAL_ID replaced with a real UUID (the 104 value was a slug).
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 from __future__ import annotations
 

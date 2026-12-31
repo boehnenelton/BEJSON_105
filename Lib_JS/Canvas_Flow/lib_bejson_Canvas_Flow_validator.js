@@ -5,12 +5,15 @@
  *                 enforcing mandatory Start/End nodes, connectivity, anchor specifications,
  *                 redirection branch validity, and variable/counter configuration.
  * Version:        1.2.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date Created:   2026-11-21
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  349e6530-f579-45ee-ab1b-98a267e4ab4a
  * License:        PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+ * Module Purpose: Authoritative validator for BEJSON Canvas Flow structures,
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Date:           2026-12-30
  */
 
 'use strict';

@@ -9,6 +9,14 @@ VERSION:         1.0.0
 Date:            2026-12-26
 Author:          Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton
 License:         PolyForm Noncommercial 1.0.0
+Library:        lib_bejson_cli_ext_grid.py
+Family:         CLI_Ext
+Module Purpose: In-memory (x, y) <-> UUID grid cache, validation, and atomic cell
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Version:        1.0.0
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  a2e8d47d-e0e5-4f76-8122-b3588e589efe
+Release_Version: 350
 """
 
 from __future__ import annotations

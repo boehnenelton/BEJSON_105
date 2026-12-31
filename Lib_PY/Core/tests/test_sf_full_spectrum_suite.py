@@ -8,7 +8,7 @@ Module Purpose:  Full-spectrum verification & adversarial stress suite for BEJSO
                  live FK checks, deep/diamond/self-ref/cycle atomic in-memory cascades, rollback
                  guarantees, atomic disk I/O, validate_bejson dispatch, and 1,000-row scale checks.
 Version:         1.0.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-12-06
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

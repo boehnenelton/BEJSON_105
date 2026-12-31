@@ -8,7 +8,7 @@ Module Purpose:  Opt-in, boolean-gated capability extensions for AI_Profile_v3 o
                  non-clobbering partial re-attach) to Core-created AI_Profile_v3 documents via
                  lib_bejson_AI_Core_core_bridge.
 Version:         1.1.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-12-07
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -19,6 +19,7 @@ Changelog:
           orphaned columns on error), non-clobbering partial re-attach, strict Plan 4.1.B empty
           ext_persona_depth omission, and registered extension validator hook with Core profiles.
   1.0.0 (2026-12-04) -- Initial creation for 3-library AI_Core profile architecture.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 from __future__ import annotations
 

@@ -1,14 +1,16 @@
 # @bejson:mod id=bejson_validator deps=bejson_errors
+# Module Purpose: Structural integrity checker for positional values and mandatory keys.
+# Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 # Library:        lib_bejson_Core_bejson_validator.sh
 # Family:         Core
 # Description:    Structural integrity checker for positional values and mandatory keys.
-# Version:        2.5.0
+# Version:        2.5.1
 # Date:           2026-10-27
 # Author:         Elton Boehnen
 # Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
-# RELATIONAL_ID:  d4100955-1327-432b-9a6b-0c11f087f9d3
-# Release_Version: 320
+# RELATIONAL_ID:  b746a6bf-d2bc-4bd5-a0b1-74d9c8256f56
+# Release_Version: 350
 #
 # Changelog:
 #   2.5.0 - 2026-10-27: version rules now apply to 104/104a/104db too (single jq pass shared with 105-series):
@@ -111,6 +113,11 @@ bejson_validator_validate_file() {
     [[ "$fmt"     != "BEJSON"        ]] && return $E_INVALID_FORMAT
     [[ "$creator" != "Elton Boehnen" ]] && return $E_INVALID_FORMAT_CREATOR
 
+    # 3a. Values must be an array of arrays
+    if ! jq -e '(.Values | type) == "array" and all(.Values[]; type == "array")' "$file_path" >/dev/null 2>&1; then
+        return $E_INVALID_VALUES
+    fi
+
     # 3b. Field type check (closed set; "any" is NOT valid)
     local bad_types
     bad_types=$(jq -r '[.Fields[] | .type | select(IN("string","integer","number","boolean","array","object") | not)] | length' "$file_path")
@@ -154,6 +161,9 @@ __bejson_validator_check_version_rules() {
     local file_path="$1" out code detail
     BEJSON_VALIDATOR_LAST_ERROR=""
     out=$(jq -r '
+      def is_uuid4: (type == "string") and test("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$");
+      def is_entity_name: (type == "string") and test("^[A-Za-z][A-Za-z0-9_]*$");
+      def is_pascal_header: (type == "string") and test("^[A-Z][A-Za-z0-9]*(?:_[A-Z0-9][A-Za-z0-9]*)*$");
       def tok($t; $x):
         if $x == null then true
         elif $t == "string"  then ($x|type) == "string"
@@ -164,21 +174,25 @@ __bejson_validator_check_version_rules() {
         elif $t == "object"  then ($x|type) == "object"
         else true end;
       . as $d | .Format_Version as $v
-      | if ($v | IN("105","105a") | not) then "E_INVALID_VERSION\tUnsupported Format_Version: " + ($v|tostring)
+      | if ($v | IN("104","104a","105","105a") | not) then "E_INVALID_VERSION\tUnsupported Format_Version: " + ($v|tostring)
         else
           ($d.Fields) as $F | ($d.Records_Type) as $rt
+          | (if ($v | startswith("105")) then 1 else 0 end) as $off
           | 0 as $uc
-          | 1 as $off
-          | def col($i): $i + 1;
-          if ($v == "105") and ([$d | keys[] | select(IN("Format","Format_Version","Format_Creator","Records_Type","Fields","Values","Parent_Hierarchy") | not)] | length > 0) then
+          | def col($i): $i + $off;
+          if ($v == "104" or $v == "105") and ([$d | keys[] | select(IN("Format","Format_Version","Format_Creator","Records_Type","Fields","Values","Parent_Hierarchy") | not)] | length > 0) then
             "E_RESERVED_KEY_COLLISION\tcustom header forbidden in " + $v
+          elif ($v == "104a" or $v == "105a") and ([$d | keys[] | select(IN("Format","Format_Version","Format_Creator","Records_Type","Fields","Values","Parent_Hierarchy") | not) | select(is_pascal_header | not)] | length > 0) then
+            "E_INVALID_FORMAT\tcustom header in " + $v + " must be PascalCase"
           elif ($rt | type) != "array" then "E_INVALID_RECORDS_TYPE\tRecords_Type must be a list"
           elif ($rt | length) != 1 then "E_INVALID_RECORDS_TYPE\t" + $v + " must have exactly 1 record type, found " + ($rt|length|tostring)
-          elif $v == "105a" and ([$F[] | select(.type | IN("array","object"))] | length > 0) then "E_INVALID_FIELDS\t" + $v + " forbids complex types"
+          elif ([$rt[] | select((is_entity_name or ($v == "105a" and $d.Schema_Name == "Chunked-105a" and . == "105_Chunk")) | not)] | length > 0) then "E_INVALID_RECORDS_TYPE\tRecords_Type entries must match ^[A-Za-z][A-Za-z0-9_]*$"
+          elif ([$F[] | .name | select((type != "string") or (. == "") or startswith("_") or (. == "record_uuid"))] | length > 0) then "E_RESERVED_KEY_COLLISION\tReserved field name collision"
+          elif ($v == "104a" or $v == "105a") and ([$F[] | select(.type | IN("array","object"))] | length > 0) then "E_INVALID_FIELDS\t" + $v + " forbids complex types"
           elif ($v|startswith("105")) and (($F | length) == 0 or ([$F[] | select(has("field_uuid") | not)] | length > 0)) then "E_INVALID_FIELDS\tFormat_Version claims 105-series but Fields lack field_uuid (Fail-on-Switch)"
-          elif ($v|startswith("105")) and ([$F[] | .field_uuid | select((type != "string") or (. == ""))] | length > 0) then "E_INVALID_FIELDS\tfield_uuid must be a non-empty string"
+          elif ($v|startswith("105")) and ([$F[] | .field_uuid | select(is_uuid4 | not)] | length > 0) then "E_INVALID_FIELDS\tfield_uuid must be a valid UUIDv4 string"
           elif ($v|startswith("105")) and (([$F[] | .field_uuid] | length) != ([$F[] | .field_uuid] | unique | length)) then "E_INVALID_FIELDS\tduplicate field_uuid"
-          elif ($v|startswith("105")) and ([$d.Values[] | .[$uc]] | map(select((type != "string") or (. == ""))) | length > 0) then "E_INVALID_VALUES\trow missing record_uuid at col " + ($uc|tostring)
+          elif ($v|startswith("105")) and ([$d.Values[] | .[$uc]] | map(select(is_uuid4 | not)) | length > 0) then "E_INVALID_VALUES\trow missing valid UUIDv4 record_uuid at col " + ($uc|tostring)
           elif ($v|startswith("105")) and (([$d.Values[] | .[$uc]] | length) != ([$d.Values[] | .[$uc]] | unique | length)) then "E_INVALID_VALUES\tduplicate record_uuid"
           elif ([ $d.Values | to_entries[] | .key as $r | .value as $row | ($F | to_entries[]) | select(tok(.value.type; $row[col(.key)]) | not) ] | length > 0) then
             ([ $d.Values | to_entries[] | .key as $r | .value as $row | ($F | to_entries[]) | select(tok(.value.type; $row[col(.key)]) | not) | "row \($r), col \(col(.key)) (\(.value.name)): expected \(.value.type)" ] | .[0]) as $m
@@ -191,6 +205,7 @@ __bejson_validator_check_version_rules() {
     echo "$detail" >&2
     case "$code" in
         E_INVALID_VERSION)             return $E_INVALID_VERSION ;;
+        E_INVALID_FORMAT)              return $E_INVALID_FORMAT ;;
         E_RESERVED_KEY_COLLISION)      return $E_RESERVED_KEY_COLLISION ;;
         E_INVALID_RECORDS_TYPE)        return $E_INVALID_RECORDS_TYPE ;;
         E_INVALID_RECORD_TYPE_PARENT)  return $E_INVALID_RECORD_TYPE_PARENT ;;

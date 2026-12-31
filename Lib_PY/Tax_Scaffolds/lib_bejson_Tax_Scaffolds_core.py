@@ -5,7 +5,15 @@ Purpose   : Tax_Scaffolds CORE: the only code that edits other registries' entit
 VERSION   : 3.0.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID : cd4ef23e-fca3-40c1-bdc9-f4f6dd00cdc1
-Release_Version: 320
+Release_Version: 350
+Library:        lib_bejson_Tax_Scaffolds_core.py
+Family:         Tax_Scaffolds
+Module Purpose: lib_bejson_Tax_Scaffolds_core module in Tax_Scaffolds family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  d23e54b8-9e78-41c7-af90-b33a722f028c
 """
 from __future__ import annotations
 

@@ -1,8 +1,16 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_free_models.py | Pull every free OpenRouter model from the public models API into a BEJSON 104a file (atomic write, fail loudly) | 10106 | 2026-11-21 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 4e8b2d71-c3a9-4f06-b5d2-91a7e0c63f18
 Source is GET /api/v1/models (the data behind the website's model list); no key needed. Free means an id ending in
 ":free" or every present price field equal to zero. Dynamic routers report -1 and are never free.
+Library:        lib_bejson_Modern_Agent_free_models.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_free_models module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  bf78f047-ce40-469f-8d79-9342b9fd8109
 """
 import json
 import logging

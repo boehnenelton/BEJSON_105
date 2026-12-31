@@ -6,9 +6,12 @@ Version:        1.0.0
 Date:           2026-12-18
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  4d8e9f10-3a2c-4b75-91f2-202612180203
-Release_Version: 320
+Release_Version: 350
 Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
+Module Purpose: Universal Promotion Framework core: locked atomic BEJSON 105a ledger/metrics writers, duplicate guard, project context loader, and channel recipe exporter.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

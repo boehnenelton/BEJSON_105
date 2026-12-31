@@ -5,7 +5,15 @@ Purpose   : Tax_Scaffolds SCAFFOLD: everything that builds or changes a node: Z-
 VERSION   : 3.0.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID : 357d6457-7cbb-409a-98a5-8ba21fc6620e
-Release_Version: 320
+Release_Version: 350
+Library:        lib_bejson_Tax_Scaffolds_scaffold.py
+Family:         Tax_Scaffolds
+Module Purpose: lib_bejson_Tax_Scaffolds_scaffold module in Tax_Scaffolds family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  0ee9de4b-7837-4e00-a226-186652da5749
 """
 from __future__ import annotations
 

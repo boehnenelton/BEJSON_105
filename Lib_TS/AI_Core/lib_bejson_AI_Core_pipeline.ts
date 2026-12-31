@@ -6,7 +6,7 @@
  *                  Browser & Node portable with pluggable transport (zero client-side secret exposure).
  * Architecture:    BEJSON 105 Multi-AI Gateway (TypeScript Parity of Lib_PY/AI_Core)
  * Version:         2.2.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-12-16
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen

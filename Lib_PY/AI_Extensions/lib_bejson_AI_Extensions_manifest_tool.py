@@ -5,11 +5,12 @@ Module Purpose:  Writes/refreshes a plugin's extension.105a.bejson (with the mod
                  AI_Core's schema + Core write. CLI: --plugin-dir DIR --id ID --name NAME --version V
                  --stage pre|post|render --module FILE --entry CLASS [--priority N] [--description T].
 Version:         1.0.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   4f8e1b27-d903-4a56-8c7e-5b2a9d0e6c13
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 from __future__ import annotations
 

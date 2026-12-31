@@ -39,6 +39,18 @@ d = mk('105'); d.Values[1][0] = d.Values[0][0]; bad(d, E.E_INVALID_VALUES, 'dupl
 d = mk('105'); d.Values[0] = ['x', 1]; bad(d, E.E_RECORD_LENGTH_MISMATCH, 'row missing record_uuid');
 d = mk('105'); d.Values[1][2] = 'not-int'; bad(d, E.E_TYPE_MISMATCH, 'type mismatch');
 for (const v of ['105', '105a']) { d = mk(v); d.Fields[0].type = 'any'; bad(d, E.E_INVALID_FIELDS, `${v} type any`); }
-for (const v of ['104', '104a', '104db', '105db', '106']) { d = mk('105'); d.Format_Version = v; bad(d, E.E_INVALID_VERSION, `rejected version ${v}`); }
+const mk104 = (ver) => ({
+  Format: 'BEJSON', Format_Version: ver, Format_Creator: 'Elton Boehnen', Records_Type: ['R'],
+  Fields: [
+    { name: 'a', type: 'string' },
+    { name: 'b', type: 'integer' },
+  ],
+  Values: [
+    ['x', 1],
+    [null, 2],
+  ],
+});
+for (const v of ['104', '104a']) ok(mk104(v), `valid legacy ${v}`);
+for (const v of ['104db', '105db', '106']) { d = mk('105'); d.Format_Version = v; bad(d, E.E_INVALID_VERSION, `rejected version ${v}`); }
 
 console.log(`PASS test_validator_105.js (${passed} assertions)`);

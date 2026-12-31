@@ -4,7 +4,7 @@
  * Module Purpose:  Modern Gemini and Multi-AI Model Taxonomy Registry (Name_Case Constants & Resolver)
  * Architecture:    BEJSON 105 Multi-AI Gateway (Tier 1: Service Abstractor & Catalog)
  * Version:         2.0.1
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-12-16
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen

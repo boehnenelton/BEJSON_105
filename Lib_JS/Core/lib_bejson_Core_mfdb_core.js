@@ -3,13 +3,13 @@
  * Library:        lib_bejson_Core_mfdb_core.js
  * Family:         Core
  * Description:    Multi-file database orchestrator managing manifests and entity synchronization.
- * Version:        2.4.3
+ * Version:        2.4.4
  * Date:           2026-10-12
  * Author:         Elton Boehnen
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  92630a41-3ea7-4829-9ec5-d6fad6e91bf0
- * Release_Version: 320
+ * RELATIONAL_ID:  b5d9c53c-b17d-477a-ba59-4a24a2a09a21
+ * Release_Version: 350
  *
  * CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-catch
  * logging fix (5 sites: federation temp-cleanup, meta auto-trim, nested
@@ -38,6 +38,8 @@
  * recursion), _mfdbMetaAutoTrim, _mfdbDebugSchemaSnapshot, enable/disable/
  * get_log/get_failed_ops/clear_log/debug_summary/detect_schema_drift.
  * Node.js only; silently no-ops in browser.
+ * Module Purpose: Multi-file database orchestrator managing manifests and entity synchronization.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 'use strict';
@@ -590,7 +592,12 @@ function _mfdbGetEntityPath(manifestPath, entityName) {
   const entries   = _rowsAsDicts(manifest);
   const entry     = entries.find(e => e.entity_name === entityName);
   if (!entry) throw new MFDBCoreError(`Entity '${entityName}' not found`, E_MFDB_CORE_ENTITY_NOT_FOUND);
-  return require("path").resolve(require("path").dirname(manifestPath), entry.file_path);
+  const root = require("path").dirname(require("path").resolve(manifestPath));
+  const guard = require('./lib_bejson_Core_bejson_path_guard.js');
+  if (!guard.bejson_path_guard_is_within_root(entry.file_path, root)) {
+    throw new MFDBCoreError(`Entity file_path escapes MFDB root: ${entry.file_path}`, E_MFDB_CORE_ENTITY_NOT_FOUND);
+  }
+  return require("path").resolve(root, entry.file_path);
 }
 
 function _mfdbMetaLog(manifestPath, operation, targetEntity, {
@@ -899,17 +906,15 @@ function mfdb_core_find_referencing_rows(manifestPath, targetEntity, targetUuid)
   const out = [];
   for (const entry of _riManifestEntries(manifestPath)) {
     const name = entry.entity_name;
-    if (name === targetEntity) continue;
-    let doc;
-    try { doc = _riLoadEntityDoc(manifestPath, name); } catch (e) { continue; }
+    const doc = _riLoadEntityDoc(manifestPath, name); // fail closed
     if (!_MFDB_105_SERIES.includes(doc.Format_Version)) continue;
     const fks = _riFkFields(doc).filter(f => f.fk_target_entity === targetEntity);
     if (!fks.length) continue;
     const uuidCol = 0;
     for (const fk of fks) {
-      let col;
-      try { col = core.bejson_core_resolve_field_index(doc, fk.name); } catch (e) { continue; }
+      const col = core.bejson_core_resolve_field_index(doc, fk.name);
       for (const row of (doc.Values || [])) {
+        if (name === targetEntity && row[uuidCol] === targetUuid) continue; // never blocks itself
         if (row.length > col && row[col] === targetUuid) out.push({ entity: name, field: fk.name, record_uuid: row[uuidCol] });
       }
     }
@@ -923,8 +928,7 @@ function mfdb_core_check_entity_droppable(manifestPath, entityName) {
   for (const entry of _riManifestEntries(manifestPath)) {
     const other = entry.entity_name;
     if (other === entityName) continue;
-    let doc;
-    try { doc = _riLoadEntityDoc(manifestPath, other); } catch (e) { continue; }
+    const doc = _riLoadEntityDoc(manifestPath, other);
     const fks = _riFkFields(doc).filter(f => f.fk_target_entity === entityName);
     if (!fks.length) continue;
     const uuidCol = 0;

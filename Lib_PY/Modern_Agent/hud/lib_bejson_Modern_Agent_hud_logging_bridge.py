@@ -1,6 +1,14 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_hud_logging_bridge.py | Thread-marshaled stderr/stdout logging capture handler for Tier 7 HUD (§11.8) | 10109 | 2026-12-02 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:        lib_bejson_Modern_Agent_hud_logging_bridge.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_hud_logging_bridge module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  7526c6aa-224f-4773-8cab-310854df3f99
 """
 from __future__ import annotations
 

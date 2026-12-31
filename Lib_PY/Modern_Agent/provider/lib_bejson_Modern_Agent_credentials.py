@@ -1,7 +1,15 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_credentials.py | Credential resolver from secureenv_file.json or environment by key name reference | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Never logs or embeds raw secret values.
+Library:        lib_bejson_Modern_Agent_credentials.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_credentials module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  6fc7f09f-7c11-49f0-a0a0-5535d87683a8
 """
 import json
 import os

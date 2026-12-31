@@ -7,7 +7,10 @@
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * License:        PolyForm-Noncommercial-1.0.0
  * RELATIONAL_ID:  5f2c9b18-7e44-4a91-8b3d-9c1f40e82a75
- * Release_Version: 320
+ * Release_Version: 350
+ * Module Purpose: Unified error registry for Canvas_Flow 105 Family (650-669).
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 
 'use strict';

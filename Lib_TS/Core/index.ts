@@ -8,7 +8,7 @@
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  d0e2e5be-74e6-4c4e-aad5-04c5ab0be3be
- * Release_Version: 320
+ * Release_Version: 350
  *
  * Changelog:
  *   2.0.6 - Removed check105SchemaConstraints from the validators export list

@@ -9,7 +9,7 @@
  *                  with isolated Fields_<Entity> / Values_<Entity> arrays. MFDB 1.40 is a multi-file database made of one 105a manifest
  *                  (105a.mfdb.bejson) plus 105 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB 1.40 packed into one Chunked-105a document.
  * Version:         2.0.7
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-10-02
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen

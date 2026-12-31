@@ -9,7 +9,7 @@
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  d7a3932f-3593-4996-b049-f0b62affd98e
- * Release_Version: 320
+ * Release_Version: 350
  *
  * Changelog:
  *   2.9.1 - 2026-10-30: MFDBDatabaseMeta gains optional network_role.
@@ -47,13 +47,15 @@
  *           mfdb_core.ts/mfdb_validators.ts port, a separate follow-up.
  *   2.4.0 - Removed CORE_NESTING_CODES block — that family now owns its
  *           codes in lib_bejson_CoreNesting_bejson_errors.ts.
+ * Module Purpose: Type definitions and interface contracts for TypeScript libraries. NOTE: Error codes are mirrored across SH, JS, PY, and TS registries. Reference canonical codes in lib_bejson_Core_bejson_errors.js / lib_bejson_Core_bejson_errors.sh.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 // ---------------------------------------------------------------------------
 // Primitive and union types
 // ---------------------------------------------------------------------------
 
-export type BEJSONVersion = "105" | "105a" | "105SF";
+export type BEJSONVersion = "104" | "104a" | "105" | "105a" | "105SF";
 
 export type BEJSONFieldType =
   | "string"

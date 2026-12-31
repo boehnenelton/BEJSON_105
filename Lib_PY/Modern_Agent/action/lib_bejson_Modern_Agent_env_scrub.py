@@ -1,6 +1,14 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_env_scrub.py | Shared pure Tier 5 subprocess environment scrubbing helpers (imported by any containment engine) | 10108 | 2026-11-29 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:        lib_bejson_Modern_Agent_env_scrub.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_env_scrub module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  28b171b1-c895-4cbb-a283-db8436d2fc7e
 """
 from typing import Dict, Mapping
 

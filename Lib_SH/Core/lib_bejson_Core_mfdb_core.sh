@@ -8,14 +8,14 @@
 # Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
 #                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 105a manifest
 #                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
-# Version:         2.3.1
-# Release_Version: 320
+# Version:         2.3.2
+# Release_Version: 350
 # Date:            2026-10-30
 # Changelog:
 #   2.3.1 - 2026-10-30: Invalid-operation return code fix; explicit fk_on_delete:null is invalid (parity with PY/JS).
 # Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # Format_Creator:  Elton Boehnen
-# RELATIONAL_ID:   551535b5-60e5-4698-b610-f40e61d6072e
+# RELATIONAL_ID:   43ecec3d-f600-4c05-82bd-a1902e2d7761
 # Changelog 2.3.0 (2026-10-27): mfdb_core_discover recognises 105/105a/105 entity files (Parent_Hierarchy) as 'entity'; mfdb_core_add_entity_record refuses 105-series entities (E_MFDB_CORE_INVALID_OPERATION=54, nothing written). SH has no deep_verify/self_heal.
 # -----------------------------------------------------------------------------
 
@@ -1259,9 +1259,9 @@ mfdb_core_find_referencing_rows() {
     local en_idx fp_idx name rel path
     en_idx="$(__mfdb_core_en_idx "$manifest")"; fp_idx="$(__mfdb_core_fp_idx "$manifest")"
     while IFS=$'\t' read -r name rel; do
-        [[ -z "$name" || "$name" == "$target_entity" ]] && continue
+        [[ -z "$name" ]] && continue
         path="$(__mfdb_core_resolve "$manifest" "$rel")"
-        [[ -f "$path" ]] || continue
+        [[ -f "$path" ]] || { echo "ERROR: Entity file not found: $path" >&2; return $E_MFDB_CORE_ENTITY_NOT_FOUND; }
         jq -r --arg te "$target_entity" --arg tu "$target_uuid" --arg en "$name" '
             select(.Format_Version | IN("105","105a"))
             | 0 as $uc
@@ -1270,7 +1270,8 @@ mfdb_core_find_referencing_rows() {
                 | {n: .value.name,
                    c: (.key + 1)}][]) as $f
             | $d.Values[] | select(length > $f.c and .[$f.c] == $tu)
-            | [$en, $f.n, .[$uc]] | @tsv' "$path" 2>/dev/null
+            | select(($en != $te) or (.[$uc] != $tu))
+            | [$en, $f.n, .[$uc]] | @tsv' "$path" 2>/dev/null || return $E_MFDB_CORE_ENTITY_NOT_FOUND
     done < <(jq -r --argjson ei "$en_idx" --argjson fi "$fp_idx" '.Values[] | [.[$ei], .[$fi]] | @tsv' "$manifest")
 }
 
@@ -1347,7 +1348,7 @@ __mfdb_ri_plan() {
     __MFDB_RI_INPATH+="${key}"$'\n'
 
     local refs rent rfield ruuid rpath on_delete refkey rc=0
-    refs="$(mfdb_core_find_referencing_rows "$manifest" "$entity" "$ru")"
+    refs="$(mfdb_core_find_referencing_rows "$manifest" "$entity" "$ru")" || return $?
     while IFS=$'\t' read -r rent rfield ruuid; do
         [[ -z "$rent" ]] && continue
         refkey="${rent}#${ruuid}"

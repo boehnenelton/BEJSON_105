@@ -10,19 +10,17 @@
 ---
 
 ## What this repo is
-Four-language BEJSON Integrity Era runtime: `Lib_PY` (Python ≥ 3.10), `Lib_JS` (Node ≥ 18), `Lib_TS` (TS ≥ 5), `Lib_SH` (Bash ≥ 4.4 + `jq`). Zero third-party runtime dependencies. Formats: BEJSON `104`, `105a`, `105SF`, `105`, `105a`, `105SF`; MFDB v1.40 (one `105a.mfdb.bejson` manifest + entity files).
+Four-language BEJSON Integrity Era runtime: `Lib_PY` (Python ≥ 3.10), `Lib_JS` (Node ≥ 18), `Lib_TS` (TS ≥ 5), `Lib_SH` (Bash ≥ 4.4 + `jq`). Zero third-party runtime dependencies. Formats: BEJSON `105`, `105a`, `105SF` (plus legacy `104`, `104a`); MFDB v1.40 (`105a.mfdb.bejson` + `105` entity files) and legacy MFDB v1.31 (`104a.mfdb.bejson` + `104` entity files).
 
 ## Two audiences — pick yours
 1. **You are consuming the libraries** (building an app on them): read §3 onward. Never modify this repo.
 2. **You are changing the libraries themselves**: only when the user explicitly asks. Core is frozen by default; follow §7.
 
 ## 1. Trust order for facts
-1. Library source files. 2. This file. 3. `Libraries_105_Agent_Directive-V10101-PKG101.md`. 4. `clarification.md`. 5. `README.md` (**contains wrong examples**, see §2).
+1. Library source files. 2. This file. 3. `Libraries_105_Agent_Directive-V10101-PKG101.md`. 4. `clarification.md`. 5. `README.md`.
 
 ## 2. Known-wrong docs — do not copy
-- `README.md` Python quickstart imports `lib_bejson_Core_bejson_core_105` and `bejson_core_105_*` functions: **they do not exist in Python.**
-- `README.md` JS quickstart calls `bejson_core_parse_bejson`: **does not exist.** Use `JSON.parse(fs.readFileSync(...))`.
-- "E90–E95" structural errors and `105a.mfdb.bejson`: **wrong.** Codes 90–114 were removed; the manifest is always `105a.mfdb.bejson`.
+- "E90–E95" structural errors: **removed.** Codes 90–114 were removed; the MFDB v1.40 manifest is `105a.mfdb.bejson` (legacy v1.31 uses `104a.mfdb.bejson`).
 - "Exact parity across all four languages": **false.** See §5.
 
 ## 3. Setup
@@ -66,7 +64,7 @@ If a task lands on `—`/`none`, tell the user and state the fallback. Do not fa
 3. Never hand-write `field_uuid`.
 4. No raw `open(..., "w")` on BEJSON files. Lock, then read-modify-write, then atomic write, all inside the lock.
 5. Do not wrap `mfdb_core_*` calls in your own lock on the same entity file (they lock internally).
-6. Manifest is `105a.mfdb.bejson`; entities are Format `105`; pass `mfdb_version="1.40"` (default is `"1.31"`).
+6. MFDB v1.40 manifest is `105a.mfdb.bejson` with Format `105` entities (`mfdb_version="1.40"` is the default). Legacy MFDB v1.31 uses `104a.mfdb.bejson` with Format `104` entities (`mfdb_version="1.31"`).
 7. Enable FK enforcement explicitly: `mfdb_core_enable_ref_integrity`. FK fields declare `fk_target_entity` and `fk_on_delete` (`restrict|cascade|null`).
 8. Python logging via `logging` + Standards handler; no `print()`.
 9. Pick error codes from free ranges only: **free = 190–199, 670+** (540–579 reserved for Agent Core). Owned ranges: Core 1–129 (90–109 retired; 110–114 Format 105 schema constraints), Nesting 130–159, Extension 160–189, AI_Core 200–249 (`ERR_AI_*`), Standards 250–269, Cognition 270–289, BEHTML 300–329 (BEHTML_IDE 330–359), Terminal_Menus 360–389, Job 390–419, Diagrams 420–449, Bookmaker 450–479, EBook 480–489, Lists 490–499, Graphics 500–519, Gaming_Editors 520–539, Metrics 580–599, Browser 600–629, Canvas 630–649, Canvas_Flow 650–669.

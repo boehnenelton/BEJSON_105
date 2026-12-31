@@ -1,6 +1,14 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_hud_controller.py | RenderScheduler (<=10 Hz, injectable clock) & HudController (hot-swap, rollback, logging bridge, confirmation degrade) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 9f2efb23-763b-4fdc-a916-f554d291d0f4
+Library:        lib_bejson_Modern_Agent_hud_controller.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_hud_controller module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  1130ecfd-06e4-42bf-b7db-c66e8a989b06
 """
 from __future__ import annotations
 

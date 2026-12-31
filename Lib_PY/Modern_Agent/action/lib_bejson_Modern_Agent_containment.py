@@ -1,6 +1,14 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_containment.py | Subprocess containment: scrubbed environment, ulimit/sandbox wrapping, and availability detection | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:        lib_bejson_Modern_Agent_containment.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_containment module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  448ac4ac-bbd1-4d93-aae3-0c8d07ecb919
 """
 import shutil
 

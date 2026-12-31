@@ -5,11 +5,12 @@ Module Purpose:  Abstract contract every AI_Extensions plugin implements. One me
                  whose payload depends on the stage: pre -> request dict, post -> response
                  envelope dict, render -> cleaned envelope dict (set rendered_output / rendered_format).
 Version:         2.0.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   9c41f7b3-2e08-4a6d-b5e1-3f80d2a7c6e4
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 from __future__ import annotations
 

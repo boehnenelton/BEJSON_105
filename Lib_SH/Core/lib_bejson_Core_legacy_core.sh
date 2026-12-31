@@ -1,4 +1,7 @@
 # @bejson:mod id=legacy_core deps=bejson_errors,legacy_validator
+# Module Purpose: Legacy BEJSON 104db (DEPRECATED) CRUD engine and moved Nested_Core
+# Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+# Format_Creator: Elton Boehnen
 # -----------------------------------------------------------------------------
 # Library:        lib_bejson_Core_legacy_core.sh
 # Family:         Core
@@ -7,7 +10,7 @@
 #                 Maintained for legacy projects only; do NOT start new projects with 104db.
 # Format_Scope:   104db (DEPRECATED) | Nested BEJSON (Legacy)
 # Version:        1.0.0
-# Release_Version: 320
+# Release_Version: 350
 # Date:           2026-12-10
 # Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # RELATIONAL_ID:  645a6f63-ad4e-4ee0-9c54-e8eacdc22585

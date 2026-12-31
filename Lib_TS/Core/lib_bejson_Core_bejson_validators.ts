@@ -9,7 +9,7 @@
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  3c591695-d28c-4b3d-a5de-0cee36249d47
- * Release_Version: 320
+ * Release_Version: 350
  *
  * Changelog:
  *   2.3.0 - 105<->104 parity (port of Python validator 3.4.0): 105-series now
@@ -32,6 +32,8 @@
  *           Python port: the raw positional length/type check has no
  *           concept of the reserved record_uuid column). 104-series call
  *           sequence is untouched.
+ * Module Purpose: Structural integrity checker for positional values and mandatory keys.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 import {
@@ -151,9 +153,11 @@ export function validateDocument(doc: unknown): ValidationResult {
   // never reaches any of these three (each one gates on the literal
   // "105"/"105a"/"105SF" string), same bypass behavior as Python.
   switch (bej.Format_Version) {
+    case "104":
     case "105":
       _check104Specific(bej, result);
       break;
+    case "104a":
     case "105a":
       _check105aSpecific(bej, result);
       break;
@@ -228,12 +232,14 @@ function _checkMandatoryKeys(d: Record<string, unknown>, r: ValidationResult): v
 // Step 3 — top-level value constraints
 // ---------------------------------------------------------------------------
 
+const ENTITY_NAME_RE = /^[A-Za-z][A-Za-z0-9_]*$/;
+
 function _checkTopLevel(doc: BEJSONDocument, r: ValidationResult): void {
   if (doc.Format !== "BEJSON") {
     _err(r, E.INVALID_FORMAT_VALUE, "Format must be \"BEJSON\", got \"" + doc.Format + "\".", "Format");
   }
 
-  const validVersions = ["105", "105a", "105SF"];
+  const validVersions = ["104", "104a", "105", "105a", "105SF"];
   if (!validVersions.includes(doc.Format_Version as string)) {
     _err(r, E.INVALID_FORMAT_VERSION, "Format_Version must be one of " + JSON.stringify(validVersions) + ", got \"" + doc.Format_Version + "\".", "Format_Version");
   }
@@ -246,8 +252,8 @@ function _checkTopLevel(doc: BEJSONDocument, r: ValidationResult): void {
     _err(r, E.INVALID_RECORDS_TYPE, "Records_Type must be a non-empty array.", "Records_Type");
   } else {
     for (const rt of doc.Records_Type) {
-      if (typeof rt !== "string" || rt.trim() === "") {
-        _err(r, E.INVALID_RECORDS_TYPE, "All Records_Type entries must be non-empty strings.", "Records_Type");
+      if (typeof rt !== "string" || rt.trim() === "" || (!ENTITY_NAME_RE.test(rt) && !(doc.Format_Version === "105a" && doc.Schema_Name === "Chunked-105a" && rt === "105_Chunk"))) {
+        _err(r, E.INVALID_RECORDS_TYPE, "All Records_Type entries must match ^[A-Za-z][A-Za-z0-9_]*$.", "Records_Type");
         break;
       }
     }
@@ -276,6 +282,8 @@ function _checkFields(doc: BEJSONDocument, r: ValidationResult): void {
     }
     if (typeof field.name !== "string" || field.name.trim() === "") {
       _err(r, E.INVALID_FIELDS, "Fields[" + i + "].name must be a non-empty string.", "Fields");
+    } else if (field.name.startsWith("_") || field.name === "record_uuid") {
+      _err(r, E.INVALID_FIELDS, "Reserved field name collision: \"" + field.name + "\".", field.name);
     }
     if (!VALID_TYPES.includes(field.type as BEJSONFieldType)) {
       _err(r, E.INVALID_FIELDS, "Fields[" + i + "].type is invalid: \"" + field.type + "\".", "Fields");
@@ -350,8 +358,8 @@ export function check105StrictIntegrity(doc: BEJSONDocument): { code: number; me
 
   const seenFieldUuids = new Set<string>();
   for (const field of doc.Fields) {
-    if (!field.field_uuid) {
-      errors.push({ code: E.INVALID_FIELDS, message: `field ${JSON.stringify(field.name)} missing a valid field_uuid` });
+    if (typeof field.field_uuid !== "string" || !UUID_V4_RE.test(field.field_uuid)) {
+      errors.push({ code: E.INVALID_FIELDS, message: `field ${JSON.stringify(field.name)} missing a valid UUIDv4 field_uuid` });
     } else if (seenFieldUuids.has(field.field_uuid)) {
       errors.push({ code: E.INVALID_FIELDS, message: `duplicate field_uuid ${field.field_uuid}` });
     } else {
@@ -361,11 +369,21 @@ export function check105StrictIntegrity(doc: BEJSONDocument): { code: number; me
 
   const isMulti = _is105Multi(doc);
   const uuidCol = isMulti ? 1 : 0;
+  const expectedLen = doc.Fields.length + 1;
   const seenRecordUuids = new Set<string>();
   (Array.isArray(doc.Values) ? doc.Values : []).forEach((row, i) => {
-    const ruuid = Array.isArray(row) ? row[uuidCol] : undefined;
-    if (typeof ruuid !== "string" || !ruuid) {
-      errors.push({ code: E.INVALID_VALUES, message: `row ${i} missing a valid record_uuid at index ${uuidCol}` });
+    if (!Array.isArray(row) || row.length !== expectedLen) {
+      const actual = Array.isArray(row) ? String(row.length) : typeof row;
+      errors.push({
+        code: E.RECORD_LENGTH_MISMATCH,
+        message: "[E_RECORD_LENGTH_MISMATCH] Length mismatch at row " + i + ": expected " + expectedLen +
+          " cells (record_uuid + " + (expectedLen - 1) + " fields), got " + actual,
+      });
+      return;
+    }
+    const ruuid = row[uuidCol];
+    if (typeof ruuid !== "string" || !UUID_V4_RE.test(ruuid)) {
+      errors.push({ code: E.INVALID_VALUES, message: `row ${i} missing a valid UUIDv4 record_uuid at index ${uuidCol}` });
     } else if (seenRecordUuids.has(ruuid)) {
       errors.push({ code: E.INVALID_VALUES, message: `duplicate record_uuid ${ruuid} at row ${i}` });
     } else {
@@ -380,7 +398,7 @@ export function check105StrictIntegrity(doc: BEJSONDocument): { code: number; me
     });
   }
 
-  errors.push(...check105Values(doc));
+  errors.push(...check105Values(doc).filter((e) => e.code !== E.RECORD_LENGTH_MISMATCH));
   return errors;
 }
 
@@ -530,7 +548,7 @@ function _check104Specific(doc: BEJSONDocument, r: ValidationResult): void {
 // ---------------------------------------------------------------------------
 
 const PRIMITIVE_TYPES: BEJSONPrimitiveType[] = ["string", "integer", "number", "boolean"];
-const PASCAL_CASE_RE = /^[A-Z][A-Za-z0-9]*(_[A-Za-z0-9]+)*$/;
+const PASCAL_CASE_RE = /^[A-Z][A-Za-z0-9]*(?:_[A-Z0-9][A-Za-z0-9]*)*$/;
 
 function _check105aSpecific(doc: BEJSONDocument, r: ValidationResult): void {
   // Single record type

@@ -14,7 +14,10 @@ Changelog:
   1.0.1 - 2026-10-30: Records_Type key fix (was Record_Type).
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  671cee92-d90a-46f1-b2b6-3dcf67bb0373
-Release_Version: 320
+Release_Version: 350
+Module Purpose: BEJSON 105a Schema Definitions and Validation for SVG Canvas Templates,
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

@@ -14,13 +14,16 @@ Date:           2026-11-15
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:        PolyForm-Noncommercial-1.0.0
 RELATIONAL_ID:  b3936522-cb07-49d8-a39c-c3281fddeb3d
-Release_Version: 320
+Release_Version: 350
 
 Range claim: 520-539. Checked against libraries_105 + libraries_105:
 Core 1-99 (MD 90-99), Core_Nesting 130-159, Core_Extension 160-189, AI 200-235,
 Standards 250-269, Cognition 270-289, BEHTML 300-329, BEHTML_IDE 330-359,
 Terminal_Menus 360-389, Job 390-419, Diagrams 420-449, Bookmaker 450-479,
 Lists 480-499, Graphics 500-519: no overlap.
+Module Purpose: Unified error registry for Gaming_Editors 105 Family (520-539).
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

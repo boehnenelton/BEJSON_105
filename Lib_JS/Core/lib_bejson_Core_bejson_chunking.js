@@ -1,4 +1,4 @@
-// @bejson:mod id=bejson_chunking deps=mfdb_validator
+// @bejson:mod id=bejson_chunking deps=bejson_path_guard,mfdb_validator
 /**
  * Library:         lib_bejson_Core_bejson_chunking.js
  * Family:          Core
@@ -8,17 +8,20 @@
  * Glossary:        BEJSON 104, 105a and 104db are the three file formats (Format_Version). 104db = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 105a manifest
  *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
- * Version:         1.8.4
- * Release_Version: 320
- * Date:            2026-10-02
+ * Version:         1.9.0
+ * Release_Version: 350
+ * Date:            2026-12-31
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   9bf1b36f-c935-47b8-ba16-2c0bb4c3b1f6
+ * RELATIONAL_ID:   d6e1b531-092a-486e-b2b0-95998f3d46a8
  */
 
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const {
+  bejson_path_guard_resolve_confined,
+} = require("./lib_bejson_Core_bejson_path_guard.js");
 const {
   mfdb_validator_is_mfdb140_package,
   mfdb_validator_validate_mfdb140_package,
@@ -141,13 +144,14 @@ function bejsonCoreChunkingCreateChunked105(
     const ext = path.extname(filePath).toLowerCase();
     if (!exts.includes(ext)) continue;
     try {
-      const relPath = path.relative(targetPath, filePath);
+      const relPath = path.relative(targetPath, filePath).split(path.sep).join("/");
       const isBin = bejsonCoreChunkingIsBinary(filePath);
       const rawBytes = fs.readFileSync(filePath);
       const content = isBin ? rawBytes.toString("base64") : rawBytes.toString("utf-8");
       const fileHash = bejsonCoreChunkingHashFileBytes(rawBytes);
 
       values.push([
+        crypto.randomUUID(),
         path.basename(filePath),
         path.extname(filePath),
         content,
@@ -175,7 +179,7 @@ function bejsonCoreChunkingCreateChunked105(
     Mount_Path: "",
     Package_Version: packageVersion || "1",
     Records_Type: ["105_Chunk"],
-    Fields: CHUNKED_105A_FIELDS,
+    Fields: CHUNKED_105A_FIELDS.map((f) => ({ ...f, field_uuid: crypto.randomUUID() })),
     Values: values,
   };
 }
@@ -184,20 +188,30 @@ function bejsonCoreChunkingCreateChunked105(
  * Restores a Chunked-105a document's files into outputDir with a boundary check on every relative path. Returns the file count.
  */
 function bejsonCoreChunkingUnchunkChunked104(doc, outputDir) {
+  const off = (doc.Format_Version === "105" || doc.Format_Version === "105a") ? 1 : 0;
   const fields = doc.Fields || CHUNKED_105A_FIELDS;
+  const expectedWidth = fields.length + off;
   const fm = {};
-  fields.forEach((f, i) => (fm[f.name] = i));
+  fields.forEach((f, i) => (fm[f.name] = i + off));
 
   const outRoot = path.resolve(outputDir);
   let count = 0;
 
   for (const row of doc.Values || []) {
+    if (!Array.isArray(row) || row.length !== expectedWidth) {
+      throw new Error(
+        `Chunk row width mismatch: expected ${expectedWidth}, got ${Array.isArray(row) ? row.length : typeof row}`
+      );
+    }
     const relPath = row[fm["Relative_Path"]];
     const isBinary = row[fm["Is_Binary"]];
     const content = row[fm["File_Content"]];
     if (!relPath || content === null || content === undefined) continue;
+    if (typeof relPath !== "string" || path.isAbsolute(relPath)) {
+      throw new Error(`[E_PATH_ESCAPE] Invalid relative path: ${relPath}`);
+    }
 
-    const targetFile = path.join(outRoot, relPath);
+    const targetFile = bejson_path_guard_resolve_confined(relPath, outRoot);
     fs.mkdirSync(path.dirname(targetFile), { recursive: true });
     if (isBinary) {
       fs.writeFileSync(targetFile, Buffer.from(content, "base64"));
@@ -252,6 +266,7 @@ function bejsonCoreChunkingCreateMfdb140Package(
   // counterpart for rationale (Package_Format alone isn't authoritative for
   // discovery; Schema_Name/Records_Type must say mfdb140 too).
   doc.Schema_Name = "mfdb140";
+  doc.Schema_Version = MFDB_CHUNK_SCHEMA_VERSION;
   doc.Records_Type = ["mfdb140"];
   doc.MFDB_Version = MFDB_CHUNK_SCHEMA_VERSION;
   doc.DB_Name = dbName;
@@ -521,14 +536,23 @@ class MFDB140Archive {
 
     try {
       const doc = JSON.parse(fs.readFileSync(chunkDocPath, "utf8"));
+      const off = (doc.Format_Version === "105" || doc.Format_Version === "105a") ? 1 : 0;
       const fields = doc.Fields || CHUNKED_105A_FIELDS;
+      const expectedWidth = fields.length + off;
       const fm = {};
-      fields.forEach((f, i) => { fm[f.name] = i; });
+      fields.forEach((f, i) => { fm[f.name] = i + off; });
       const targetRel = path.normalize(relativePath);
 
       for (const row of (doc.Values || [])) {
-        if (path.normalize(row[fm["Relative_Path"]]) === targetRel) {
-          const targetFile = path.join(mountDir, row[fm["Relative_Path"]]);
+        if (!Array.isArray(row) || row.length !== expectedWidth) {
+          throw new Error(`Chunk row width mismatch: expected ${expectedWidth}, got ${Array.isArray(row) ? row.length : typeof row}`);
+        }
+        const rowRel = row[fm["Relative_Path"]];
+        if (typeof rowRel === "string" && path.normalize(rowRel) === targetRel) {
+          if (path.isAbsolute(rowRel)) {
+            throw new Error(`[E_PATH_ESCAPE] Invalid relative path: ${rowRel}`);
+          }
+          const targetFile = bejson_path_guard_resolve_confined(rowRel, mountDir);
           fs.mkdirSync(path.dirname(targetFile), { recursive: true });
           const isBinary = row[fm["Is_Binary"]];
           const content  = row[fm["File_Content"]];
@@ -605,9 +629,10 @@ function _setsEqual(a, b) {
  * Field-name -> index map for a chunk document, cached per Fields signature.
  */
 function bejsonCoreChunkingMfdbGetFieldMap(doc) {
+  const off = (doc.Format_Version === "105" || doc.Format_Version === "105a") ? 1 : 0;
   const fields = doc.Fields || [];
   const map = {};
-  fields.forEach((f, i) => { map[f.name] = i; });
+  fields.forEach((f, i) => { map[f.name] = i + off; });
   return map;
 }
 
@@ -622,7 +647,7 @@ function bejsonCoreChunkingMfdbDetectSchema(doc) {
       doc.Schema_Name === "mfdb140") {
     return BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A;
   }
-  if (Array.isArray(recordsType) && recordsType.length === 1 && recordsType[0] === "Chunked" &&
+  if (Array.isArray(recordsType) && recordsType.length === 1 && (recordsType[0] === "105_Chunk" || recordsType[0] === "Chunked") &&
       _setsEqual(fieldNames, _CHUNKED_105A_FIELD_NAMES)) {
     return BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A;
   }
@@ -675,7 +700,7 @@ function bejsonCoreChunkingMfdbUnchunk(doc, outputDir, version = null, manifestD
     if (!row) {
       return { ok: false, message: `Version '${version}' not found in manifest.`, schema, warning };
     }
-    const entityPath = path.join(manifestDir, row[fm.file_path]);
+    const entityPath = bejson_path_guard_resolve_confined(row[fm.file_path], manifestDir);
     if (!fs.existsSync(entityPath)) {
       return { ok: false, message: `Entity file missing: ${entityPath}`, schema, warning };
     }
@@ -697,7 +722,10 @@ function bejsonCoreChunkingMfdbUnchunk(doc, outputDir, version = null, manifestD
     for (const row of rows) {
       const relPath = row[fm.Relative_Path];
       if (!relPath) continue;
-      const target = path.join(outRoot, relPath);
+      if (typeof relPath !== "string" || path.isAbsolute(relPath)) {
+        throw new Error(`[E_PATH_ESCAPE] Invalid relative path: ${relPath}`);
+      }
+      const target = bejson_path_guard_resolve_confined(relPath, outRoot);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       if (row[fm.Is_Binary]) {
         fs.writeFileSync(target, Buffer.from(row[fm.File_Content] || "", "base64"));

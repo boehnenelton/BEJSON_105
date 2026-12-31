@@ -8,12 +8,15 @@
  *                 loopback multi-anchor backward routing, redirection traffic branches,
  *                 and variable declaration / counter incrementation.
  * Version:        1.3.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date Created:   2026-11-21
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  0e19397a-bd76-4b6f-8984-eef7a11b30cf
  * License:        PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+ * Module Purpose: Flow library extension built on Universal Canvas Core.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Date:           2026-12-30
  */
 
 'use strict';

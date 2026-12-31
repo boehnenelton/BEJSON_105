@@ -5,7 +5,15 @@ Purpose   : Taxonomies CORE: everything that reads or writes the registry (const
 VERSION   : 3.1.0
 Author    : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID : 5a9e2c14-8b73-4f10-9a35-1c4d8e20f115
-Release_Version: 320
+Release_Version: 350
+Library:        lib_bejson_Taxonomies_core.py
+Family:         Taxonomies
+Module Purpose: lib_bejson_Taxonomies_core module in Taxonomies family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  5d05c967-b32c-4e07-8d56-36ae59dcb3fa
 """
 from __future__ import annotations
 

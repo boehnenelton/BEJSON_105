@@ -5,12 +5,15 @@
  *                 Custom Constant Field Type Coercion/Validation, and End Node Stop
  *                 Condition Evaluators for BEJSON Canvas Flow.
  * Version:        1.0.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date Created:   2026-11-22
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  8c4d19f2-4a2b-47e9-91c3-5f8e20a7b614
  * License:        PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+ * Module Purpose: Shape-Specific Preset Field Catalogs (Flow Functions & Attributes),
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Date:           2026-12-30
  */
 
 'use strict';

@@ -6,7 +6,14 @@ Date Created:  2026-11-18
 Author Credit: Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:       PolyForm-Noncommercial-1.0.0
 RELATIONAL_ID: 7e4a9c10-3b2d-4f88-9a11-c502e81b4501
-Release_Version: 320
+Release_Version: 350
+Library:        lib_bejson_Index_core.py
+Family:         Index
+Module Purpose: Core BEJSON 104a schema specifications, O(1) field map cache, atomic persistence, and validator bridge for the Index library family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
 """
 
 import json

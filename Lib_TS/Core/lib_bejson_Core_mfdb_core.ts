@@ -3,15 +3,15 @@
  * Library:        lib_bejson_Core_mfdb_core.ts
  * Family:         Core
  * Description:    Multi-file database orchestrator managing manifests and entity synchronization.
- * Version:        2.3.5
+ * Version:        2.3.6
  * Date:           2026-10-30
  * Changelog:
  *   2.3.5 - 2026-10-30: explicit fk_on_delete:null is invalid; only an absent key defaults to restrict (parity with PY/JS).
  * Author:         Elton Boehnen
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  8eb20ee6-cc97-4639-b0b1-78e657e2c098
- * Release_Version: 320
+ * RELATIONAL_ID:  dc67ff4c-91e1-48da-b3b4-db2f35eb6e36
+ * Release_Version: 350
  *
  * FIX (2026-10-03): registerEntity() now defaults record_count to 0 instead
  * of null, closing the previously documented parseInt(null) -> NaN ->
@@ -47,6 +47,8 @@
  * CONNECTED_SLAVE_SCHEMA constant, createConnectedSlaveEntity, and Node.js
  * federation functions (federationPushConfig, federationPollDropzone,
  * federationDistillLogs) with typed interfaces.
+ * Module Purpose: Multi-file database orchestrator managing manifests and entity synchronization.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 import * as fs from "fs";
@@ -751,7 +753,7 @@ export function checkFKWrite(
   if (value === null || value === undefined) return;
 
   const onDelete = fieldDef.fk_on_delete === undefined ? "restrict" : fieldDef.fk_on_delete;
-  if (!["restrict", "cascade", "null"].includes(onDelete)) {
+  if (!["restrict", "cascade", "null"].includes(onDelete as string)) {
     throw new MFDBCoreError(
       EV.FK_INVALID_ON_DELETE,
       `${fieldDef.name}: fk_on_delete must be restrict/cascade/null, got ${JSON.stringify(onDelete)}`
@@ -861,6 +863,11 @@ export function resolveDeleteDependents(
           const currentDoc = working.get(refEntityName)!;
           working = new Map(working).set(refEntityName, _deleteRecord105(currentDoc, depUuid));
         }
+      } else {
+        throw new MFDBCoreError(
+          EV.FK_INVALID_ON_DELETE,
+          `${refEntityName}.${fkField.name}: fk_on_delete must be restrict/cascade/null, got ${JSON.stringify(onDelete)}`
+        );
       }
     }
   }

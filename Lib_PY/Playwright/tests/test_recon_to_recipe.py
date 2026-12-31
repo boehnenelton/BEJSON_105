@@ -105,7 +105,7 @@ class TestReconToRecipe(unittest.TestCase):
         self.assertEqual(selector_chain["value"], "email-input")
         self.assertEqual(
             [fallback_entry["strategy"] for fallback_entry in selector_chain["fallback_chain"]],
-            ["css", "label"],
+            ["label", "css"],
         )
 
     def test_build_and_export_recipe_from_recon_validates(self) -> None:

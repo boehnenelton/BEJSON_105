@@ -28,7 +28,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  e542e525-aee8-4b3a-a1b2-7af0977e97cd
- * Release_Version: 320
+ * Release_Version: 350
  *
  * Changelog:
  *   1.2.0 - Removed upsert105/rowChecksum/verifyRowChecksums/paginate105 tests;
@@ -251,7 +251,7 @@ async function main() {
   {
     const doc104 = make104();
     const res = validateDocument(doc104);
-    assert(res.valid === false, "104-series rejected by pure-105 validateDocument");
+    assert(res.valid === true, "104-series accepted by converged validateDocument");
 
     assertThrows(() => resolveFieldIndex(doc104, "full_name"), "resolveFieldIndex rejects 104-series", 81);
     assertThrows(() => writeCell(doc104, "x", "y", "z"), "writeCell rejects 104-series", 81);

@@ -8,16 +8,18 @@
  *                 (Pronounced Bee-Jay-Son / Bay-nin Elton JSON)
  * MFDB:           MFDB stands for Multi File Database. Authoritative definition;
  *                 do not restate or reinterpret this acronym elsewhere.
- * Version:        2.3.0
- * Date:           2026-10-28
+ * Version:        2.3.1
+ * Date:           2026-12-31
  * Author:         Elton Boehnen
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  9b5d6fd1-be6c-4e92-972c-336aa94e41c2
- * Release_Version: 320
+ * RELATIONAL_ID:  7de85b1d-32cf-426b-9076-99c654ea628d
+ * Release_Version: 350
  *
  * CHANGE (2026-08-08): LIB-C5 -- _keyCache was a single slot, same
  * rationale/fix as the JS sibling (small fixed-size LRU, 4 slots).
+ * Module Purpose: Low-level primitive operations for BEJSON document manipulation.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 import {
@@ -61,7 +63,7 @@ import {
 // Universal library release line (Policy 2026-08-14). Only this file --
 // the Core BEJSON file -- defines RELEASE_VERSION as a real code variable;
 // all other library files declare it in the header comment only.
-export const RELEASE_VERSION: number = 320;
+export const RELEASE_VERSION: number = 350;
 
 // ---------------------------------------------------------------------------
 // Parse & Serialize
@@ -696,10 +698,18 @@ export function sfCoreGetFieldMap(doc: SFDocument): SFFieldMap {
       const col = i + rowOffset;
       by_name_row[f.name] = col;
       by_col_type[col] = f.type;
-      if (is105 && f.field_uuid) {
-        ent_by_uuid[f.field_uuid] = col;
-        by_uuid[f.field_uuid] = [ent, col];
-        if (f.fk_target_entity && f.fk_on_delete) {
+      if (is105) {
+        if (f.field_uuid) {
+          ent_by_uuid[f.field_uuid] = col;
+          by_uuid[f.field_uuid] = [ent, col];
+        }
+        if (f.fk_target_entity !== undefined && f.fk_target_entity !== null) {
+          if (!f.fk_on_delete || !SF_ALLOWED_FK_ACTIONS.has(f.fk_on_delete)) {
+            throw new SFCoreError(
+              `Field '${ent}.${f.name}' declares fk_target_entity with missing or invalid fk_on_delete '${String(f.fk_on_delete)}'.`,
+              E_MFDB_FK_INVALID_ON_DELETE
+            );
+          }
           fk_fields[col] = [f.fk_target_entity, f.fk_on_delete];
           (reverse_fks[f.fk_target_entity] ||= []).push([ent, col, f.fk_on_delete, f.name]);
         }
@@ -976,6 +986,11 @@ export function sfCoreDeleteRecord(
           cascadeChildren.push([childEnt, childUuid]);
         } else if (action === "null") {
           toNullify.push([childEnt, childUuid, colIdx, fName]);
+        } else {
+          throw new SFCoreError(
+            `Field '${childEnt}.${fName}' has invalid fk_on_delete '${String(action)}'.`,
+            E_MFDB_FK_INVALID_ON_DELETE
+          );
         }
       }
     }

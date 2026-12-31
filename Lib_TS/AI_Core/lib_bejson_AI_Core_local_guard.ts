@@ -8,7 +8,7 @@
  *                  a browser bundle is harmless as long as safe_fetch_text is never called. Deliberately NOT exported
  *                  from AI_Core/index.ts (the barrel stays browser-safe).
  * Version:         1.0.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-12-16
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen

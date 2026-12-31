@@ -1,6 +1,14 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_hud_composer.py | Tier 7 HUD stack composer — resolves bus, slots, and active renderer through ComponentRouter (I3/I6) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 83898e03-131a-47c9-998b-8221bb272129
+Library:        lib_bejson_Modern_Agent_hud_composer.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_hud_composer module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  f450d7f6-1ec7-43e0-8ad8-e0ef821afe97
 """
 from __future__ import annotations
 

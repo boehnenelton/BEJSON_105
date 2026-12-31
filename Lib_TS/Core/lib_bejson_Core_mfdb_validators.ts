@@ -8,13 +8,13 @@
  *                 from lib_bejson_Core_bejson_chunking.ts, which should only
  *                 own packaging/IO, not validation logic. See changelog note
  *                 dated 2026-07-13.
- * Version:        2.4.0
+ * Version:        2.4.1
  * Date:           2026-10-30
  * Author:         Elton Boehnen
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  24d57395-9681-4d78-9c71-be1a814768a9
- * Release_Version: 320
+ * RELATIONAL_ID:  dcf14951-bf48-4676-b3b6-ec69cceda659
+ * Release_Version: 350
  *
  * Changelog:
  *   2.4.0 - 2026-10-30: Network_Role validation; empty entity_name/file_path rejected (41); path-escape check; explicit fk_on_delete:null is invalid (parity with PY/JS).  Absolute paths escape the root; root-escaping Parent_Hierarchy reports [38] only; orphan reports [37] when resolvedPaths is supplied.
@@ -29,6 +29,8 @@
  *           this one validates actual row VALUES against a declared
  *           fk_target_entity). Pure function, same Map<file_path, doc>
  *           contract validateDatabase already uses -- no disk I/O.
+ * Module Purpose: Bidirectional path and manifest-entity relationship validator.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 import { bejson_core_get_field_index as _fmIndex } from "./lib_bejson_Core_bejson_field_map";
@@ -55,10 +57,10 @@ export function discoverRole(doc: unknown, filename: string): MFDBFileRole {
     return "standalone";
   }
   const d = doc as BEJSONDocument;
-  if (d.Format_Version === "105a" && filename.endsWith(".mfdb.bejson")) {
+  if ((d.Format_Version === "104a" || d.Format_Version === "105a") && filename.endsWith(".mfdb.bejson")) {
     return "manifest";
   }
-  if ((d.Format_Version === "105" || d.Format_Version === "105a") && "Parent_Hierarchy" in d) {
+  if ((d.Format_Version === "104" || d.Format_Version === "104a" || d.Format_Version === "105" || d.Format_Version === "105a") && "Parent_Hierarchy" in d) {
     return "entity";
   }
   return "standalone";
@@ -90,8 +92,8 @@ export function validateManifest(
 
   const manifest = doc as BEJSONDocument;
 
-  if (manifest.Format_Version !== "105a") {
-    _emitError(r, E.NOT_A_MANIFEST, "Manifest must be Format_Version \"105a\", got \"" + manifest.Format_Version + "\".");
+  if (manifest.Format_Version !== "104a" && manifest.Format_Version !== "105a") {
+    _emitError(r, E.NOT_A_MANIFEST, "Manifest must be Format_Version \"104a\" or \"105a\", got \"" + manifest.Format_Version + "\".");
     return r;
   }
 
@@ -233,8 +235,8 @@ export function validateEntityFile(
 
   const entity = doc as BEJSONDocument;
 
-  if (entity.Format_Version !== "105") {
-    _emitError(r, E.NOT_AN_ENTITY, "Entity file must be Format_Version \"105\", got \"" + entity.Format_Version + "\".");
+  if (entity.Format_Version !== "104" && entity.Format_Version !== "105") {
+    _emitError(r, E.NOT_AN_ENTITY, "Entity file must be Format_Version \"104\" or \"105\", got \"" + entity.Format_Version + "\".");
     return r;
   }
 
@@ -442,7 +444,7 @@ export function checkReferentialIntegrity(
       const target = fkField.fk_target_entity as string;
       const onDelete = fkField.fk_on_delete === undefined ? "restrict" : fkField.fk_on_delete; // explicit null is invalid (parity with Python/JS)
 
-      if (!["restrict", "cascade", "null"].includes(onDelete)) {
+      if (!["restrict", "cascade", "null"].includes(onDelete as string)) {
         findings.push({
           code: E.FK_INVALID_ON_DELETE, entity: entityName,
           detail: `${entityName}.${fkField.name}: fk_on_delete=${JSON.stringify(onDelete)} is not restrict/cascade/null`,

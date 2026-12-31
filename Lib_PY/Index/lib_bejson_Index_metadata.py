@@ -6,7 +6,14 @@ Date Created:  2026-11-18
 Author Credit: Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:       PolyForm-Noncommercial-1.0.0
 RELATIONAL_ID: 7e4a9c10-3b2d-4f88-9a11-c502e81b4502
-Release_Version: 320
+Release_Version: 350
+Library:        lib_bejson_Index_metadata.py
+Family:         Index
+Module Purpose: Fast EXIF metadata, filename pattern, and perceptual hash (dHash + pHash) extractor for recursive image indexing.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
 """
 
 import hashlib

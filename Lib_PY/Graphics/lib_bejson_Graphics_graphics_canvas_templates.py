@@ -16,7 +16,10 @@ Changelog:
   1.0.1 - 2026-10-30: Imports standardized to the cased module names; Records_Type fix.
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  c2b8a79c-cc62-41b1-b11b-3368d308b25e
-Release_Version: 320
+Release_Version: 350
+Module Purpose: Blank-Slate Canvas Stage Templates & Embedded BEJSON 105a Scaffold Registry.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

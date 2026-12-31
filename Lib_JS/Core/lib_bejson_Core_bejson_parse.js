@@ -9,7 +9,7 @@
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  6c5fc0a7-30c6-428d-86a4-f8d66edbc85d
- * Release_Version: 320
+ * Release_Version: 350
  *
  * Changelog:
  *   2.0.4 - Audit fix (2026-08-15 second-pass audit, HIGH-4): parse_json()
@@ -25,6 +25,8 @@
  *           now throws a clean parse error instead of returning malformed
  *           data, since the captured span is no longer trusted without
  *           re-validating through JSON.parse.
+ * Module Purpose: Rapid indexing and retrieval engine for dense tabular data.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 'use strict';

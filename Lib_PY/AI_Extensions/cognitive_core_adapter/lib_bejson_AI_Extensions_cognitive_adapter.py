@@ -4,11 +4,12 @@ Family:          AI_Extensions
 Module Purpose:  Native BEJSON 105 Agentic_Cognitive_Core MFDB adapter with UUIDAliasIndex, F14 object coercion,
                  ConnectionGraph orphan-edge cleanup, prompt-injection sanitization, and fail-closed gate loader.
 Version:         2.1.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-30
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   7a1b4c2d-9e3f-4a12-8b56-1c2d3e4f5a02
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 from __future__ import annotations
 

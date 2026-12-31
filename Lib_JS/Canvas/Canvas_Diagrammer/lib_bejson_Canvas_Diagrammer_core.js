@@ -8,12 +8,15 @@
  *                 lib_bejson_Core_mfdb_core, and lib_bejson_Core_bejson_chunking
  *                 (MFDB140Archive session lock & atomic commit).
  * Version:        1.0.2
- * Release_Version: 320
+ * Release_Version: 350
  * Date Created:   2026-11-27
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  bde7de0c-f554-4a66-852e-679c6702bac5
  * License:        PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+ * Module Purpose: Core engine for Canvas_Diagrammer built on immutable
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Date:           2026-12-30
  */
 
 (function () {

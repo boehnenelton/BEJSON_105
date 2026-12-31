@@ -3,7 +3,7 @@ Library:         test_dist_bundle_parity.py
 Family:          Core
 Module Purpose:  Verifies dist/bejson_core_bundle.{py,js,ts,sh} artifacts exist, load cleanly, match pinned metadata hashes, and match source behavior (M5 / N6 / P9).
 Version:         1.1.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-12-15
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

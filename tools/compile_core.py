@@ -9,12 +9,12 @@ Description:     BEJSON_Core Single-File Compiler & Executable App Template Buil
                  into single standalone files per language, and builds executable
                  app-embeddable templates (`Compiled_BEJSON.py`, `Compiled_BEJSON.sh`,
                  `Compiled_BEJSON.html`).
-Version:         2.0.0
-Release_Version: 320
-Date:            2026-11-28
+Version:         2.0.1
+Release_Version: 350
+Date:            2026-12-31
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
-RELATIONAL_ID:   e8b9c3a4-5d6e-4f7a-8b9c-0d1e2f3a4b5c
+RELATIONAL_ID:   80632ac4-0d33-4867-9858-45bdb4b0bf07
 
 Zero external dependencies (Python 3.10+ stdlib only).
 """
@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-RELEASE_VERSION = 320
+RELEASE_VERSION = 350
 
 TAG_RE = re.compile(
     r"^\s*(?:#|//)\s*@bejson:mod\s+id=([A-Za-z0-9_]+)(?:\s+deps=([A-Za-z0-9_,]*))?"

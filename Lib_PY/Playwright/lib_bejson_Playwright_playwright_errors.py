@@ -6,9 +6,12 @@ Version:        1.1.0
 Date:           2026-12-08
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  a9c3e1f4-8b2d-4c6a-9f1e-5d4b3a2c1e08
-Release_Version: 320
+Release_Version: 350
 Domains:        [global, libraries_105, python]
 License:        PolyForm-Noncommercial-1.0.0
+Module Purpose: Canonical error registry and exception classes for BEJSON Playwright Action List and Recon execution.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

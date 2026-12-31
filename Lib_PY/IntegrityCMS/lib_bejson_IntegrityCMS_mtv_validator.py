@@ -4,10 +4,15 @@ Family:         IntegrityCMS
 Module Purpose: Structural and schema validator for 105 CMS MTV packages, manifests,
                 entity tables, referential integrity links, and template bindings.
 Version:        100
-Release_Version: 320
+Release_Version: 350
 Date Created:   2026-11-06
 Author Credit:  Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  f1839a24-8172-4e09-bca1-6284f18d7934
+Library:        lib_bejson_IntegrityCMS_mtv_validator.py
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

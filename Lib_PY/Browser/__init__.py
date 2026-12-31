@@ -7,13 +7,10 @@ Date:           2026-11-21
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  9bbbc629-3890-440a-b226-eb9e756ea2e5
 Release_Version: 320
-Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
 """
 
 from __future__ import annotations
-
-VERSION = "1.0.0"
 
 import os
 import sys
@@ -42,6 +39,7 @@ from lib_bejson_Browser_browser_errors import (
     PlaywrightLibraryError,
 )
 from lib_bejson_Browser_browser_schemas import (
+    BROWSER_ACTION_OPTIONAL_FIELDS,
     BROWSER_ACTION_ROW_FIELDS,
     BROWSER_SESSION_CONFIG_FIELDS,
     create_browser_playbook_105a,
@@ -54,6 +52,7 @@ from lib_bejson_Browser_browser_validator import (
     DOM_TARGETING_VERBS,
     validate_browser_barrier,
     validate_browser_playbook,
+    validate_playbook_rows,
     validate_playwright_action_list,
     validate_playwright_barrier,
     validate_playwright_playbook,
@@ -76,7 +75,9 @@ from lib_bejson_Browser_browser_core import (
     PlaywrightScript,
     run_browser_playbook,
     run_browser_playbook_async,
+    parse_role_locator,
     run_with_browser,
+    validate_navigation_url_ssrf,
 )
 
 __all__ = [
@@ -99,6 +100,7 @@ __all__ = [
     "PlaywrightLibraryError",
     "BROWSER_SESSION_CONFIG_FIELDS",
     "BROWSER_ACTION_ROW_FIELDS",
+    "BROWSER_ACTION_OPTIONAL_FIELDS",
     "create_empty_playbook",
     "create_playwright_action_list_105a",
     "create_browser_playbook_105a",
@@ -107,6 +109,7 @@ __all__ = [
     "DOM_TARGETING_VERBS",
     "validate_browser_barrier",
     "validate_browser_playbook",
+    "validate_playbook_rows",
     "validate_playwright_barrier",
     "validate_playwright_action_list",
     "validate_playwright_playbook",
@@ -120,6 +123,8 @@ __all__ = [
     "browser_humanize_mouse_path",
     "BrowserSession",
     "run_with_browser",
+    "parse_role_locator",
+    "validate_navigation_url_ssrf",
     "run_browser_playbook",
     "run_browser_playbook_async",
     "PlaywrightActionList",

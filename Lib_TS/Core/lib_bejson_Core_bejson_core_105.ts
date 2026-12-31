@@ -1,4 +1,4 @@
-// Release_Version: 320
+// Release_Version: 350
 // @bejson:mod id=bejson_core_105 deps=bejson_core,bejson_field_map,bejson_types,bejson_validators
 /**
  * Library:        lib_bejson_Core_bejson_core_105.ts
@@ -61,7 +61,7 @@
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  f1e8690a-3a00-404f-88a0-90853d24d6ed
- * Release_Version: 320
+ * Release_Version: 350
  *
  * Changelog:
  *   1.4.0 - 105 writers mirror 104 strictness (port of Python core 3.6.0): addRecord105 checks row length, value
@@ -78,6 +78,10 @@
  *   1.1.0 - Updated defineField()'s duplicate-name throw to use the
  *           renamed E.FIELD_NAME_ALREADY_EXISTS (was E.DUPLICATE_FIELD_NAME,
  *           code unchanged at 84) per lib_bejson_Core_bejson_types.ts v2.7.0.
+ * Module Purpose: Format_Version 105/105a ("Integrity Era") functions.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Author:         Elton Boehnen
+ * Format_Creator: Elton Boehnen
  */
 
 import * as nodeCrypto from "crypto";

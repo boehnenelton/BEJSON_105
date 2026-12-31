@@ -5,12 +5,15 @@
  *                 Controller supporting Play, Pause, Resume, Stop, live time_running
  *                 tracking, and UI highlight callbacks.
  * Version:        1.0.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date Created:   2026-11-22
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  4f9a38c1-7d24-4b88-a312-9c7e51d204b8
  * License:        PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+ * Module Purpose: Interactive Asynchronous Step-by-Step Flow Execution Runtime
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Date:           2026-12-30
  */
 
 'use strict';

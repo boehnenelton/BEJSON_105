@@ -1,6 +1,14 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_hud_replay.py | Registered BEJSON 105a hud_replay ledger writer and deterministic replay driver (D14/I14/§8.3/§11.9) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 0131a383-dc86-41bc-a17b-84594a4f96d9
+Library:        lib_bejson_Modern_Agent_hud_replay.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_hud_replay module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  b3f88e13-7ee6-46aa-b371-53af16fe0a56
 """
 from __future__ import annotations
 

@@ -1,8 +1,16 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_ai_core_transport.py | ProviderTransportInterface adapter that calls AI_Core (geminirest, Release 301) as the provider call site; native tools first, strict XML action tags as an opt-in fallback; fail-closed | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | 0c8f6c1e-2b7a-4d41-9a53-5e1d7f0b6a92
 Tool execution never happens in AI_Core: every dispatch passes tool_loop_enabled=False and a startup self-check
 proves the chosen path can carry tools. Execution stays in Gatekeeper -> ToolExecutor -> ProcessSupervisor.
+Library:        lib_bejson_Modern_Agent_ai_core_transport.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_ai_core_transport module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  893091e4-06a8-4f76-8da7-a4ad26f19844
 """
 import asyncio
 import inspect

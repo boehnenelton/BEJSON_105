@@ -4,11 +4,14 @@
  * Family:          Core
  * Description:     Standalone BEJSON Core 81-code error registry for TypeScript (4-way parity with PY/JS/SH).
  * Version:         1.1.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-12-06
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   b0d74e5f-bb19-494e-9991-5cd3355e6c06
  * License:         PolyForm-Noncommercial-1.0.0
+ * Module Purpose: Standalone BEJSON Core 81-code error registry for TypeScript (4-way parity with PY/JS/SH).
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 export * from "./lib_bejson_Core_bejson_types";
 

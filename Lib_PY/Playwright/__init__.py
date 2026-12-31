@@ -7,13 +7,10 @@ Date:           2026-12-08
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  f5b8d0e2-6a9c-4c1f-c34b-5d7a9c1e3f46
 Release_Version: 320
-Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
 """
 
 from __future__ import annotations
-
-VERSION = "1.2.0"
 
 import os
 import sys
@@ -69,14 +66,17 @@ from lib_bejson_Playwright_playwright_core import (
 from lib_bejson_Playwright_playwright_recipes import (
     SELECTOR_PRIORITY_ORDER,
     build_recipe_from_recon,
+    dry_run_playwright_recipe,
     export_playwright_recipe,
     export_playwright_recipe_json,
     export_recipe_from_recon,
+    extract_required_recipe_vars,
     import_playwright_recipe,
     import_playwright_recipe_json,
     resolve_element_selector_chain,
     run_playwright_recipe,
     run_playwright_recipe_async,
+    validate_recipe_vars,
 )
 from lib_bejson_Playwright_hackernews import (
     HN_DRAFT_FIELDS,
@@ -188,13 +188,16 @@ __all__ = [
     "SELECTOR_PRIORITY_ORDER",
     "resolve_element_selector_chain",
     "build_recipe_from_recon",
+    "dry_run_playwright_recipe",
     "export_recipe_from_recon",
+    "extract_required_recipe_vars",
     "export_playwright_recipe",
     "import_playwright_recipe",
     "export_playwright_recipe_json",
     "import_playwright_recipe_json",
     "run_playwright_recipe",
     "run_playwright_recipe_async",
+    "validate_recipe_vars",
     "HN_SUBMIT_URL",
     "HN_LOGIN_URL",
     "HN_MAX_TITLE_CHARS",

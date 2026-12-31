@@ -8,7 +8,7 @@ Module Purpose:  Tier 2 Web Preview Canvas context injector and outbound command
                  :::tool:render_canvas / :::tool:clear_canvas directives, and HTML/SVG code blocks.
 Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates)
 Version:         1.1.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-12-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

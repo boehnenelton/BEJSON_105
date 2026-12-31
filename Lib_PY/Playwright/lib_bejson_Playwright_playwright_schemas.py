@@ -6,9 +6,12 @@ Version:        1.0.0
 Date:           2026-11-25
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  4f3a2b1c-9e8d-4762-b91c-3a2b1c0d4e5f
-Release_Version: 320
+Release_Version: 350
 Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
+Module Purpose: Canonical BEJSON 105a schema definitions and factories for Playwright Action Lists.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

@@ -5,12 +5,15 @@
  *                 anchor mode definitions (Simple 1-anchor vs Complex N/W/S/E),
  *                 and theme-aware paint/font inversion palettes.
  * Version:        1.0.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date Created:   2026-11-27
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  7a94c2e1-48d3-4b5e-9a12-8c6f3e210d4b
  * License:        PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+ * Module Purpose: Canonical BEJSON 104a schemas, layer Z-axis constants,
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Date:           2026-12-30
  */
 
 (function () {

@@ -9,7 +9,9 @@
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  5a9b3c2d-0e4f-4a8b-9c2d-1f3a4b5c6d7e
- * Release_Version: 320
+ * Release_Version: 350
+ * Module Purpose: Graphics Domain VALIDATOR for JavaScript: Enforces two-tier barrier of entry
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 'use strict';

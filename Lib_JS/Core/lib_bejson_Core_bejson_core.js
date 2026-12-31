@@ -8,13 +8,13 @@
  *                 (Pronounced Bee-Jay-Son / Bay-nin Elton JSON)
  * MFDB:           MFDB stands for Multi File Database. Authoritative definition;
  *                 do not restate or reinterpret this acronym elsewhere.
- * Version:        3.6.0
- * Date:           2026-10-27
+ * Version:        3.6.1
+ * Date:           2026-12-31
  * Author:         Elton Boehnen
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
- * RELATIONAL_ID:  fbdec215-6b17-41bb-a3ba-b11fe180cb40
- * Release_Version: 320
+ * RELATIONAL_ID:  a5f4c02b-528a-4882-83b6-b55760d24ab8
+ * Release_Version: 350
  *
  * CHANGE (2026-10-06): Consolidation re-merge -- the V6-PKG101 silent-catch
  * logging fix (_bejson_hide field-map cache attach) had been reverted/lost
@@ -33,6 +33,8 @@
  * pair. Now a small fixed-size (4) LRU. Not a security fix -- worst
  * case before was just a repeated PBKDF2 derivation, never wrong
  * encryption -- purely a performance fix.
+ * Module Purpose: Low-level primitive operations for BEJSON document manipulation.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 'use strict';
@@ -57,7 +59,7 @@ const BEJSON_ERRORS = (typeof require !== 'undefined')
 // Universal library release line (Policy 2026-08-14). Only this file --
 // the Core BEJSON file -- defines RELEASE_VERSION as a real code variable;
 // all other library files declare it in the header comment only.
-const RELEASE_VERSION = 320;
+const RELEASE_VERSION = 350;
 
  // --- Environment Detection ---
 let crypto = (typeof window !== 'undefined' && window.crypto) ? window.crypto : null;
@@ -771,6 +773,12 @@ function _buildFieldMap(doc) {
                 ent_by_uuid[fDef.field_uuid] = rowCol;
                 by_uuid[fDef.field_uuid] = [ent, rowCol];
                 if (fDef.fk_target_entity !== undefined && fDef.fk_target_entity !== null) {
+                    if (!ALLOWED_FK_ACTIONS.has(fDef.fk_on_delete)) {
+                        throw new SFCoreError(
+                            `Field '${ent}.${fDef.name}' declares fk_target_entity with missing or invalid fk_on_delete '${fDef.fk_on_delete}'.`,
+                            BEJSON_ERRORS.E_MFDB_FK_INVALID_ON_DELETE
+                        );
+                    }
                     fk_fields[rowCol] = [fDef.fk_target_entity, fDef.fk_on_delete];
                     if (!reverse_fks[fDef.fk_target_entity]) reverse_fks[fDef.fk_target_entity] = [];
                     reverse_fks[fDef.fk_target_entity].push([ent, rowCol, fDef.fk_on_delete, fDef.name]);
@@ -1041,6 +1049,11 @@ function sf_core_delete_record(doc, entity, recordUuid) {
                     cascadeChildren.push([childEnt, childUuid]);
                 } else if (action === 'null') {
                     toNullify.push([childEnt, childUuid, colIdx, fName]);
+                } else {
+                    throw new SFCoreError(
+                        `Field '${childEnt}.${fName}' has invalid fk_on_delete '${action}'.`,
+                        BEJSON_ERRORS.E_MFDB_FK_INVALID_ON_DELETE
+                    );
                 }
             }
         }

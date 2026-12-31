@@ -7,7 +7,7 @@ Module Purpose:  Reusable async heartbeat, 10-minute idle timeout watchdog, and
                  JITKeyHandler) and BEJSON 105a Core bridge persistence.
 Architecture:    BEJSON 105 Multi-AI Gateway (AI_Extensions: Async Heartbeat & Goal Loop)
 Version:         1.2.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-12-20
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License:         PolyForm-Noncommercial-1.0.0

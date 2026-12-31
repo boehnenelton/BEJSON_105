@@ -13,7 +13,10 @@
  * Date:           2026-10-25
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:  a8f7aabc-1678-4397-b487-3d54e284262a
- * Release_Version: 320
+ * Release_Version: 350
+ * Module Purpose: Fixed-Size Canvas and Seamless Texture Tile Template Manager for
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 
 'use strict';

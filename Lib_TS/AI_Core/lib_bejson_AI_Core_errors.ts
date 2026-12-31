@@ -4,7 +4,7 @@
  * Module Purpose:  Centralized AI_Core Error Code Registry (200-249) and AIException Class
  * Architecture:    BEJSON 105 Multi-AI Gateway (TypeScript Parity of Lib_PY/AI_Core)
  * Version:         2.0.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-12-16
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen

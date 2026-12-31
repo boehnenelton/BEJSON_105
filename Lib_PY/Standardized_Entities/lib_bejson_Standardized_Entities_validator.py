@@ -7,7 +7,15 @@ Date Created   : 2026-11-20
 Author Credit  : Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 License        : PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
 RELATIONAL_ID  : 9c3b1e20-8a4d-4b83-a927-2e8d4b1c5f63
-Release_Version: 320
+Release_Version: 350
+Library:        lib_bejson_Standardized_Entities_validator.py
+Family:         Standardized_Entities
+Module Purpose: lib_bejson_Standardized_Entities_validator module in Standardized_Entities family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  370ea7cb-c433-4332-9383-e4dab0090d42
 """
 from __future__ import annotations
 

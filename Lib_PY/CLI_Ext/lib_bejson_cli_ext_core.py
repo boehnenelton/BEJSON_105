@@ -10,6 +10,14 @@ VERSION:         1.0.0
 Date:            2026-12-26
 Author:          Elton Boehnen - boehnenelton2024@gmail.com - boehnenelton2024.pages.dev - github.com/boehnenelton
 License:         PolyForm Noncommercial 1.0.0
+Library:        lib_bejson_cli_ext_core.py
+Family:         CLI_Ext
+Module Purpose: Core leaf module for the cli_ext (lib_bejson_cli_ext_*) library family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Version:        1.0.0
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  41d3e82e-4ec3-41ee-9a31-003c8f37a5ca
+Release_Version: 350
 """
 
 from __future__ import annotations
@@ -84,7 +92,7 @@ EXIT_USAGE = 2
 EXIT_VALIDATION = 30
 
 # Canonical SHA-256 of the Release 320 Core bundle (with allow_nan=False)
-REFERENCE_CORE_BUNDLE_SHA256 = "184b22e950a37b57e6175c249bf0883edeb3df1b310267baebe353b868af9c14"
+REFERENCE_CORE_BUNDLE_SHA256 = "e8c41398183922aa888e4613d67c179015798b8e01da149f4736255b44178760"
 
 # Python-only CLI extension symbols that MUST NEVER be added into polyglot Core bundles
 FORBIDDEN_CORE_CLI_SYMBOLS = (

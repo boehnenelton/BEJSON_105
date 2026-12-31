@@ -7,7 +7,7 @@ Architecture:    BEJSON 105 Multi-AI Gateway (Tier 2: Model Features & Gates).
                  Uses exclusively lib_bejson_AI_Core_core_bridge for all BEJSON I/O (never imports Core directly)
                  and lib_bejson_AI_Core_local_guard for SSRF/secret redaction.
 Version:         1.0.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-12-08
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

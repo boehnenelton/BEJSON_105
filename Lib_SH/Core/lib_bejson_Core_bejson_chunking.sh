@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-# @bejson:mod id=bejson_chunking deps=mfdb_validator
+# @bejson:mod id=bejson_chunking deps=bejson_path_guard,mfdb_validator
+# Module Purpose: Standardized BEJSON project chunking engine. Ported 1:1 from
+# Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+# Author:         Elton Boehnen
+# Format_Creator: Elton Boehnen
 # Library:         lib_bejson_Core_bejson_chunking.sh
 # Family:          Core
 # Description:     Standardized BEJSON project chunking engine. Ported 1:1 from
@@ -16,11 +20,11 @@
 #                   mfdb_validator_detect_mfdb_in_chunk) has been relocated to
 #                   lib_bejson_Core_mfdb_validator.sh — this file now only
 #                   packages/unpacks and calls back into the validator.
-# Version:          1.8.1
-# Library_Version:  226
-# Date:             2026-10-03
-# RELATIONAL_ID:    e6c5f1ad-0c89-484b-8ce4-da14477fdf83
-# Release_Version: 320
+# Version:          1.9.0
+# Library_Version:  227
+# Date:             2026-12-31
+# RELATIONAL_ID:    ac975b44-3e77-4930-a88d-54d2eedfe4f6
+# Release_Version: 350
 #
 # CHANGE (2026-08-08): LIB-D3 -- renamed top-level session header
 # "Is_Mounted" to "Session_Is_Mounted" (collided with the per-row
@@ -69,10 +73,22 @@
 # Source the MFDB validator if not already loaded (owns mfdb140 package
 # validation as of 2026-07-13 — see header note above).
 _BEJSON_CHUNKING_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if ! declare -f bejson_path_guard_is_within_root > /dev/null 2>&1; then
+    # shellcheck source=./lib_bejson_Core_bejson_path_guard.sh
+    source "${_BEJSON_CHUNKING_DIR}/lib_bejson_Core_bejson_path_guard.sh"
+fi
 if ! declare -f mfdb_validator_is_mfdb140_package > /dev/null 2>&1; then
     # shellcheck source=./lib_bejson_Core_mfdb_validator.sh
     source "${_BEJSON_CHUNKING_DIR}/lib_bejson_Core_mfdb_validator.sh"
 fi
+
+_bejson_chunking_gen_uuid4() {
+    if [[ -r /proc/sys/kernel/random/uuid ]]; then
+        cat /proc/sys/kernel/random/uuid
+    else
+        python3 -c 'import uuid; print(uuid.uuid4())'
+    fi
+}
 
 BEJSON_CHUNKING_DEFAULT_EXTENSIONS=(".py" ".js" ".ts" ".html" ".css" ".md" ".json" ".sh" ".txt" ".bejson" ".tsx" ".jsx")
 BEJSON_CHUNKING_DEFAULT_EXCLUDES=(".git" "__pycache__" "node_modules" "lib" "output" ".mfdb_lock" "dist" "build")
@@ -218,7 +234,10 @@ bejson_core_chunking_create_chunked_105a() {
         local file_name
         file_name=$(basename -- "$file_path")
 
+        local rec_uuid
+        rec_uuid=$(_bejson_chunking_gen_uuid4)
         jq -nc \
+            --arg ruuid "$rec_uuid" \
             --arg name "$file_name" \
             --arg ext "$ext" \
             --arg content "$content" \
@@ -226,20 +245,34 @@ bejson_core_chunking_create_chunked_105a() {
             --arg hash "$file_hash" \
             --arg rel "$rel_path" \
             --argjson is_bin "$is_bin" \
-            '[$name, $ext, $content, $version, $hash, $rel, $is_bin, false]' >> "$rows_tmp"
+            '[$ruuid, $name, $ext, $content, $version, $hash, $rel, $is_bin, false]' >> "$rows_tmp"
     done < <(find "$target_path" \( "${prune_expr[@]:1}" \) -o -type f -print0 2>/dev/null)
 
+    local fu1 fu2 fu3 fu4 fu5 fu6 fu7 fu8
+    fu1=$(_bejson_chunking_gen_uuid4)
+    fu2=$(_bejson_chunking_gen_uuid4)
+    fu3=$(_bejson_chunking_gen_uuid4)
+    fu4=$(_bejson_chunking_gen_uuid4)
+    fu5=$(_bejson_chunking_gen_uuid4)
+    fu6=$(_bejson_chunking_gen_uuid4)
+    fu7=$(_bejson_chunking_gen_uuid4)
+    fu8=$(_bejson_chunking_gen_uuid4)
+    local fields_json
+    fields_json=$(jq -nc \
+        --arg u1 "$fu1" --arg u2 "$fu2" --arg u3 "$fu3" --arg u4 "$fu4" \
+        --arg u5 "$fu5" --arg u6 "$fu6" --arg u7 "$fu7" --arg u8 "$fu8" '[
+            {"name":"File_Name","type":"string","field_uuid":$u1},
+            {"name":"File_Extension","type":"string","field_uuid":$u2},
+            {"name":"File_Content","type":"string","field_uuid":$u3},
+            {"name":"File_Version","type":"string","field_uuid":$u4},
+            {"name":"File_Hash","type":"string","field_uuid":$u5},
+            {"name":"Relative_Path","type":"string","field_uuid":$u6},
+            {"name":"Is_Binary","type":"boolean","field_uuid":$u7},
+            {"name":"Is_Mounted","type":"boolean","field_uuid":$u8}
+        ]')
+
     jq -s \
-        --argjson fields '[
-            {"name":"File_Name","type":"string"},
-            {"name":"File_Extension","type":"string"},
-            {"name":"File_Content","type":"string"},
-            {"name":"File_Version","type":"string"},
-            {"name":"File_Hash","type":"string"},
-            {"name":"Relative_Path","type":"string"},
-            {"name":"Is_Binary","type":"boolean"},
-            {"name":"Is_Mounted","type":"boolean"}
-        ]' \
+        --argjson fields "$fields_json" \
         --arg date "$(bejson_core_chunking_get_timestamp | cut -c1-10)" \
         --arg package_version "$package_version" \
         '{
@@ -269,10 +302,25 @@ bejson_core_chunking_unchunk_chunked_105a() {
     local out_root
     out_root=$(cd "$output_dir" && pwd)
 
+    local bad_width
+    bad_width=$(printf '%s' "$doc_json" | jq -r '
+        (if (.Format_Version == "105" or .Format_Version == "105a") then 1 else 0 end) as $off |
+        ((.Fields // []) | length + $off) as $exp |
+        [(.Values // [])[] | select((type != "array") or (length != $exp))] | length
+    ') || return 1
+    if [[ "${bad_width:-0}" -gt 0 ]]; then
+        echo "[E_RECORD_LENGTH_MISMATCH] Chunk row width mismatch in Values" >&2
+        return 1
+    fi
+
     local count=0
     local rel_path is_binary content
     while IFS= read -r -d '' rel_path && IFS= read -r -d '' is_binary && IFS= read -r -d '' content; do
         [[ -z "$rel_path" || "$rel_path" == "null" ]] && continue
+        if [[ "$rel_path" == /* || "$rel_path" == \\* ]] || ! bejson_path_guard_is_within_root "$rel_path" "$out_root"; then
+            echo "[E_PATH_ESCAPE] Candidate path escapes output directory: $rel_path" >&2
+            return 1
+        fi
 
         local target_file="$out_root/$rel_path"
         mkdir -p "$(dirname -- "$target_file")"
@@ -282,7 +330,16 @@ bejson_core_chunking_unchunk_chunked_105a() {
             printf '%s' "$content" > "$target_file"
         fi
         count=$((count + 1))
-    done < <(printf '%s' "$doc_json" | jq -j '.Values[]? | (.[5] // ""), "\u0000", ((.[6] // false) | tostring), "\u0000", (.[2] // ""), "\u0000"')
+    done < <(printf '%s' "$doc_json" | jq -j '
+        (if (.Format_Version == "105" or .Format_Version == "105a") then 1 else 0 end) as $off |
+        ((.Fields // []) | map(.name) | index("Relative_Path") // 5) as $rp_i |
+        ((.Fields // []) | map(.name) | index("Is_Binary") // 6) as $ib_i |
+        ((.Fields // []) | map(.name) | index("File_Content") // 2) as $fc_i |
+        .Values[]? |
+        (.[$rp_i + $off] // "" | tostring), "\u0000",
+        ((.[$ib_i + $off] // false) | tostring), "\u0000",
+        (.[$fc_i + $off] // "" | tostring), "\u0000"
+    ')
 
     echo "$count"
 }
@@ -324,7 +381,7 @@ bejson_core_chunking_create_mfdb140_package() {
     printf '%s' "$doc" | jq \
         --arg mfdb_version "$BEJSON_CHUNKING_MFDB_CHUNK_SCHEMA_VERSION" \
         --arg db_name "$db_name" \
-        '. + {"Schema_Name": "mfdb140", "Records_Type": ["mfdb140"], "MFDB_Version": $mfdb_version, "DB_Name": $db_name, "Package_Format": "MFDB-Chunked-105a"}'
+        '. + {"Schema_Name": "mfdb140", "Schema_Version": $mfdb_version, "Records_Type": ["mfdb140"], "MFDB_Version": $mfdb_version, "DB_Name": $db_name, "Package_Format": "MFDB-Chunked-105a"}'
 }
 
 # bejson_core_chunking_is_mfdb140_package <doc_json>
@@ -594,23 +651,32 @@ mfdb140_archive_resurrect_file() {
     local doc
     doc=$(cat "$chunk_doc_path")
 
+    if [[ "$relative_path" == /* || "$relative_path" == \\* ]] || ! bejson_path_guard_is_within_root "$relative_path" "$mount_dir"; then
+        echo "[E_PATH_ESCAPE] Candidate path escapes mount directory: $relative_path" >&2
+        return 1
+    fi
+
     # Find the matching row by Relative_Path and extract + write it
     local content is_binary target_file
     target_file="$mount_dir/$relative_path"
 
-    is_binary=$(echo "$doc" | jq -r \
+    is_binary=$(printf '%s' "$doc" | jq -r \
         --arg rp "$relative_path" \
-        '[.Fields | to_entries | .[] | select(.value.name=="Is_Binary") | .key][0] as $ib |
+        '(if (.Format_Version == "105" or .Format_Version == "105a") then 1 else 0 end) as $off |
+         ((.Fields // []) | length + $off) as $exp |
+         [.Fields | to_entries | .[] | select(.value.name=="Is_Binary") | .key][0] as $ib |
          [.Fields | to_entries | .[] | select(.value.name=="Relative_Path") | .key][0] as $rp_idx |
          [.Fields | to_entries | .[] | select(.value.name=="File_Content") | .key][0] as $fc |
-         (.Values[] | select(.[$rp_idx]==$rp) | {bin: .[$ib], fc: .[$fc]}) |
+         (.Values[] | select((type == "array") and (length == $exp) and (.[$rp_idx + $off]==$rp)) | {bin: .[$ib + $off], fc: .[$fc + $off]}) |
          .bin' 2>/dev/null | head -1)
 
-    content=$(echo "$doc" | jq -r \
+    content=$(printf '%s' "$doc" | jq -r \
         --arg rp "$relative_path" \
-        '[.Fields | to_entries | .[] | select(.value.name=="Relative_Path") | .key][0] as $rp_idx |
+        '(if (.Format_Version == "105" or .Format_Version == "105a") then 1 else 0 end) as $off |
+         ((.Fields // []) | length + $off) as $exp |
+         [.Fields | to_entries | .[] | select(.value.name=="Relative_Path") | .key][0] as $rp_idx |
          [.Fields | to_entries | .[] | select(.value.name=="File_Content") | .key][0] as $fc |
-         (.Values[] | select(.[$rp_idx]==$rp) | .[$fc])' 2>/dev/null | head -1)
+         (.Values[] | select((type == "array") and (length == $exp) and (.[$rp_idx + $off]==$rp)) | .[$fc + $off])' 2>/dev/null | head -1)
 
     [[ -z "$content" ]] && return 1
 
@@ -669,14 +735,10 @@ _CHUNKED_105A_SIG="File_Content,File_Extension,File_Hash,File_Name,File_Version,
 bejson_core_chunking_mfdb_field_index() {
     local doc_json="$1"
     local field_name="$2"
-    if declare -F bejson_core_get_field_index >/dev/null 2>&1; then
-        local idx
-        idx=$(bejson_core_get_field_index "$doc_json" "$field_name")   # self-maintaining cache
-        [[ "$idx" == "-1" ]] || printf '%s\n' "$idx"
-        return 0
-    fi
     printf '%s' "$doc_json" | jq -r --arg name "$field_name" \
-        '(.Fields // []) | map(.name) | index($name) // empty'
+        '(if (.Format_Version == "105" or .Format_Version == "105a") then 1 else 0 end) as $off |
+         ((.Fields // []) | map(.name) | index($name)) as $i |
+         if $i == null then empty else ($i + $off) end'
 }
 
 # bejson_core_chunking_mfdb_detect_schema <doc_json>
@@ -693,7 +755,7 @@ bejson_core_chunking_mfdb_detect_schema() {
         echo "$BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A"
         return
     fi
-    if [[ "$records_type" == "Chunked" && "$field_sig" == "$_CHUNKED_105A_SIG" ]]; then
+    if [[ ( "$records_type" == "105_Chunk" || "$records_type" == "Chunked" ) && "$field_sig" == "$_CHUNKED_105A_SIG" ]]; then
         echo "$BEJSON_CORE_CHUNKING_MFDB_SCHEMA_CHUNKED_105A"
         return
     fi
@@ -774,6 +836,10 @@ bejson_core_chunking_mfdb_unchunk() {
             return
         fi
         entity_rel=$(printf '%s' "$row_json" | jq -r --argjson idx "$fp_idx" '.[$idx]')
+        if [[ "$entity_rel" == /* || "$entity_rel" == \\* ]] || ! bejson_path_guard_is_within_root "$entity_rel" "$manifest_dir"; then
+            jq -n --arg p "$entity_rel" --arg schema "$schema" '{ok:false, message:("[E_PATH_ESCAPE] Entity path escapes manifest dir: \($p)"), schema:$schema, warning:null}'
+            return 1
+        fi
         entity_path="$manifest_dir/$entity_rel"
         if [[ ! -f "$entity_path" ]]; then
             jq -n --arg p "$entity_path" --arg schema "$schema" '{ok:false, message:("Entity file missing: \($p)"), schema:$schema, warning:null}'
@@ -812,6 +878,10 @@ bejson_core_chunking_mfdb_unchunk() {
                 "[.Values[] | select(.[\$vidx]==\$v)][$i][\$cidx]"; printf '\003')
             content="${content%$'\003'}"
             [[ -z "$rel_path" || "$rel_path" == "null" ]] && continue
+            if [[ "$rel_path" == /* || "$rel_path" == \\* ]] || ! bejson_path_guard_is_within_root "$rel_path" "$out_root"; then
+                jq -n --arg p "$rel_path" --arg schema "$schema" '{ok:false, message:("[E_PATH_ESCAPE] Candidate path escapes output dir: \($p)"), schema:$schema, warning:null}'
+                return 1
+            fi
             target_file="$out_root/$rel_path"
             mkdir -p "$(dirname -- "$target_file")"
             if [[ "$is_binary" == "true" ]]; then

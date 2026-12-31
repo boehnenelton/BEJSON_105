@@ -5,11 +5,12 @@ Module Purpose:  Thread-safe multi-engine router for AI_Core supporting allow-li
                  SPI interface checks, health-checked fallback cascades, decorator wrapper stacking,
                  and turn-boundary engine swapping (ERR_AI_ENGINE_SWITCH_FAILED=245, ERR_AI_NO_HEALTHY_ENGINE=249).
 Version:         2.2.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-29
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   3e7a9c14-2d8f-4b65-a01e-4f9c2b8d7e33
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 from __future__ import annotations
 

@@ -1,7 +1,15 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_process_recorder.py | Records process lifecycle transitions (null recorder and PROCESS-shard recorder) | 10102 | 2026-11-10 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
 Single concern: persistence of lifecycle rows. Knows nothing about spawning or signals.
+Library:        lib_bejson_Modern_Agent_process_recorder.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_process_recorder module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  b8b213e9-713c-45c2-968b-f8ab2a9e77bd
 """
 from datetime import datetime, timezone
 from typing import Optional

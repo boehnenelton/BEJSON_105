@@ -1,4 +1,6 @@
 # @bejson:mod id=mfdb_validator deps=bejson_chunking,bejson_validator
+# Module Purpose: Bidirectional path and manifest-entity relationship validator.
+# Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 # Library:        lib_bejson_Core_mfdb_validator.sh
 # Family:         Core
 # Description:    Bidirectional path and manifest-entity relationship validator.
@@ -9,15 +11,15 @@
 #                 lib_bejson_Core_bejson_chunking.sh, which should only own
 #                 packaging/IO, not validation logic. See changelog note
 #                 dated 2026-07-13.
-# Version:        2.5.0
-# Date:           2026-10-30
+# Version:        2.5.2
+# Date:           2026-12-31
 # Changelog:
 #   2.5.0 - 2026-10-30: Network_Role validation (code 30); manifest errors carry codes; entity Format_Version 105 in the JSON summary; explicit fk_on_delete:null is invalid (parity with PY/JS).  Two-phase flow like the reference: manifest-level errors (null/duplicate/escape/missing file) end validation before entity checks; exact root-escape test; [33] on escape.
 # Author:         Elton Boehnen
 # Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
-# RELATIONAL_ID:  ec86eaf7-7b2a-4240-853f-2c469dde5d03
-# Release_Version: 320
+# RELATIONAL_ID:  0694d91c-522d-4cd6-98c9-2492ff9319e2
+# Release_Version: 350
 #
 # FEATURE (2026-10-27, 2.4.0): MFDB spec Level 1/2/3 now ENFORCED (port of PY
 # mfdb_validator 2.4.0). Entity: Records_Type exactly one string equal to the
@@ -147,8 +149,8 @@ mfdb_validator_validate_manifest() {
     local fmt rt
     fmt=$(jq -r '.Format_Version // empty' "$manifest_path" 2>/dev/null)
     rt=$(jq -r '.Records_Type | @json' "$manifest_path" 2>/dev/null)
-    if [[ "$fmt" != "105a" || "$rt" != '["mfdb"]' ]]; then
-        __mfdb_add_error "[$E_MFDB_MANIFEST_RECORDS_TYPE] Invalid manifest format or records type (must be 105a with Records_Type [\"mfdb\"])" "Manifest"
+    if [[ ("$fmt" != "104a" && "$fmt" != "105a") || "$rt" != '["mfdb"]' ]]; then
+        __mfdb_add_error "[$E_MFDB_MANIFEST_RECORDS_TYPE] Invalid manifest format or records type (must be 104a or 105a with Records_Type [\"mfdb\"])" "Manifest"
         return $E_MFDB_MANIFEST_RECORDS_TYPE
     fi
 
@@ -272,7 +274,7 @@ mfdb_validator_validate_entity_file() {
 
     # Bidirectional: the manifest named by Parent_Hierarchy must be a real MFDB
     # manifest with a row whose file_path resolves to THIS file.
-    if ! jq -e '.Format_Version == "105a" and (.Records_Type == ["mfdb"])' "$manifest_check_path" >/dev/null 2>&1; then
+    if ! jq -e '(.Format_Version == "104a" or .Format_Version == "105a") and (.Records_Type == ["mfdb"])' "$manifest_check_path" >/dev/null 2>&1; then
         __mfdb_add_error "[$E_MFDB_NOT_MANIFEST] Parent_Hierarchy target is not an MFDB manifest" "Parent_Hierarchy"
         return 1
     fi
@@ -366,6 +368,15 @@ mfdb_validator_validate_database() {
             continue
         fi
         resolved=$(__mfdb_resolve_entity_path "$manifest_path" "$file_path")
+        if [[ -f "$resolved" ]]; then
+            local real_root real_file
+            real_root="$(realpath -- "$(dirname -- "$manifest_path")")"
+            real_file="$(realpath -- "$resolved")"
+            if [[ "$real_file" != "$real_root"/* ]]; then
+                __mfdb_add_error "[$E_MFDB_ENTITY_NOT_FOUND] file_path resolves outside the DB root: '$file_path'" "Values"
+                overall_rc=1; continue
+            fi
+        fi
         if [[ ! -f "$resolved" ]]; then
             __mfdb_add_error "[$E_MFDB_ENTITY_NOT_FOUND] Entity file not found: $file_path" "File System"
             overall_rc=1
@@ -395,7 +406,9 @@ mfdb_validator_validate_database() {
         fi
     done
 
-    if [[ "$strict_fk" == "1" || "$strict_fk" == "true" ]]; then
+    local _ref_int
+    _ref_int=$(jq -r '(.Ref_Integrity // "") | tostring | ascii_downcase' "$manifest_path" 2>/dev/null || true)
+    if [[ "$strict_fk" == "1" || "$strict_fk" == "true" || "$_ref_int" == "true" ]]; then
         local fk_line fk_code fk_entity fk_detail
         while IFS=$'\t' read -r fk_code fk_entity fk_detail; do
             [[ -z "$fk_code" ]] && continue
@@ -673,10 +686,8 @@ mfdb_validator_check_referential_integrity() {
             local tuuids
             tuuids=$(jq -c --argjson c "$tcol" '[.Values[] | select(length > $c) | .[$c]]' "$tpath")
 
-            # Row column of the FK field: idx+1 everywhere except 105 Fields[0]
-            # (Record_Type_Parent) which sits at column 0.
+            # Pure 105/105a: record_uuid sits at col 0, so Fields[idx] is always at col idx+1.
             local fk_col=$((fk_idx + 1))
-            [[ "$ever" == "105" && "$fk_idx" -eq 0 ]] && fk_col=0
 
             local ref_uuid fk_val
             while IFS=$'\t' read -r ref_uuid fk_val; do

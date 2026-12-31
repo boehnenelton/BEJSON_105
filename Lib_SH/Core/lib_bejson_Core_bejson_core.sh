@@ -1,4 +1,6 @@
 # @bejson:mod id=bejson_core deps=bejson_errors,bejson_validator
+# Module Purpose: Low-level primitive operations for BEJSON document manipulation.
+# Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 # Library:        lib_bejson_Core_bejson_core.sh
 # Family:         Core
 # Description:    Low-level primitive operations for BEJSON document manipulation.
@@ -13,7 +15,7 @@
 # Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
 # Format_Creator: Elton Boehnen
 # RELATIONAL_ID:  fcff8a77-bfc1-4cfd-b6a7-820b38534eff
-# Release_Version: 320
+# Release_Version: 350
 #
 # Changelog:
 #   2.2.0 - 2026-10-27: bejson_core_add_record REFUSES 105-series documents
@@ -34,7 +36,7 @@ set -o pipefail
 # Universal library release line (Policy 2026-08-14). Only this file --
 # the Core BEJSON file -- defines RELEASE_VERSION as a real variable;
 # all other library files declare it in the header comment only.
-readonly RELEASE_VERSION=320
+readonly RELEASE_VERSION=350
 
 # Source the validator library and error registry (assumes same directory)
 _CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

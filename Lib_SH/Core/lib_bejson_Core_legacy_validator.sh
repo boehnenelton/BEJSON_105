@@ -1,4 +1,7 @@
 # @bejson:mod id=legacy_validator deps=bejson_errors,bejson_validator
+# Module Purpose: Legacy BEJSON 104db (DEPRECATED) and Nested BEJSON cell validator for Bash + jq.
+# Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+# Format_Creator: Elton Boehnen
 # Library:        lib_bejson_Core_legacy_validator.sh
 # Family:         Core
 # Description:    Legacy BEJSON 104db (DEPRECATED) and Nested BEJSON cell validator for Bash + jq.
@@ -6,7 +9,7 @@
 #                 with 104db — use BEJSON 105SF or MFDB 1.40 instead.
 # Format_Scope:   104db (DEPRECATED) | Nested BEJSON (Legacy)
 # Version:        1.0.0
-# Release_Version: 320
+# Release_Version: 350
 # Date:           2026-12-10
 # Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 # RELATIONAL_ID:  ec5a5d1c-0ba7-4413-a764-d2efb6b2ef86

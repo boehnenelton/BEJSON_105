@@ -1,6 +1,14 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_engine_hud_bus_async.py | Thread-safe bounded ring TelemetryBusEngine with HudRedactor, MappingProxyType payloads, and drop-accounted gap markers (I14/H7) | 10109 | 2026-12-03 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | a53884b7-3efd-4270-8dd0-0f8d78950002
+Library:        lib_bejson_Modern_Agent_engine_hud_bus_async.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_engine_hud_bus_async module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  942f35f2-3c0a-4a46-8dc4-ad271f398c44
 """
 from __future__ import annotations
 import logging

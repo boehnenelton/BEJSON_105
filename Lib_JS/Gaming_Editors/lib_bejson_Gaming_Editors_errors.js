@@ -7,7 +7,10 @@
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * License:        PolyForm-Noncommercial-1.0.0
  * RELATIONAL_ID:  4bd5de44-3d53-43ac-bb8f-e418324c7368
- * Release_Version: 320
+ * Release_Version: 350
+ * Module Purpose: Unified error registry for Gaming_Editors 105 Family (520-539).
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 
 'use strict';

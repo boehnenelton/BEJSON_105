@@ -4,12 +4,15 @@
  * Description:    Standardized Flow Graph Starter Templates (Linear Pipeline,
  *                 Feature Gate Branching, and Counter Accumulator Loop).
  * Version:        1.0.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date Created:   2026-11-22
  * Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  7b2a9411-cf55-4e33-9988-1a2b3c4d5e6f
  * License:        PolyForm Noncommercial License 1.0.0 (PolyForm-Noncommercial-1.0.0)
+ * Module Purpose: Standardized Flow Graph Starter Templates (Linear Pipeline,
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Date:           2026-12-30
  */
 
 'use strict';

@@ -1,6 +1,14 @@
 """
-Release_Version: 320
+Release_Version: 350
 lib_bejson_Modern_Agent_capability_tokens.py | HMAC-SHA256 capability tokens with attenuation and non-delegable surface checks | 10102 | 2026-11-17 | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton | e56e2ad2-b2ed-454f-ba2a-3517ea8bd850
+Library:        lib_bejson_Modern_Agent_capability_tokens.py
+Family:         Modern_Agent
+Module Purpose: lib_bejson_Modern_Agent_capability_tokens module in Modern_Agent family.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Date:           2026-12-30
+Author:         Elton Boehnen
+Format_Creator: Elton Boehnen
+RELATIONAL_ID:  f24130a1-4846-459d-b460-a82b3788680e
 """
 import base64
 import hashlib

@@ -4,7 +4,7 @@ Family:          BEHTML
 Module Purpose:  Element table schema (105) and known element-type / content-kind sets.
 Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access via the Core field map.
 Version:         1.0.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-13
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -42,9 +42,15 @@ _ELEMENT_FIELDS_V2 = (
     ("content_kind",  "string"),   # see KNOWN_CONTENT_KINDS
 )
 
+def _deterministic_uuid4(label: str) -> str:
+    raw = bytearray(uuid.uuid5(_FIELD_NS, label).bytes)
+    raw[6] = (raw[6] & 0x0F) | 0x40  # RFC 4122 version 4
+    raw[8] = (raw[8] & 0x3F) | 0x80  # RFC 4122 variant
+    return str(uuid.UUID(bytes=bytes(raw)))
+
 SCHEMA_BEHTML_ELEMENT_v2: List[Dict[str, str]] = [
     {"name": name, "type": ftype,
-     "field_uuid": str(uuid.uuid5(_FIELD_NS, f"BEHTMLElement.{name}"))}
+     "field_uuid": _deterministic_uuid4(f"BEHTMLElement.{name}")}
     for name, ftype in _ELEMENT_FIELDS_V2
 ]
 

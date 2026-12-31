@@ -4,11 +4,14 @@
  * Description:     Authoritative Gaming_Editors Core Engine for Node.js/JS asset dual-export,
  *                  Base64 Data URI conversion, and validated Format 105a manifest writing.
  * Version:         1.1.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   5d96c33b-643c-45a0-9a62-3ad3f3f5699c
  * License:         PolyForm-Noncommercial-1.0.0
+ * Module Purpose: Authoritative Gaming_Editors Core Engine for Node.js/JS asset dual-export,
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 "use strict";
 

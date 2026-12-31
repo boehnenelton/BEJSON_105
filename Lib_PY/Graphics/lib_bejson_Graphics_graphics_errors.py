@@ -8,12 +8,15 @@ Version:        1.1.0
 Date:           2026-11-01
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  9a5e8c1b-7d2f-4e0a-b3c4-1d2e3f4a5b6c
-Release_Version: 320
+Release_Version: 350
 
 Range claim: 500-519. Checked against libraries_105 + libraries_105:
 Core 1-99 (MD 90-99), Core_Nesting 130-159, Core_Extension 160-189, AI 200-235,
 Standards 250-269, Cognition 270-289, BEHTML 300-329, BEHTML_IDE 330-359,
 Terminal_Menus 360-389, Diagrams 420-449, Bookmaker 450-479, Lists 480-499: no overlap.
+Module Purpose: Unified error registry for Graphics Domain (500-519).
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

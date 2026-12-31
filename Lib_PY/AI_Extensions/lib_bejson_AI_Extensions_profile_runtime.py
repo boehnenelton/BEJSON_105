@@ -3,7 +3,7 @@ Library:         lib_bejson_AI_Extensions_profile_runtime.py
 Family:          AI_Extensions
 Module Purpose:  Validate, fingerprint, run and sandbox-host the Parser/Renderer code carried inside a 105 AI profile (Parser_Language / Parser / Renderer columns). Stdlib only; python parsers run in an isolated subprocess, javascript in a node vm or the browser sandbox; unapproved code never runs.
 Version:         1.0.2
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -13,6 +13,7 @@ Changelog:
   1.0.2 (2026-11-17) -- docstring pointed at the removed 104 gemini_profiles_run_parser; now ai_profiles_run_parser.
   1.0.1 (2026-11-17) -- allow pragma on the temp-JS write flagged by the AI_Core validator (no behavior change).
   1.0.0 (2026-11-17) -- Ported from lib_bejson_AI_profile_parser_runtime.py 1.0.0 (104 family AI). Works on 105 profiles through AI_Core.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 import ast
 import hashlib

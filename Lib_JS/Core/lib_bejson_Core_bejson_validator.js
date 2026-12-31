@@ -9,7 +9,7 @@
  * Contact:        boehnenelton2024@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  1936c78d-98d7-4817-beea-4eb9ef014c5c
- * Release_Version: 320
+ * Release_Version: 350
  *
  * Changelog:
  *   3.4.1 - 2026-10-29: error-code fix: JS now returns the same code as Python on the conformance corpus.
@@ -23,6 +23,8 @@
  *           - Exported validate_bejson() and _bejson_validator_type_problem().
  *   2.2.0 - 2026-10-03: Format_Version 105 / 105a / 105db accepted (parity with
  *           PY validator 3.3.0).
+ * Module Purpose: Structural integrity checker for positional values and mandatory keys.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 'use strict';
@@ -52,7 +54,8 @@ const {
   E_ATOMIC_WRITE_FAILED
 } = BEJSON_ERRORS;
 
-const VALID_VERSIONS = new Set(['105', '105a', '105SF']);
+const VALID_VERSIONS = new Set(['104', '104a', '105', '105a', '105SF']);
+const _ENTITY_NAME_RE = /^[A-Za-z][A-Za-z0-9_]*$/;
 const VERSIONS_105      = new Set(['105', '105a']);
 const MANDATORY_KEYS    = ['Format', 'Format_Version', 'Format_Creator', 'Records_Type', 'Fields', 'Values'];
 const VALID_FIELD_TYPES = new Set(['string', 'integer', 'number', 'boolean', 'array', 'object']);
@@ -300,7 +303,7 @@ function bejson_validator_check_records_type(doc, version) {
     throw new BEJSONValidationError('Records_Type not an array', E_INVALID_RECORDS_TYPE);
   }
   const count = rt.length;
-  if (version === '105' || version === '105a') {
+  if (version === '104' || version === '104a' || version === '105' || version === '105a') {
     if (count !== 1 || typeof rt[0] !== 'string') {
       _state.addError(
         `For BEJSON ${version}, 'Records_Type' must contain exactly one string. Found ${count} entries.`,
@@ -320,6 +323,12 @@ function bejson_validator_check_records_type(doc, version) {
         throw new BEJSONValidationError(`Duplicate Records_Type: ${rt[i]}`, E_INVALID_RECORDS_TYPE);
       }
       seen.add(rt[i]);
+    }
+  }
+  for (let i = 0; i < rt.length; i++) {
+    if (typeof rt[i] !== 'string' || (!_ENTITY_NAME_RE.test(rt[i]) && !(version === '105a' && doc.Schema_Name === 'Chunked-105a' && rt[i] === '105_Chunk'))) {
+      _state.addError(`Invalid Records_Type entry '${rt[i]}': must match ^[A-Za-z][A-Za-z0-9_]*$`, `Records_Type[${i}]`);
+      throw new BEJSONValidationError(`Invalid Records_Type entry: '${rt[i]}'`, E_INVALID_RECORDS_TYPE);
     }
   }
 }
@@ -345,12 +354,19 @@ function bejson_validator_check_fields_structure(doc, version) {
     }
 
     const name = fieldDef['name'];
-    if (typeof name !== 'string') {
+    if (typeof name !== 'string' || !name) {
       _state.addError(
         `Field at index ${i}: Missing or invalid 'name' (must be string)`,
         `Fields[${i}]`,
       );
       throw new BEJSONValidationError(`Field ${i} bad name`, E_INVALID_FIELDS);
+    }
+    if (name.startsWith('_') || name === 'record_uuid') {
+      _state.addError(
+        `[E_RESERVED_KEY_COLLISION] Reserved field name collision: '${name}'`,
+        `Fields[${i}]`,
+      );
+      throw new BEJSONValidationError(`Reserved field name collision: '${name}'`, E_RESERVED_KEY_COLLISION);
     }
 
     if (seenNames.has(name)) {
@@ -368,7 +384,7 @@ function bejson_validator_check_fields_structure(doc, version) {
       throw new BEJSONValidationError(`Field '${name}' (index ${i}) has invalid type '${ftype}'. Must be exactly one of ${JSON.stringify([...VALID_FIELD_TYPES].sort())} (lowercase).`, E_INVALID_FIELDS);
     }
 
-    if (version === '105a' && (ftype === 'array' || ftype === 'object')) {
+    if ((version === '104a' || version === '105a') && (ftype === 'array' || ftype === 'object')) {
       _state.addError(
         `[${E_INVALID_FIELDS}] ${version} forbids complex type: ${ftype} (Field '${name}' index ${i})`,
         `Fields[${i}]`,
@@ -542,10 +558,10 @@ function bejson_validator_check_105_strict_integrity(doc) {
   for (let i = 0; i < fields.length; i++) {
     const f = fields[i];
     const u = f['field_uuid'];
-    if (typeof u !== 'string' || !u) {
-      const msg = `field '${f['name']}' missing a valid field_uuid key`;
-      _state.addError(`[E_INVALID_FIELDS] ${msg}`, `Fields[${i}]`);
-      throw new BEJSONValidationError(msg, E_INVALID_FIELDS);
+    if (typeof u !== 'string' || !u || !_UUID_V4_RE.test(u)) {
+      const msg = `field '${f['name']}' missing a valid UUIDv4 field_uuid key`;
+      _state.addError(`[E_FIELD_INTEGRITY_MISMATCH] ${msg}`, `Fields[${i}]`);
+      throw new BEJSONValidationError(msg, BEJSON_ERRORS.E_FIELD_INTEGRITY_MISMATCH);
     }
     if (seenF.has(u)) {
       const msg = `duplicate field_uuid '${u}'`;
@@ -560,23 +576,7 @@ function bejson_validator_check_105_strict_integrity(doc) {
   const seenR = new Set();
   const values = doc['Values'] || [];
 
-  for (let i = 0; i < values.length; i++) {
-    const row = values[i];
-    const u = Array.isArray(row) && row.length > uuidCol ? row[uuidCol] : null;
-    if (typeof u !== 'string' || !u) {
-      const msg = `row ${i} missing a valid record_uuid at index ${uuidCol}`;
-      _state.addError(`[E_INVALID_VALUES] ${msg}`, `Values[${i}][${uuidCol}]`);
-      throw new BEJSONValidationError(msg, E_INVALID_VALUES);
-    }
-    if (seenR.has(u)) {
-      const msg = `duplicate record_uuid '${u}' at row ${i}`;
-      _state.addError(`[E_INVALID_VALUES] ${msg}`, `Values[${i}][${uuidCol}]`);
-      throw new BEJSONValidationError(msg, E_INVALID_VALUES);
-    }
-    seenR.add(u);
-  }
-
-  // Check 105 values (row length and types)
+  // Check 105 row lengths FIRST so short rows return E_RECORD_LENGTH_MISMATCH (9)
   const expectedLen = fields.length + 1;
   let shapeErrorCount = 0;
   let firstErr = null;
@@ -595,6 +595,29 @@ function bejson_validator_check_105_strict_integrity(doc) {
       shapeErrorCount++;
       continue;
     }
+  }
+  if (firstErr && firstErr.code === E_RECORD_LENGTH_MISMATCH) {
+    throw new BEJSONValidationError(firstErr.msg, firstErr.code);
+  }
+
+  for (let i = 0; i < values.length; i++) {
+    const row = values[i];
+    const u = Array.isArray(row) && row.length > uuidCol ? row[uuidCol] : null;
+    if (typeof u !== 'string' || !u || !_UUID_V4_RE.test(u)) {
+      const msg = `row ${i} missing a valid UUIDv4 record_uuid at index ${uuidCol}`;
+      _state.addError(`[E_RECORD_NOT_FOUND] ${msg}`, `Values[${i}][${uuidCol}]`);
+      throw new BEJSONValidationError(msg, BEJSON_ERRORS.E_RECORD_NOT_FOUND);
+    }
+    if (seenR.has(u)) {
+      const msg = `duplicate record_uuid '${u}' at row ${i}`;
+      _state.addError(`[E_INVALID_VALUES] ${msg}`, `Values[${i}][${uuidCol}]`);
+      throw new BEJSONValidationError(msg, E_INVALID_VALUES);
+    }
+    seenR.add(u);
+  }
+
+  for (let i = 0; i < values.length; i++) {
+    const row = values[i];
 
     for (let j = 0; j < fields.length; j++) {
       const col = bejson_validator_row_col(version, j);
@@ -645,7 +668,7 @@ function bejson_validator_check_105_uuid_format(doc) {
 // mirrors bejson_validator_check_custom_headers
 // ---------------------------------------------------------------------------
 
-const _PASCAL_CASE = /^[A-Z][a-zA-Z0-9_]*$/;
+const _PASCAL_CASE = /^[A-Z][A-Za-z0-9]*(?:_[A-Z0-9][A-Za-z0-9]*)*$/;
 
 const IN_MEMORY_ONLY_KEYS = new Set(['_nestingFieldMap', '_bejson_field_map_fp']);
 function bejson_validator_check_custom_headers(doc, version, persisted = true) {
@@ -659,12 +682,19 @@ function bejson_validator_check_custom_headers(doc, version, persisted = true) {
       }
       continue;
     }
-    if (version === '105') {
+    if (version === '104' || version === '105') {
       _state.addError(
         `For BEJSON ${version}, custom top-level key '${key}' is not permitted.`,
         `Top-Level Keys/${key}`,
       );
       throw new BEJSONValidationError(`Unexpected key: ${key}`, E_RESERVED_KEY_COLLISION);
+    }
+    if ((version === '104a' || version === '105a') && !_PASCAL_CASE.test(key)) {
+      _state.addError(
+        `Custom header '${key}' in ${version} must be PascalCase`,
+        `Top-Level Keys/${key}`,
+      );
+      throw new BEJSONValidationError(`Custom header '${key}' in ${version} must be PascalCase`, E_INVALID_FORMAT);
     }
   }
   return true;

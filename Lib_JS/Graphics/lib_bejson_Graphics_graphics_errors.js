@@ -3,11 +3,14 @@
  * Family:          Graphics
  * Description:     Unified error registry for Graphics 105 Family (500-519), JS parity with Lib_PY/Graphics.
  * Version:         1.0.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-11-24
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   9c6aca4a-71b7-4f94-8e01-17db70f19114
  * License:         PolyForm-Noncommercial-1.0.0
+ * Module Purpose: Unified error registry for Graphics 105 Family (500-519), JS parity with Lib_PY/Graphics.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 "use strict";
 

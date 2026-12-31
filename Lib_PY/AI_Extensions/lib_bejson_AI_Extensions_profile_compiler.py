@@ -8,7 +8,7 @@ Module Purpose:  Dynamic System Instruction compiler and affective (temper) engi
                  (evaluate_temper_delta, step_temper, get_temper_descriptor) for ext_persona_depth
                  when Persona_Depth_Enabled is True. Stdlib only.
 Version:         2.0.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-12-04
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
@@ -19,6 +19,7 @@ Changelog:
           Delegates Turn 1 5-stage compilation to ai_profile_ext_compile_instruction; rejects
           legacy AI_Profile / AI_Profile_v2 documents; retains temper math for ext_persona_depth
           when Persona_Depth_Enabled is True.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 from __future__ import annotations
 

@@ -7,9 +7,12 @@ Version:        1.0.0
 Date:           2026-11-25
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  5c6d7e8f-1a2b-4390-8712-4e5f6a7b8c9d
-Release_Version: 320
+Release_Version: 350
 Domains:        [global, libraries_105, data_bejson, python]
 License:        PolyForm-Noncommercial-1.0.0
+Module Purpose: Playwright Session Driver, Row-by-Row Action List Execution Engine,
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

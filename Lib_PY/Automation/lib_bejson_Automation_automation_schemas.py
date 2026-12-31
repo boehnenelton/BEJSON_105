@@ -12,7 +12,10 @@ Date:           2026-11-11
 Author:         Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 RELATIONAL_ID:  c28f10ea-4b92-4982-95f3-189f72b93081
 License:        PolyForm Noncommercial License 1.0.0
-Release_Version: 320
+Release_Version: 350
+Module Purpose: Canonical BEJSON 105a schema definitions, field maps, and manifest templates.
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+Format_Creator: Elton Boehnen
 """
 
 from __future__ import annotations

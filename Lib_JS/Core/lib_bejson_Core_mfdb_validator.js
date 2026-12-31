@@ -8,14 +8,14 @@
  * Glossary:        BEJSON 105, 105a, and 105SF are the Integrity Era formats (Format_Version). 105SF = ONE file holding 2+ entity types
  *                  (Record_Type_Parent discriminator, null-padding). MFDB is NOT a format and NOT 104db: it is a layer made of one 104a manifest
  *                  (105a.mfdb.bejson) plus dense 104 entity files linked by Parent_Hierarchy. mfdb140 = an MFDB packed into one Chunked-105a document.
- * Version:         2.2.0
- * Release_Version: 320
+ * Version:         2.2.1
+ * Release_Version: 350
  * Date:            2026-10-30
  * Changelog:
  *   2.2.0 - 2026-10-30: Added mfdb_validator_check_referential_integrity (standalone FK audit, PY/TS/SH parity, verified on a shared corpus); Network_Role validation; strict-FK errors carry the numeric FK code.  Absolute file_path / Parent_Hierarchy treated as escaping the root.
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
- * RELATIONAL_ID:   8a3d61dd-9d55-4963-8d8a-426e49ae4eff
+ * RELATIONAL_ID:   6833800e-fc00-44ed-9349-b9e212fe9fc6
  */
 
 'use strict';
@@ -239,9 +239,9 @@ function mfdb_validator_validate_manifest(manifestPath) {
 
   const doc = _loadJson(manifestPath);
 
-  if (doc.Format_Version !== '105a') {
-    _mAddError("Manifest must be Format_Version '105a'", 'Format_Version');
-    throw new MFDBValidationError('Manifest must be 105a', E_MFDB_NOT_MANIFEST);
+  if (doc.Format_Version !== '104a' && doc.Format_Version !== '105a') {
+    _mAddError("Manifest must be Format_Version '104a' or '105a'", 'Format_Version');
+    throw new MFDBValidationError('Manifest must be 104a or 105a', E_MFDB_NOT_MANIFEST);
   }
 
   const rt = doc.Records_Type || [];
@@ -297,6 +297,11 @@ function mfdb_validator_validate_manifest(manifestPath) {
     }
 
     const resolved = _resolveEntityPath(manifestPath, filePath);
+    const guard = require('./lib_bejson_Core_bejson_path_guard.js');
+    if (_fileExists(resolved) && !guard.bejson_path_guard_is_within_root(filePath, require('path').dirname(require('path').resolve(manifestPath)))) {
+      _mAddError(`[${E_MFDB_ENTITY_NOT_FOUND}] Path resolves outside root: ${filePath}`, `Values[${i}]/file_path`);
+      throw new MFDBValidationError(`Path resolves outside root: ${filePath}`, E_MFDB_ENTITY_NOT_FOUND);
+    }
     if (!_fileExists(resolved)) {
       _mAddError(`[${E_MFDB_ENTITY_NOT_FOUND}] Entity file not found: ${filePath}`, `Values[${i}]/file_path`);
       throw new MFDBValidationError(`Entity file not found: ${resolved}`, E_MFDB_ENTITY_NOT_FOUND);
@@ -332,9 +337,9 @@ function mfdb_validator_validate_entity_file(entityPath, checkBidirectional = tr
 
   const doc = _loadJson(entityPath);
 
-  if (doc.Format_Version !== '105' && doc.Format_Version !== '105') {
-    _mAddError(`[${E_MFDB_NOT_ENTITY_FILE}] Entity file must be Format_Version 105`, 'Format_Version');
-    throw new MFDBValidationError('Entity file must be 105', E_MFDB_NOT_ENTITY_FILE);
+  if (doc.Format_Version !== '104' && doc.Format_Version !== '105') {
+    _mAddError(`[${E_MFDB_NOT_ENTITY_FILE}] Entity file must be Format_Version 104 or 105`, 'Format_Version');
+    throw new MFDBValidationError('Entity file must be 104 or 105', E_MFDB_NOT_ENTITY_FILE);
   }
 
   const parentHierarchy = doc.Parent_Hierarchy;
@@ -393,7 +398,7 @@ function mfdb_validator_validate_entity_file(entityPath, checkBidirectional = tr
     let manifestDoc, entries;
     try {
       manifestDoc = _loadJson(manifestPath);
-      if (manifestDoc.Format_Version !== '105a' || JSON.stringify(manifestDoc.Records_Type) !== JSON.stringify(['mfdb'])) {
+      if ((manifestDoc.Format_Version !== '104a' && manifestDoc.Format_Version !== '105a') || JSON.stringify(manifestDoc.Records_Type) !== JSON.stringify(['mfdb'])) {
         _mAddError(`[${E_MFDB_NOT_MANIFEST}] Parent_Hierarchy target is not an MFDB manifest`, 'Parent_Hierarchy');
         throw new MFDBValidationError('Parent_Hierarchy target is not an MFDB manifest', E_MFDB_NOT_MANIFEST);
       }
@@ -474,7 +479,7 @@ function mfdb_validator_validate_database(manifestPath, strictFk = false) {
     }
   }
 
-  if (strictFk) {
+  if (strictFk || String((manifestDoc && manifestDoc.Ref_Integrity) || '').toLowerCase() === 'true') {
     const fkErrors = mfdb_validator_check_referential_integrity(manifestPath);
     if (fkErrors && fkErrors.length > 0) {
       for (const err of fkErrors) {
@@ -894,8 +899,8 @@ function mfdb_validator_detect_mfdb_in_chunk(doc) {
       continue;
     }
 
-    if (entityDoc.Format_Version !== "105" && entityDoc.Format_Version !== "105") {
-      entityResult.errors.push("Entity Format_Version must be '105'.");
+    if (entityDoc.Format_Version !== "104" && entityDoc.Format_Version !== "105") {
+      entityResult.errors.push("Entity Format_Version must be '104' or '105'.");
     }
     if (JSON.stringify(entityDoc.Records_Type) !== JSON.stringify([entityName])) {
       entityResult.errors.push(`Entity Records_Type must be exactly ['${entityName}'].`);

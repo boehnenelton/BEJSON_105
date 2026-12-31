@@ -4,7 +4,7 @@ Family:          BEHTML
 Module Purpose:  BEHTML family error registry (300-329). Hard codes are E_, soft (advisory) codes are W_.
 Architecture:    BEHTML on BEJSON 105: one 105 table, one row per placed element, X0-X7 lanes, Ry=32px rows, Rz=32px layers; all field access via the Core field map.
 Version:         1.1.1
-Release_Version: 320
+Release_Version: 350
 Date:            2026-12-18
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen

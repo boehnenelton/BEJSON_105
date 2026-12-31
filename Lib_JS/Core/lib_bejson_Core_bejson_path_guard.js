@@ -4,11 +4,14 @@
  * Family:          Core
  * Description:     Path confinement guard preventing root escape, symlink traversal, and null-byte injection in Node.js.
  * Version:         1.1.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-12-14
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * RELATIONAL_ID:   5c2aed3b-d2cb-4f71-9d18-9bb7be9eaa1f
  * License:         PolyForm-Noncommercial-1.0.0
+ * Module Purpose: Path confinement guard preventing root escape, symlink traversal, and null-byte injection in Node.js.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 "use strict";
 const fs = require("fs");

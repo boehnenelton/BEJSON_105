@@ -182,6 +182,28 @@ fkcase("target_is_104",{"vals":lambda cu:["x","y"]},cust_fmt="104")
 def _missing(m):
     mf=jl(m); n=[x["name"] for x in mf["Fields"]]; mf["Values"][0][n.index("file_path")]="data/missing.bejson"; jd(mf,m)
 fkcase("entity_file_missing",{"manifest":_missing})
+# F4 parity cases: FK declared at Fields[0] (must check col 1, never col 0 record_uuid)
+def _fk_col0_case(name, self_ref=False, dangling=False):
+    root=f"{OUT}/fk/{name}"
+    if self_ref:
+        flds=[{"name":"parent_uuid_fk","type":"string","field_uuid":str(_u.uuid4()),"fk_target_entity":"Node","fk_on_delete":"null"}]
+        m=M.mfdb_core_create_database(root,"Tree",[{"name":"Node","fields":flds,"format_version":"105"}],mfdb_version="1.40")
+        M.mfdb_core_add_entity_record_105(m,"Node",[None])
+        np=M._get_entity_path(m,"Node"); nd=jl(np)
+        nd["Values"][0][1]="ffffffff-0000-4000-8000-000000000009" if dangling else nd["Values"][0][0]
+        jd(nd,np)
+    else:
+        flds=[{"name":"cust_ref","type":"string","field_uuid":str(_u.uuid4()),"fk_target_entity":"Customer","fk_on_delete":"restrict"}]
+        m=M.mfdb_core_create_database(root,"Shop",[{"name":"Customer","fields":[S("cust_name")],"format_version":"105"},{"name":"Order","fields":flds,"format_version":"105"}],mfdb_version="1.40")
+        M.mfdb_core_add_entity_record_105(m,"Customer",["ann"])
+        ce=jl(M._get_entity_path(m,"Customer"))
+        cu=ce["Values"][0][0]
+        M.mfdb_core_add_entity_record_105(m,"Order",["ffffffff-0000-4000-8000-000000000008" if dangling else cu])
+    a=MV.mfdb_validator_check_referential_integrity(m)
+    r=MV.validate_mfdb_database(m,strict_fk=True)
+    fkexp[name]={"audit":sorted([x["code"]+"|"+str(x["entity"]) for x in a]),"strict_valid":r.valid}
+_fk_col0_case("fk_col0_ok", self_ref=False, dangling=False)
+_fk_col0_case("fk_col0_self_dangling", self_ref=True, dangling=True)
 json.dump(fkexp,open(OUT+"/fk_expected.json","w"),indent=1)
 print(len(fkexp),"fk cases")
 print(len(exp),"validate cases;",len(mexp),"mfdb cases")

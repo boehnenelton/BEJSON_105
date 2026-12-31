@@ -3,11 +3,12 @@ Library:         lib_bejson_AI_Extensions_pre_whitespace_normalizer.py
 Family:          AI_Extensions
 Module Purpose:  Pre-stage plugin: collapses runs of blank lines and trailing spaces in the prompt.
 Version:         1.0.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-17
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   29f4b80d-7bd3-4796-8784-6611a27f8024
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 from __future__ import annotations
 

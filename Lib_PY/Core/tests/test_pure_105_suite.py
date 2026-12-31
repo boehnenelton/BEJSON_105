@@ -62,7 +62,7 @@ class TestPure105Ecosystem(unittest.TestCase):
         self.assertTrue(validate_bejson(d105a).valid)
 
     def test_legacy_versions_rejected(self):
-        for legacy in ("104", "104a", "104db", "105db", "104SF"):
+        for legacy in ("104db", "105db", "104SF"):
             doc = {
                 "Format": "BEJSON",
                 "Format_Version": legacy,

@@ -6,10 +6,11 @@
  * Module Purpose:  Application state with undo history kept in one BEJSON 105SF document (StateNode + History).
  * Format_Scope:    105SF only (single file; NOT MFDB)
  * Version:         3.0.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-12-09
  * Author:          Elton Boehnen
  * Format_Creator:  Elton Boehnen
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 'use strict';
 

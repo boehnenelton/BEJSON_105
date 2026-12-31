@@ -4,11 +4,12 @@ Family:          AI_Core
 Module Purpose:  Consolidated SPI interfaces and engine lifecycle mixin for AI_Core multi-engine routing.
                  Re-exports all legacy Base* classes as canonical *Interface contracts without breaking subclasses.
 Version:         2.2.0
-Release_Version: 320
+Release_Version: 350
 Date:            2026-11-29
 Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 Format_Creator:  Elton Boehnen
 RELATIONAL_ID:   8c4f1a2d-5e9b-4c7a-91d3-6b0e2f8a4c11
+Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
 """
 from __future__ import annotations
 

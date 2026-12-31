@@ -32,7 +32,7 @@
  * Contact:        eltonboehnen@gmail.com | boehnenelton2024.pages.dev | github.com/boehnenelton
  * Format_Creator: Elton Boehnen
  * RELATIONAL_ID:  0520d3a1-2a61-453d-acad-52be883bf67c
- * Release_Version: 320
+ * Release_Version: 350
  */
 
 import { BEJSONDocument, MFDBCoreError } from "../lib_bejson_Core_bejson_types";

@@ -7,7 +7,7 @@
  *                  - Maintains a live BEJSON schema (mfdb140 package, 104a manifest, and live position map).
  *                  - Supports single-file mfdb140 import/export validated via Core JS libraries.
  * Version:         1.2.0
- * Release_Version: 320
+ * Release_Version: 350
  * Date:            2026-11-30
  * Author:          Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
  * Format_Creator:  Elton Boehnen
@@ -27,6 +27,7 @@
  *   snapPoint(cx, cy). addObject/moveObject snap the target BEFORE collision resolution, so
  *   collision always wins over the grid. Extensions that mirror positions into their own state call
  *   the static helper directly. Default OFF: exports and behaviour are byte-identical to v1.1.0.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
  */
 
 (function () {

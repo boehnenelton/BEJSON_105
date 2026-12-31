@@ -9,7 +9,10 @@
  * Date:           2026-10-30
  * Changelog:
  *   1.0.1 - 2026-10-30: Records_Type key fix (was Record_Type).
- * Release_Version: 320
+ * Release_Version: 350
+ * Module Purpose: BEJSON 105a Schemas for Blank-Slate Stages, Dynamic Frames & Row-Per-Frame Animations.
+ * Architecture:   BEJSON Integrity Era (105/105a/105SF + Legacy 104/104a, MFDB 1.40/1.31)
+ * Format_Creator: Elton Boehnen
  */
 
 'use strict';
