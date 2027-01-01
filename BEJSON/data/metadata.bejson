@@ -234,7 +234,7 @@
       "Core",
       "TS",
       "dist/bejson_core_bundle.ts",
-      "fed70294f1284ea61ec04d49fda768a941916c8b9d10d84c8c960b1985aaae8c",
+      "6d26e47ed43268aa6acf489059ee298e6df4c884fbe18140c4c43704bb8e9182",
       "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.ts verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
     ],
     [
@@ -243,7 +243,7 @@
       "Core",
       "SH",
       "dist/bejson_core_bundle.sh",
-      "8b6c217fd7b88c1e2a4723ecbb4033e9a82523fe33ebb2b8891a1b80eace1927",
+      "d5f865aa754af2663940af225d8a568a8cda515d436bcc61afed91841ca36217",
       "Pinned SHA-256 hash of compiled dist/bejson_core_bundle.sh verified against live dist/ by test_dist_bundle_parity.py (M5/N6)."
     ]
   ]

@@ -514,6 +514,16 @@ def build_ts_bundle_text(
 
     for mod_id, filename, body in rendered_namespaces:
         lines.append(f"// === @bejson:mod {mod_id} ({filename}) ===")
+        stripped_body = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
+        non_comment_lines = [
+            ln.strip() for ln in stripped_body.splitlines()
+            if ln.strip() and not ln.strip().startswith("//")
+        ]
+        reexport_stars = re.findall(r"^// \[re-export-star\] ([A-Za-z0-9_]+)$", body, flags=re.M)
+        if not non_comment_lines and len(reexport_stars) == 1:
+            lines.append(f"export import {mod_id} = {reexport_stars[0]};")
+            lines.append("")
+            continue
         lines.append(f"export namespace {mod_id} {{")
         for src_line in body.splitlines():
             lines.append("  " + src_line if src_line else "")
@@ -722,7 +732,7 @@ compiled_bejson_self_test() {{
     fi
 
     local tmp_file
-    tmp_file="$(mktemp /tmp/compiled_bejson_XXXXXX.bejson)"
+    tmp_file="$(mktemp "${{TMPDIR:-/tmp}}/compiled_bejson_XXXXXX.bejson")"
     trap 'rm -f "$tmp_file"' RETURN
 
     local doc
@@ -883,14 +893,14 @@ def build_template_html(js_bundle_body: str, out_path: Path) -> None:
     }};
 
     const recUuid = core.bejson_core_add_record_105(doc105, ["compiled_html_item", 42]);
-    const integrityErrors = core.bejson_core_verify_105_integrity(doc105);
+    const integrityReport = core.bejson_core_verify_105_integrity(doc105);
     const valRes = core.validate_bejson(doc105);
 
     if (!valRes.valid) {{
       throw new Error("Validation failed: " + JSON.stringify(valRes.errors));
     }}
-    if (integrityErrors.length !== 0) {{
-      throw new Error("105 integrity errors: " + JSON.stringify(integrityErrors));
+    if (!integrityReport || !integrityReport.ok || !Array.isArray(integrityReport.errors) || integrityReport.errors.length !== 0) {{
+      throw new Error("105 integrity errors: " + JSON.stringify(integrityReport));
     }}
 
     return {{

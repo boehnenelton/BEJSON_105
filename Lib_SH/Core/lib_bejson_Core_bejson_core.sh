@@ -350,6 +350,54 @@ bejson_core_add_record() {
     echo "$doc" | jq --argjson row "$values_json" '.Values += [$row]'
 }
 
+# bejson_core_add_record_105 <doc_json> <values_json_array_without_uuid> [explicit_record_uuid]
+# Validates Format_Version (105/105a), row length, and field value types, prepends
+# a column-0 UUIDv4 (or explicit UUID), and writes the updated document JSON to stdout.
+bejson_core_add_record_105() {
+    local bejson_doc_json="$1"
+    local bejson_row_values_json="$2"
+    local bejson_explicit_uuid="${3:-}"
+
+    local bejson_format_version
+    bejson_format_version="$(jq -r '.Format_Version // empty' <<< "$bejson_doc_json")"
+    case "$bejson_format_version" in
+        105|105a) ;;
+        *)
+            echo "ERROR: bejson_core_add_record_105 requires Format_Version 105 or 105a (got '${bejson_format_version}')" >&2
+            return "${E_FORMAT_UNSUPPORTED:-81}" ;;
+    esac
+
+    if ! jq -e 'type == "array"' <<< "$bejson_row_values_json" >/dev/null 2>&1; then
+        echo "ERROR: bejson_core_add_record_105 requires a JSON array of field values" >&2
+        return "${E_INVALID_VALUES:-7}"
+    fi
+
+    local bejson_expected_field_count bejson_actual_value_count
+    bejson_expected_field_count="$(jq '.Fields | length' <<< "$bejson_doc_json")"
+    bejson_actual_value_count="$(jq 'length' <<< "$bejson_row_values_json")"
+    if [[ "$bejson_actual_value_count" -ne "$bejson_expected_field_count" ]]; then
+        echo "ERROR: Record length mismatch: expected ${bejson_expected_field_count} field value(s), got ${bejson_actual_value_count}" >&2
+        return "${E_RECORD_LENGTH_MISMATCH:-9}"
+    fi
+
+    local bejson_field_index bejson_field_type bejson_cell_value_json
+    for (( bejson_field_index=0; bejson_field_index < bejson_expected_field_count; bejson_field_index++ )); do
+        bejson_field_type="$(jq -r --argjson fi "$bejson_field_index" '.Fields[$fi].type // "string"' <<< "$bejson_doc_json")"
+        bejson_cell_value_json="$(jq -c --argjson fi "$bejson_field_index" '.[$fi]' <<< "$bejson_row_values_json")"
+        if ! bejson_core_coerce_value "$bejson_cell_value_json" "$bejson_field_type" >/dev/null; then
+            return "${E_TYPE_MISMATCH:-8}"
+        fi
+    done
+
+    local bejson_record_uuid="$bejson_explicit_uuid"
+    if [[ -z "$bejson_record_uuid" ]]; then
+        bejson_record_uuid="$(_sf_gen_uuid4)"
+    fi
+
+    jq --arg u "$bejson_record_uuid" --argjson row "$bejson_row_values_json" \
+        '.Values += [[$u] + $row]' <<< "$bejson_doc_json"
+}
+
 bejson_core_remove_record() {
     local doc="$1"
     local index="$2"
@@ -415,6 +463,7 @@ export -f bejson_core_invalidate_field_map_file
 export -f bejson_core_clear_field_map_cache
 export -f bejson_core_get_record_count
 export -f bejson_core_add_record
+export -f bejson_core_add_record_105
 export -f bejson_core_remove_record
 export -f bejson_core_update_field
 export -f bejson_core_filter_rows
