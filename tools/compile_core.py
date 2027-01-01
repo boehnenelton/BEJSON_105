@@ -641,19 +641,18 @@ def run_self_test() -> dict:
         "Format_Version": "105",
         "Format_Creator": "Elton Boehnen",
         "Records_Type": ["AppItem"],
-        "Fields": [
-            bejson_core_define_field("item_name", "string"),
-            bejson_core_define_field("qty", "integer"),
-        ],
+        "Fields": [],
         "Values": [],
     }}
+    bejson_core_define_field(doc_105, "item_name", "string")
+    bejson_core_define_field(doc_105, "qty", "integer")
     bejson_core_add_record_105(doc_105, ["starter_widget", 1])
     rec_uuid = bejson_core_add_record_105(doc_105, ["compiled_item", 42])
     val_res = validate_bejson(doc_105)
-    integrity_errors = bejson_core_verify_105_integrity(doc_105)
+    integrity_report = bejson_core_verify_105_integrity(doc_105)
 
     assert val_res.valid, f"Validation failed: {{getattr(val_res, 'errors', val_res)}}"
-    assert integrity_errors == [], f"105 integrity errors: {{integrity_errors}}"
+    assert integrity_report.get("ok") and integrity_report.get("errors") == [], f"105 integrity errors: {{integrity_report}}"
     assert bejson_core_get_record_count(doc_105) == 2
 
     return {{
