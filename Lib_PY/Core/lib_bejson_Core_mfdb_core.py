@@ -80,10 +80,6 @@ from lib_bejson_Core_bejson_core import (
     bejson_core_remove_record,
     bejson_core_update_field,
     bejson_core_load_file,
-    bejson_core_get_record_count,
-    bejson_core_filter_rows,
-    bejson_core_sort_by_field,
-    bejson_core_get_field_index,
         bejson_core_get_field_map,
     bejson_core_add_record_105,
     bejson_core_write_cell,
@@ -488,7 +484,7 @@ class MFDBArchive:
 def mfdb_core_discover(file_path: str) -> str:
     """
     Identify the MFDB role of any file.
-    Returns one of: 'manifest', 'entity', 'archive', 'standalone'
+    Returns one of: 'manifest', 'entity', 'archive', 'standalone', 'corrupt'
     """
     p = Path(file_path)
     if not p.exists():
@@ -500,8 +496,8 @@ def mfdb_core_discover(file_path: str) -> str:
     try:
         doc = _load_json(file_path)
     except Exception as e:
-        logging.debug(f"[MFDB_Core] Could not parse {file_path} as JSON during discovery, treating as standalone: {e}")
-        return "standalone"
+        logging.warning(f"[MFDB_Core] Could not parse {file_path} as JSON during discovery, classifying as corrupt: {e}")
+        return "corrupt"
 
     version  = doc.get("Format_Version", "")
     filename = p.name
@@ -2253,9 +2249,14 @@ def mfdb_core_clear_debug_log(manifest_path: str) -> int:
             _write_checked(doc, meta_path, "debug meta log")
         _update_manifest_record_count(manifest_path, meta_name, 0)
         return deleted
+    except MFDBCoreError:
+        raise
     except Exception as e:
-        logging.debug(f"[MFDB_DEBUG] Could not clear debug log at {manifest_path}: {e}")
-        return 0
+        logging.warning(f"[MFDB_DEBUG] Could not clear debug log at {manifest_path}: {e}")
+        raise MFDBCoreError(
+            f"Could not clear debug log at {manifest_path}: {type(e).__name__}",
+            E_MFDB_CORE_WRITE_FAILED,
+        ) from e
 
 
 def mfdb_core_debug_summary(manifest_path: str) -> Dict[str, Any]:

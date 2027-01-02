@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": [],
+    "outDir": "./.ts_build",
+    "ignoreDeprecations": "6.0"
+  },
+  "include": [
+    "node.d.ts",
+    "index.ts",
+    "lib_bejson_BEHTML_*.ts",
+    "tests/*.ts"
+  ]
+}

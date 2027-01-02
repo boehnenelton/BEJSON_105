@@ -102,7 +102,6 @@ from __future__ import annotations
 import json
 import uuid
 import os
-import sys
 import time
 import shutil
 import tempfile
@@ -111,7 +110,7 @@ import uuid as _uuid
 import logging
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, Optional, Union
 
 from lib_bejson_Core_bejson_errors import (
     E_FIELD_INTEGRITY_MISMATCH,
@@ -1136,7 +1135,6 @@ from lib_bejson_Core_bejson_validator import (
     ALLOWED_FK_ACTIONS,
     ALLOWED_TYPES,
     ENTITY_NAME_RE,
-    IN_MEMORY_SF_KEYS,
     SUPPORTED_SF_VERSIONS,
     _is_valid_uuid4,
     _matches_type,

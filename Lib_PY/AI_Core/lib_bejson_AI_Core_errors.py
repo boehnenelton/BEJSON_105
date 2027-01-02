@@ -46,7 +46,7 @@ ERR_AI_TOOLING_DISABLED: Final[int] = 217
 ERR_AI_TOOLING_SYSTEM_NOT_FOUND: Final[int] = 218
 ERR_AI_TOOL_EXECUTION_FAILED: Final[int] = 219
 
-# Security, Vault & JIT Key Errors (220 - 226)
+# Security, Vault & JIT Key Errors (220 - 224)
 ERR_AI_VAULT_NOT_FOUND: Final[int] = 220
 ERR_AI_VAULT_PARSE_FAILED: Final[int] = 221
 ERR_AI_KEY_MISSING: Final[int] = 222

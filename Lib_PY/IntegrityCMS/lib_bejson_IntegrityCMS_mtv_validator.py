@@ -110,7 +110,8 @@ def validate_mtv_project_scaffold(project_root_directory_path: Path) -> Dict[str
             for err in ref_errors:
                 problems_list.append(f"Referential integrity defect: {err.get('code')}: {err.get('detail')}")
     except Exception as ref_exc:
-        problems_list.append(f"Error during referential integrity audit: {ref_exc}")
+        logger.warning("Referential integrity audit error: %s", ref_exc, exc_info=True)
+        problems_list.append(f"Error during referential integrity audit [E_REF_AUDIT:{type(ref_exc).__name__}]")
 
     # 4. Templates & Zero-fluff check
     templates_dir = project_root / "templates"
@@ -118,21 +119,15 @@ def validate_mtv_project_scaffold(project_root_directory_path: Path) -> Dict[str
         problems_list.append(f"Missing templates directory at: {templates_dir}")
     else:
         try:
-            try:
-                from scaffold_fluff_linter import audit_template
-            except ImportError:
-                import importlib.util
-                linter_path = os.path.join(CURRENT_MODULE_DIRECTORY, "scaffold_fluff_linter.py")
-                spec = importlib.util.spec_from_file_location("scaffold_fluff_linter", linter_path)
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                audit_template = mod.audit_template
+            from lib_bejson_IntegrityCMS_mtv_core import load_audit_template
+            audit_template = load_audit_template(CURRENT_MODULE_DIRECTORY)
             for tmpl_file in templates_dir.glob("*.html"):
                 findings = audit_template(tmpl_file)
                 for finding in findings:
                     problems_list.append(f"Template fluff defect in '{tmpl_file.name}': {finding}")
         except Exception as linter_exc:
-            problems_list.append(f"Failed to execute fluff linter: {linter_exc}")
+            logger.warning("Fluff linter execution error: %s", linter_exc, exc_info=True)
+            problems_list.append(f"Failed to execute fluff linter [E_FLUFF_LINTER:{type(linter_exc).__name__}]")
 
     # 5. Build script existence
     build_script = project_root / "build_site.py"

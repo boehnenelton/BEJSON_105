@@ -297,6 +297,30 @@
       "true",
       "Lib_PY/AI_Managed_Agents",
       "Additive zero-dependency Gemini Managed Agents (/v1beta/agents) CRUD + AGENTS.md/SKILL.md bundler + BEJSON 105 registry (830-849)."
+    ],
+    [
+      "2057ed8f-7f77-4a8d-991e-7646a1537512",
+      "BEHTML",
+      "TS",
+      "true",
+      "Lib_TS/BEHTML",
+      "TypeScript port of errors, core and validator (strict, zero dependencies); replays the same 1,256 Python-generated fixtures (1,269 tests). SH port not built."
+    ],
+    [
+      "14371310-e422-455b-ac53-1ccab0bad38d",
+      "System",
+      "PY",
+      "true",
+      "Lib_PY/System",
+      "BEJSON 105a state management, metric tracking, and bandwidth core, schemas, and validator (System_State and System_Metric)."
+    ],
+    [
+      "f835448c-f29f-4282-b17a-d9b493398c9c",
+      "System",
+      "SH",
+      "true",
+      "Lib_SH/System",
+      "Bash companion for BEJSON 105a System_State and System_Metric interoperability with Lib_PY/System."
     ]
   ]
 }

@@ -19,7 +19,6 @@ import datetime
 from lib_bejson_Core_bejson_core import (
     bejson_core_atomic_write,
     bejson_core_create_105a,
-    bejson_core_define_field,
     bejson_core_get_field_map,
 )
 from lib_bejson_Core_bejson_core import sf_core_create_document, sf_core_define_field

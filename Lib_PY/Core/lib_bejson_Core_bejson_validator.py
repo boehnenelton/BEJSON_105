@@ -68,7 +68,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, List, Optional, Set, Union
+from typing import Any, List, Union
 
 try:
     from lib_bejson_Core_bejson_errors import (
@@ -456,7 +456,6 @@ def bejson_validator_validate_file(file_path):
 # ==============================================================================
 # CONVERGED 105SF VALIDATION (Official BEJSON Core: 105 | 105a | 105SF)
 # ==============================================================================
-import math
 from dataclasses import dataclass as _sf_dataclass, field as _sf_field
 from pathlib import Path as _SFPath
 from typing import Any as _SFAny

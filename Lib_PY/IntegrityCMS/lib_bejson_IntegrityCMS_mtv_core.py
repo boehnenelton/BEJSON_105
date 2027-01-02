@@ -21,7 +21,6 @@ from __future__ import annotations
 import os
 import sys
 import html
-import os
 import re
 import shutil
 from pathlib import Path
@@ -514,3 +513,19 @@ def bejson_cms_promote_staging_dir(staging_dir: "Path", live_dir: "Path") -> Non
         raise
     if backup_path.exists():
         shutil.rmtree(backup_path, ignore_errors=True)
+
+
+def load_audit_template(module_dir: str):
+    """Load scaffold_fluff_linter.audit_template with explicit spec/loader None guards."""
+    try:
+        from scaffold_fluff_linter import audit_template
+        return audit_template
+    except ImportError:
+        import importlib.util
+        linter_path = os.path.join(module_dir, "scaffold_fluff_linter.py")
+        spec = importlib.util.spec_from_file_location("scaffold_fluff_linter", linter_path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Cannot load scaffold_fluff_linter from {linter_path}")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.audit_template

@@ -535,12 +535,26 @@ def bejson_tax_scaffolds_scaffold_entities(
         s.get("description", ""), s.get("primary_key", "")) for s in specs]
 
 MANIFEST_NAME = "105a.mfdb.bejson"
-_IGNORE = shutil.ignore_patterns("*.lock", "*.tmp", "__pycache__", ".git")
+_IGNORE_PATTERNS = shutil.ignore_patterns("*.lock", "*.tmp", "__pycache__", ".git")
+
+
+def _IGNORE(directory: str, names: list) -> set:
+    ignored = set(_IGNORE_PATTERNS(directory, names))
+    for name in names:
+        if os.path.islink(os.path.join(directory, name)):
+            logger.warning("Skipping symlink during Tax_Scaffolds snapshot copy: %s", os.path.join(directory, name))
+            ignored.add(name)
+    return ignored
 INSTANCE_ENTITIES = (txc.E_LINK, txc.E_DEPLOYMENT, "ConnectedSlave")  # link first: it references deployments; field sets and grafts stay
 
 def _require_empty(target_dir: str) -> None:
-    if os.path.exists(target_dir) and os.listdir(target_dir):
-        raise ScaffoldError(f"target directory is not empty: {target_dir}")
+    if os.path.exists(target_dir):
+        if os.listdir(target_dir):
+            raise ScaffoldError(f"target directory is not empty: {target_dir}")
+        try:
+            os.rmdir(target_dir)
+        except OSError as exc:
+            raise ScaffoldError(f"target directory became non-empty or could not be prepared: {target_dir}") from exc
 
 def _clear_rows(manifest_path: str, entity_name: str) -> None:
     if entity_name not in txc.manifest_entity_names(manifest_path):
@@ -558,7 +572,7 @@ def bejson_tax_scaffolds_capture_snapshot(source_manifest_path: str, snapshot_di
     if not source_report["passed"]:
         raise ScaffoldError("source database failed audit; refusing to snapshot", source_report["problems"])
     _require_empty(snapshot_dir)
-    shutil.copytree(os.path.dirname(os.path.abspath(source_manifest_path)), snapshot_dir, ignore=_IGNORE, dirs_exist_ok=True)
+    shutil.copytree(os.path.dirname(os.path.abspath(source_manifest_path)), snapshot_dir, ignore=_IGNORE, dirs_exist_ok=False)
     manifest = os.path.join(snapshot_dir, MANIFEST_NAME)
     for entity in INSTANCE_ENTITIES:
         _clear_rows(manifest, entity)
@@ -593,7 +607,7 @@ def bejson_tax_scaffolds_deploy_prebuilt(
         raise ScaffoldError(f"no snapshot manifest in {snapshot_dir}")
     taxonomy_uuid = _pick_taxonomy(snap_manifest, taxonomy_ref)
     _require_empty(target_dir)
-    shutil.copytree(snapshot_dir, target_dir, ignore=_IGNORE, dirs_exist_ok=True)
+    shutil.copytree(snapshot_dir, target_dir, ignore=_IGNORE, dirs_exist_ok=False)
     manifest = os.path.join(target_dir, MANIFEST_NAME)
     try:
         bejson_tax_scaffolds_set_network_role(manifest, "Master" if role_kind == "master" else "Slave")

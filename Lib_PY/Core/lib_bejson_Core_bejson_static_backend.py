@@ -18,7 +18,6 @@ RELATIONAL_ID:   66dfaa38-06ff-426f-aabd-9f0aedc356e8
 
 import os
 import json
-import datetime
 import logging
 
 logger = logging.getLogger("lib_bejson_Core_bejson_static_backend")

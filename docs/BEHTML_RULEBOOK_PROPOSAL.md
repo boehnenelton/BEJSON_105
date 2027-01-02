@@ -1,9 +1,9 @@
-# BEHTML Rulebook: PROPOSAL v0.3.0
+# BEHTML Rulebook: PROPOSAL v0.3.1
 
 | | |
 |---|---|
 | **Status** | **PROPOSED. Not enacted.** |
-| **Date** | 2026-12-18 |
+| **Date** | 2026-12-19 |
 | **Drafted for** | Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton |
 | **Applies to** | BEHTML family (Lib_PY/BEHTML 1.1.1, Lib_JS/BEHTML 1.1.1), Format 105, Release 320 |
 | **Working rules until enacted** | Section 12 ("Rules as currently shipped"): the behaviour of BEHTML 1.1.1 is the rulebook as far as the drafter knows. v0.2.0 folded in the first red-team fixes (RT-01..RT-09) and implemented P-1 and P-2; v0.3.0 folds in round 2 (RT2-01..RT2-06) and resolves P-10. |
@@ -153,7 +153,7 @@ An external library may add: central-point and circumference anchors (BHR-E1), w
 | ID | Rule | Status |
 |---|---|---|
 | BHR-C1 | The Python implementation is the reference. | IMPL |
-| BHR-C2 | Another language conforms when it reproduces the reference's findings (code, rule, severity, element) on the **parity fixtures** (1,256 cases incl. 23 policy-error cases: `Lib_PY/BEHTML/tests/gen_parity_fixtures.py`, replayed by `Lib_JS/BEHTML/tests/test_parity.js`). JS: 1,270/1,270 tests. Known, intentional difference: Python's Core 105 check (`core_check=True`, immutable Core) additionally requires integer-typed cells, so a `2.0` document passes the BEHTML layer in both languages but fails the Core check in Python. TS and SH: not built (language gap). | IMPL (JS) |
+| BHR-C2 | Another language conforms when it reproduces the reference's findings (code, rule, severity, element) on the **parity fixtures** (1,256 cases incl. 23 policy-error cases: `Lib_PY/BEHTML/tests/gen_parity_fixtures.py`, replayed by `Lib_JS/BEHTML/tests/test_parity.js`). JS: 1,270/1,270 tests. TS: 1,269/1,269 tests (strict `tsc`, zero dependencies). SH: not built. Known, intentional difference: Python's Core 105 check (`core_check=True`, immutable Core) additionally requires integer-typed cells, so a `2.0` document passes the BEHTML layer in both languages but fails the Core check in Python. TS and SH: not built (language gap). | IMPL (JS) |
 | BHR-C3 | Any rule change MUST update the reference, the fixtures, the error registry, the `BEJSON/` ledger and the change log in the same package. | PROP |
 
 ## 12. Rules as currently shipped (working rules until enactment)
@@ -175,7 +175,7 @@ Every row marked **IMPL** above is exactly what BEHTML 1.1.1 enforces today. Row
 | P-9 | **Move this rulebook into the Standards family** once enacted, with its own ledger entry. | Single canonical home. | Standards |
 | P-10 | **RESOLVED in 1.1.1 (BHR-D14).** Numeric literal parity. Resolved by treating `2` and `2.0` as the same value in the BEHTML layer of both languages; the Core 105 integer-typed-cell check stays stricter by design. | Found while extending the red-team fixtures; no fixture can express it because JS cannot see the difference. | Document as a known divergence, or accept floats with `is_integer()` in Python |
 | P-11 | **Allocate more error codes.** 300-329 is full. Needed for new rules (e.g. a dedicated containment or field-type code). | Reusing codes (307, 320, 301) is workable but blurs the registry. | Extend to 300-349 and shift BEHTML_IDE |
-| P-12 | **TS and SH ports** of core and validator, replaying the same fixtures. | Language gap. | After enactment |
+| P-12 | **TS and SH ports** of core and validator, replaying the same fixtures. **TS IMPLEMENTED in 1.1.1 (PKG168).** SH remains (needs `jq` plus big-integer arithmetic). | Language gap. | SH after enactment |
 
 ## 14. Enactment
 
@@ -190,3 +190,4 @@ Every row marked **IMPL** above is exactly what BEHTML 1.1.1 enforces today. Row
 | 0.1.0 | 2026-12-07 | First proposal. Mirrors BEHTML 1.0.1 (Python 26/26, JS parity 87/87) plus nine proposed changes. |
 | 0.2.0 | 2026-12-12 | Folds in the red-team fixes (RT-01..RT-09): D11 field types, D12 limits, D9/R4 backslash and `//`, R7 iterative render, P5/P6 policy validation and untrusted preset, Z2 every-pair collision, Z11 absolute collision, Z12 containment. P-1 and P-2 implemented. New proposals P-10..P-12. Mirrors BEHTML 1.1.0 (Python 36/36, JS 732/732). |
 | 0.3.0 | 2026-12-18 | Folds in red-team round 2 (RT2-01..RT2-06): collision work budget (D12), field list (D13), numbers (D14), whitespace (D15), library-built policies (P5). P-10 resolved. Mirrors BEHTML 1.1.1 (Python 43/43, JS 1,270/1,270). |
+| 0.3.1 | 2026-12-19 | TS port added to conformance (BHR-C2) and P-12 (TS done). No rule changes. |

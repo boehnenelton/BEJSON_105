@@ -6,10 +6,10 @@ MODE="--all"
 ALLOW_MISSING_ARGS=()
 for arg in "$@"; do
   case "$arg" in
-    --all|--py|--families|--js|--ts|--sh|--conformance) MODE="$arg" ;;
+    --all|--py|--families|--js|--ts|--ts-families|--sh|--conformance) MODE="$arg" ;;
     --allow-missing=*) ALLOW_MISSING_ARGS+=("$arg") ;;
     *)
-      echo "Usage: $0 [--all|--py|--families|--js|--ts|--sh|--conformance] [--allow-missing=<py|js|ts|sh>]" >&2
+      echo "Usage: $0 [--all|--py|--families|--js|--ts|--ts-families|--sh|--conformance] [--allow-missing=<py|js|ts|sh>]" >&2
       exit 2
       ;;
   esac
@@ -286,6 +286,55 @@ run_ts_core() {
   [ "$fail" -eq 0 ]
 }
 
+
+run_ts_families() {
+  echo "=== [TypeScript Family Suites (--families)] ==="
+  if ! command -v tsc >/dev/null 2>&1 || ! command -v node >/dev/null 2>&1; then
+    is_lang_allowed_missing ts && { echo "TypeScript Families summary: SKIPPED (tsc/node missing)"; return 0; }
+    exit 78
+  fi
+  rm -f "${SERIES_DIR}"/ts_family_*.log
+  local pass=0 fail=0 total_cases=0
+  for fam_dir in "${SCRIPT_DIR}/Lib_TS"/*; do
+    [ -f "${fam_dir}/tsconfig.json" ] && [ -d "${fam_dir}/tests" ] || continue
+    local fam; fam="$(basename "$fam_dir")"
+    [ "$fam" = "Core" ] && continue
+    local out_dir; out_dir="$(mktemp -d)"
+    local compile_out; compile_out="$(mktemp)"
+    echo "-> Lib_TS/${fam} (tsc --strict build)"
+    if ! (cd "$fam_dir" && tsc --project tsconfig.json --outDir "$out_dir") >"$compile_out" 2>&1; then
+      fail=$((fail + 1))
+      record_series "ts" "family_${fam}_compile" "FAIL" 1 0 "$compile_out" 0
+      tail -n 30 "$compile_out"
+      rm -rf "$out_dir" "$compile_out"
+      continue
+    fi
+    rm -f "$compile_out"
+    for t in "${out_dir}/tests"/test_*.js; do
+      [ -f "$t" ] || continue
+      local b; b="$(basename "$t" .js)"
+      local t0; t0="$(date +%s)"
+      local tmp_out; tmp_out="$(mktemp)"
+      echo "-> Lib_TS/${fam}/tests/${b}.ts"
+      if (cd "$fam_dir" && node "$t") >"$tmp_out" 2>&1; then
+        local c; c="$(extract_case_count "$tmp_out")"
+        pass=$((pass + 1))
+        total_cases=$((total_cases + c))
+        record_series "ts" "family_${fam}_${b}" "PASS" 0 "$(( $(date +%s) - t0 ))" "$tmp_out" "$c"
+      else
+        local rc=$?
+        fail=$((fail + 1))
+        record_series "ts" "family_${fam}_${b}" "FAIL" "$rc" "$(( $(date +%s) - t0 ))" "$tmp_out" 0
+        tail -n 30 "$tmp_out"
+      fi
+      rm -f "$tmp_out"
+    done
+    rm -rf "$out_dir"
+  done
+  echo "TypeScript Families summary: ${pass} suites (${total_cases} cases) passed, ${fail} failed"
+  [ "$fail" -eq 0 ]
+}
+
 run_sh() {
   echo "=== [Bash Core Tests] ==="
   if ! command -v jq >/dev/null 2>&1 || [[ "${BASH_VERSINFO[0]:-0}" -lt 4 ]]; then
@@ -362,6 +411,7 @@ case "$MODE" in
   --py) run_py_core ;;
   --js) run_js ;;
   --ts) run_ts_core ;;
+  --ts-families) run_ts_families ;;
   --sh) run_sh ;;
   --conformance) run_conformance ;;
   --families)
@@ -370,6 +420,7 @@ case "$MODE" in
     run_js
     run_js_families
     run_ts_core
+    run_ts_families
     run_sh
     run_conformance
     ;;
