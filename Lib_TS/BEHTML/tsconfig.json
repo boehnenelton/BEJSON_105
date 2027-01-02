@@ -5,8 +5,7 @@
     "strict": true,
     "skipLibCheck": true,
     "types": [],
-    "outDir": "./.ts_build",
-    "ignoreDeprecations": "6.0"
+    "outDir": "./.ts_build"
   },
   "include": [
     "node.d.ts",

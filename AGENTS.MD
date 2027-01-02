@@ -56,6 +56,7 @@ If a task lands on `—`/`none`, tell the user and state the fallback. Do not fa
 - **JS/TS have no PID lock** → single-writer only. Route multi-writer work through Python.
 - **Bash lock is basic** (no owner token) and needs `jq`.
 - **TS has no MFDB entity-record CRUD**; **JS lacks `define_field`**; **JS/TS/Bash lack the 104→105 atomic upgrade tool**.
+- **BEHTML does not require full Bash (`Lib_SH`) parity:** BEHTML targets Python, JavaScript, and TypeScript (`Lib_PY`, `Lib_JS`, `Lib_TS`); full `Lib_SH` parity is intentionally out of scope.
 - `bejson_core_atomic_write` (Python) does not fsync the directory.
 
 ## 6. Hard rules for consumers
